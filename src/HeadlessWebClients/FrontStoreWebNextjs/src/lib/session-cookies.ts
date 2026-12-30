@@ -10,8 +10,6 @@ export const COOKIE = {
   expires: "vibe_exp",
   /** X-Guest-Token of an anonymous shopper (cart before sign-in). */
   guest: "vibe_guest",
-  /** Content and UI language (one of the store's cultures, e.g. vi-VN). */
-  culture: "vibe_culture",
   /** Currency prices are shown in (one of the store's currencies, e.g. JPY); orders are charged in the store's. */
   currency: "vibe_currency",
   /** Affiliate link not sent to the API yet ("id:12" or "name:blog-me-bim", then "@" + when it was followed in Unix ms), waiting for a shopper (src/proxy.ts). */
@@ -20,10 +18,20 @@ export const COOKIE = {
   affiliateClick: "vibe_aff_click",
 } as const;
 
+/** Request headers the proxy sets for shopper calls and Server Actions; whatever a client sends in them is replaced. */
+export const LOCALE_HEADER = {
+  /** Language of the page (vi-VN). */
+  culture: "x-vibe-culture",
+  /** Its address prefix ("" or "/en"). */
+  prefix: "x-vibe-prefix",
+  /** Currency prices are shown in, when it is not the store's own. */
+  currency: "x-vibe-currency",
+} as const;
+
 /** Identity's bearer refresh tokens live 14 days. */
 export const REFRESH_MAX_AGE = 14 * 24 * 60 * 60;
 export const GUEST_MAX_AGE = 30 * 24 * 60 * 60;
-export const CULTURE_MAX_AGE = 365 * 24 * 60 * 60;
+export const PREFERENCE_MAX_AGE = 365 * 24 * 60 * 60;
 export const AFFILIATE_MAX_AGE = 30 * 24 * 60 * 60;
 
 export function cookieOptions(maxAge: number, httpOnly = true) {

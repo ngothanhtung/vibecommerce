@@ -1,8 +1,10 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using VibeCommerce.Infrastructure.Data;
 using VibeCommerce.Infrastructure.Models;
 
 namespace VibeCommerce.Module.Core.Models;
 
+[StorefrontTag(StorefrontChanges.All)]
 public class AppSetting : EntityBaseWithTypedId<string>
 {
     public AppSetting(string id)

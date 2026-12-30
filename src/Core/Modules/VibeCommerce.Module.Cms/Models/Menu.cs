@@ -1,9 +1,11 @@
 ﻿using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
+using VibeCommerce.Infrastructure.Data;
 using VibeCommerce.Infrastructure.Models;
 
 namespace VibeCommerce.Module.Cms.Models;
 
+[StorefrontTag("menus")]
 public class Menu : EntityBase
 {
     public Menu()

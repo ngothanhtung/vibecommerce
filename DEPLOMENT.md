@@ -115,6 +115,7 @@ sudo nano /etc/vibecommerce/vibecommerce.env
 | `Pdf__ChromiumPath` | `/usr/bin/chromium` |
 | `FrontStoreApi__AllowedOrigins__0` | Chỉ đặt khi muốn giới hạn web được gọi API, ví dụ `https://www.example.vn` |
 | `FrontStoreApi__StorefrontKey` | Chỉ khi dùng Next.js: khoá tạo bằng `openssl rand -hex 32` (xem mục 8) |
+| `FrontStoreApi__StorefrontUrl` | Chỉ khi dùng Next.js: `http://127.0.0.1:3000`, để thay đổi trong trang quản trị hiện ngay trên web |
 | `FrontStoreApi__PasswordResetUrl` | Chỉ khi dùng Next.js: `https://www.example.vn/reset-password` |
 | `Authentication__Google__…`, `Authentication__Facebook__…` | Chỉ khi cho khách đăng nhập bằng Google, Facebook |
 
@@ -364,6 +365,8 @@ Cần `vibecommerce-storeapi` đang chạy và `api.example.vn` truy cập đư�
 Khi cập nhật: làm lại bước 2 và 4, rồi `sudo systemctl restart vibecommerce-nextjs`.
 
 **Khoá chung `STOREFRONT_KEY`:** Store API giới hạn số yêu cầu theo IP, mà Next.js gọi API từ server nên mọi khách có chung một IP. Khoá này cho API biết IP thật của từng khách. Giá trị phải giống `FrontStoreApi__StorefrontKey` trong file env (sửa xong thì chạy `sudo systemctl restart vibecommerce-storeapi`). Thiếu khoá thì khi đông khách sẽ gặp lỗi 429.
+
+**Trang tĩnh:** web Next.js lưu sẵn các trang và chỉ dựng lại khi dữ liệu đổi. Store API báo cho nó qua `FrontStoreApi__StorefrontUrl`, kèm khoá chung ở trên. Thiếu một trong hai thì thay đổi giá, nội dung hiện chậm: tới 1 phút khi không có khoá, tới 5 phút khi có khoá mà thiếu địa chỉ. Chỉ chạy một tiến trình Next.js cho mỗi web.
 
 ## 9. App máy bán hàng POS (tuỳ chọn)
 

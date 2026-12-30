@@ -2,7 +2,9 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.DependencyInjection;
 using VibeCommerce.Infrastructure.Modules;
+using VibeCommerce.Module.Cms.FrontStoreApi.Sitemap;
 using VibeCommerce.Module.Cms.FrontStoreApi.Widgets;
+using VibeCommerce.Module.Core.FrontStoreApi.Sitemap;
 using VibeCommerce.Module.Core.FrontStoreApi.Widgets;
 
 namespace VibeCommerce.Module.Cms.FrontStoreApi;
@@ -15,6 +17,7 @@ public class ModuleInitializer : IModuleInitializer
         services.AddTransient<IStoreWidgetContentProvider, SpaceBarWidgetContentProvider>();
         services.AddTransient<IStoreWidgetContentProvider, HeroWidgetContentProvider>();
         services.AddTransient<IStoreWidgetContentProvider, RichTextWidgetContentProvider>();
+        services.AddTransient<ISitemapSource, CmsSitemapSource>();
     }
 
     public void Configure(IApplicationBuilder app, IWebHostEnvironment env)

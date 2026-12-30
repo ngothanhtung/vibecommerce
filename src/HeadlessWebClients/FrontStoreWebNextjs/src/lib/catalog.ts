@@ -1,7 +1,7 @@
 import "server-only";
 
 import { cache } from "react";
-import { publicFind, publicGet } from "./api";
+import { publicFind, publicGet } from "./public-data";
 import type { Brand, Category, Menu, ProductList } from "./types";
 
 export type CategoryNode = Category & { children: CategoryNode[] };
@@ -38,8 +38,8 @@ export async function getCategoryPath(id: number): Promise<Category[]> {
 }
 
 export const getMenus = cache(async (): Promise<Menu[]> => {
-  const list = await publicGet<{ id: number; name: string }[]>("/menus", {}, 300);
-  const menus = await Promise.all(list.map((m) => publicFind<Menu>(`/menus/${m.id}`, {}, 300)));
+  const list = await publicGet<{ id: number; name: string }[]>("/menus");
+  const menus = await Promise.all(list.map((m) => publicFind<Menu>(`/menus/${m.id}`)));
   return menus.filter((m): m is Menu => m !== null);
 });
 
@@ -63,7 +63,7 @@ export function listProducts(query: ProductQuery) {
 
 export const SORTS = ["price-asc", "price-desc", "name", "newest"] as const;
 
-type SearchParams = Record<string, string | string[] | undefined>;
+export type SearchParams = Record<string, string | string[] | undefined>;
 
 /** Listing filters from the page URL (?sort=&page=&categories=&brands=&minPrice=&maxPrice=). */
 export function readListingParams(params: SearchParams) {

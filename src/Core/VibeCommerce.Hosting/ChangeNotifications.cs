@@ -1,10 +1,13 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Configuration;
@@ -12,6 +15,7 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Npgsql;
 using Microsoft.AspNetCore.Identity;
+using VibeCommerce.Infrastructure.Data;
 using VibeCommerce.Infrastructure.Localization;
 using VibeCommerce.Infrastructure.Security;
 using VibeCommerce.Module.Core.Models;
@@ -52,9 +56,76 @@ public static class ChangeTopics
     }
 }
 
+/// <summary>
+/// The <see cref="StorefrontTagAttribute"/>s of the entities a save touches, sent on <see cref="StorefrontChanges.Channel"/>:
+/// FrontStoreApi passes them to the headless storefront, which then renders the pages showing that data again.
+/// </summary>
+internal static class StorefrontTags
+{
+    /// <summary>A NOTIFY payload holds less than 8,000 bytes.</summary>
+    private const int MaxPayloadLength = 7000;
+
+    private static readonly ConcurrentDictionary<Type, StorefrontTagAttribute[]> Attributes = new();
+
+    public static IEnumerable<string> For(EntityEntry entry)
+    {
+        foreach (var attribute in Attributes.GetOrAdd(entry.Metadata.ClrType, type => [.. type.GetCustomAttributes<StorefrontTagAttribute>()]))
+        {
+            if (attribute.SkipAdded && entry.State == EntityState.Added)
+            {
+                continue;
+            }
+
+            if (attribute.Except.Length > 0 && entry.State == EntityState.Modified
+                && entry.Properties.Where(p => p.IsModified).All(p => attribute.Except.Contains(p.Metadata.Name)))
+            {
+                continue;
+            }
+
+            if (attribute.Key == null)
+            {
+                yield return attribute.Tag;
+                continue;
+            }
+
+            // A record that has no id yet is on no page.
+            var key = entry.Property(attribute.Key);
+            if (!key.IsTemporary && key.CurrentValue is long and > 0)
+            {
+                yield return $"{attribute.Tag}:{key.CurrentValue}";
+            }
+        }
+    }
+
+    public static IEnumerable<string> Payloads(IReadOnlyCollection<string> tags)
+    {
+        if (tags.Contains(StorefrontChanges.All))
+        {
+            return [StorefrontChanges.All];
+        }
+
+        var payloads = new List<string>();
+        foreach (var tag in tags)
+        {
+            if (payloads.Count > 0 && payloads[^1].Length + tag.Length < MaxPayloadLength)
+            {
+                payloads[^1] += "," + tag;
+            }
+            else
+            {
+                payloads.Add(tag);
+            }
+        }
+
+        return payloads;
+    }
+}
+
 public sealed class ChangeNotificationInterceptor : SaveChangesInterceptor
 {
-    private readonly ConditionalWeakTable<DbContext, HashSet<string>> _pending = [];
+    private readonly ConditionalWeakTable<DbContext, List<Notification>> _pending = [];
+
+    private sealed record Notification(string Channel, string Payload);
 
     public override InterceptionResult<int> SavingChanges(DbContextEventData eventData, InterceptionResult<int> result)
     {
@@ -70,9 +141,9 @@ public sealed class ChangeNotificationInterceptor : SaveChangesInterceptor
 
     public override int SavedChanges(SaveChangesCompletedEventData eventData, int result)
     {
-        foreach (var topic in Take(eventData.Context))
+        foreach (var (channel, payload) in Take(eventData.Context))
         {
-            eventData.Context.Database.ExecuteSqlRaw("SELECT pg_notify({0}, {1})", ChangeTopics.Channel, topic);
+            eventData.Context.Database.ExecuteSqlRaw("SELECT pg_notify({0}, {1})", channel, payload);
         }
 
         return result;
@@ -80,9 +151,9 @@ public sealed class ChangeNotificationInterceptor : SaveChangesInterceptor
 
     public override async ValueTask<int> SavedChangesAsync(SaveChangesCompletedEventData eventData, int result, CancellationToken cancellationToken = default)
     {
-        foreach (var topic in Take(eventData.Context))
+        foreach (var (channel, payload) in Take(eventData.Context))
         {
-            await eventData.Context.Database.ExecuteSqlRawAsync("SELECT pg_notify({0}, {1})", [ChangeTopics.Channel, topic], cancellationToken);
+            await eventData.Context.Database.ExecuteSqlRawAsync("SELECT pg_notify({0}, {1})", [channel, payload], cancellationToken);
         }
 
         return result;
@@ -97,23 +168,26 @@ public sealed class ChangeNotificationInterceptor : SaveChangesInterceptor
             return;
         }
 
-        var topics = context.ChangeTracker.Entries()
+        var entries = context.ChangeTracker.Entries()
             .Where(e => e.State is EntityState.Added or EntityState.Modified or EntityState.Deleted)
-            .Select(e => ChangeTopics.For(e.Metadata.ClrType))
-            .Where(t => t != null)
-            .ToHashSet();
-        if (topics.Count > 0)
+            .ToList();
+        List<Notification> notifications =
+        [
+            .. entries.Select(e => ChangeTopics.For(e.Metadata.ClrType)).Where(t => t != null).Distinct().Select(t => new Notification(ChangeTopics.Channel, t)),
+            .. StorefrontTags.Payloads([.. entries.SelectMany(StorefrontTags.For).Distinct()]).Select(p => new Notification(StorefrontChanges.Channel, p))
+        ];
+        if (notifications.Count > 0)
         {
-            _pending.AddOrUpdate(context, topics);
+            _pending.AddOrUpdate(context, notifications);
         }
     }
 
-    private IEnumerable<string> Take(DbContext context)
+    private IEnumerable<Notification> Take(DbContext context)
     {
-        if (context != null && _pending.TryGetValue(context, out var topics))
+        if (context != null && _pending.TryGetValue(context, out var notifications))
         {
             _pending.Remove(context);
-            return topics;
+            return notifications;
         }
 
         return [];

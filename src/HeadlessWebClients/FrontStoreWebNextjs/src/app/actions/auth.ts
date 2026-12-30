@@ -1,8 +1,6 @@
 "use server";
 
-import { redirect } from "next/navigation";
-import { refresh } from "next/cache";
-import { action, storeApi } from "@/lib/api";
+import { action, redirectTo, storeApi } from "@/lib/api";
 import { clearSession, safeReturnUrl, saveSession } from "@/lib/auth";
 import type { ActionResult, TokenResponse } from "@/lib/types";
 
@@ -12,7 +10,7 @@ export async function login(input: { email: string; password: string; returnUrl?
   );
   if (!result.ok) return result;
   await saveSession(result.data);
-  redirect(safeReturnUrl(input.returnUrl));
+  return redirectTo(safeReturnUrl(input.returnUrl));
 }
 
 export async function register(input: {
@@ -26,7 +24,7 @@ export async function register(input: {
   const result = await action(() => storeApi<TokenResponse>("/auth/register", { method: "POST", body, guestToken: true }));
   if (!result.ok) return result;
   await saveSession(result.data);
-  redirect(safeReturnUrl(returnUrl));
+  return redirectTo(safeReturnUrl(returnUrl));
 }
 
 export async function forgotPassword(email: string): Promise<ActionResult> {
@@ -39,6 +37,4 @@ export async function resetPassword(input: { email: string; code: string; newPas
 
 export async function logout() {
   await clearSession();
-  refresh();
-  redirect("/");
 }

@@ -1,16 +1,34 @@
 import Image from "next/image";
-import Link from "next/link";
 import { Newspaper } from "lucide-react";
-import { getStoreInfo, publicGet } from "@/lib/api";
+import { Suspense } from "react";
+import Link from "@/components/link";
+import type { SearchParams } from "@/lib/catalog";
 import { formatDate, htmlToText } from "@/lib/format";
+import { publicGet } from "@/lib/public-data";
 import { getT } from "@/lib/server-i18n";
+import { getStoreInfo } from "@/lib/shared-data";
 import type { NewsCategory, NewsSummary, Paged } from "@/lib/types";
 import { Breadcrumbs } from "./breadcrumbs";
 import { Pagination } from "./pagination";
 
 const PAGE_SIZE = 12;
 
-export async function NewsList({ title, categoryId, basePath, page }: { title: string; categoryId?: number; basePath: string; page: number }) {
+type News = { title: string; categoryId?: number; basePath: string };
+
+/** The first page is part of the static page; ?page= replaces it. */
+export function NewsList({ searchParams, ...news }: News & { searchParams: Promise<SearchParams> }) {
+  return (
+    <Suspense fallback={<NewsPage {...news} page={1} />}>
+      <RequestedNews {...news} searchParams={searchParams} />
+    </Suspense>
+  );
+}
+
+async function RequestedNews({ searchParams, ...news }: News & { searchParams: Promise<SearchParams> }) {
+  return <NewsPage {...news} page={Math.max(1, Number((await searchParams).page) || 1)} />;
+}
+
+async function NewsPage({ title, categoryId, basePath, page }: News & { page: number }) {
   const [{ t, culture }, store, list, categories] = await Promise.all([
     getT(),
     getStoreInfo(),

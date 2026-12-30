@@ -1,14 +1,14 @@
 "use client";
 
 import { Search } from "lucide-react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { Suspense } from "react";
 import { useT } from "./i18n-provider";
+import { useRouter } from "./link";
 
-function SearchForm({ className }: { className?: string }) {
+function SearchForm({ className, query = "" }: { className?: string; query?: string }) {
   const t = useT();
   const router = useRouter();
-  const params = useSearchParams();
 
   return (
     <form
@@ -26,7 +26,7 @@ function SearchForm({ className }: { className?: string }) {
         <input
           name="q"
           type="search"
-          defaultValue={params.get("q") ?? ""}
+          defaultValue={query}
           placeholder={t("Tìm sản phẩm…")}
           className="input rounded-full py-2 pl-9"
         />
@@ -35,10 +35,15 @@ function SearchForm({ className }: { className?: string }) {
   );
 }
 
+function CurrentSearchForm({ className }: { className?: string }) {
+  return <SearchForm className={className} query={useSearchParams().get("q") ?? ""} />;
+}
+
+/** The static page has the empty box; what was searched for is filled in from the address. */
 export function SearchBox({ className }: { className?: string }) {
   return (
-    <Suspense fallback={<div className={className} />}>
-      <SearchForm className={className} />
+    <Suspense fallback={<SearchForm className={className} />}>
+      <CurrentSearchForm className={className} />
     </Suspense>
   );
 }

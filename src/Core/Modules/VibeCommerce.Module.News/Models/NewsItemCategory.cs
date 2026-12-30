@@ -1,5 +1,8 @@
-﻿namespace VibeCommerce.Module.News.Models;
+﻿using VibeCommerce.Infrastructure.Data;
 
+namespace VibeCommerce.Module.News.Models;
+
+[StorefrontTag("news")]
 public class NewsItemCategory
 {
     public long CategoryId { get; set; }

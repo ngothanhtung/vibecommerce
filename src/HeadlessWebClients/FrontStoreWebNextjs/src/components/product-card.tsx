@@ -1,6 +1,6 @@
 import Image from "next/image";
-import Link from "next/link";
 import { ImageOff, Star } from "lucide-react";
+import Link from "@/components/link";
 import type { Price, ProductSummary } from "@/lib/types";
 
 export function PriceTag({ price, callForPricing, callLabel, size = "md" }: { price: Price; callForPricing?: boolean; callLabel: string; size?: "md" | "lg" }) {

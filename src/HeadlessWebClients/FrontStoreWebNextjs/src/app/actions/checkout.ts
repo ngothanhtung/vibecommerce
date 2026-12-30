@@ -1,7 +1,7 @@
 "use server";
 
 import { refresh } from "next/cache";
-import { action, storeApi } from "@/lib/api";
+import { action, requestLocale, storeApi } from "@/lib/api";
 import type { ActionResult, AddressInput, Checkout, DeliveryRequest, OrderPayment, ShippingQuote } from "@/lib/types";
 import { siteOrigin } from "@/lib/site";
 
@@ -35,14 +35,14 @@ export async function placeOrder(checkoutId: string, delivery: DeliveryRequest, 
   const saved = await action(() => storeApi<Checkout>(`/checkouts/${checkoutId}/delivery`, { method: "PUT", body: delivery }));
   if (!saved.ok) return saved;
 
-  const origin = await siteOrigin();
+  const [origin, { prefix }] = await Promise.all([siteOrigin(), requestLocale()]);
   const result = await action(() =>
     storeApi<OrderPayment>(`/checkouts/${checkoutId}/orders`, {
       method: "POST",
       body: {
         paymentMethod,
-        returnUrl: `${origin}/checkout/return/${encodeURIComponent(paymentMethod)}`,
-        cancelUrl: `${origin}/checkout/${checkoutId}`,
+        returnUrl: `${origin}${prefix}/checkout/return/${encodeURIComponent(paymentMethod)}`,
+        cancelUrl: `${origin}${prefix}/checkout/${checkoutId}`,
         data: {},
       },
     }),

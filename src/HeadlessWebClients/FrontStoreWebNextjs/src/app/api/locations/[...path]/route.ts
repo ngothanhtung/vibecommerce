@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { STORE_API_BASE } from "@/lib/session-cookies";
-import { sharedHeaders } from "@/lib/storefront-server";
+import { ApiError } from "@/lib/api-error";
+import { sharedGet } from "@/lib/shared-data";
 
 /** Only the public location lists of the Store API (used by the address forms in the browser). */
 const ALLOWED = [/^countries$/, /^countries\/[A-Za-z]{2,3}\/states-provinces$/, /^states-provinces\/\d+\/districts$/];
@@ -10,6 +10,10 @@ export async function GET(_request: Request, { params }: RouteContext<"/api/loca
   if (!ALLOWED.some((re) => re.test(path))) {
     return NextResponse.json({ title: "Not found" }, { status: 404 });
   }
-  const res = await fetch(`${STORE_API_BASE}/${path}`, { headers: sharedHeaders, next: { revalidate: 3600 } });
-  return NextResponse.json(await res.json(), { status: res.status, headers: { "Cache-Control": "public, max-age=3600" } });
+  try {
+    return NextResponse.json(await sharedGet(`/${path}`), { headers: { "Cache-Control": "public, max-age=3600" } });
+  } catch (e) {
+    if (e instanceof ApiError) return NextResponse.json(e.problem, { status: e.status });
+    throw e;
+  }
 }

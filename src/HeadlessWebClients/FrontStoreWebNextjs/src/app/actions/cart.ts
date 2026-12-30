@@ -1,8 +1,7 @@
 "use server";
 
 import { refresh } from "next/cache";
-import { redirect } from "next/navigation";
-import { action, storeApi } from "@/lib/api";
+import { action, redirectTo, storeApi } from "@/lib/api";
 import { isSignedIn } from "@/lib/auth";
 import type { ActionResult, Cart, Checkout, CouponResult, GiftCardInfo } from "@/lib/types";
 
@@ -39,9 +38,9 @@ export async function checkCoupon(code: string): Promise<ActionResult<CouponResu
 /** Creates a checkout from the cart (signing in first) and opens it. */
 export async function startCheckout(couponCode: string | null): Promise<ActionResult> {
   if (!(await isSignedIn())) {
-    redirect(`/login?returnUrl=${encodeURIComponent("/cart")}`);
+    return redirectTo(`/login?returnUrl=${encodeURIComponent("/cart")}`);
   }
   const result = await action(() => storeApi<Checkout>("/checkouts", { method: "POST", body: { couponCode: couponCode || null } }));
   if (!result.ok) return result;
-  redirect(`/checkout/${result.data.id}`);
+  return redirectTo(`/checkout/${result.data.id}`);
 }

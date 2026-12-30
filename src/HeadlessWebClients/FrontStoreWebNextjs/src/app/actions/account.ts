@@ -1,10 +1,8 @@
 "use server";
 
 import { refresh } from "next/cache";
-import { cookies } from "next/headers";
 import { action, storeApi } from "@/lib/api";
 import { saveSession } from "@/lib/auth";
-import { COOKIE, CULTURE_MAX_AGE, cookieOptions } from "@/lib/session-cookies";
 import type { ActionResult, AddressInput, Profile, TokenResponse } from "@/lib/types";
 
 export async function updateProfile(input: { fullName: string; phoneNumber: string }): Promise<ActionResult<Profile>> {
@@ -40,14 +38,4 @@ export async function setDefaultAddress(id: number): Promise<ActionResult> {
   const result = await action(() => storeApi<void>(`/me/addresses/${id}/default`, { method: "POST" }));
   if (result.ok) refresh();
   return result;
-}
-
-export async function setCulture(culture: string) {
-  (await cookies()).set(COOKIE.culture, culture, cookieOptions(CULTURE_MAX_AGE, false));
-  refresh();
-}
-
-export async function setCurrency(code: string) {
-  (await cookies()).set(COOKIE.currency, code, cookieOptions(CULTURE_MAX_AGE, false));
-  refresh();
 }

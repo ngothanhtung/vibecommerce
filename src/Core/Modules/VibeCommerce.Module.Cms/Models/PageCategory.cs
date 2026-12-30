@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
+using VibeCommerce.Infrastructure.Data;
 using VibeCommerce.Infrastructure.Models;
 
 namespace VibeCommerce.Module.Cms.Models;
@@ -8,6 +9,7 @@ namespace VibeCommerce.Module.Cms.Models;
 /// Storefront folder of CMS pages (e.g. Policies > Returns), a tree with its own slug: /{slug} lists its published
 /// pages and subcategories.
 /// </summary>
+[StorefrontTag("pages")]
 public class PageCategory : EntityBase
 {
     [Required(ErrorMessage = "The {0} field is required.")]

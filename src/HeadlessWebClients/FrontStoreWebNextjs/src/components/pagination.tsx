@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import Link from "@/components/link";
 
 type Params = Record<string, string | number | undefined>;
 

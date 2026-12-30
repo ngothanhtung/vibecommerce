@@ -1,6 +1,6 @@
 import "server-only";
 
-import { publicGet } from "./api";
+import { publicGet } from "./public-data";
 import type { Widget } from "./types";
 
 /**

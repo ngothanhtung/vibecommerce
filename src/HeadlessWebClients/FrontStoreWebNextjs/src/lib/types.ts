@@ -114,6 +114,9 @@ export type ProductDetail = {
   crossSellProducts: ProductSummary[];
 };
 
+/** GET sitemap: a public page at /{slug}. */
+export type SitemapEntry = { slug: string; type: SlugTarget["entityType"]; updatedOn: string | null };
+
 export type SlugTarget = {
   slug: string;
   entityType: "Product" | "Category" | "Brand" | "Page" | "PageCategory" | "NewsItem" | "NewsCategory" | "Vendor";

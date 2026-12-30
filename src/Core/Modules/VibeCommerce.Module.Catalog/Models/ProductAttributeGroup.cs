@@ -1,9 +1,11 @@
 ﻿using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
+using VibeCommerce.Infrastructure.Data;
 using VibeCommerce.Infrastructure.Models;
 
 namespace VibeCommerce.Module.Catalog.Models;
 
+[StorefrontTag("attributes")]
 public class ProductAttributeGroup : EntityBase
 {
     [Required(ErrorMessage = "The {0} field is required.")]

@@ -3,12 +3,13 @@
 import { createContext, useContext, useMemo } from "react";
 import { translator, type Lang, type Translate } from "@/lib/i18n";
 
-type I18n = { t: Translate; lang: Lang; culture: string; timeZone: string };
+/** `prefix`: language prefix of the address, "" or "/en"; links use components/link.tsx, which adds it. */
+type I18n = { t: Translate; lang: Lang; culture: string; prefix: string; timeZone: string };
 
 const I18nContext = createContext<I18n | null>(null);
 
-export function I18nProvider({ lang, culture, timeZone, children }: { lang: Lang; culture: string; timeZone: string; children: React.ReactNode }) {
-  const value = useMemo(() => ({ t: translator(lang), lang, culture, timeZone }), [lang, culture, timeZone]);
+export function I18nProvider({ lang, culture, prefix, timeZone, children }: Omit<I18n, "t"> & { children: React.ReactNode }) {
+  const value = useMemo(() => ({ t: translator(lang), lang, culture, prefix, timeZone }), [lang, culture, prefix, timeZone]);
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
 }
 

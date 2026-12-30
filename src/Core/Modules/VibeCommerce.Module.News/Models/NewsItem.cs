@@ -1,9 +1,11 @@
 ﻿using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
+using VibeCommerce.Infrastructure.Data;
 using VibeCommerce.Module.Core.Models;
 
 namespace VibeCommerce.Module.News.Models;
 
+[StorefrontTag("news")]
 public class NewsItem : Content
 {
     [StringLength(450)]

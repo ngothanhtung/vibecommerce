@@ -1,7 +1,8 @@
 import Image from "next/image";
-import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { DynamicIcon, type IconName } from "lucide-react/dynamic";
+import Link from "@/components/link";
+import { localizeHtml } from "@/lib/locale";
 import { getT } from "@/lib/server-i18n";
 import { getWidgets, type ZoneKey } from "@/lib/widgets";
 import type { CarouselSlide, HeroContent, SpaceBarItem, Widget } from "@/lib/types";
@@ -123,7 +124,7 @@ function SpaceBar({ items, label, wrap }: { items: SpaceBarItem[]; label: string
  */
 export async function WidgetZone({ widgets, firstHero, inset = false }: { widgets: Widget[]; firstHero?: Widget; inset?: boolean }) {
   if (widgets.length === 0) return null;
-  const { t } = await getT();
+  const { t, prefix } = await getT();
   const labels = { callForPricing: t("Liên hệ"), outOfStock: t("Hết hàng") };
   const wrap = inset ? "" : "container-page";
 
@@ -170,7 +171,7 @@ export async function WidgetZone({ widgets, firstHero, inset = false }: { widget
                   <div className={column}>
                     {layout.showTitle && <h2 className="mb-4 text-3xl font-semibold">{widget.name}</h2>}
                     {/* HTML is sanitised by the back office on save. */}
-                    <div className="rich-text [&>:last-child]:mb-0" dangerouslySetInnerHTML={{ __html: widget.html }} />
+                    <div className="rich-text [&>:last-child]:mb-0" dangerouslySetInnerHTML={{ __html: localizeHtml(widget.html, prefix) }} />
                   </div>
                 </div>
               </section>
@@ -178,7 +179,7 @@ export async function WidgetZone({ widgets, firstHero, inset = false }: { widget
           }
           case "HtmlWidget":
             // HTML is sanitised by the back office on save.
-            return <section key={`${widget.zone}:${widget.id}`} className={`${wrap} rich-text py-10`} dangerouslySetInnerHTML={{ __html: widget.html }} />;
+            return <section key={`${widget.zone}:${widget.id}`} className={`${wrap} rich-text py-10`} dangerouslySetInnerHTML={{ __html: localizeHtml(widget.html, prefix) }} />;
           default:
             return null;
         }

@@ -1,7 +1,9 @@
+using VibeCommerce.Infrastructure.Data;
 using VibeCommerce.Module.Core.Models;
 
 namespace VibeCommerce.Module.Cms.Models;
 
+[StorefrontTag("pages")]
 public class Page : Content
 {
     public string Body { get; set; }

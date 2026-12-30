@@ -70,6 +70,8 @@ public class SampleDataService(ISqlRepository sqlRepository, IMediaService media
         _sqlRepository.RunCommands(_sqlRepository.PostgresCommands(lines));
 
         await CopyImages(sampleContentFolder);
+        // The script bypasses EF, which would otherwise tell the headless storefront what changed.
+        _sqlRepository.RunCommand($"SELECT pg_notify('{StorefrontChanges.Channel}', '{StorefrontChanges.All}')");
     }
 
     /// <summary>

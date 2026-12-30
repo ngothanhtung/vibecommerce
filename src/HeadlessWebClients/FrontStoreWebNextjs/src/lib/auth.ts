@@ -1,8 +1,7 @@
 import "server-only";
 
 import { cookies } from "next/headers";
-import { redirect } from "next/navigation";
-import { storeApi } from "./api";
+import { redirectTo, storeApi } from "./api";
 import { COOKIE, cookieOptions, tokenCookies } from "./session-cookies";
 import type { Profile, TokenResponse } from "./types";
 
@@ -35,7 +34,7 @@ export function safeReturnUrl(url: string | null | undefined, fallback = "/") {
 /** Sends anonymous visitors to the sign-in page, coming back to `returnUrl` afterwards. */
 export async function requireSignIn(returnUrl: string) {
   if (!(await isSignedIn())) {
-    redirect(`/login?returnUrl=${encodeURIComponent(returnUrl)}`);
+    await redirectTo(`/login?returnUrl=${encodeURIComponent(returnUrl)}`);
   }
 }
 

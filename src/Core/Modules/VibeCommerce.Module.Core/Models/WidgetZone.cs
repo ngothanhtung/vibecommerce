@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using VibeCommerce.Infrastructure.Data;
 using VibeCommerce.Infrastructure.Models;
 
 namespace VibeCommerce.Module.Core.Models;
@@ -11,6 +12,7 @@ namespace VibeCommerce.Module.Core.Models;
 /// (the back office shows translated labels for the standard zones); admins override them with
 /// <see cref="CustomName"/> / <see cref="CustomDescription"/>.
 /// </summary>
+[StorefrontTag("widgets")]
 public class WidgetZone : EntityBase
 {
     public WidgetZone(long id)

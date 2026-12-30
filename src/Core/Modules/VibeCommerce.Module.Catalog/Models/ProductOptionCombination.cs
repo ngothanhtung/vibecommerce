@@ -1,8 +1,11 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using VibeCommerce.Infrastructure.Data;
 using VibeCommerce.Infrastructure.Models;
 
 namespace VibeCommerce.Module.Catalog.Models;
 
+[StorefrontTag("products")]
+[StorefrontTag("product", Key = nameof(ProductId))]
 public class ProductOptionCombination : EntityBase
 {
     public long ProductId { get; set; }

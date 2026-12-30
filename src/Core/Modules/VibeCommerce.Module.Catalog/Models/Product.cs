@@ -1,11 +1,14 @@
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
+using VibeCommerce.Infrastructure.Data;
 using VibeCommerce.Module.Core.Models;
 using VibeCommerce.Module.Tax.Models;
 
 namespace VibeCommerce.Module.Catalog.Models;
 
+[StorefrontTag("products", Except = [nameof(StockQuantity)])]
+[StorefrontTag("product", Key = nameof(Id))]
 public class Product : Content
 {
     [StringLength(450)]

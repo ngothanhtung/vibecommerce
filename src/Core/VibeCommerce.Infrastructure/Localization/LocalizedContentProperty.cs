@@ -1,8 +1,10 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using VibeCommerce.Infrastructure.Data;
 using VibeCommerce.Infrastructure.Models;
 
 namespace VibeCommerce.Infrastructure.Localization;
 
+[StorefrontTag(StorefrontChanges.All)]
 public class LocalizedContentProperty : EntityBase
 {
     public long EntityId { get; set; }

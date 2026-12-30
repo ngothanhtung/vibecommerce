@@ -1,9 +1,11 @@
 ﻿using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
+using VibeCommerce.Infrastructure.Data;
 using VibeCommerce.Infrastructure.Models;
 
 namespace VibeCommerce.Module.Core.Models;
 
+[StorefrontTag("locations")]
 public class Country : EntityBaseWithTypedId<string>
 {
     public Country(string id)

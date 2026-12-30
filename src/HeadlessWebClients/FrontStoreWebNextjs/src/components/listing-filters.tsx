@@ -1,40 +1,40 @@
 "use client";
 
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { SlidersHorizontal, X } from "lucide-react";
 import { useState, useTransition } from "react";
 import { formatMoney, type Currency } from "@/lib/format";
 import type { Facet } from "@/lib/types";
-import { useT } from "./i18n-provider";
+import { useI18n, useT } from "./i18n-provider";
+import { currentPath, useRouter } from "./link";
 
 /** Writes changed query parameters to the URL (back to page 1). */
 function useQueryUpdater() {
   const router = useRouter();
-  const pathname = usePathname();
-  const params = useSearchParams();
+  const { prefix } = useI18n();
   const [pending, start] = useTransition();
 
   const update = (changes: Record<string, string | null>) => {
-    const next = new URLSearchParams(params.toString());
+    const next = new URLSearchParams(window.location.search);
     for (const [k, v] of Object.entries(changes)) {
       if (v) next.set(k, v);
       else next.delete(k);
     }
     next.delete("page");
+    const path = currentPath(prefix);
     const qs = next.toString();
-    start(() => router.push(qs ? `${pathname}?${qs}` : pathname, { scroll: false }));
+    start(() => router.push(qs ? `${path}?${qs}` : path, { scroll: false }));
   };
-  return { params, update, pending };
+  return { update, pending };
 }
 
-export function SortSelect() {
+export function SortSelect({ value }: { value?: string }) {
   const t = useT();
-  const { params, update } = useQueryUpdater();
+  const { update } = useQueryUpdater();
 
   return (
     <label className="flex items-center gap-2 text-sm">
       <span className="text-muted">{t("Sắp xếp")}</span>
-      <select className="input w-auto py-2" value={params.get("sort") ?? "price-asc"} onChange={(e) => update({ sort: e.target.value === "price-asc" ? null : e.target.value })}>
+      <select className="input w-auto py-2" value={value ?? "price-asc"} onChange={(e) => update({ sort: e.target.value === "price-asc" ? null : e.target.value })}>
         <option value="price-asc">{t("Giá tăng dần")}</option>
         <option value="price-desc">{t("Giá giảm dần")}</option>
         <option value="newest">{t("Mới nhất")}</option>
@@ -68,29 +68,32 @@ export function ListingFilters({
   minPrice,
   maxPrice,
   currency,
+  values,
 }: {
   categories: Facet[];
   brands: Facet[];
   minPrice: number;
   maxPrice: number;
   currency: Currency;
+  /** The filters in the address. */
+  values: { categories?: string; brands?: string; minPrice?: number; maxPrice?: number };
 }) {
   const t = useT();
-  const { params, update, pending } = useQueryUpdater();
+  const { update, pending } = useQueryUpdater();
   const [open, setOpen] = useState(false);
 
-  const list = (key: string) => (params.get(key) ?? "").split(",").filter(Boolean);
-  const toggle = (key: string) => (slug: string) => {
+  const list = (key: "categories" | "brands") => (values[key] ?? "").split(",").filter(Boolean);
+  const toggle = (key: "categories" | "brands") => (slug: string) => {
     const current = list(key);
     const next = current.includes(slug) ? current.filter((s) => s !== slug) : [...current, slug];
     update({ [key]: next.join(",") || null });
   };
-  const hasFilters = ["categories", "brands", "minPrice", "maxPrice"].some((k) => params.get(k));
+  const hasFilters = Object.values(values).some(Boolean);
   const money = (v: number) => formatMoney(v, currency);
   // The boxes are in the shown currency, the URL and the API in the store's.
-  const shown = (key: string) => {
-    const value = Number(params.get(key));
-    return value > 0 ? String(Number((value * currency.rate).toFixed(currency.decimals))) : "";
+  const shown = (key: "minPrice" | "maxPrice") => {
+    const value = values[key];
+    return value ? String(Number((value * currency.rate).toFixed(currency.decimals))) : "";
   };
   const typed = (value: FormDataEntryValue | null) => (Number(value) > 0 ? String(Number((Number(value) / currency.rate).toFixed(4))) : null);
 
@@ -109,7 +112,7 @@ export function ListingFilters({
         <FacetGroup title={t("Thương hiệu")} name="brands" facets={brands} selected={list("brands")} onToggle={toggle("brands")} />
         {maxPrice > minPrice && (
           <form
-            key={`${params.get("minPrice")}-${params.get("maxPrice")}-${currency.code}`}
+            key={`${values.minPrice}-${values.maxPrice}-${currency.code}`}
             onSubmit={(e) => {
               e.preventDefault();
               const data = new FormData(e.currentTarget);

@@ -1,10 +1,12 @@
 ﻿using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
+using VibeCommerce.Infrastructure.Data;
 using VibeCommerce.Infrastructure.Models;
 using VibeCommerce.Module.Core.Models;
 
 namespace VibeCommerce.Module.Cms.Models;
 
+[StorefrontTag("menus")]
 public class MenuItem : EntityBase
 {
     public long? ParentId { get; set; }

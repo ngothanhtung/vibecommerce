@@ -1,3 +1,4 @@
+using VibeCommerce.Infrastructure.Data;
 using VibeCommerce.Infrastructure.Models;
 
 namespace VibeCommerce.Module.Core.Models;
@@ -6,6 +7,7 @@ namespace VibeCommerce.Module.Core.Models;
 /// Where a widget shows: one row per zone, with the widget's order in that zone. A widget may sit in several zones
 /// (same content everywhere); a zone holds a widget at most once.
 /// </summary>
+[StorefrontTag("widgets")]
 public class WidgetPlacement : EntityBase
 {
     public long WidgetInstanceId { get; set; }

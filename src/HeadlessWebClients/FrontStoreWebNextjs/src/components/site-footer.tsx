@@ -1,4 +1,5 @@
-import Link from "next/link";
+import { cacheLife } from "next/cache";
+import Link from "@/components/link";
 import { getMenus } from "@/lib/catalog";
 import { getT } from "@/lib/server-i18n";
 import { SITE_NAME } from "@/lib/site-name";
@@ -7,6 +8,12 @@ import type { MenuItem } from "@/lib/types";
 /** CMS menu links are storefront paths ("/about-us"), which map to this site's slug route as is. */
 function href(item: MenuItem) {
   return item.link || "/";
+}
+
+async function currentYear() {
+  "use cache";
+  cacheLife("days");
+  return new Date().getFullYear();
 }
 
 export async function SiteFooter() {
@@ -40,7 +47,7 @@ export async function SiteFooter() {
         ))}
       </div>
       <div className="border-t border-line py-5 text-center text-xs text-muted">
-        © {new Date().getFullYear()} {SITE_NAME}
+        © {await currentYear()} {SITE_NAME}
       </div>
     </footer>
   );

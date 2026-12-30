@@ -1,8 +1,10 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using VibeCommerce.Infrastructure.Data;
 using VibeCommerce.Infrastructure.Models;
 
 namespace VibeCommerce.Module.Core.Models;
 
+[StorefrontTag("slugs")]
 public class Entity : EntityBase
 {
     [Required(ErrorMessage = "The {0} field is required.")]
