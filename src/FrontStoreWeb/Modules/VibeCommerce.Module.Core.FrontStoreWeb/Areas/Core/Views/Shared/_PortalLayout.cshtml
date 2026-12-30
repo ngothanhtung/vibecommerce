@@ -18,6 +18,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow">
     <title>@ViewData["Title"] - @Localizer[portal?.NameKey ?? "Portal"]</title>
+    <link rel="icon" type="image/svg+xml" href="~/favicon.svg" />
     <script>window.vibeBasePath = @Json.Serialize(Context.Request.PathBase.Value ?? "");</script>
     <link vibe-append-version="true" rel="stylesheet" href="~/_content/VibeCommerce.Theme.@(theme)/site.css" />
     <script defer vibe-append-version="true" src="~/_content/VibeCommerce.Module.Core.FrontStoreWeb/vendor/alpine.min.js"></script>
