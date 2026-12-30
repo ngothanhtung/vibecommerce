@@ -24,9 +24,9 @@ type Named = { id: number; name: string }
  * Payment providers
  * ===================================================================== */
 
-type Provider = { id: string; name: string; isEnabled: boolean; configureUrl: string }
+export type Provider = { id: string; name: string; isEnabled: boolean; configureUrl: string }
 
-const PAYMENT_CONFIG: Record<string, { api: string; label: string }> = {
+export const PAYMENT_CONFIG: Record<string, { api: string; label: string }> = {
   Braintree: { api: "/api/braintree/config", label: "Braintree" },
   Cashfree: { api: "/api/cashfree/config", label: "Cashfree" },
   CoD: { api: "/api/cod/config", label: t("Thanh toán khi nhận hàng (COD)") },

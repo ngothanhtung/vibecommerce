@@ -12,7 +12,7 @@ import { api } from "@/lib/api"
 import { useSession } from "@/lib/session"
 import { t } from "@/lib/i18n"
 
-const LABELS: Record<string, string> = {
+export const SAMPLE_LABELS: Record<string, string> = {
   GreenStore: t("Rau củ quả (Green Store)"),
   FashionStore: t("Thời trang (Fashion Store)"),
   Restaurant: t("Nhà hàng (Quán Mộc)"),
@@ -56,7 +56,7 @@ export default function SampleDataPage() {
                     className="w-full"
                     value={field.value}
                     onValueChange={field.onChange}
-                    options={(sets.data?.industries ?? []).map((name) => ({ value: name, label: LABELS[name] ?? name }))}
+                    options={(sets.data?.industries ?? []).map((name) => ({ value: name, label: SAMPLE_LABELS[name] ?? name }))}
                   />
                 )}
               />

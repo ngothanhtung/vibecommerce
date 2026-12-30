@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { t } from "@/lib/i18n"
 
-type Theme = { name: string; displayName: string; thumbnailUrl: string; isCurrent: boolean }
+export type Theme = { name: string; displayName: string; thumbnailUrl: string; isCurrent: boolean }
 
 export default function ThemesPage() {
   const session = useSession()

@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { MailIcon } from "lucide-react"
+import { MailIcon, WandSparklesIcon } from "lucide-react"
 import { useEffect, useMemo, useState } from "react"
 import { Link } from "react-router"
 import { toast } from "sonner"
@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Skeleton } from "@/components/ui/skeleton"
 import { t } from "@/lib/i18n"
+import { useSession } from "@/lib/session"
 import { NumberInput } from "@/components/number-input"
 
 type Setting = { key: string; value: string }
@@ -34,6 +35,7 @@ const KNOWN: Record<string, { label: string; hint?: string; type?: "bool" | "num
 const GROUP_LABEL: Record<string, string> = { Global: "Chung", Catalog: t("Sản phẩm"), Tax: t("Thuế"), ShippingTableRate: t("Vận chuyển"), News: t("Tin tức"), Localization: t("Ngôn ngữ"), Orders: t("Đơn hàng & trả hàng") }
 
 export default function SettingsPage() {
+  const session = useSession()
   const queryClient = useQueryClient()
   const query = useQuery({ queryKey: ["settings"], queryFn: () => api<Setting[]>("/api/appsettings") })
   const [values, setValues] = useState<Record<string, string>>({})
@@ -71,6 +73,12 @@ export default function SettingsPage() {
         description={t("Thay đổi có hiệu lực ngay sau khi lưu.")}
         actions={
           <>
+            {session.isAdmin ? (
+              <Button variant="outline" render={<Link to="/setup" />}>
+                <WandSparklesIcon />
+                {t("Thiết lập ban đầu")}
+              </Button>
+            ) : null}
             <Button variant="outline" render={<Link to="/settings/email" />}>
               <MailIcon />
               {t("Email gửi đi")}

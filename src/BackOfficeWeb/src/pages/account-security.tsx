@@ -196,7 +196,8 @@ function TwoFactorSection({ state, onChanged, onRecoveryCodes }: { state?: Secur
   )
 }
 
-function ChangePasswordSection() {
+/** Also a step of the setup wizard, which moves on with `onChanged`. */
+export function ChangePasswordSection({ onChanged }: { onChanged?: () => void }) {
   const [current, setCurrent] = useState("")
   const [next, setNext] = useState("")
   const [confirm, setConfirm] = useState("")
@@ -210,6 +211,7 @@ function ChangePasswordSection() {
       setCurrent("")
       setNext("")
       setConfirm("")
+      onChanged?.()
     },
   })
 

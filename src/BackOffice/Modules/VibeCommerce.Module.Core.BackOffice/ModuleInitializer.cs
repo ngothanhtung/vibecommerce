@@ -29,6 +29,7 @@ public class ModuleInitializer : IModuleInitializer
         services.AddTransient<ICustomerGroupAdminService, CustomerGroupAdminService>();
         services.AddTransient<IAppSettingAdminService, AppSettingAdminService>();
         services.AddTransient<IEmailSettingsAdminService, EmailSettingsAdminService>();
+        services.AddTransient<ISetupAdminService, SetupAdminService>();
         services.AddTransient<IWidgetAdminService, WidgetAdminService>();
         services.AddTransient<ILookupAdminService, LookupAdminService>();
         services.AddTransient<ICustomerAdminService, CustomerAdminService>();

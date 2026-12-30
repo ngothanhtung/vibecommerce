@@ -58,9 +58,11 @@ dotnet run --project src/BackOfficeApi/VibeCommerce.BackOfficeApi       # API qu
 cd src/BackOfficeWeb && npm install && npm run dev                      # trang quản trị
 ```
 
-## 4. Nạp dữ liệu mẫu
+## 4. Thiết lập lần đầu
 
-Database mới chưa có sản phẩm. Vào **Trang quản trị > Hệ thống > Dữ liệu mẫu**, chọn Rau củ quả, Thời trang hoặc Nhà hàng.
+Với database mới, trang quản trị tự mở phần **Thiết lập cửa hàng** ngay sau khi đăng nhập: ngôn ngữ, dữ liệu mẫu, giao diện, tiền tệ và múi giờ, mật khẩu, thanh toán, email. Bước không bắt buộc có nút **Bỏ qua**.
+
+Mở lại sau này: **Hệ thống > Cài đặt > Thiết lập ban đầu**. Chỉ nạp dữ liệu mẫu: **Hệ thống > Dữ liệu mẫu**.
 
 > Nạp dữ liệu mẫu **xoá toàn bộ** sản phẩm, đơn hàng và nội dung đang có.
 

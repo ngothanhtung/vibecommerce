@@ -11,6 +11,7 @@ using VibeCommerce.Module.Core.Data;
 // data (walk-in customer, Pos.* settings); the first time
 // after the stock ledger arrived, it also starts the reservations of open orders (OrderStockSeed).
 using var db = new MigrationVibeDbContextFactory().CreateDbContext(args);
+var isNewDatabase = !db.Database.GetAppliedMigrations().Any();
 var pending = db.Database.GetPendingMigrations().ToList();
 if (pending.Count == 0)
 {
@@ -20,6 +21,12 @@ else
 {
     Console.WriteLine($"Applying {pending.Count} migration(s): {string.Join(", ", pending)}");
     db.Database.Migrate();
+}
+
+if (isNewDatabase)
+{
+    FirstRunSetup.MarkPending(db);
+    Console.WriteLine("New database: the admin app opens the setup wizard at the first sign-in.");
 }
 
 var locations = VibeCommerce.Module.Core.Data.LocationSeed.Apply(db);

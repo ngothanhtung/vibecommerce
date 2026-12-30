@@ -1,0 +1,33 @@
+using System.Threading.Tasks;
+using Microsoft.AspNetCore.Mvc;
+using VibeCommerce.Infrastructure.Security;
+using VibeCommerce.Infrastructure.Web;
+using VibeCommerce.Module.Core.BackOffice.Security;
+using VibeCommerce.Module.Core.BackOffice.Services;
+using VibeCommerce.Module.Core.BackOffice.ViewModels;
+
+namespace VibeCommerce.Module.Core.BackOfficeApi.Controllers;
+
+/// <summary>Setup wizard of a new store (see <see cref="ISetupAdminService"/>).</summary>
+[Area("Core")]
+[RequirePermission(Permissions.SystemSettingsManage)]
+[Route("api/setup")]
+public class SetupApiController(ISetupAdminService setupService) : Controller
+{
+    private readonly ISetupAdminService _setupService = setupService;
+
+    [HttpGet]
+    public async Task<IActionResult> Get() => Json(await _setupService.GetState());
+
+    [RequirePermission(Permissions.SystemSettingsManage)]
+    [HttpPut("region")]
+    public async Task<IActionResult> Region([FromBody] SetupRegionForm model) => this.ToActionResult(await _setupService.SaveRegion(model), NoContent);
+
+    [RequirePermission(Permissions.SystemSettingsManage)]
+    [HttpPost("complete")]
+    public async Task<IActionResult> Complete()
+    {
+        await _setupService.Complete();
+        return NoContent();
+    }
+}

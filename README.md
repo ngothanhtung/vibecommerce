@@ -36,7 +36,7 @@ dotnet dev-certs https --trust
 ```
 
 1. Open the admin at http://localhost:5173 and sign in with **admin@vibecommerce.com** / **1qazZAQ!**
-2. The admin starts in Vietnamese; switch to English in the top bar. Then go to **System → Sample data** and load a sample store.
+2. A setup wizard opens on a new database: language, sample data, theme, currency and time zone, then optional steps you can skip. It starts in Vietnamese; pick English in the first step.
 3. Open the shop at https://localhost:7100.
 
 Next time, `./scripts/dev.sh` is enough. The default password only works on a development machine.
@@ -106,7 +106,7 @@ dotnet dev-certs https --trust
 ```
 
 1. Mở trang quản trị http://localhost:5173, đăng nhập bằng **admin@vibecommerce.com** / **1qazZAQ!**
-2. Vào **Hệ thống → Dữ liệu mẫu** và nạp một cửa hàng mẫu. Trang quản trị mặc định là tiếng Việt; đổi sang tiếng Anh ở thanh trên cùng.
+2. Với database mới, phần thiết lập tự mở: ngôn ngữ, dữ liệu mẫu, giao diện, tiền tệ và múi giờ, rồi các bước tuỳ chọn có thể bỏ qua.
 3. Mở cửa hàng https://localhost:7100.
 
 Những lần sau chỉ cần `./scripts/dev.sh`. Mật khẩu mặc định chỉ dùng được trên máy dev.

@@ -19,6 +19,8 @@ export type Session = {
   currencyCulture: string
   currencyDecimalPlace: number
   storefrontUrl: string
+  /** New database whose setup wizard has not been finished (administrators only). */
+  setupPending: boolean
 }
 
 type SessionState = {
@@ -57,6 +59,9 @@ export function RequireSession({ children, fallback }: { children: ReactNode; fa
   // The API refuses everything else until two-step sign-in is on: open the page that turns it on.
   if (data.twoFactorRequired && !data.twoFactorEnabled && location.pathname !== "/account/security") {
     return <Navigate to="/account/security?required=1" replace />
+  }
+  if (data.setupPending && location.pathname !== "/setup" && location.pathname !== "/account/security") {
+    return <Navigate to="/setup" replace />
   }
   return <>{children}</>
 }

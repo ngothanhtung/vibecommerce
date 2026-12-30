@@ -22,8 +22,8 @@ const toForm = (settings: EmailSettings): EmailForm => ({
   smtpPassword: "",
 })
 
-/** "Hệ thống > Cài đặt > Email gửi đi": the SMTP server of every email the store sends (api/email-settings). */
-export function EmailSettingsPage() {
+/** The SMTP form with its save and test actions; `form` is null until the saved settings are loaded. */
+export function useEmailSettings() {
   const queryClient = useQueryClient()
   const settings = useQuery({ queryKey: ["email-settings"], queryFn: () => api<EmailSettings>("/api/email-settings") })
   const [form, setForm] = useState<EmailForm | null>(null)
@@ -58,22 +58,18 @@ export function EmailSettingsPage() {
     onError,
   })
 
-  if (!form || !settings.data) return <DialogLoading title={t("Email gửi đi")} error={settings.error} />
+  const set = <K extends keyof EmailForm>(key: K, value: EmailForm[K]) => setForm((current) => (current ? { ...current, [key]: value } : current))
+  const dirty = !!form && !!settings.data && JSON.stringify(form) !== JSON.stringify(toForm(settings.data))
 
-  const set = <K extends keyof EmailForm>(key: K, value: EmailForm[K]) => setForm({ ...form, [key]: value })
-  const dirty = JSON.stringify(form) !== JSON.stringify(toForm(settings.data))
+  return { form, set, dirty, save, test, testEmail, setTestEmail, error, loadError: settings.error, hasPassword: settings.data?.hasPassword ?? false }
+}
 
+/** Fields and test box of the SMTP form, inside the caller's <form>. */
+export function EmailSettingsFields({ email }: { email: ReturnType<typeof useEmailSettings> }) {
+  const { form, set, dirty, test, testEmail, setTestEmail, error, hasPassword } = email
+  if (!form) return null
   return (
-    <DialogForm
-      title={t("Email gửi đi")}
-      description={t("Hộp thư dùng để gửi mọi email của cửa hàng: đơn hàng, đặt lại mật khẩu, lời mời nhân sự.")}
-      onSubmit={(event) => {
-        event.preventDefault()
-        save.mutate(form)
-      }}
-      submitting={save.isPending}
-      submitDisabled={!dirty}
-    >
+    <>
       {error ? (
         <Alert variant="destructive" className="mb-4">
           <AlertTriangleIcon />
@@ -94,7 +90,7 @@ export function EmailSettingsPage() {
           label={t("Mật khẩu")}
           htmlFor="smtp-password"
           hint={
-            settings.data.hasPassword
+            hasPassword
               ? t("Để trống để giữ mật khẩu đã lưu. Đổi máy chủ hoặc tên đăng nhập thì phải nhập lại.")
               : t("Gmail cần mật khẩu ứng dụng, không dùng mật khẩu đăng nhập thường.")
           }
@@ -115,12 +111,33 @@ export function EmailSettingsPage() {
                 if (e.key === "Enter") e.preventDefault()
               }}
             />
-            <Button type="button" variant="outline" disabled={!testEmail.trim() || dirty || !settings.data.hasPassword || test.isPending} onClick={() => test.mutate(testEmail)}>
+            <Button type="button" variant="outline" disabled={!testEmail.trim() || dirty || !hasPassword || test.isPending} onClick={() => test.mutate(testEmail)}>
               {test.isPending ? t("Đang gửi…") : t("Gửi thử")}
             </Button>
           </div>
         </Field>
       </Section>
+    </>
+  )
+}
+
+/** "Hệ thống > Cài đặt > Email gửi đi": the SMTP server of every email the store sends (api/email-settings). */
+export function EmailSettingsPage() {
+  const email = useEmailSettings()
+  const { form, save } = email
+  if (!form) return <DialogLoading title={t("Email gửi đi")} error={email.loadError} />
+  return (
+    <DialogForm
+      title={t("Email gửi đi")}
+      description={t("Hộp thư dùng để gửi mọi email của cửa hàng: đơn hàng, đặt lại mật khẩu, lời mời nhân sự.")}
+      onSubmit={(event) => {
+        event.preventDefault()
+        save.mutate(form)
+      }}
+      submitting={save.isPending}
+      submitDisabled={!email.dirty}
+    >
+      <EmailSettingsFields email={email} />
     </DialogForm>
   )
 }

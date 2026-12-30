@@ -100,6 +100,8 @@ export const routes: RouteObject[] = [
   { path: "login", element: page(() => import("@/pages/login")) },
   { path: "forgot-password", element: page(() => import("@/pages/forgot-password")) },
   { path: "reset-password", element: page(() => import("@/pages/reset-password")) },
+  // First-run setup wizard, without the app shell (RequireSession sends administrators of a new store here).
+  { path: "setup", element: <RequireSession fallback={<Splash />}>{page(() => import("@/pages/setup"))}</RequireSession> },
   {
     element: (
       <RequireSession fallback={<Splash />}>

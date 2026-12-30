@@ -13,6 +13,7 @@ using Microsoft.Extensions.Configuration;
 using QRCoder;
 using VibeCommerce.Module.Core.BackOffice.Services;
 using VibeCommerce.Module.Core.BackOfficeApi.Filters;
+using VibeCommerce.Module.Core.Data;
 using VibeCommerce.Module.Core.Extensions;
 using VibeCommerce.Module.Core.Models;
 using VibeCommerce.Module.Core.Services;
@@ -201,7 +202,9 @@ public class AccountApiController(SignInManager<User> signInManager, UserManager
             TwoFactorRequired = SecuritySettings.Read(_configuration).RequireStaffTwoFactor,
             CurrencyCulture = _configuration["Global.CurrencyCulture"] ?? "en-US",
             CurrencyDecimalPlace = int.TryParse(_configuration["Global.CurrencyDecimalPlace"], out var places) ? places : 2,
-            StorefrontUrl = _configuration["FrontStore:BaseUrl"] ?? "/"
+            StorefrontUrl = _configuration["FrontStore:BaseUrl"] ?? "/",
+            // New database: the app opens the setup wizard for administrators.
+            SetupPending = _backOffice.IsAdministrator && FirstRunSetup.IsPending(_configuration)
         });
     }
 

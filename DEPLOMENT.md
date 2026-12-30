@@ -180,9 +180,10 @@ curl https://pos.example.vn/pos/v1/health            # nếu dùng POS: "status"
 ### 4.1. Đăng nhập admin
 
 1. Mở `https://admin.example.vn`, đăng nhập `admin@vibecommerce.com` bằng mật khẩu đã đặt ở `Admin__InitialPassword`. Mật khẩu mặc định trong mã nguồn bị từ chối trên server.
-2. Vào menu tài khoản > **Bảo mật tài khoản**, bật xác thực hai bước.
-3. Xoá dòng `Admin__InitialPassword` khỏi `/etc/vibecommerce/vibecommerce.env`. Chương trình migration chỉ thay mật khẩu mặc định, không bao giờ đổi mật khẩu bạn đã đặt.
-4. Tạo tài khoản riêng cho từng người ở **Hệ thống > Nhân sự**.
+2. Phần **Thiết lập cửa hàng** tự mở ở lần đăng nhập đầu tiên. Cửa hàng thật nên chọn **Cửa hàng trống** ở bước dữ liệu và chỉ bật cổng thanh toán đã có khoá thật.
+3. Vào menu tài khoản > **Bảo mật tài khoản**, bật xác thực hai bước.
+4. Xoá dòng `Admin__InitialPassword` khỏi `/etc/vibecommerce/vibecommerce.env`. Chương trình migration chỉ thay mật khẩu mặc định, không bao giờ đổi mật khẩu bạn đã đặt.
+5. Tạo tài khoản riêng cho từng người ở **Hệ thống > Nhân sự**.
 
 ### 4.2. Cấu hình email
 
