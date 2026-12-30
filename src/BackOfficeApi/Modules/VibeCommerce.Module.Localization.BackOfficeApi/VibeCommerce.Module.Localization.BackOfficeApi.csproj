@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\BackOffice\Modules\VibeCommerce.Module.Localization.BackOffice\VibeCommerce.Module.Localization.BackOffice.csproj" />
+  </ItemGroup>
+
+</Project>

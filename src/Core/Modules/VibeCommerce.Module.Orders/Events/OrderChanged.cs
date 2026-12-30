@@ -1,0 +1,19 @@
+﻿using VibeCommerce.Infrastructure.Events;
+using VibeCommerce.Module.Orders.Models;
+
+namespace VibeCommerce.Module.Orders.Events;
+
+public class OrderChanged : IDomainEvent
+{
+    public long OrderId { get; set; }
+
+    public Order Order { get; set; }
+
+    public OrderStatus? OldStatus { get; set; }
+
+    public OrderStatus NewStatus { get; set; }
+
+    public long UserId { get; set; }
+
+    public string Note { get; set; }
+}

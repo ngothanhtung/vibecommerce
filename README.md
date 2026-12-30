@@ -1,0 +1,135 @@
+# VibeCommerce
+
+**English** · [Tiếng Việt](#tiếng-việt)
+
+An online store you run yourself: a shop for your customers, an admin site for you and a cash register app for the counter.
+It comes with three themes, **Green Store** (fresh produce), **Fashion Store** (clothing) and **Vibe**, in Vietnamese and English. Prices are in VND by default.
+
+## What's inside
+
+| Part | What it is | Address on your computer |
+|---|---|---|
+| **Shop** | What customers see: products, cart, checkout | https://localhost:7100 |
+| **Admin** | Where you manage products, stock, orders, customers and content | http://localhost:5173 |
+| **Next.js shop** | A second shop, built on the store API | http://localhost:3000 |
+| **Store API** | JSON API for your own shop or mobile app | https://localhost:7300/docs |
+| **Cash register (POS)** | Desktop app for selling at the counter or in a restaurant, with its own API | https://localhost:7400/docs |
+| **Database** | PostgreSQL, stores everything | runs in Docker |
+
+## Try it on your computer
+
+You need [Docker](https://www.docker.com/products/docker-desktop/), the [.NET 11 SDK](https://dotnet.microsoft.com/download/dotnet/11.0) and [Node.js 22+](https://nodejs.org).
+Open a terminal in this folder (on Windows, use Git Bash or WSL) and run:
+
+```bash
+# Database
+docker run -d --name vibe-pg -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=vibecommerce -p 5432:5432 postgres:17
+
+# Connection string
+dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Host=localhost;Port=5432;Database=vibecommerce;Username=postgres;Password=postgres" --project src/Core/VibeCommerce.Migrations
+
+# HTTPS certificate for localhost
+dotnet dev-certs https --trust
+
+# Create the database tables and start everything (Ctrl+C stops it)
+./scripts/dev.sh --migrate
+```
+
+1. Open the admin at http://localhost:5173 and sign in with **admin@vibecommerce.com** / **1qazZAQ!**
+2. The admin starts in Vietnamese; switch to English in the top bar. Then go to **System → Sample data** and load a sample store.
+3. Open the shop at https://localhost:7100.
+
+Next time, `./scripts/dev.sh` is enough. The default password only works on a development machine.
+
+## Guides
+
+The guides are in Vietnamese.
+
+| Guide | What it covers |
+|---|---|
+| [RUN.md](RUN.md) | Running the project on your computer, common errors |
+| [DEPLOMENT.md](DEPLOMENT.md) | Going live on a Linux server (VPS); server files are in [`deploy/`](deploy) |
+| [docs/HUONG-DAN-CHI-TIET.md](docs/HUONG-DAN-CHI-TIET.md) | Details: cash register, seller and shipper portals, delivery carriers, themes |
+
+## Working with an AI assistant
+
+[CLAUDE.md](CLAUDE.md) explains the project to AI coding assistants such as Claude Code: the structure, the rules and the commands.
+Ask the assistant to read it first.
+
+## License
+
+**Free for commercial use.** VibeCommerce is released under the [Apache License 2.0](LICENSE): you may run your business on it, change it, and sell it or services built on it, without paying or asking.
+
+- When you pass the source or a modified version on to others, include [LICENSE](LICENSE), keep the copyright notices and state which files you changed.
+- The software comes as is, without warranty.
+- The sample photos have their own licenses, listed in `CREDITS.md` for each set: [GreenStore](src/Core/Modules/VibeCommerce.Module.SampleData/SampleContent/GreenStore/CREDITS.md), [FashionStore](src/Core/Modules/VibeCommerce.Module.SampleData/SampleContent/FashionStore/CREDITS.md), [Restaurant](src/Core/Modules/VibeCommerce.Module.SampleData/SampleContent/Restaurant/CREDITS.md). Use your own photos for a real store.
+
+Copyright 2026 Ngô Thanh Tùng (Tony Woo). VibeCommerce is a heavily modified version of an open-source project, Copyright 2016 Nguyễn Lê Quỳnh Thiện, also under the Apache License 2.0.
+
+---
+
+## Tiếng Việt
+
+[English](#vibecommerce) · **Tiếng Việt**
+
+Phần mềm cửa hàng online bạn tự vận hành: trang bán hàng cho khách, trang quản trị cho bạn và app máy bán hàng cho quầy.
+Có sẵn ba giao diện, **Green Store** (rau củ quả), **Fashion Store** (thời trang) và **Vibe**, bằng tiếng Việt và tiếng Anh. Giá mặc định tính bằng VND.
+
+### Gồm những gì
+
+| Phần | Là gì | Địa chỉ trên máy bạn |
+|---|---|---|
+| **Cửa hàng** | Nơi khách xem sản phẩm, đặt hàng, thanh toán | https://localhost:7100 |
+| **Trang quản trị** | Nơi bạn quản lý sản phẩm, kho, đơn hàng, khách hàng và nội dung | http://localhost:5173 |
+| **Cửa hàng Next.js** | Cửa hàng thứ hai, chạy trên API cửa hàng | http://localhost:3000 |
+| **API cửa hàng** | API JSON cho cửa hàng riêng hoặc app di động của bạn | https://localhost:7300/docs |
+| **Máy bán hàng (POS)** | App desktop bán tại quầy hoặc nhà hàng, có API riêng | https://localhost:7400/docs |
+| **Cơ sở dữ liệu** | PostgreSQL, lưu toàn bộ dữ liệu | chạy bằng Docker |
+
+### Chạy thử trên máy
+
+Cần cài [Docker](https://www.docker.com/products/docker-desktop/), [.NET 11 SDK](https://dotnet.microsoft.com/download/dotnet/11.0) và [Node.js 22+](https://nodejs.org).
+Mở terminal ở thư mục này (trên Windows dùng Git Bash hoặc WSL) rồi chạy:
+
+```bash
+# Database
+docker run -d --name vibe-pg -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=vibecommerce -p 5432:5432 postgres:17
+
+# Chuỗi kết nối
+dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Host=localhost;Port=5432;Database=vibecommerce;Username=postgres;Password=postgres" --project src/Core/VibeCommerce.Migrations
+
+# Chứng chỉ HTTPS cho localhost
+dotnet dev-certs https --trust
+
+# Tạo bảng trong database và bật tất cả (Ctrl+C để tắt)
+./scripts/dev.sh --migrate
+```
+
+1. Mở trang quản trị http://localhost:5173, đăng nhập bằng **admin@vibecommerce.com** / **1qazZAQ!**
+2. Vào **Hệ thống → Dữ liệu mẫu** và nạp một cửa hàng mẫu. Trang quản trị mặc định là tiếng Việt; đổi sang tiếng Anh ở thanh trên cùng.
+3. Mở cửa hàng https://localhost:7100.
+
+Những lần sau chỉ cần `./scripts/dev.sh`. Mật khẩu mặc định chỉ dùng được trên máy dev.
+
+### Tài liệu
+
+| Tài liệu | Nội dung |
+|---|---|
+| [RUN.md](RUN.md) | Chạy dự án trên máy, lỗi thường gặp |
+| [DEPLOMENT.md](DEPLOMENT.md) | Đưa lên máy chủ Linux (VPS); file cấu hình máy chủ nằm trong [`deploy/`](deploy) |
+| [docs/HUONG-DAN-CHI-TIET.md](docs/HUONG-DAN-CHI-TIET.md) | Chi tiết: máy bán hàng, cổng người bán và người giao hàng, hãng vận chuyển, giao diện |
+
+### Làm việc cùng trợ lý AI
+
+[CLAUDE.md](CLAUDE.md) giới thiệu dự án cho các trợ lý lập trình AI như Claude Code: cấu trúc, quy ước và các lệnh cần dùng.
+Hãy bảo trợ lý đọc file này trước.
+
+### Giấy phép
+
+**Dùng thương mại miễn phí.** VibeCommerce phát hành theo [Giấy phép Apache 2.0](LICENSE): bạn được dùng để kinh doanh, sửa đổi, bán lại hoặc bán dịch vụ dựa trên phần mềm này, không phải trả tiền hay xin phép.
+
+- Khi đưa mã nguồn hoặc bản đã sửa cho người khác, hãy gửi kèm [LICENSE](LICENSE), giữ các ghi chú bản quyền và ghi rõ những file đã sửa.
+- Phần mềm được cung cấp nguyên trạng, không có bảo hành.
+- Ảnh mẫu có giấy phép riêng, ghi trong `CREDITS.md` của từng bộ: [GreenStore](src/Core/Modules/VibeCommerce.Module.SampleData/SampleContent/GreenStore/CREDITS.md), [FashionStore](src/Core/Modules/VibeCommerce.Module.SampleData/SampleContent/FashionStore/CREDITS.md), [Restaurant](src/Core/Modules/VibeCommerce.Module.SampleData/SampleContent/Restaurant/CREDITS.md). Cửa hàng thật nên dùng ảnh của mình.
+
+Bản quyền 2026 Ngô Thanh Tùng (Tony Woo). VibeCommerce được sửa đổi nhiều từ một dự án mã nguồn mở, bản quyền 2016 Nguyễn Lê Quỳnh Thiện, cũng theo Giấy phép Apache 2.0.

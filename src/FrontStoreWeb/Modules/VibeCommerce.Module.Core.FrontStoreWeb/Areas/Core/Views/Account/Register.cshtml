@@ -1,0 +1,89 @@
+﻿@model RegisterViewModel
+@inject SignInManager<User> SignInManager
+@using Microsoft.AspNetCore.Authentication
+@using Microsoft.AspNetCore.Authentication.OpenIdConnect
+@{
+    ViewData["Title"] = Localizer["Register"];
+}
+
+<h2>@Localizer["Register"]</h2>
+
+<h4>@Localizer["Create a new account."]</h4>
+<hr />
+<div class="tw:flex tw:flex-wrap tw:-mx-3">
+    <div class="tw:w-full tw:px-3 tw:md:w-8/12">
+        <form asp-area="Core" asp-controller="Account" asp-action="Register" asp-route-returnurl="@ViewData["ReturnUrl"]" method="post" role="form">
+            <div asp-validation-summary="All" class="tw:text-danger"></div>
+            <div class="tw:mb-4 tw:flex tw:flex-wrap tw:-mx-3">
+                <label asp-for="Email" class="tw:w-full tw:px-3 tw:md:w-4/12 ui-label tw:pt-2.5">@Localizer["Email"]</label>
+                <div class="tw:w-full tw:px-3 tw:md:w-8/12">
+                    <input asp-for="Email" class="ui-input" />
+                    <span asp-validation-for="Email" class="tw:text-danger"></span>
+                </div>
+            </div>
+            <div class="tw:mb-4 tw:flex tw:flex-wrap tw:-mx-3">
+                <label asp-for="FullName" class="tw:w-full tw:px-3 tw:md:w-4/12 ui-label tw:pt-2.5">@Localizer["Full name"]</label>
+                <div class="tw:w-full tw:px-3 tw:md:w-8/12">
+                    <input asp-for="FullName" class="ui-input" />
+                    <span asp-validation-for="FullName" class="tw:text-danger"></span>
+                </div>
+            </div>
+            <div class="tw:mb-4 tw:flex tw:flex-wrap tw:-mx-3">
+                <label asp-for="Password" class="tw:w-full tw:px-3 tw:md:w-4/12 ui-label tw:pt-2.5">@Localizer["Password"]</label>
+                <div class="tw:w-full tw:px-3 tw:md:w-8/12">
+                    <input asp-for="Password" class="ui-input" />
+                    <span asp-validation-for="Password" class="tw:text-danger"></span>
+                </div>
+            </div>
+            <div class="tw:mb-4 tw:flex tw:flex-wrap tw:-mx-3">
+                <label asp-for="ConfirmPassword" class="tw:w-full tw:px-3 tw:md:w-4/12 ui-label tw:pt-2.5">@Localizer["Confirm password"]</label>
+                <div class="tw:w-full tw:px-3 tw:md:w-8/12">
+                    <input asp-for="ConfirmPassword" class="ui-input" />
+                    <span asp-validation-for="ConfirmPassword" class="tw:text-danger"></span>
+                </div>
+            </div>
+            <div class="tw:mb-4 tw:flex tw:flex-wrap tw:-mx-3">
+                <div class="tw:md:ml-[33.3333%] tw:w-full tw:px-3 tw:md:w-8/12">
+                    <button type="submit" class="ui-btn ui-btn-primary">@Localizer["Register"]</button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <div class="tw:w-full tw:px-3 tw:md:w-4/12">
+        <section>
+            <h4>@Localizer["Use another service to log in."]</h4>
+            <hr />
+            @{
+                var schemes = await SignInManager.GetExternalAuthenticationSchemesAsync();
+                var loginProviders = schemes.Where(scheme => scheme.DisplayName != OpenIdConnectDefaults.AuthenticationScheme).ToList();
+                if (loginProviders.Count == 0)
+                {
+                    <div>
+                        <p>
+                            There are no external authentication services configured. See <a href="https://go.microsoft.com/fwlink/?LinkID=532715">this article</a>
+                            for details on setting up this ASP.NET application to support logging in via external services.
+                        </p>
+                    </div>
+                }
+                else
+                {
+                    <form asp-area="Core" asp-controller="Account" asp-action="ExternalLogin" asp-route-returnurl="@ViewData["ReturnUrl"]" method="post" class="">
+                        <div>
+                            <p>
+                                @foreach (var provider in loginProviders)
+                                {
+                                    <button type="submit" class="ui-btn ui-btn-primary" name="provider" value="@provider.Name" title="Log in using your @provider.DisplayName account">@provider.Name</button>
+                                }
+                            </p>
+                        </div>
+                    </form>
+                }
+            }
+        </section>
+    </div>
+</div>
+
+@section scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

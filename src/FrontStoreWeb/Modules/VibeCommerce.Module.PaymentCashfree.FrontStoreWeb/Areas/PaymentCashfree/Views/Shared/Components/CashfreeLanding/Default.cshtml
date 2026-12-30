@@ -1,0 +1,47 @@
+@model VibeCommerce.Module.PaymentCashfree.FrontStoreWeb.ViewModels.CashfreeCheckoutForm
+<label>Cashfree</label>
+
+<div class="tw:mb-4">
+    <div class="tw:w-full tw:px-3 tw:md:w-full">
+        <button type="button" id="cashfree-payment-button" class="ui-btn ui-btn-primary btn-order">Pay with Cashfree</button>
+    </div>
+</div>
+
+
+<div id="payment-div"></div>
+
+<script src="https://www.cashfree.com/assets/cashfree.sdk.v1.2.js" type="text/javascript"></script>
+<script>
+    (() => {
+        const data = {
+            orderId: "@Model.OrderId",
+            orderAmount: "@Model.OrderAmount",
+            customerName: "@Model.CustomerName",
+            customerPhone: "@Model.CustomerPhone",
+            customerEmail: "@Model.CustomerEmail",
+            returnUrl: "@Model.ReturnURL",
+            notifyUrl: "@Model.NotifyURL",
+            appId: "@Model.AppId",
+            paymentToken: "@Html.Raw(Model.PaymentToken)"
+        };
+
+        const callback = async (event) => {
+            if (event.name !== 'PAYMENT_RESPONSE') { return; }
+            try {
+                const order = await vibeUi.postForm('@Url.Action("Charge", "Cashfree", new { Area = "PaymentCashfree" })', event.response);
+                window.location = `${window.vibeBasePath ?? ''}/checkout/success?orderId=${order.orderId}`;
+            } catch (error) {
+                vibeUi.showError(error.message);
+            }
+        };
+
+        const initialized = CashFree.init({ layout: { view: "popup", width: "650" }, mode: "@Model.Mode" }).status === "OK";
+        document.getElementById('cashfree-payment-button').addEventListener('click', () => {
+            if (initialized) {
+                CashFree.makePayment(data, callback);
+            } else {
+                vibeUi.showError();
+            }
+        });
+    })();
+</script>

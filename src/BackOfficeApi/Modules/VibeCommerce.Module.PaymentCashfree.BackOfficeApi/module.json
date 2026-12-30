@@ -1,0 +1,11 @@
+{
+  "id": "VibeCommerce.Module.PaymentCashfree.BackOfficeApi",
+  "name": "PaymentCashfree BackOfficeApi",
+  "isBundledWithHost": true,
+  "version": "1.0.0",
+  "kind": "BackOfficeApi",
+  "dependsOn": [
+    "VibeCommerce.Module.PaymentCashfree",
+    "VibeCommerce.Module.Payments.BackOffice"
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "id": "VibeCommerce.Module.PaymentMomo.BackOfficeApi",
+  "name": "PaymentMomo BackOfficeApi",
+  "isBundledWithHost": true,
+  "version": "1.0.0",
+  "kind": "BackOfficeApi",
+  "dependsOn": [
+    "VibeCommerce.Module.PaymentMomo",
+    "VibeCommerce.Module.Payments.BackOffice"
+  ]
+}

@@ -1,0 +1,485 @@
+﻿/* Images never grow wider than their container (Tailwind preflight does this; the themes have no preflight).
+   First rule of the vendor layer: any more specific vendor rule and every later layer still win. */
+img {
+    max-width: 100%;
+    height: auto;
+}
+
+/* Set widths on the form inputs since otherwise they're 100% wide */
+html {
+    height: 100%;
+}
+
+body {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+input,
+select,
+textarea {
+    max-width: 280px;
+}
+
+.input-validation-error {
+    border-color: red;
+}
+
+.inline {
+    display: inline;
+}
+
+@media (max-width : 992px) {
+    .logo {
+        text-align: center
+    }
+}
+
+#navbarMain > ul {
+    margin: 0 auto;
+}
+
+.cart-badge {
+    position: relative;
+    top: 2px;
+    right: 0px;
+    margin-left: 20px;
+    padding-top: 8px;
+    padding-right: 18px;
+}
+
+    .cart-badge i {
+        font-size: 34px;
+    }
+
+    .cart-badge span.badge {
+        top: 0;
+        right: 5px;
+        position: absolute;
+        background: red;
+        color: white;
+    }
+
+.breadcrumb {
+    background-color: transparent;
+    padding: 0;
+}
+
+/* product list*/
+.product-list a:hover {
+    text-decoration: none;
+}
+
+.product-list .product-price {
+    color: red;
+}
+
+.product-list .product-ratings > li {
+    margin-left: -2px;
+    margin-right: 0;
+    color: var(--tw-color-ink-soft, #777);
+    font-size: 90%;
+}
+
+.product-list .product-price-saving {
+    background-color: var(--tw-color-danger, #ff9601);
+    color: #fff;
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 400;
+    margin-left: 15px;
+    margin-top: -2px;
+    padding: 4px;
+    vertical-align: middle;
+}
+
+.product-list .product-price-regular {
+    text-decoration: line-through;
+    font-weight: 100;
+    color: var(--tw-color-ink-soft, #4c4849);
+    font-size: 11px;
+}
+
+.product-list .card:hover {
+    border-color: var(--tw-color-accent, #337ab7);
+}
+
+.product-list .buttons {
+    padding: 9px;
+}
+
+.product-list-filters h3 {
+    margin-top: 27px;
+}
+
+#accordion-brand ul, #accordion-category ul {
+    padding-left: 30px;
+}
+
+#priceSlider {
+    margin: 17px
+}
+
+#minPrice {
+    width: 80px;
+    float: left;
+}
+
+#maxPrice {
+    width: 80px;
+    float: right;
+    text-align: right;
+}
+
+.category-result h2 {
+    float: left;
+    font-size: 30px;
+    margin-right: 20px;
+}
+
+.category-result .badge-results {
+    top: 10px;
+    white-space: nowrap;
+    color: #fff;
+    font-size: 12px;
+    padding: 3px 8px;
+    position: relative;
+    background: var(--tw-color-danger, #c9253c);
+}
+
+.product-list-display-options {
+    margin-top: 14px;
+}
+
+    .product-list-display-options label {
+        font-weight: normal;
+    }
+
+    .product-list-display-options .sort-by {
+        float: right;
+    }
+
+    .product-list-display-options .pagination-option {
+        float: right;
+    }
+
+/* car list*/
+.cart-list .product-image {
+    width: 120px;
+}
+
+    .cart-list .product-image img {
+        width: 120px;
+        max-width: none; /* a percentage max-width lets the auto-layout table cell collapse the image */
+    }
+
+.cart-list .quantity-button {
+    color: var(--tw-color-ink-soft, #555);
+    width: 35px;
+    height: 30px;
+    padding: 3px;
+    border: none;
+    outline: none;
+    cursor: pointer;
+    font-size: 14px;
+    background: var(--tw-color-tint, #eee);
+    text-align: center;
+    font-weight: normal;
+    white-space: nowrap;
+    display: inline-block;
+    background-image: none;
+}
+
+.cart-list .quantity-field {
+    width: 35px;
+    height: 30px;
+    outline: none;
+    margin: 0 -4px;
+    font-size: 14px;
+    text-align: center;
+    border: 1px solid var(--tw-color-line, #eee);
+}
+
+.cart-list .cart-items > thead > tr > th {
+    border-bottom: none;
+    text-transform: uppercase;
+    color: var(--tw-color-ink-soft, #687074);
+}
+
+.cart-list .cart-items > tbody > tr > td {
+    border-top: none;
+}
+
+.cart-list .order-summary h4 {
+    text-transform: uppercase;
+    color: var(--tw-color-ink-soft, #687074);
+    padding-bottom: 20px;
+}
+
+.coupon-form {
+    margin-top: 20px;
+}
+
+/* Checkout*/
+.order-history img {
+    width: 60px;
+}
+
+#logoutForm {
+    display: inline-flex;
+    line-height: 22px;
+}
+
+    #logoutForm button {
+        text-decoration: none;
+    }
+
+.product-comparison-result-remove {
+    padding-top: 10px;
+}
+
+/*Contact form*/
+.input-contact {
+    max-width: 100%;
+}
+
+#googleMap {
+    height: 334px;
+    margin-top: 75px;
+}
+
+.space-bar-widget-icon {
+    font-size: 140px;
+}
+
+.payment-method {
+    height: 100px;
+    border: 1px solid var(--tw-color-line, #e7e7e7);
+    border-radius: 4px;
+    padding: 17px 5px 5px;
+    margin-bottom: 25px;
+    text-align: center;
+}
+
+/* Shipment tracking (order page): Leaflet map, pins and the journey. */
+.ship-map {
+    height: 18rem;
+    border: 1px solid var(--tw-color-line, #e7e7e7);
+    border-radius: var(--tw-radius-box, 8px);
+    overflow: hidden;
+    z-index: 0;
+}
+
+.ship-pin span {
+    display: block;
+    width: 18px;
+    height: 18px;
+    border: 3px solid #fff;
+    border-radius: 999px;
+    box-shadow: 0 1px 4px rgb(0 0 0 / 0.35);
+    background: var(--tw-color-ink-soft, #777);
+}
+
+.ship-pin-destination span {
+    background: var(--tw-color-danger, #c9253c);
+}
+
+.ship-pin-courier span {
+    background: var(--tw-color-action, #0a7c4a);
+    animation: ship-pulse 2s ease-out infinite;
+}
+
+@keyframes ship-pulse {
+    0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--tw-color-action, #0a7c4a) 55%, transparent); }
+    100% { box-shadow: 0 0 0 14px transparent; }
+}
+
+.ship-route {
+    stroke: var(--tw-color-action, #0a7c4a);
+}
+
+.ship-timeline {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.ship-timeline li {
+    position: relative;
+    padding: 0 0 0.85rem 1.25rem;
+    border-left: 2px solid var(--tw-color-line, #e7e7e7);
+    margin-left: 0.35rem;
+}
+
+.ship-timeline li:last-child {
+    border-left-color: transparent;
+    padding-bottom: 0;
+}
+
+.ship-timeline li::before {
+    content: "";
+    position: absolute;
+    left: -0.4rem;
+    top: 0.3rem;
+    width: 0.7rem;
+    height: 0.7rem;
+    border-radius: 999px;
+    background: var(--tw-color-line, #ccc);
+}
+
+.ship-timeline li:first-child::before {
+    background: var(--tw-color-action, #0a7c4a);
+}
+
+/* Vendor and shipper portals (_PortalLayout): a plain working layout on the theme's tokens, made for phones first. */
+.portal-body {
+    min-height: 100vh;
+    background: var(--tw-color-page, #f6f6f4);
+}
+
+.portal-header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: #fff;
+    border-bottom: 1px solid var(--tw-color-line, #e7e7e7);
+}
+
+.portal-container {
+    width: 100%;
+    max-width: 72rem;
+    margin-inline: auto;
+    padding-inline: 1rem;
+}
+
+.portal-header svg,
+.portal-nav-link svg {
+    width: 1.1rem;
+    height: 1.1rem;
+}
+
+.portal-nav,
+.portal-tabs {
+    display: flex;
+    gap: 0.25rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.portal-nav-link,
+.portal-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.45rem 0.8rem;
+    border-radius: var(--tw-radius-control, 999px);
+    color: var(--tw-color-ink-soft, #555);
+    font-size: 0.9375rem;
+    white-space: nowrap;
+    text-decoration: none;
+}
+
+.portal-nav-link:hover,
+.portal-tab:hover {
+    background: var(--tw-color-tint, #f0f0f0);
+    color: var(--tw-color-ink, #222);
+    text-decoration: none;
+}
+
+.portal-nav-link[aria-current="page"],
+.portal-tab[aria-current="page"] {
+    background: var(--tw-color-tint, #eef5ee);
+    color: var(--tw-color-action, #0a7c4a);
+    font-weight: 600;
+}
+
+.portal-tab .portal-count {
+    min-width: 1.4rem;
+    padding: 0 0.4rem;
+    border-radius: 999px;
+    background: var(--tw-color-line, #e7e7e7);
+    color: var(--tw-color-ink, #222);
+    font-size: 0.75rem;
+    line-height: 1.4rem;
+    text-align: center;
+}
+
+.portal-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+    gap: 0.75rem;
+}
+
+.portal-stat,
+.portal-panel {
+    background: #fff;
+    border: 1px solid var(--tw-color-line, #e7e7e7);
+    border-radius: var(--tw-radius-box, 8px);
+}
+
+.portal-stat {
+    padding: 0.9rem 1rem;
+}
+
+.portal-panel {
+    padding: 1rem;
+}
+
+.portal-stat-label {
+    color: var(--tw-color-ink-soft, #555);
+    font-size: 0.8125rem;
+}
+
+.portal-stat-value {
+    margin-top: 0.15rem;
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.portal-stat-warn .portal-stat-value {
+    color: var(--tw-color-danger, #c9253c);
+}
+
+.portal-table-wrap {
+    overflow-x: auto;
+    background: #fff;
+    border: 1px solid var(--tw-color-line, #e7e7e7);
+    border-radius: var(--tw-radius-box, 8px);
+}
+
+.portal-table-wrap .ui-table {
+    margin: 0;
+}
+
+.portal-muted {
+    color: var(--tw-color-ink-soft, #555);
+}
+
+.portal-card {
+    display: block;
+    padding: 0.9rem 1rem;
+    background: #fff;
+    border: 1px solid var(--tw-color-line, #e7e7e7);
+    border-radius: var(--tw-radius-box, 8px);
+    color: inherit;
+    text-decoration: none;
+}
+
+.portal-card:hover {
+    border-color: var(--tw-color-action, #0a7c4a);
+    color: inherit;
+    text-decoration: none;
+}
+
+/* The shipper's step buttons stay at hand at the bottom of the screen on phones. */
+.portal-actions {
+    position: sticky;
+    bottom: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding: 0.75rem 0;
+    background: var(--tw-color-page, #f6f6f4);
+}

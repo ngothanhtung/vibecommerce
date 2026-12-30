@@ -1,0 +1,12 @@
+{
+  "name": "vibecommerce-storefront",
+  "private": true,
+  "description": "Front-end build of the storefront: theme CSS/icons (one workspace per VibeCommerce.Theme.* project) and the shared browser libraries of Core.FrontStoreWeb",
+  "workspaces": [
+    "Modules/VibeCommerce.Module.Core.FrontStoreWeb",
+    "Themes/VibeCommerce.Theme.*"
+  ],
+  "scripts": {
+    "build": "npm run build --workspaces"
+  }
+}

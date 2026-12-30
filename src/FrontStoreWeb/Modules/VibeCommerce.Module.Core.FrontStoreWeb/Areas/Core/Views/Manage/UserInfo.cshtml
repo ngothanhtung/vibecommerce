@@ -1,0 +1,51 @@
+﻿@model UserInfoVm
+@{
+    ViewData["Title"] = Localizer["Account Information"];
+}
+
+<div class="tw:flex tw:flex-wrap tw:-mx-3">
+    <div class="tw:w-full tw:px-3 tw:md:w-3/12">
+        <partial name="_AccountMenu" />
+    </div>
+    <div class="tw:w-full tw:px-3 tw:md:w-9/12">
+        <h2>@ViewData["Title"]</h2>
+        <hr />
+        <div class="tw:flex tw:flex-wrap tw:-mx-3">
+            <div class="tw:w-full tw:px-3 tw:md:w-8/12">
+                <form asp-area="Core" asp-controller="Manage" asp-action="UserInfo" method="post" role="form">
+                    <div asp-validation-summary="All" class="tw:text-danger"></div>
+                    <div class="tw:mb-4 tw:flex tw:flex-wrap tw:-mx-3">
+                        <label asp-for="Email" class="tw:w-full tw:px-3 tw:md:w-2/12 ui-label tw:pt-2.5">@Localizer["Email"]</label>
+                        <div class="tw:w-full tw:px-3 tw:md:w-10/12">
+                            <input asp-for="Email" readonly class="ui-input" />
+                            <span asp-validation-for="Email" class="tw:text-danger"></span>
+                        </div>
+                    </div>
+                    <div class="tw:mb-4 tw:flex tw:flex-wrap tw:-mx-3">
+                        <label asp-for="FullName" class="tw:w-full tw:px-3 tw:md:w-2/12 ui-label tw:pt-2.5">@Localizer["FullName"]</label>
+                        <div class="tw:w-full tw:px-3 tw:md:w-10/12">
+                            <input asp-for="FullName" class="ui-input" />
+                            <span asp-validation-for="FullName" class="tw:text-danger"></span>
+                        </div>
+                    </div>
+                    <div class="tw:mb-4 tw:flex tw:flex-wrap tw:-mx-3">
+                        <label asp-for="PhoneNumber" class="tw:w-full tw:px-3 tw:md:w-2/12 ui-label tw:pt-2.5">@Localizer["Phone number"]</label>
+                        <div class="tw:w-full tw:px-3 tw:md:w-10/12">
+                            <input asp-for="PhoneNumber" class="ui-input" autocomplete="tel" />
+                            <span asp-validation-for="PhoneNumber" class="tw:text-danger"></span>
+                        </div>
+                    </div>
+                    <div class="tw:mb-4 tw:flex tw:flex-wrap tw:-mx-3">
+                        <div class="tw:md:ml-[16.6667%] tw:w-full tw:px-3 tw:md:w-10/12">
+                            <button type="submit" class="ui-btn ui-btn-primary">@Localizer["Save"]</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

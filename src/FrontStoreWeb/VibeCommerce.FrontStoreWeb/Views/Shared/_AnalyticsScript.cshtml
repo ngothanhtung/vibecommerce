@@ -1,0 +1,21 @@
+@using Microsoft.AspNetCore.Http.Features
+@using Microsoft.Extensions.Configuration
+@inject IConfiguration Config
+@*
+    Google Analytics 4 (gtag.js), only when the setting Analytics.GoogleMeasurementId is set and the shopper may be
+    tracked (cookie consent accepted, or no consent policy configured).
+*@
+@{
+    var measurementId = Config["Analytics.GoogleMeasurementId"];
+    var canTrack = Context.Features.Get<ITrackingConsentFeature>()?.CanTrack ?? true;
+}
+@if (!string.IsNullOrWhiteSpace(measurementId) && canTrack)
+{
+    <script async src="https://www.googletagmanager.com/gtag/js?id=@Uri.EscapeDataString(measurementId)"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag() { dataLayer.push(arguments); }
+        gtag('js', new Date());
+        gtag('config', @Json.Serialize(measurementId));
+    </script>
+}

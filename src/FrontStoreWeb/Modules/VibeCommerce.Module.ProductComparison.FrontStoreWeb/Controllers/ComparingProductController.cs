@@ -1,0 +1,119 @@
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using VibeCommerce.Infrastructure.Data;
+using VibeCommerce.Module.Catalog.Models;
+using VibeCommerce.Module.Catalog.Services;
+using VibeCommerce.Module.Core.Extensions;
+using VibeCommerce.Module.Core.FrontStoreWeb.Extensions;
+using VibeCommerce.Module.Core.Models;
+using VibeCommerce.Module.Core.Services;
+using VibeCommerce.Module.ProductComparison.FrontStore.Services;
+using VibeCommerce.Module.ProductComparison.FrontStoreWeb.ViewModels;
+using VibeCommerce.Module.ProductComparison.Models;
+
+namespace VibeCommerce.Module.ProductComparison.FrontStoreWeb.Controllers;
+
+[Area("ProductComparison")]
+[ApiExplorerSettings(IgnoreApi = true)]
+public class ComparingProductController(
+    UserManager<User> userManager,
+    IRepository<ComparingProduct> comparingProductRepository,
+    IComparingProductService comparingProductService,
+    IProductPricingService productPricingService,
+    IMediaService mediaService,
+    IContentLocalizationService contentLocalizationService,
+    IWorkContext workContext) : Controller
+{
+    private readonly IRepository<ComparingProduct> _comparingProductRepository = comparingProductRepository;
+    private readonly IComparingProductService _comparingProductService = comparingProductService;
+    private readonly IProductPricingService _productPricingService = productPricingService;
+    private readonly IMediaService _mediaService = mediaService;
+    private readonly IContentLocalizationService _contentLocalizationService = contentLocalizationService;
+    private readonly IWorkContext _workContext = workContext;
+
+    [HttpPost("comparing-product/addto-comparison")]
+    public async Task<IActionResult> AddToComparison([FromBody] AddToComparisonModel model)
+    {
+        var currentUser = await _workContext.GetCurrentUser();
+        var returnModel = new AddToComparisonResult();
+
+        try
+        {
+            _comparingProductService.AddToComparison(currentUser.Id, model.ProductId);
+            returnModel.Message = "The product has been added to comparison items";
+        }
+        catch (TooManyComparingProductException ex)
+        {
+            returnModel.Message = $"Can not add to comparison items. Can only comparison {ex.MaxNumComparingProduct} items";
+        }
+
+        var comparingProducts = _comparingProductRepository.Query()
+            .Where(x => x.UserId == currentUser.Id)
+            .Select(x => new ComparingProductVm()
+            {
+                ProductName = x.Product.Name,
+                ProductImage = _mediaService.GetThumbnailUrl(x.Product.ThumbnailImage),
+                CalculatedProductPrice = _productPricingService.CalculateProductPrice(x.Product),
+                ProductId = x.ProductId
+            }
+            ).ToList();
+
+        returnModel.ProductComparisons = comparingProducts;
+
+        return PartialView("AddToComparisonResult", returnModel);
+    }
+
+    [HttpDelete("comparing-product/remove")]
+    public async Task<IActionResult> Remove(long id)
+    {
+        var currentUser = await _workContext.GetCurrentUser();
+        var productComparison = _comparingProductRepository.Query().FirstOrDefault(x => x.UserId == currentUser.Id && x.ProductId == id);
+
+        if (productComparison == null)
+        {
+            return NotFound();
+        }
+
+        _comparingProductRepository.Remove(productComparison);
+        _comparingProductRepository.SaveChanges();
+
+        return Ok();
+    }
+
+    [HttpGet("compare-products")]
+    public async Task<IActionResult> Index()
+    {
+        var currentUser = await _workContext.GetCurrentUser();
+        var comparingProducts = _comparingProductRepository.Query()
+            .Include(x => x.Product).ThenInclude(p => p.ThumbnailImage)
+            .Include(x => x.Product).ThenInclude(p => p.AttributeValues).ThenInclude(a => a.Attribute)
+            .Where(x => x.UserId == currentUser.Id).ToList();
+
+        var allAttributes = new List<ProductAttribute>();
+        foreach (var item in comparingProducts)
+        {
+            allAttributes.AddRange(item.Product.AttributeValues.Select(x => x.Attribute));
+        }
+
+        var model = new ProductComparisonVm();
+        model.Attributes = [.. allAttributes.Distinct().Select(x => new AttributeVm { AttributeId = x.Id, Name = _contentLocalizationService.GetLocalizedProperty(x, nameof(x.Name), x.Name) })];
+        model.Products = [.. comparingProducts.Select(x => new ComparingProductVm
+        {
+            ProductName = _contentLocalizationService.GetLocalizedProperty(x.Product, nameof(x.Product.Name), x.Product.Name),
+            ProductImage = _mediaService.GetThumbnailUrl(x.Product.ThumbnailImage),
+            CalculatedProductPrice = _productPricingService.CalculateProductPrice(x.Product),
+            ProductId = x.ProductId,
+            AttributeValues = [.. x.Product.AttributeValues.Select(a => new AttributeValueVm
+            {
+                AttributeId = a.AttributeId,
+                Value = _contentLocalizationService.GetLocalizedProperty(a, nameof(a.Value), a.Value)
+            })]
+        })];
+
+        return View(model);
+    }
+}

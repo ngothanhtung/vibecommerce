@@ -1,0 +1,59 @@
+@model VibeCommerce.Module.Contacts.FrontStoreWeb.ViewModels.ContactVm
+@inject IConfiguration Config
+
+@{
+    ViewData["Title"] = Localizer["Contact Us"];
+    // Embedded Google map (an iframe, no script): settings Contact.MapLocation (address or "lat,lng") and, optionally,
+    // GoogleAppKey for the Maps Embed API.
+    var mapLocation = Config["Contact.MapLocation"];
+    var mapKey = Config["GoogleAppKey"];
+    var mapUrl = string.IsNullOrWhiteSpace(mapLocation) ? null
+        : string.IsNullOrWhiteSpace(mapKey)
+            ? $"https://maps.google.com/maps?q={Uri.EscapeDataString(mapLocation)}&z=15&output=embed"
+            : $"https://www.google.com/maps/embed/v1/place?key={Uri.EscapeDataString(mapKey)}&q={Uri.EscapeDataString(mapLocation)}&zoom=15";
+}
+<div class="tw:grid tw:gap-8 tw:md:grid-cols-2">
+    <div>
+        <h3 class="tw:mb-6 tw:pb-3 tw:border-b tw:border-line">@Localizer["Contact Us"]</h3>
+        <form class="tw:grid tw:gap-4 tw:sm:grid-cols-2" action="~/contact" method="POST">
+            <div>
+                <input asp-for="FullName" class="ui-input input-contact" type="text" placeholder="@Localizer["Full name"]" />
+                <span asp-validation-for="FullName" class="tw:text-danger"></span>
+            </div>
+            <div>
+                <input asp-for="PhoneNumber" class="ui-input input-contact" type="text" placeholder="@Localizer["Phone number"]" />
+                <span asp-validation-for="PhoneNumber" class="tw:text-danger"></span>
+            </div>
+            <div class="tw:sm:col-span-2">
+                <input asp-for="EmailAddress" class="ui-input input-contact" type="email" placeholder="@Localizer["Email"]" />
+                <span asp-validation-for="EmailAddress" class="tw:text-danger"></span>
+            </div>
+            <div class="tw:sm:col-span-2">
+                <input asp-for="Address" type="text" class="ui-input input-contact" placeholder="@Localizer["Address"]">
+                <span asp-validation-for="Address" class="tw:text-danger"></span>
+            </div>
+            <div class="tw:sm:col-span-2">
+                <select class="ui-input input-contact" asp-for="ContactAreaId">
+                    @foreach (var item in Model.ContactAreas)
+                    {
+                        <option value="@item.Id"> @item.Name </option>
+                    }
+                </select>
+            </div>
+            <div class="tw:sm:col-span-2">
+                <textarea class="ui-input input-contact" rows="5" asp-for="Content"></textarea>
+            </div>
+            <div class="tw:sm:col-span-2">
+                <button type="submit" class="ui-btn ui-btn-primary">@Localizer["Submit"]</button>
+            </div>
+        </form>
+    </div>
+    @if (mapUrl != null)
+    {
+        <iframe src="@mapUrl" title="@Localizer["Map"]" class="tw:h-full tw:min-h-80 tw:w-full tw:rounded-lg tw:border tw:border-line"
+                loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+    }
+</div>
+@section scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

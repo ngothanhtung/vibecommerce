@@ -1,0 +1,166 @@
+@model VibeCommerce.Module.Orders.ViewModels.OrderDetailVm
+
+@{
+    ViewData["Title"] = Localizer["Order detail"];
+}
+
+<div class="tw:flex tw:flex-wrap tw:-mx-3">
+    <div class="tw:w-full tw:px-3 tw:md:w-3/12">
+        <partial name="_AccountMenu" />
+    </div>
+    <div class="tw:w-full tw:px-3 tw:md:w-9/12">
+        <div class="tw:flex tw:flex-wrap tw:-mx-3">
+            <div class="tw:w-full tw:px-3 tw:md:w-7/12">
+                <h5>@ViewData["Title"] @Model.Id - @Localizer[Model.OrderStatusString]</h5>
+            </div>
+            <div class="tw:w-full tw:px-3 tw:md:w-5/12 tw:text-right">
+                @Localizer["Order date"] @Model.CreatedOn.ToStoreTime().ToString("dd/MM/yyyy HH:mm")
+            </div>
+        </div>
+        @if (TempData["ReturnRequestError"] is string returnError)
+        {
+            <div class="ui-alert ui-alert-warning tw:mt-4" role="alert">@returnError</div>
+        }
+        @if (ViewData["CanRequestReturn"] is true)
+        {
+            <div class="tw:mt-4 tw:flex tw:flex-wrap tw:items-center tw:gap-3">
+                <a href="~/user/orders/@Model.Id/return" class="ui-btn">
+                    <i data-lucide="undo-2" aria-hidden="true"></i> @Localizer["Return items"]
+                </a>
+                <span class="tw:text-sm tw:text-ink-soft">@Localizer["Something wrong with your order? Ask to return or exchange it."]</span>
+            </div>
+        }
+        <div class="tw:flex tw:flex-wrap tw:-mx-3 tw:mt-6">
+            <div class="tw:w-full tw:px-3 tw:md:w-4/12"><strong>@Localizer["Shipping address"]</strong></div>
+            <div class="tw:w-full tw:px-3 tw:md:w-4/12"><strong>@Localizer["Shipping method"]</strong></div>
+            <div class="tw:w-full tw:px-3 tw:md:w-4/12"><strong>@Localizer["Payment method"]</strong></div>
+        </div>
+        <div class="tw:flex tw:flex-wrap tw:-mx-3">
+            <div class="tw:w-full tw:px-3 tw:md:w-4/12">
+                <strong>@Model.ShippingAddress.ContactName</strong> <br />
+                @Model.ShippingAddress.AddressLine1 <br />
+                @Model.ShippingAddress.AddressLine2 <br />
+                @Localizer["Phone"]: @Model.ShippingAddress.Phone
+            </div>
+            <div class="tw:w-full tw:px-3 tw:md:w-4/12">@Model.ShippingMethod</div>
+            <div class="tw:w-full tw:px-3 tw:md:w-4/12">@Localizer[Model.PaymentMethod]</div>
+        </div>
+
+        <partial name="_ShipmentTracking" model="Model.Id" />
+
+        <table class="ui-table ui-table-borderless tw:mt-6">
+            <thead>
+                <tr>
+                    <th class="tw:pl-0">@Localizer["Product"]</th>
+                    <th class="tw:text-right">@Localizer["Price"]</th>
+                    <th class="tw:text-right">@Localizer["Quantity"]</th>
+                    <th class="tw:text-right">@Localizer["Discount"]</th>
+                    <th class="tw:text-right tw:whitespace-nowrap tw:pr-0">@Localizer["Row Total"]</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.OrderItems)
+                {
+                    <tr>
+                        <td class="tw:pl-0">
+                            <div class="tw:flex tw:flex-wrap tw:-mx-3">
+                                <div class="tw:w-full tw:px-3 tw:md:w-3/12">
+                                    <img class="tw:max-w-full tw:h-auto" src="@item.ProductImage" />
+                                </div>
+                                <div class="tw:w-full tw:px-3 tw:md:w-9/12">
+                                    <p>@item.ProductName</p>
+                                    @if (item.GiftCard is { } giftCard && !string.IsNullOrEmpty(giftCard.RecipientName ?? giftCard.RecipientEmail))
+                                    {
+                                        <p class="tw:text-sm tw:opacity-70"><i data-lucide="gift" class="tw:inline tw:size-4 tw:align-[-2px]"></i> @Localizer["For {0}", giftCard.RecipientName ?? giftCard.RecipientEmail]</p>
+                                    }
+                                    <p>@Localizer["Quantity"] @item.Quantity</p>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="tw:text-right">@item.ProductPriceString</td>
+                        <td class="tw:text-right">@item.Quantity</td>
+                        <td class="tw:text-right">@item.DiscountAmountString</td>
+                        <td class="tw:text-right tw:pr-0">@item.RowTotalString</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        <div class="tw:flex tw:flex-wrap tw:-mx-3">
+            <div class="tw:w-full tw:px-3 tw:md:w-6/12"></div>
+            <div class="tw:w-full tw:px-3 tw:md:w-6/12">
+                <table class="ui-table ui-table-borderless">
+                    <tr>
+                        <td>@Localizer["Subtotal"]</td>
+                        <td class="tw:text-right tw:pr-0">@Model.SubtotalString</td>
+                    </tr>
+                    <tr>
+                        <td>@Localizer["Shipping"]</td>
+                        <td class="tw:text-right tw:pr-0">@Model.ShippingAmountString</td>
+                    </tr>
+                    <tr>
+                        <td>@Localizer["Tax"]</td>
+                        <td class="tw:text-right tw:pr-0">@Model.TaxAmountString</td>
+                    </tr>
+                    <tr>
+                        <td>@Localizer["Discount"]</td>
+                        <td class="tw:text-right tw:pr-0">@Model.DiscountAmountString</td>
+                    </tr>
+                    <tr>
+                        <td>@Localizer["Payment Fee"]</td>
+                        <td class="tw:text-right tw:pr-0">@Model.PaymentFeeAmountString</td>
+                    </tr>
+                    @if (Model.RedeemedRewardPoints > 0)
+                    {
+                        <tr>
+                            <td>
+                                @Localizer["Reward points"]
+                                <small class="tw:block tw:text-xs tw:opacity-70">@Localizer["{0} points used", Model.RedeemedRewardPoints.ToString("N0")]</small>
+                            </td>
+                            <td class="tw:text-right tw:pr-0">-@Model.RedeemedRewardPointsAmountString</td>
+                        </tr>
+                    }
+                    @if (Model.GiftCardAmount > 0)
+                    {
+                        <tr>
+                            <td>
+                                @Localizer["Gift cards"]
+                                <small class="tw:block tw:text-xs tw:opacity-70">@string.Join(", ", Model.UsedGiftCards.Select(x => x.Code))</small>
+                                @if (Model.UsedGiftCards.Any(x => x.Returned))
+                                {
+                                    <small class="tw:block tw:text-xs tw:opacity-70">@Localizer["The gift card amount was given back."]</small>
+                                }
+                            </td>
+                            <td class="tw:text-right tw:pr-0">-@Model.GiftCardAmountString</td>
+                        </tr>
+                    }
+                    <tr>
+                        <td><strong>@Localizer["Order Total"]</strong></td>
+                        <td class="tw:text-right tw:pr-0"><strong>@Model.OrderTotalString</strong></td>
+                    </tr>
+                </table>
+                @if (Model.EarnedRewardPoints > 0)
+                {
+                    <p class="tw:mt-2 tw:mb-0 tw:text-sm tw:text-right">
+                        <i data-lucide="gift" class="tw:inline tw:size-4 tw:align-[-2px]"></i>
+                        @if (Model.EarnedRewardPointsReversed)
+                        {
+                            <text>@Localizer["The {0} reward points of this order were taken back.", Model.EarnedRewardPoints.ToString("N0")]</text>
+                        }
+                        else
+                        {
+                            <text>@Localizer["This order earned you {0} reward points.", Model.EarnedRewardPoints.ToString("N0")]</text>
+                        }
+                    </p>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    @if (ViewData["Shipments"] is System.Collections.ICollection { Count: > 0 })
+    {
+        <script vibe-append-version="true" src="~/_content/VibeCommerce.Module.Core.FrontStoreWeb/vendor/leaflet.min.js"></script>
+        <script vibe-append-version="true" src="~/_content/VibeCommerce.Module.Orders.FrontStoreWeb/shipment-tracking.js"></script>
+    }
+}

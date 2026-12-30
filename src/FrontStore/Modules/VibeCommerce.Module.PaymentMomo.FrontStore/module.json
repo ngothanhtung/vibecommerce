@@ -1,0 +1,13 @@
+{
+  "id": "VibeCommerce.Module.PaymentMomo.FrontStore",
+  "name": "PaymentMomo FrontStore",
+  "isBundledWithHost": true,
+  "version": "1.0.0",
+  "kind": "FrontStore",
+  "dependsOn": [
+    "VibeCommerce.Module.Orders",
+    "VibeCommerce.Module.PaymentMomo",
+    "VibeCommerce.Module.Payments",
+    "VibeCommerce.Module.Payments.FrontStore"
+  ]
+}

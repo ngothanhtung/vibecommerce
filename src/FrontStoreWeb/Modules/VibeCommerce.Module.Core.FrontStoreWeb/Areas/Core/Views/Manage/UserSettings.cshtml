@@ -1,0 +1,51 @@
+﻿@model UserSettingViewModel
+@{
+    ViewData["Title"] = Localizer["My Settings"];
+}
+
+<div class="tw:flex tw:flex-wrap tw:-mx-3">
+    <div class="tw:w-full tw:px-3 tw:md:w-3/12">
+        <partial name="_AccountMenu" />
+    </div>
+    <div class="tw:w-full tw:px-3 tw:md:w-9/12">
+        <h2>@ViewData["Title"]</h2>
+        <hr />
+        <div class="tw:flex tw:flex-wrap tw:-mx-3">
+            <div class="tw:w-full tw:px-3 tw:md:w-8/12">
+                <form asp-area="Core" asp-controller="Manage" asp-action="UserSettings" method="post" role="form">
+                    <div asp-validation-summary="All" class="tw:text-danger"></div>
+                    @{
+                        var hasSettings = false;
+                        foreach(var item in Model.SettingDefinitions.Values)
+                        {
+                            if(item.IsVisibleToClients)
+                            {
+                                hasSettings = true;
+
+                                <div class="tw:mb-4 tw:flex tw:flex-wrap tw:-mx-3">
+                                    <label asp-for="UserSettings[item.Name]" class="tw:w-full tw:px-3 tw:md:w-4/12 ui-label tw:pt-2.5">@(item.DisplayName ?? Localizer[item.Name].Value)</label>
+                                    <div class="tw:w-full tw:px-3 tw:md:w-8/12">
+                                        <input asp-for="UserSettings[item.Name]" class="ui-input" placeholder="@Localizer["Default Value"]: @item.DefaultValue"/>
+                                        <span asp-validation-for="UserSettings[item.Name]" class="tw:text-danger"></span>
+                                    </div>
+                                </div>
+                            }
+                        }
+                        if(hasSettings)
+                        {
+                            <div class="tw:mb-4 tw:flex tw:flex-wrap tw:-mx-3">
+                                <div class="tw:md:ml-[33.3333%] tw:w-full tw:px-3 tw:md:w-8/12">
+                                    <button type="submit" class="ui-btn ui-btn-primary">@Localizer["Save"]</button>
+                                </div>
+                            </div>
+                        }
+                    }
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

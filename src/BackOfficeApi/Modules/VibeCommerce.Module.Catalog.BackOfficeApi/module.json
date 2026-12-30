@@ -1,0 +1,10 @@
+{
+  "id": "VibeCommerce.Module.Catalog.BackOfficeApi",
+  "name": "Catalog BackOfficeApi",
+  "isBundledWithHost": true,
+  "version": "1.0.0",
+  "kind": "BackOfficeApi",
+  "dependsOn": [
+    "VibeCommerce.Module.Catalog.BackOffice"
+  ]
+}

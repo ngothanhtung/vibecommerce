@@ -1,0 +1,11 @@
+{
+  "id": "VibeCommerce.Module.PaymentPaypalExpress.BackOfficeApi",
+  "name": "PaymentPaypalExpress BackOfficeApi",
+  "isBundledWithHost": true,
+  "version": "1.0.0",
+  "kind": "BackOfficeApi",
+  "dependsOn": [
+    "VibeCommerce.Module.PaymentPaypalExpress",
+    "VibeCommerce.Module.Payments.BackOffice"
+  ]
+}

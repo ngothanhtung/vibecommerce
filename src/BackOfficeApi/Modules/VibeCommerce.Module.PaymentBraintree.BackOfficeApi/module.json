@@ -1,0 +1,11 @@
+{
+  "id": "VibeCommerce.Module.PaymentBraintree.BackOfficeApi",
+  "name": "PaymentBraintree BackOfficeApi",
+  "isBundledWithHost": true,
+  "version": "1.0.0",
+  "kind": "BackOfficeApi",
+  "dependsOn": [
+    "VibeCommerce.Module.PaymentBraintree",
+    "VibeCommerce.Module.Payments.BackOffice"
+  ]
+}

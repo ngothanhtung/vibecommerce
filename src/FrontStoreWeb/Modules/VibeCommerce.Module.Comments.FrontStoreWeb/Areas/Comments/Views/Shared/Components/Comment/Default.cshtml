@@ -1,0 +1,89 @@
+@model VibeCommerce.Module.Comments.FrontStoreWeb.ViewModels.CommentVm
+
+<link vibe-append-version="true" rel="stylesheet" href="~/_content/VibeCommerce.Module.Comments.FrontStoreWeb/comment.css" />
+<script vibe-append-version="true" src="~/_content/VibeCommerce.Module.Comments.FrontStoreWeb/comment.js"></script>
+
+@{
+    var loginParts = Localizer["Please <a>login</a> or <a>register</a> to submit your questions."].GetTextPartsFunction("<a>", "</a>");
+    var replyLoginParts = Localizer["Please <a>login</a> or <a>register</a> to reply."].GetTextPartsFunction("<a>", "</a>");
+}
+
+<div class="comments" x-data='comments({ entityId: @Model.EntityId, entityTypeId: @Json.Serialize(Model.EntityTypeId) })'>
+    @if (User.Identity.IsAuthenticated)
+    {
+        <form x-on:submit.prevent="addComment()">
+            <div class="tw:mb-4">
+                <textarea rows="3" maxlength="300" class="ui-input" name="content" x-model="text" placeholder="@Localizer["Your comment"]" aria-label="@Localizer["Your comment"]"></textarea>
+            </div>
+            <div class="tw:flex tw:flex-wrap tw:items-start tw:justify-between tw:gap-3 tw:mb-4">
+                <p class="comment-guide">@Localizer["Your comment should not have personal information. 10 - 300 characters:"] <span x-text="text.length"></span></p>
+                <button type="submit" class="ui-btn" x-bind:disabled="saving || !valid(text)">@Localizer["Add Comment"]</button>
+            </div>
+        </form>
+    }
+    else
+    {
+        <p>@loginParts(0)<a href="~/login?ReturnUrl=@Context.Request.Path#comments">@loginParts(1)</a>@loginParts(2)<a href="~/register?ReturnUrl=@Context.Request.Path#comments">@loginParts(3)</a>@loginParts(4)</p>
+    }
+
+    <div class="tw:flex tw:flex-wrap tw:items-center tw:justify-between tw:gap-3">
+        <div><span x-text="total"></span> @Localizer["Comments"]</div>
+        <label class="tw:relative tw:block">
+            <i data-lucide="search" class="tw:absolute tw:left-3 tw:top-1/2 tw:size-4 tw:-translate-y-1/2 tw:opacity-60" aria-hidden="true"></i>
+            <input class="ui-input tw:pl-9" type="search" x-model="search" placeholder="@Localizer["find by commenter"]" aria-label="@Localizer["find by commenter"]" />
+        </label>
+    </div>
+    <hr />
+
+    <div id="comments-list" class="comment-item-list">
+        <template x-for="item in items" x-bind:key="item.id">
+            <div class="tw:mb-4">
+                <div class="commenter-name">
+                    <span class="ui-badge ui-badge-accent" x-show="item.status !== 'Approved'" x-text="item.status"></span>
+                    <span x-text="item.commenterName"></span>
+                </div>
+                <div x-text="item.commentText"></div>
+                <div>
+                    <span class="r-time" x-text="item.createdOnRelative"></span>
+                    - <button type="button" class="ui-btn ui-btn-link" x-on:click="openReply(item)" x-bind:aria-expanded="replyTo === item.id">@Localizer["Reply"]</button>
+                </div>
+                <div class="comment-reply">
+                    <template x-for="reply in item.replies" x-bind:key="reply.id">
+                        <div>
+                            <div class="commenter-name">
+                                <span class="ui-badge ui-badge-accent" x-show="reply.status !== 'Approved'" x-text="reply.status"></span>
+                                <span x-text="reply.commenterName"></span>
+                            </div>
+                            <div x-text="reply.commentText"></div>
+                            <div><span class="r-time" x-text="reply.createdOnRelative"></span></div>
+                        </div>
+                    </template>
+                    <div x-show="replyTo === item.id" x-cloak>
+                        @if (User.Identity.IsAuthenticated)
+                        {
+                            <form x-on:submit.prevent="addReply(item)">
+                                <div class="tw:mb-4">
+                                    <textarea rows="3" maxlength="300" class="ui-input" x-model="replyText" placeholder="@Localizer["Your comment"]" aria-label="@Localizer["Your comment"]"></textarea>
+                                </div>
+                                <div class="tw:flex tw:flex-wrap tw:items-start tw:justify-between tw:gap-3 reply-btn">
+                                    <p class="comment-guide">@Localizer["Your comment should not have personal information. 10 - 300 characters:"] <span x-text="replyText.length"></span></p>
+                                    <button type="submit" class="ui-btn" x-bind:disabled="saving || !valid(replyText)">@Localizer["Add Reply"]</button>
+                                </div>
+                            </form>
+                        }
+                        else
+                        {
+                            <p>@replyLoginParts(0)<a href="~/login?ReturnUrl=@Context.Request.Path#comments">@replyLoginParts(1)</a>@replyLoginParts(2)<a href="~/register?ReturnUrl=@Context.Request.Path#comments">@replyLoginParts(3)</a>@replyLoginParts(4)</p>
+                        }
+                    </div>
+                </div>
+            </div>
+        </template>
+
+        <nav class="tw:flex tw:items-center tw:justify-center tw:gap-2 tw:mt-4" x-show="pages > 1" x-cloak aria-label="@Localizer["Pages"]">
+            <button type="button" class="ui-btn ui-btn-sm" x-on:click="load(page - 1)" x-bind:disabled="page <= 1">@Localizer["Previous"]</button>
+            <span><span x-text="page"></span> / <span x-text="pages"></span></span>
+            <button type="button" class="ui-btn ui-btn-sm" x-on:click="load(page + 1)" x-bind:disabled="page >= pages">@Localizer["Next"]</button>
+        </nav>
+    </div>
+</div>

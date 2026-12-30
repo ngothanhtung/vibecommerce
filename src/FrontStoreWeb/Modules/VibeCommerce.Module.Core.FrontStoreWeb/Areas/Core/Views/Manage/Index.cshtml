@@ -1,0 +1,66 @@
+﻿@model IndexViewModel
+@{
+    ViewData["Title"] = Localizer["Manage your account"];
+}
+@if (ViewData["StatusMessage"] != null)
+{
+    <p class="tw:text-accent">@ViewData["StatusMessage"]</p>
+}
+<div class="tw:flex tw:flex-wrap tw:-mx-3">
+    <div class="tw:w-full tw:px-3 tw:md:w-3/12">
+        <partial name="_AccountMenu" />
+    </div>
+    <div class="tw:w-full tw:px-3 tw:md:w-9/12">
+        <h2>@Localizer["Account Dashboard"]</h2>
+        <hr />
+        <div class="tw:flex tw:flex-wrap tw:-mx-3">
+            <div class="tw:w-full tw:px-3 tw:md:w-6/12">
+                <div class="ui-card">
+                    <div class="ui-card-header">@Localizer["Account Information"]</div>
+                    <div class="ui-card-body">
+                        @Model.FullName <br/>
+                        @Model.Email
+                        <p class="tw:text-right">
+                            <a href="~/user/info">@Localizer["Edit"]</a>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="tw:flex tw:flex-wrap tw:-mx-3 tw:mt-6">
+            <div class="tw:w-full tw:px-3 tw:md:w-6/12">
+                <div class="ui-card">
+                    <div class="ui-card-header">@Localizer["Security"]</div>
+                    <div class="ui-card-body">
+                        <dl class="tw:flex tw:flex-wrap tw:-mx-3">
+                            <dt class="tw:w-full tw:px-3 tw:md:w-5/12">@Localizer["Password"]:</dt>
+                            <dd class="tw:w-full tw:px-3 tw:md:w-7/12">
+                                @if (Model.HasPassword)
+                                {
+                                    <a asp-area="Core" asp-controller="Manage" asp-action="ChangePassword" class="btn-bracketed">@Localizer["Change"]</a>
+                                }
+                                else
+                                {
+                                    <a asp-area="Core" asp-controller="Manage" asp-action="SetPassword" class="btn-bracketed">@Localizer["Create"]</a>
+                                }
+                            </dd>
+                            <dt class="tw:w-full tw:px-3 tw:md:w-5/12">@Localizer["External Logins"]:</dt>
+                            <dd class="tw:w-full tw:px-3 tw:md:w-7/12">
+                                @Model.Logins.Count <a asp-area="Core" asp-controller="Manage" asp-action="ManageLogins" class="btn-bracketed">@Localizer["Manage"]</a>
+                            </dd>
+                        </dl>
+                    </div>
+                </div>
+            </div>
+            <div class="tw:w-full tw:px-3 tw:md:w-6/12">
+                <div class="ui-card">
+                    <div class="ui-card-header">@Localizer["Default shipping address"]</div>
+                    <div class="ui-card-body">
+                        <vc:default-shipping-address></vc:default-shipping-address>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+

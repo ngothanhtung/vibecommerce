@@ -1,0 +1,10 @@
+{
+  "id": "VibeCommerce.Module.ProductRecentlyViewed.BackOfficeApi",
+  "name": "ProductRecentlyViewed BackOfficeApi",
+  "isBundledWithHost": true,
+  "version": "1.0.0",
+  "kind": "BackOfficeApi",
+  "dependsOn": [
+    "VibeCommerce.Module.ProductRecentlyViewed.BackOffice"
+  ]
+}

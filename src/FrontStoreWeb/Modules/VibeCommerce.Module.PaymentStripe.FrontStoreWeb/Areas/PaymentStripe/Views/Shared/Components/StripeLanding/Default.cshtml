@@ -1,0 +1,62 @@
+@model VibeCommerce.Module.PaymentStripe.FrontStoreWeb.ViewModels.StripeCheckoutForm
+
+<label>Stripe</label>
+<div>
+    <button type="button" id="stripe-start" class="ui-btn ui-btn-primary btn-order">@Localizer["Pay by card"]</button>
+    <form id="stripe-form" hidden>
+        <div id="stripe-element"></div>
+        <button type="submit" id="stripe-submit" class="ui-btn ui-btn-primary btn-order tw:mt-3">@Localizer["Pay now"]</button>
+    </form>
+</div>
+
+<script src="https://js.stripe.com/v3/"></script>
+<script>
+    (() => {
+        const checkoutId = '@Model.CheckoutId';
+        const createUrl = '@Url.Action("CreateIntent", "Stripe", new { area = "PaymentStripe" })';
+        const chargeUrl = '@Url.Action("Charge", "Stripe", new { area = "PaymentStripe" })';
+        const returnUrl = '@Url.Action("Complete", "Stripe", new { area = "PaymentStripe", checkoutId = Model.CheckoutId }, Context.Request.Scheme)';
+        const successUrl = '@Url.Content("~/checkout/success")';
+        const startButton = document.getElementById('stripe-start');
+        const form = document.getElementById('stripe-form');
+        const submitButton = document.getElementById('stripe-submit');
+        let stripe, elements, paymentIntentId;
+
+        const showError = (message) => {
+            const errorDiv = document.getElementById('paymentError');
+            if (!errorDiv) { return; }
+            errorDiv.textContent = message;
+            errorDiv.classList.remove('tw:hidden');
+        };
+
+        startButton.addEventListener('click', async () => {
+            startButton.disabled = true;
+            try {
+                const intent = await vibeUi.postForm(createUrl, { checkoutId });
+                stripe = Stripe(intent.publishableKey);
+                elements = stripe.elements({ clientSecret: intent.clientSecret });
+                elements.create('payment').mount('#stripe-element');
+                paymentIntentId = intent.paymentIntentId;
+                startButton.hidden = true;
+                form.hidden = false;
+            } catch (error) {
+                startButton.disabled = false;
+                showError(error.message);
+            }
+        });
+
+        form.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            submitButton.disabled = true;
+            try {
+                const result = await stripe.confirmPayment({ elements, confirmParams: { return_url: returnUrl }, redirect: 'if_required' });
+                if (result.error) { throw new Error(result.error.message); }
+                const order = await vibeUi.postForm(chargeUrl, { checkoutId, paymentIntentId });
+                window.location = `${successUrl}?orderId=${order.orderId}`;
+            } catch (error) {
+                submitButton.disabled = false;
+                showError(error.message);
+            }
+        });
+    })();
+</script>

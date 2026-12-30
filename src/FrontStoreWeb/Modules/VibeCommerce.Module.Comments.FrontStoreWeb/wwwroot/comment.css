@@ -1,0 +1,28 @@
+.comments textarea{
+    max-width: 100%;
+}
+
+.commenter-name {
+    font-weight: bold;
+    color: #333;
+}
+
+.comment-reply {
+    background-color: #f8f8f8;
+    margin-left: 35px;
+    padding: 0 5px;
+}
+
+.r-time {
+    color: #999;
+}
+
+.reply-btn {
+    margin-bottom: 5px;
+}
+
+.comment-guide {
+    font-weight: lighter;
+    color: #242424;
+    font-size: small;
+}

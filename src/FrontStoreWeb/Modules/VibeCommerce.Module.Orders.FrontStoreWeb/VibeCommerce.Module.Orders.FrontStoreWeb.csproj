@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\Core\Modules\VibeCommerce.Module.Orders\VibeCommerce.Module.Orders.csproj" />
+    <ProjectReference Include="..\..\..\Core\Modules\VibeCommerce.Module.Shipments\VibeCommerce.Module.Shipments.csproj" />
+    <ProjectReference Include="..\VibeCommerce.Module.Catalog.FrontStoreWeb\VibeCommerce.Module.Catalog.FrontStoreWeb.csproj" />
+    <ProjectReference Include="..\VibeCommerce.Module.Checkouts.FrontStoreWeb\VibeCommerce.Module.Checkouts.FrontStoreWeb.csproj" />
+    <ProjectReference Include="..\VibeCommerce.Module.Core.FrontStoreWeb\VibeCommerce.Module.Core.FrontStoreWeb.csproj" />
+    <ProjectReference Include="..\VibeCommerce.Module.ShoppingCart.FrontStoreWeb\VibeCommerce.Module.ShoppingCart.FrontStoreWeb.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="QRCoder" Version="1.9.0" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,37 @@
+@model VibeCommerce.Module.PaymentPaypalExpress.FrontStoreWeb.ViewModels.PaypalExpressCheckoutForm
+
+@{
+    var feeDisplay = Model.PaymentFee > 0 ? $"(+ {Model.PaymentFee}% {Localizer["Fee"].Value})" : "";
+}
+<label>PayPal @feeDisplay</label>
+@if (string.IsNullOrEmpty(Model.ClientId))
+{
+    <p class="tw:text-sm">@Localizer["This payment method is not configured yet."]</p>
+}
+else
+{
+    <div id="paypal-button"></div>
+
+    <script src="https://www.paypal.com/sdk/js?client-id=@Uri.EscapeDataString(Model.ClientId)&currency=@Model.Currency&intent=capture&components=buttons"></script>
+    <script>
+        (() => {
+            const checkoutId = '@Model.CheckoutId';
+            const showError = (message) => {
+                const errorDiv = document.getElementById('paymentError');
+                if (!errorDiv) { return; }
+                errorDiv.textContent = message;
+                errorDiv.classList.remove('tw:hidden');
+            };
+
+            paypal.Buttons({
+                createOrder: async () =>
+                    (await vibeUi.postForm('@Url.Action("CreatePayment", "PaypalExpress", new { area = "PaymentPaypalExpress" })', { checkoutId })).id,
+                onApprove: async (data) => {
+                    const order = await vibeUi.postForm('@Url.Action("ExecutePayment", "PaypalExpress", new { area = "PaymentPaypalExpress" })', { orderId: data.orderID, checkoutId });
+                    window.location = `@Url.Content("~/checkout/success")?orderId=${order.orderId}`;
+                },
+                onError: (error) => showError(error?.message ?? String(error))
+            }).render('#paypal-button');
+        })();
+    </script>
+}

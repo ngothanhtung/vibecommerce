@@ -1,0 +1,11 @@
+{
+  "id": "VibeCommerce.Module.PaymentNganLuong.BackOfficeApi",
+  "name": "PaymentNganLuong BackOfficeApi",
+  "isBundledWithHost": true,
+  "version": "1.0.0",
+  "kind": "BackOfficeApi",
+  "dependsOn": [
+    "VibeCommerce.Module.PaymentNganLuong",
+    "VibeCommerce.Module.Payments.BackOffice"
+  ]
+}

@@ -1,0 +1,130 @@
+name: Build and test
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  dotnet:
+    name: .NET build, tests and migrations (Linux + PostgreSQL)
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: vibecommerce
+        ports: [ "5432:5432" ]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+
+    env:
+      ConnectionStrings__DefaultConnection: Host=localhost;Port=5432;Database=vibecommerce;Username=postgres;Password=postgres
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup .NET (from global.json)
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Restore
+        run: dotnet restore VibeCommerce.sln
+
+      - name: Build
+        run: dotnet build VibeCommerce.sln --configuration Release --no-restore
+
+      - name: Test (unit + architecture)
+        run: dotnet test VibeCommerce.sln --configuration Release --no-build --logger trx --results-directory TestResults
+
+      - name: Apply migrations to an empty database
+        run: dotnet run --project src/Core/VibeCommerce.Migrations --configuration Release --no-build
+
+      - name: Check the EF model has no pending changes
+        run: |
+          dotnet tool install --global dotnet-ef --version 11.*
+          dotnet ef migrations has-pending-model-changes --project src/Core/VibeCommerce.Migrations --configuration Release --no-build
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-results
+          path: TestResults/*.trx
+          if-no-files-found: ignore
+
+  backoffice-web:
+    name: Back office app (type-check + build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: src/BackOfficeWeb
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: src/BackOfficeWeb/package-lock.json
+
+      - run: npm ci
+      - run: npm run build
+
+  themes:
+    name: Storefront front-end (built theme CSS, icons and vendor libraries are up to date)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: src/FrontStoreWeb
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: src/FrontStoreWeb/package-lock.json
+
+      - run: npm ci
+      - run: npm run build
+      - name: Committed theme assets match their sources
+        run: git diff --exit-code -- .
+
+  frontstore-nextjs:
+    name: Headless storefront (Next.js lint, types, translations, build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: src/HeadlessWebClients/FrontStoreWebNextjs
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: src/HeadlessWebClients/FrontStoreWebNextjs/package-lock.json
+
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run check:i18n
+      # Every route renders on demand, so the build does not call the Store API.
+      - run: npm run build

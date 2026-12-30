@@ -1,0 +1,14 @@
+{
+  "id": "VibeCommerce.Module.PaymentCashfree.FrontStore",
+  "name": "PaymentCashfree FrontStore",
+  "isBundledWithHost": true,
+  "version": "1.0.0",
+  "kind": "FrontStore",
+  "dependsOn": [
+    "VibeCommerce.Module.Core",
+    "VibeCommerce.Module.Orders",
+    "VibeCommerce.Module.PaymentCashfree",
+    "VibeCommerce.Module.Payments",
+    "VibeCommerce.Module.Payments.FrontStore"
+  ]
+}

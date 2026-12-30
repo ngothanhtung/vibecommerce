@@ -1,0 +1,22 @@
+﻿using System.Collections.Generic;
+
+namespace VibeCommerce.Module.News.FrontStoreWeb.ViewModels;
+
+public class NewsVm
+{
+    public NewsVm()
+    {
+        NewsCategory = [];
+    }
+    public NewsCategoryVm CurrentNewsCategory { get; set; }
+
+    public IList<NewsCategoryVm> NewsCategory { get; set; }
+
+    public IList<NewsItemThumbnail> NewsItem { get; set; }
+
+    public int Page { get; set; }
+
+    public int PageSize { get; set; }
+
+    public int TotalItem { get; set; }
+}

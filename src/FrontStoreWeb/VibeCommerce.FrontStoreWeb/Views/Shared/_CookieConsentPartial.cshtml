@@ -1,0 +1,20 @@
+@using Microsoft.AspNetCore.Http.Features
+
+@{
+    var consentFeature = Context.Features.Get<ITrackingConsentFeature>();
+    var showBanner = !consentFeature?.CanTrack ?? false;
+    var cookieString = consentFeature?.CreateConsentCookie();
+}
+
+@if (showBanner)
+{
+    <div id="cookieConsent" class="tw:fixed tw:inset-x-0 tw:bottom-0 tw:z-40 tw:border-t tw:border-line tw:bg-white tw:py-4 tw:shadow-md" role="region" aria-label="Cookie">
+        <div class="ui-container tw:flex tw:flex-wrap tw:items-center tw:justify-between tw:gap-3">
+            <p class="tw:m-0">@Localizer["This store uses cookies to remember your cart and sign-in."]</p>
+            <div class="tw:flex tw:gap-2">
+                <a href="~/privacy" class="ui-btn">@Localizer["Learn more"]</a>
+                <button type="button" class="ui-btn ui-btn-primary" data-cookie-consent="@cookieString">@Localizer["Accept"]</button>
+            </div>
+        </div>
+    </div>
+}

@@ -1,0 +1,7 @@
+@model VibeCommerce.Module.News.FrontStoreWeb.ViewModels.NewsVm
+
+@{
+    ViewData["Title"] = Model.CurrentNewsCategory.Name;
+}
+
+<partial name="_NewsList" model="Model" />
