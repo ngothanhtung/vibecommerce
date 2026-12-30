@@ -53,6 +53,7 @@ DELETE FROM "t_vibecommerce_core_widget_placements";
 DELETE FROM "t_vibecommerce_core_widget_instances";
 DELETE FROM "t_vibecommerce_reviews_replies";
 DELETE FROM "t_vibecommerce_reviews_reviews";
+DELETE FROM "t_vibecommerce_localization_localized_content_properties" WHERE "EntityType" IN ('Product', 'Category', 'Brand', 'Page', 'MenuItem', 'WidgetInstance', 'ProductAttribute', 'NewsItem');
 DELETE FROM "t_vibecommerce_inventory_suppliers";
 UPDATE "t_vibecommerce_pos_registers" SET "WarehouseId" = 1 WHERE "WarehouseId" IN (SELECT "Id" FROM "t_vibecommerce_inventory_warehouses" WHERE "Id" <> 1 AND "VendorId" IS NULL);
 WITH w AS (DELETE FROM "t_vibecommerce_inventory_warehouses" WHERE "Id" <> 1 AND "VendorId" IS NULL RETURNING "AddressId") DELETE FROM "t_vibecommerce_core_addresses" WHERE "Id" IN (SELECT "AddressId" FROM w);
@@ -635,3 +636,5 @@ SELECT pg_catalog.setval(pg_get_serial_sequence('"t_vibecommerce_reviews_reviews
 UPDATE "t_vibecommerce_pos_registers" SET "Template" = 1;
 UPDATE "t_vibecommerce_core_app_settings" SET "Value" = 'vi-VN' WHERE "Id" = 'Global.CurrencyCulture';
 UPDATE "t_vibecommerce_core_app_settings" SET "Value" = '0' WHERE "Id" = 'Global.CurrencyDecimalPlace';
+SELECT pg_notify('vibe_changes', 'settings');
+SELECT pg_notify('vibe_changes', 'localization');

@@ -1,0 +1,625 @@
+# Translations of the sample data sets (GreenStore, FashionStore, Restaurant), read by sample_translations.py.
+# One text per line: Vietnamese | English | Japanese | Korean. HTML and JSON values are translated text by text.
+# "{0}", "{1}" stand for numbers. "= text" keeps a text as it is (names of people, addresses).
+# The URL of a category, brand or product comes from its English name.
+
+## Shared by the sets
+Trung tâm hỗ trợ | Help center | ヘルプセンター | 고객센터
+Điều khoản sử dụng | Terms of use | 利用規約 | 이용약관
+Cập nhật nội dung trang này trong phần quản trị. | Edit this page in the admin. | このページの内容は管理画面で編集できます。 | 이 페이지의 내용은 관리자에서 수정하세요.
+Nội dung mẫu. Cập nhật điều khoản của cửa hàng bạn trong phần quản trị. | Sample text. Write your store's own terms in the admin. | サンプルの文章です。お店の規約は管理画面で編集してください。 | 예시 문구입니다. 매장의 약관은 관리자에서 수정하세요.
+Xuất xứ | Origin | 産地 | 원산지
+Bảo quản | Storage and care | 保存・お手入れ | 보관 및 관리
+Chất liệu | Material | 素材 | 소재
+Trong combo: | In this bundle: | セット内容: | 구성품:
+Kho tổng TP.HCM | Main warehouse, Ho Chi Minh City | ホーチミン市 中央倉庫 | 호찌민 중앙 창고
+Số dư đầu kỳ | Opening balance | 期首残高 | 기초 재고
+Nhập kho dữ liệu mẫu | Sample data stock | サンプルデータの入庫 | 예시 데이터 입고
+Huỷ phiếu | Document canceled | 伝票取消 | 전표 취소
+Đếm được {0}, sổ sách lúc bắt đầu {1} | Counted {0}, recorded {1} at the start | 実数 {0}、開始時の帳簿数 {1} | 실사 {0}, 시작 시 장부 {1}
+HĐ {0} | Invoice {0} | 請求書 {0} | 송장 {0}
+Phiếu giao {0} | Delivery note {0} | 納品書 {0} | 납품서 {0}
+
+## GreenStore
+Kho Hà Nội | Hanoi warehouse | ハノイ倉庫 | 하노이 창고
+Kho Đà Nẵng | Da Nang warehouse | ダナン倉庫 | 다낭 창고
+Kho Cần Thơ (tạm ngưng) | Can Tho warehouse (on hold) | カントー倉庫（休止中） | 껀터 창고 (운영 중단)
+Rau ăn lá | Leafy greens | 葉物野菜 | 잎채소
+Rau củ | Vegetables | 野菜 | 채소
+Trái cây | Fruit | 果物 | 과일
+Nấm | Mushrooms | きのこ | 버섯
+Gia vị tươi | Fresh seasonings | 生の香味野菜 | 생양념 채소
+Trái cây Việt | Vietnamese fruit | ベトナム産の果物 | 베트남 과일
+Trái cây nhập khẩu | Imported fruit | 輸入果物 | 수입 과일
+Nông trại Đà Lạt | Da Lat Farm | ダラット農園 | 달랏 농장
+HTX Mộc Châu | Moc Chau Cooperative | モクチャウ協同組合 | 목쩌우 협동조합
+Vườn miền Tây | Mekong Gardens | メコン果樹園 | 메콩 과수원
+Nông sản Tây Nguyên | Highland Produce | 中部高原の農産物 | 서부 고원 농산물
+Hàng nhập khẩu | Imported goods | 輸入品 | 수입품
+Cải bó xôi Đà Lạt (300g) | Da Lat spinach (300g) | ダラット産ほうれん草 (300g) | 달랏 시금치 (300g)
+Xà lách Romaine thủy canh (300g) | Hydroponic romaine lettuce (300g) | 水耕栽培ロメインレタス (300g) | 수경재배 로메인 상추 (300g)
+Cải kale xoăn (300g) | Curly kale (300g) | カーリーケール (300g) | 곱슬 케일 (300g)
+Bắp cải trái tim (1 kg) | Sweetheart cabbage (1 kg) | とんがりキャベツ (1 kg) | 뾰족 양배추 (1 kg)
+Bông cải xanh (500g) | Broccoli (500g) | ブロッコリー (500g) | 브로콜리 (500g)
+Cà rốt Đà Lạt (1 kg) | Da Lat carrots (1 kg) | ダラット産にんじん (1 kg) | 달랏 당근 (1 kg)
+Cà chua beef (1 kg) | Beefsteak tomatoes (1 kg) | ビーフトマト (1 kg) | 비프 토마토 (1 kg)
+Khoai tây Đà Lạt (1 kg) | Da Lat potatoes (1 kg) | ダラット産じゃがいも (1 kg) | 달랏 감자 (1 kg)
+Ớt chuông đỏ (500g) | Red bell peppers (500g) | 赤パプリカ (500g) | 빨간 파프리카 (500g)
+Dưa leo baby (500g) | Baby cucumbers (500g) | ミニきゅうり (500g) | 미니 오이 (500g)
+Bí đỏ hồ lô (1 kg) | Butternut squash (1 kg) | バターナッツかぼちゃ (1 kg) | 땅콩호박 (1 kg)
+Dâu tây Đà Lạt (250g) | Da Lat strawberries (250g) | ダラット産いちご (250g) | 달랏 딸기 (250g)
+Xoài cát Hòa Lộc (1 kg) | Hoa Loc mangoes (1 kg) | ホアロック産マンゴー (1 kg) | 호아록 망고 (1 kg)
+Thanh long ruột đỏ (1 kg) | Red dragon fruit (1 kg) | 赤肉ドラゴンフルーツ (1 kg) | 레드 용과 (1 kg)
+Bơ sáp Đắk Lắk (1 kg) | Dak Lak avocados (1 kg) | ダクラク産アボカド (1 kg) | 닥락 아보카도 (1 kg)
+Chuối già Nam Mỹ (1 nải) | Cavendish bananas (1 bunch) | キャベンディッシュバナナ (1房) | 캐번디시 바나나 (1송이)
+Táo Envy New Zealand (1 kg) | New Zealand Envy apples (1 kg) | ニュージーランド産エンヴィりんご (1 kg) | 뉴질랜드 엔비 사과 (1 kg)
+Nho đen không hạt Úc (500g) | Australian black seedless grapes (500g) | オーストラリア産種なし黒ぶどう (500g) | 호주산 씨 없는 흑포도 (500g)
+Nấm đông cô tươi (200g) | Fresh shiitake mushrooms (200g) | 生しいたけ (200g) | 생표고버섯 (200g)
+Nấm mỡ trắng (200g) | White button mushrooms (200g) | ホワイトマッシュルーム (200g) | 양송이버섯 (200g)
+Tỏi Lý Sơn (250g) | Ly Son garlic (250g) | リーソン島のにんにく (250g) | 리선 마늘 (250g)
+Gừng sẻ (200g) | Small ginger (200g) | 小しょうが (200g) | 토종 생강 (200g)
+Ớt hiểm (100g) | Bird's eye chilies (100g) | プリッキーヌ唐辛子 (100g) | 베트남 고추 (100g)
+Chanh không hạt (500g) | Seedless limes (500g) | 種なしライム (500g) | 씨 없는 라임 (500g)
+Combo rau củ nấu canh | Soup vegetable bundle | スープ用野菜セット | 국거리 채소 세트
+Giỏ trái cây biếu | Fruit gift basket | 果物ギフトバスケット | 과일 선물 바구니
+Về Green Store | About Green Store | Green Store について | Green Store 소개
+Lá dày, xanh đậm, cắt buổi sáng và giao trong ngày. | Thick, deep green leaves, cut in the morning and delivered the same day. | 肉厚で濃い緑の葉。朝に収穫し、その日のうちにお届けします。 | 두껍고 진한 초록 잎. 아침에 수확해 당일 배송합니다.
+Cải bó xôi trồng nhà kính ở Đà Lạt, hợp xào tỏi, nấu canh hoặc xay sinh tố. Rửa nhẹ dưới vòi nước, để ráo trước khi cất tủ lạnh. | Grown in greenhouses in Da Lat. Good stir-fried with garlic, in soups or in smoothies. Rinse gently and let it drain before putting it in the fridge. | ダラットの温室で育てたほうれん草です。にんにく炒め、スープ、スムージーに。軽く水洗いし、水気を切ってから冷蔵庫へ。 | 달랏의 온실에서 키운 시금치입니다. 마늘볶음, 국, 스무디에 좋습니다. 가볍게 씻어 물기를 뺀 뒤 냉장 보관하세요.
+Đà Lạt, Lâm Đồng | Da Lat, Lam Dong | ラムドン省ダラット | 럼동성 달랏
+Mộc Châu, Sơn La | Moc Chau, Son La | ソンラ省モクチャウ | 선라성 목쩌우
+Cái Bè, Tiền Giang | Cai Be, Tien Giang | ティエンザン省カイベー | 띠엔장성 까이베
+Hàm Thuận Bắc, Bình Thuận | Ham Thuan Bac, Binh Thuan | ビントゥアン省ハムトゥアンバック | 빈투언성 함투언박
+Krông Pắc, Đắk Lắk | Krong Pac, Dak Lak | ダクラク省クロンパック | 닥락성 끄롱빡
+Lý Sơn, Quảng Ngãi | Ly Son, Quang Ngai | クアンガイ省リーソン島 | 꽝응아이성 리선섬
+Long An | Long An | ロンアン省 | 롱안성
+Gia Lai | Gia Lai | ザライ省 | 잘라이성
+Tiền Giang | Tien Giang | ティエンザン省 | 띠엔장성
+New Zealand | New Zealand | ニュージーランド | 뉴질랜드
+Úc | Australia | オーストラリア | 호주
+Ngăn mát 2 đến 4 ngày | In the fridge, 2 to 4 days | 冷蔵で2〜4日 | 냉장 2~4일
+Ngăn mát 3 đến 5 ngày | In the fridge, 3 to 5 days | 冷蔵で3〜5日 | 냉장 3~5일
+Ngăn mát 4 đến 6 ngày | In the fridge, 4 to 6 days | 冷蔵で4〜6日 | 냉장 4~6일
+Ngăn mát 5 đến 7 ngày | In the fridge, 5 to 7 days | 冷蔵で5〜7日 | 냉장 5~7일
+Ngăn mát 2 đến 3 ngày | In the fridge, 2 to 3 days | 冷蔵で2〜3日 | 냉장 2~3일
+Ngăn mát 1 tuần | In the fridge, 1 week | 冷蔵で1週間 | 냉장 1주
+Ngăn mát 1 đến 2 tuần | In the fridge, 1 to 2 weeks | 冷蔵で1〜2週間 | 냉장 1~2주
+Ngăn mát 2 đến 3 tuần | In the fridge, 2 to 3 weeks | 冷蔵で2〜3週間 | 냉장 2~3주
+Nhiệt độ phòng 3 đến 5 ngày | At room temperature, 3 to 5 days | 常温で3〜5日 | 실온 3~5일
+Nhiệt độ phòng đến khi chín, sau đó ngăn mát | At room temperature until ripe, then in the fridge | 熟すまで常温、その後は冷蔵 | 익을 때까지 실온, 이후 냉장
+Nơi khô thoáng 2 đến 3 tuần | In a dry, airy place, 2 to 3 weeks | 風通しのよい乾いた場所で2〜3週間 | 건조하고 통풍이 잘되는 곳에서 2~3주
+Nơi khô thoáng 1 tháng | In a dry, airy place, 1 month | 風通しのよい乾いた場所で1か月 | 건조하고 통풍이 잘되는 곳에서 1개월
+Nơi khô thoáng 1 đến 2 tháng | In a dry, airy place, 1 to 2 months | 風通しのよい乾いた場所で1〜2か月 | 건조하고 통풍이 잘되는 곳에서 1~2개월
+Nơi khô thoáng 2 tuần | In a dry, airy place, 2 weeks | 風通しのよい乾いた場所で2週間 | 건조하고 통풍이 잘되는 곳에서 2주
+Giòn, ngọt nhẹ, trồng thủy canh không đất. | Crisp and mildly sweet, grown in water without soil. | シャキシャキでほんのり甘い、土を使わない水耕栽培です。 | 아삭하고 은은하게 단맛이 나는 무토양 수경재배 상추입니다.
+Xà lách Romaine thủy canh sạch đất cát, chỉ cần tráng qua nước là dùng được cho salad, cuốn hoặc kẹp bánh mì. | Free of soil and grit: a quick rinse and it is ready for salads, rolls or sandwiches. | 土や砂がつかないので、さっと水で流すだけでサラダ、生春巻き、サンドイッチに使えます。 | 흙과 모래가 없어 물에 한 번 헹구면 샐러드, 쌈, 샌드위치에 바로 쓸 수 있습니다.
+Lá xoăn giàu chất xơ, hợp salad và sinh tố xanh. | Curly leaves rich in fiber, good for salads and green smoothies. | 食物繊維が豊富な縮れ葉。サラダやグリーンスムージーに。 | 식이섬유가 풍부한 곱슬 잎으로 샐러드와 그린 스무디에 좋습니다.
+Cải kale xoăn trồng hữu cơ. Bỏ cọng cứng, xé nhỏ lá rồi bóp nhẹ với chút dầu ô liu để lá mềm hơn khi làm salad. | Organically grown curly kale. For salads, remove the tough stems, tear the leaves and massage them with a little olive oil to soften them. | 有機栽培のケールです。サラダにするときは硬い茎を取り、葉をちぎってオリーブオイルで軽くもむとやわらかくなります。 | 유기농으로 키운 케일입니다. 샐러드에는 질긴 줄기를 떼고 잎을 찢어 올리브유로 살짝 주무르면 부드러워집니다.
+Bắp chắc, lá mỏng, vị ngọt tự nhiên. | Firm head, thin leaves, natural sweetness. | しっかり巻いた薄い葉と自然な甘み。 | 단단한 속, 얇은 잎, 자연스러운 단맛.
+Bắp cải trái tim Đà Lạt, phù hợp luộc, xào, muối dưa hoặc nấu canh thịt bằm. | Cone-shaped cabbage from Da Lat for boiling, stir-frying, pickling or soup with minced pork. | ダラット産のとんがりキャベツ。茹で物、炒め物、漬物、ひき肉のスープに向いています。 | 달랏산 뾰족 양배추로 데침, 볶음, 절임, 다진 고기 국에 잘 어울립니다.
+Hoa nhỏ, xanh đều, không bị úa vàng. | Small, evenly green florets with no yellowing. | 小ぶりでむらのない緑の花蕾、黄ばみなし。 | 작고 고르게 푸른 송이, 누런 부분이 없습니다.
+Bông cải xanh thu hoạch khi hoa còn búp chặt. Ngâm nước muối loãng 10 phút trước khi chế biến để làm sạch. | Picked while the florets are still tight. Soak in lightly salted water for 10 minutes before cooking to clean it. | 花蕾が締まっているうちに収穫しました。調理前に薄い塩水に10分つけて洗ってください。 | 송이가 단단할 때 수확했습니다. 조리 전 옅은 소금물에 10분 담가 씻으세요.
+Củ thẳng, màu cam đậm, ăn sống vẫn ngọt. | Straight, deep orange, sweet even when raw. | まっすぐで濃いオレンジ色、生でも甘いにんじんです。 | 곧고 진한 주황색, 생으로 먹어도 답니다.
+Cà rốt Đà Lạt nhổ kèm lá để giữ độ tươi. Hợp ép nước, nấu súp, kho thịt hoặc làm đồ chua. | Pulled with their leaves on to keep them fresh. Good for juice, soups, braises or pickles. | 鮮度を保つため葉つきで収穫します。ジュース、スープ、煮込み、なますに。 | 신선함을 위해 잎째 수확합니다. 주스, 수프, 조림, 절임에 좋습니다.
+Quả to, thịt dày, ít hạt. | Large and meaty, with few seeds. | 大きくて果肉が厚く、種は少なめ。 | 크고 과육이 두꺼우며 씨가 적습니다.
+Cà chua beef chín cây, phù hợp làm salad, sốt cà hoặc nướng. Không nên cất tủ lạnh khi quả chưa chín hẳn. | Vine-ripened tomatoes for salads, sauces or grilling. Keep them out of the fridge until fully ripe. | 樹上で完熟させたトマト。サラダ、ソース、グリルに。完熟するまでは冷蔵庫に入れないでください。 | 나무에서 익힌 토마토로 샐러드, 소스, 구이에 좋습니다. 완전히 익기 전에는 냉장고에 넣지 마세요.
+Củ đều, ruột vàng, bở khi nấu. | Even size, yellow flesh, fluffy when cooked. | 大きさがそろい、中は黄色、加熱するとほくほく。 | 고른 크기, 노란 속살, 익히면 포슬포슬합니다.
+Khoai tây Đà Lạt dùng chiên, nghiền, hầm hoặc nấu súp. Bảo quản nơi tối để khoai không mọc mầm. | For frying, mashing, stews or soups. Store them in the dark so they do not sprout. | 揚げ物、マッシュ、煮込み、スープに。芽が出ないよう暗い場所で保存してください。 | 튀김, 으깬 감자, 스튜, 수프에 좋습니다. 싹이 나지 않게 어두운 곳에 보관하세요.
+Quả bóng, vỏ dày, vị ngọt, không cay. | Glossy, thick-walled and sweet, not hot. | つやがあり肉厚で甘く、辛みはありません。 | 윤기 있고 두툼하며 달고 맵지 않습니다.
+Ớt chuông đỏ trồng nhà kính, ăn sống, xào hoặc nướng đều ngon. | Greenhouse-grown peppers, good raw, stir-fried or grilled. | 温室栽培のパプリカ。生でも炒めても焼いてもおいしいです。 | 온실에서 키운 파프리카로 생으로, 볶아서, 구워서 모두 맛있습니다.
+Quả nhỏ, giòn, vỏ mỏng, ít hạt. | Small and crunchy, thin skin, few seeds. | 小ぶりでパリッと、皮が薄く種は少なめ。 | 작고 아삭하며 껍질이 얇고 씨가 적습니다.
+Dưa leo baby Mộc Châu ăn kèm cơm, làm salad hoặc muối chua nhanh. | From Moc Chau, to eat with rice, in salads or as quick pickles. | モクチャウ産のミニきゅうり。ごはんのお供、サラダ、浅漬けに。 | 목쩌우산 미니 오이로 밥반찬, 샐러드, 즉석 피클에 좋습니다.
+Ruột vàng đậm, bở và ngọt. | Deep yellow flesh, soft and sweet. | 濃い黄色の果肉、ほくほくで甘い。 | 진한 노란 속살, 포슬하고 달콤합니다.
+Bí đỏ hồ lô hợp nấu canh, nấu súp kem hoặc hấp cho bé ăn dặm. | Good for soups, creamy soups or steamed for babies starting solids. | スープ、ポタージュ、蒸して離乳食にもどうぞ。 | 국, 크림수프, 쪄서 이유식으로도 좋습니다.
+Quả đỏ đều, thơm, chua ngọt. | Evenly red, fragrant, sweet and tangy. | 均一に赤く、香り高く甘酸っぱい。 | 고르게 붉고 향긋하며 새콤달콤합니다.
+Dâu tây Đà Lạt hái vào sáng sớm và đóng hộp ngay tại vườn. Chỉ rửa ngay trước khi ăn để quả không bị úng. | Picked early in the morning and packed in the garden. Wash them only just before eating so they stay firm. | 早朝に摘み、その場で箱詰めしています。傷まないよう、食べる直前に洗ってください。 | 이른 아침에 따서 농장에서 바로 포장합니다. 무르지 않도록 먹기 직전에 씻으세요.
+Thịt vàng, mịn, ngọt thơm đặc trưng. | Smooth yellow flesh with a distinctive sweet scent. | なめらかな黄色い果肉と独特の甘い香り。 | 부드러운 노란 과육과 특유의 달콤한 향.
+Xoài cát Hòa Lộc giao lúc vừa chín tới. Để thêm 1 đến 2 ngày ở nhiệt độ phòng nếu bạn thích vị ngọt đậm hơn. | Delivered just ripe. Leave them at room temperature for 1 or 2 more days if you like them sweeter. | ちょうど食べ頃でお届けします。もっと甘くしたいときは常温で1〜2日置いてください。 | 알맞게 익었을 때 배송합니다. 더 달게 드시려면 실온에 1~2일 더 두세요.
+Ruột đỏ tím, ngọt mát, nhiều nước. | Magenta flesh, sweet, refreshing and juicy. | 赤紫の果肉、さっぱりと甘くジューシー。 | 자줏빛 과육, 시원하게 달고 즙이 많습니다.
+Thanh long ruột đỏ ăn trực tiếp, làm sinh tố hoặc trộn sữa chua. | Eat it as it is, in smoothies or with yogurt. | そのまま、スムージー、ヨーグルトに混ぜて。 | 그대로 먹거나 스무디, 요거트에 넣어 드세요.
+Cơm vàng, dẻo, béo ngậy. | Yellow, creamy, buttery flesh. | 黄色くねっとり濃厚な果肉。 | 노랗고 쫀득하며 고소한 과육.
+Bơ sáp giao khi còn hơi cứng. Bơ chín khi bóp nhẹ thấy mềm đều, thường sau 2 đến 3 ngày. | Delivered slightly firm. They are ripe when they give evenly to a gentle squeeze, usually after 2 to 3 days. | 少し硬い状態でお届けします。軽く押して全体がやわらかければ食べ頃で、通常2〜3日後です。 | 약간 단단할 때 배송합니다. 살짝 눌러 고르게 부드러우면 익은 것으로, 보통 2~3일 걸립니다.
+Nải đều, vỏ vàng sáng, ngọt dịu. | Even bunches, bright yellow skin, mild sweetness. | 粒のそろった房、明るい黄色の皮、やさしい甘さ。 | 고른 송이, 밝은 노란 껍질, 은은한 단맛.
+Chuối già Nam Mỹ trồng tại Long An, hợp ăn sáng, làm bánh hoặc sinh tố. | Grown in Long An, for breakfast, baking or smoothies. | ロンアン省で栽培。朝食、お菓子作り、スムージーに。 | 롱안에서 재배한 바나나로 아침 식사, 베이킹, 스무디에 좋습니다.
+Giòn, ngọt đậm, ít chua. | Crisp, very sweet, low in acidity. | パリッとして甘みが強く、酸味は控えめ。 | 아삭하고 단맛이 진하며 신맛이 적습니다.
+Táo Envy nhập khẩu từ New Zealand, giòn và thơm, để lâu không bị thâm. | Envy apples imported from New Zealand, crisp and fragrant, slow to brown. | ニュージーランドから輸入したエンヴィりんご。香りがよくシャキッとして、変色しにくいです。 | 뉴질랜드에서 수입한 엔비 사과로 아삭하고 향긋하며 갈변이 느립니다.
+Quả chắc, không hạt, ngọt sắc. | Firm, seedless, intensely sweet. | 実が締まり、種なしで、はっきりした甘さ。 | 단단하고 씨가 없으며 진하게 답니다.
+Nho đen không hạt nhập khẩu từ Úc. Giữ nguyên chùm trong túi khi cất tủ lạnh để nho không bị rụng. | Imported from Australia. Keep the bunch whole in its bag in the fridge so the grapes stay on the stem. | オーストラリアから輸入。実が落ちないよう、房のまま袋に入れて冷蔵してください。 | 호주에서 수입했습니다. 알이 떨어지지 않도록 송이째 봉지에 넣어 냉장하세요.
+Mũ nấm dày, thơm, giòn dai. | Thick, fragrant caps with a good bite. | 肉厚で香り高く、歯ごたえのあるかさ。 | 두툼하고 향긋하며 쫄깃한 갓.
+Nấm đông cô tươi hợp xào, nấu lẩu hoặc kho chay. Lau sạch bằng khăn ẩm thay vì ngâm nước lâu. | For stir-fries, hot pots or vegetarian braises. Wipe them with a damp cloth rather than soaking them. | 炒め物、鍋、精進煮に。水に長くつけず、湿らせた布で拭いてください。 | 볶음, 전골, 채식 조림에 좋습니다. 물에 오래 담그지 말고 젖은 천으로 닦으세요.
+Mũ trắng, chắc, vị ngọt nhẹ. | White, firm caps with a mild sweetness. | 白く締まったかさ、ほのかな甘み。 | 하얗고 단단한 갓, 은은한 단맛.
+Nấm mỡ trắng dùng nấu súp kem, xào bơ tỏi hoặc nướng. | For creamy soups, garlic butter or grilling. | クリームスープ、ガーリックバター炒め、グリルに。 | 크림수프, 마늘버터 볶음, 구이에 좋습니다.
+Tép nhỏ, thơm nồng, cay nhẹ. | Small cloves, strong aroma, gentle heat. | 小粒で香りが強く、辛みは穏やか。 | 알이 작고 향이 진하며 살짝 맵습니다.
+Tỏi Lý Sơn trồng trên cát biển đảo, mùi thơm đặc trưng khi phi vàng. | Grown in the island's sea sand, with a distinctive aroma when fried golden. | 島の海砂で育ち、きつね色に揚げると独特の香りが立ちます。 | 섬의 바다 모래에서 자라 노릇하게 볶으면 특유의 향이 납니다.
+Củ nhỏ, cay ấm, nhiều xơ thơm. | Small roots, warm heat, very aromatic. | 小ぶりで温かみのある辛さ、香り豊か。 | 작은 뿌리, 따뜻한 매운맛, 진한 향.
+Gừng sẻ dùng pha trà, kho cá hoặc làm nước chấm. | For tea, braised fish or dipping sauces. | お茶、魚の煮付け、つけだれに。 | 차, 생선조림, 소스에 사용하세요.
+Quả nhỏ, rất cay, màu đỏ tươi. | Small, very hot, bright red. | 小さくてとても辛い、鮮やかな赤。 | 작고 아주 매우며 선명한 빨간색입니다.
+Ớt hiểm miền Tây, hợp làm nước mắm chấm, muối ớt hoặc ngâm giấm. | From the Mekong Delta, for fish sauce dips, chili salt or pickling in vinegar. | メコンデルタ産。ヌクマムだれ、唐辛子塩、酢漬けに。 | 메콩 삼각주산으로 느억맘 소스, 고추소금, 식초 절임에 좋습니다.
+Vỏ mỏng, mọng nước, không hạt. | Thin skin, juicy, no seeds. | 皮が薄くジューシー、種なし。 | 얇은 껍질, 풍부한 즙, 씨 없음.
+Chanh không hạt Long An, vắt nước nhiều, thơm, không đắng vỏ. | From Long An: plenty of juice, fragrant, no bitter peel. | ロンアン産。果汁たっぷりで香りよく、皮に苦みがありません。 | 롱안산 라임으로 즙이 많고 향긋하며 껍질이 쓰지 않습니다.
+Cà rốt, khoai tây và bí đỏ cho một nồi canh hầm. | Carrots, potatoes and squash for a pot of soup. | 煮込みスープ1鍋分のにんじん、じゃがいも、かぼちゃ。 | 국 한 냄비용 당근, 감자, 호박.
+Một túi gồm cà rốt Đà Lạt, khoai tây Đà Lạt và bí đỏ hồ lô (mỗi loại 1 kg), đủ cho nồi canh hầm xương của gia đình bốn người. | One bag with Da Lat carrots, Da Lat potatoes and butternut squash (1 kg each), enough for a pot of bone broth soup for a family of four. | ダラット産にんじん、ダラット産じゃがいも、バターナッツかぼちゃ（各1 kg）の袋詰め。4人家族の骨付き肉スープにちょうどよい量です。 | 달랏 당근, 달랏 감자, 땅콩호박(각 1 kg)을 담은 한 봉지로 4인 가족의 사골국에 충분합니다.
+Táo Envy, nho đen Úc và xoài cát Hòa Lộc trong giỏ mây. | Envy apples, Australian black grapes and Hoa Loc mangoes in a rattan basket. | エンヴィりんご、オーストラリア産黒ぶどう、ホアロックマンゴーを籐かごに。 | 엔비 사과, 호주 흑포도, 호아록 망고를 라탄 바구니에 담았습니다.
+Giỏ quà gồm 1 kg táo Envy New Zealand, 500g nho đen không hạt Úc và 1 kg xoài cát Hòa Lộc, kèm thiệp viết tay theo yêu cầu. | A gift basket with 1 kg of New Zealand Envy apples, 500g of Australian black seedless grapes and 1 kg of Hoa Loc mangoes, with a handwritten card on request. | ニュージーランド産エンヴィりんご1 kg、オーストラリア産種なし黒ぶどう500g、ホアロックマンゴー1 kgのギフト。ご希望で手書きカードをお付けします。 | 뉴질랜드 엔비 사과 1 kg, 호주산 씨 없는 흑포도 500g, 호아록 망고 1 kg이 든 선물 바구니로, 요청 시 손글씨 카드를 넣어 드립니다.
+HTX Nông nghiệp Đà Lạt Xanh | Da Lat Xanh Farming Cooperative | ダラット・サイン農業協同組合 | 달랏 싸인 농업협동조합
+Giao rau ăn lá và rau củ mỗi sáng, chốt đơn trước 17 giờ hôm trước. | Delivers greens and vegetables every morning; order by 5 pm the day before. | 毎朝、葉物と野菜を配達。前日17時までに発注。 | 매일 아침 채소 배송, 전날 오후 5시까지 주문.
+HTX Rau an toàn Mộc Châu | Moc Chau Safe Vegetables Cooperative | モクチャウ安全野菜協同組合 | 목쩌우 안심채소 협동조합
+Vựa trái cây Cái Bè | Cai Be Fruit Wholesale | カイベー果物卸 | 까이베 과일 도매
+Xoài, thanh long, chuối, chanh, ớt miền Tây. | Mangoes, dragon fruit, bananas, limes and chilies from the Mekong Delta. | メコンデルタのマンゴー、ドラゴンフルーツ、バナナ、ライム、唐辛子。 | 메콩 삼각주의 망고, 용과, 바나나, 라임, 고추.
+Công ty Nông sản Tây Nguyên | Tay Nguyen Produce Company | タイグエン農産会社 | 떠이응우옌 농산물 회사
+Công ty TNHH Nhập khẩu Trái cây Sao Việt | Sao Viet Fruit Import Co., Ltd. | サオベト果物輸入有限会社 | 사오비엣 과일수입 유한회사
+Hàng nhập khẩu Úc, New Zealand; thanh toán 30 ngày. | Imports from Australia and New Zealand; payment in 30 days. | オーストラリア、ニュージーランドからの輸入品。支払いは30日以内。 | 호주, 뉴질랜드 수입품. 결제 기한 30일.
+Cơ sở tỏi Lý Sơn Bà Năm | Ba Nam Ly Son Garlic | バーナム リーソンにんにく店 | 바남 리선 마늘
+Nhà vườn Long An Phát | Long An Phat Orchard | ロンアンファット農園 | 롱안팟 과수원
+Ngừng hợp tác từ quý trước. | No longer a supplier since last quarter. | 前四半期で取引終了。 | 지난 분기부터 거래 종료.
+Nhập rau đầu tháng | Vegetables for the start of the month | 月初の野菜入荷 | 월초 채소 입고
+Tạm ngưng kho Cần Thơ, chuyển hết hàng về kho tổng | Can Tho warehouse on hold, all stock moved to the main warehouse | カントー倉庫休止のため全在庫を中央倉庫へ移動 | 껀터 창고 운영 중단, 전 재고를 중앙 창고로 이동
+Hàng cho kho Đà Nẵng mở bán | Stock for the Da Nang opening | ダナン倉庫の販売開始用 | 다낭 창고 판매 개시용 재고
+Kiểm tra cuối ngày | End-of-day check | 終業時の点検 | 마감 점검
+Nho không đạt chất lượng (mềm, rụng cuống), trả lại nhà cung cấp | Grapes below standard (soft, off the stem), returned to the supplier | 品質不良のぶどう（軟化、脱粒）を仕入先へ返品 | 품질 미달 포도(무름, 알 떨어짐), 공급업체에 반품
+Nhập nhầm kho: hàng về kho TP.HCM, đã lập phiếu PN000011 | Wrong warehouse: the goods went to Ho Chi Minh City, see PN000011 | 倉庫の誤り: 商品はホーチミン市へ入荷、PN000011を作成済み | 창고 오류: 상품은 호찌민 창고로 입고, PN000011 작성
+Quá hạn bảo quản | Past its shelf life | 保存期限切れ | 보관 기한 초과
+Nấu thử cho buổi giới thiệu sản phẩm | Cooked for a product demonstration | 商品紹介会の試作用 | 상품 소개 행사 시식용
+Tặng khách dịp khai trương chi nhánh | Gifts for the branch opening | 支店オープン記念のプレゼント | 지점 개점 기념 증정
+Lập trùng phiếu | Duplicate document | 伝票の重複 | 전표 중복 작성
+Xe lạnh chuyến chiều thứ Năm | Refrigerated truck, Thursday afternoon | 木曜午後の冷蔵車便 | 목요일 오후 냉장차 편
+Chờ kế toán đối chiếu hoá đơn | Waiting for accounting to check the invoice | 経理の請求書照合待ち | 회계팀 송장 확인 대기
+Chanh lên giá do mưa | Limes cost more because of the rain | 雨の影響でライム値上がり | 비로 인한 라임 가격 상승
+Dập khi vận chuyển | Bruised in transit | 輸送中の傷み | 운송 중 눌림
+Úng lá | Waterlogged leaves | 葉の水腐れ | 잎 짓무름
+Cuối vụ, giá xoài tăng | End of season, mangoes cost more | シーズン終盤でマンゴー値上がり | 시즌 막바지 망고 가격 상승
+Xà lách héo | Wilted lettuce | レタスのしおれ | 시든 상추
+Kiểm kê định kỳ tháng | Monthly stock count | 月次棚卸 | 월간 정기 실사
+Kiểm kê hàng giá trị cao | Count of high-value goods | 高額商品の棚卸 | 고가 상품 실사
+Đang đếm kho Đà Nẵng | Counting the Da Nang warehouse | ダナン倉庫の棚卸中 | 다낭 창고 실사 중
+Hư 2 bó | 2 bunches spoiled | 2束傷み | 2단 상함
+Nấm dập | Bruised mushrooms | きのこの傷み | 눌린 버섯
+Hao hụt khi phơi khô | Loss while drying | 乾燥による目減り | 건조 중 감량
+Đặt hàng trước 10 giờ sáng để nhận trong ngày. Nếu rau củ bị dập úng khi nhận, hãy chụp ảnh và gửi cho chúng tôi để được đổi ngay. | Order before 10 am for same-day delivery. If anything arrives bruised or spoiled, send us a photo and we will replace it right away. | 午前10時までのご注文は当日お届けします。届いた野菜に傷みがあれば、写真をお送りください。すぐに交換します。 | 오전 10시 이전 주문은 당일 배송됩니다. 받은 채소가 눌리거나 상했다면 사진을 보내 주세요. 바로 교환해 드립니다.
+Green Store nhận rau củ quả mỗi sáng từ nhà vườn Đà Lạt, Mộc Châu, Tây Nguyên và miền Tây, rồi giao tới bếp của bạn ngay trong ngày. | Every morning Green Store receives fruit and vegetables from growers in Da Lat, Moc Chau, the Central Highlands and the Mekong Delta, and delivers them to your kitchen the same day. | Green Store は毎朝、ダラット、モクチャウ、中部高原、メコンデルタの農家から野菜と果物を仕入れ、その日のうちにご家庭のキッチンへお届けします。 | Green Store는 매일 아침 달랏, 목쩌우, 서부 고원, 메콩 삼각주의 농가에서 채소와 과일을 받아 당일 주방까지 배송합니다.
+Ưu đãi trang chủ | Home page offers | トップページのお買い得情報 | 홈 화면 혜택
+Rau củ hái sáng nay | Picked this morning | 今朝採れの野菜 | 오늘 아침에 수확한 채소
+Từ nhà vườn tới bếp trong ngày | From the farm to your kitchen in a day | 農園からキッチンへ当日お届け | 농장에서 주방까지 당일에
+Mua rau ăn lá | Shop leafy greens | 葉物野菜を見る | 잎채소 보기
+Trái cây theo mùa | Seasonal fruit | 旬の果物 | 제철 과일
+Xoài, thanh long, dâu tây đang ngon | Mangoes, dragon fruit and strawberries at their best | マンゴー、ドラゴンフルーツ、いちごが食べ頃 | 망고, 용과, 딸기가 제철입니다
+Xem trái cây | Shop fruit | 果物を見る | 과일 보기
+Rau củ cho cả tuần | Vegetables for the week | 1週間分の野菜 | 일주일 치 채소
+Cà rốt, bí đỏ, khoai tây Đà Lạt | Da Lat carrots, squash and potatoes | ダラットのにんじん、かぼちゃ、じゃがいも | 달랏 당근, 호박, 감자
+Xem rau củ | Shop vegetables | 野菜を見る | 채소 보기
+Mới về hôm nay | New today | 本日の新着 | 오늘 입고
+Đang giảm giá | On sale | セール中 | 할인 중
+Dâu rất tươi | Very fresh strawberries | とても新鮮ないちご | 아주 신선한 딸기
+Dâu đỏ đều, không có quả dập. Sẽ đặt tiếp. | Evenly red, none bruised. I will order again. | 全部きれいな赤で、傷んだ実はなし。また注文します。 | 고르게 빨갛고 눌린 것이 없어요. 또 주문할게요.
+Xoài ngon | Great mangoes | おいしいマンゴー | 맛있는 망고
+Xoài chín vừa, ngọt thơm đúng vị Hòa Lộc. | Perfectly ripe, sweet and fragrant, real Hoa Loc flavor. | ちょうどよい熟し具合で、甘くて香り高い本物のホアロックの味。 | 알맞게 익어 달고 향긋한, 진짜 호아록 망고 맛이에요.
+Cà rốt ngọt | Sweet carrots | 甘いにんじん | 달콤한 당근
+Cà rốt giòn, ngọt. Giao nhanh trong buổi sáng. | Crunchy and sweet. Delivered quickly in the morning. | シャキシャキで甘いです。午前中にすぐ届きました。 | 아삭하고 달아요. 오전에 빠르게 배송됐어요.
+
+## FashionStore
+Kho showroom Quận 1 (đã đóng) | District 1 showroom stock (closed) | 1区ショールーム倉庫（閉鎖） | 1군 쇼룸 창고 (폐쇄)
+Nữ | Women | レディース | 여성
+Nam | Men | メンズ | 남성
+Giày dép | Shoes | シューズ | 신발
+Túi và phụ kiện | Bags and accessories | バッグ・小物 | 가방 및 액세서리
+Váy đầm | Dresses | ワンピース | 원피스
+Áo nữ | Women's tops | レディーストップス | 여성 상의
+Chân váy | Skirts | スカート | 스커트
+Áo nam | Men's tops | メンズトップス | 남성 상의
+Quần nam | Men's bottoms | メンズボトムス | 남성 하의
+Lụa Bảo Lộc | Bao Loc Silk | バオロックシルク | 바오록 실크
+Chàm Studio | Cham Studio | チャム・スタジオ | 짬 스튜디오
+Xưởng Denim Sài Gòn | Saigon Denim Works | サイゴンデニム工房 | 사이공 데님 공방
+Da Thuộc Hội An | Hoi An Leather | ホイアンレザー | 호이안 레더
+Mây Tre Phú Vinh | Phu Vinh Rattan | フービン籐竹工芸 | 푸빈 라탄
+Váy lụa hai dây màu be | Beige silk slip dress | ベージュのシルクスリップドレス | 베이지 실크 슬립 원피스
+Đầm linen suông không tay | Sleeveless linen shift dress | ノースリーブのリネンワンピース | 민소매 리넨 시프트 원피스
+Đầm hoa nhí đỏ | Red ditsy floral dress | 赤い小花柄ワンピース | 레드 잔꽃 원피스
+Áo dài lụa trắng | White silk ao dai | 白いシルクのアオザイ | 화이트 실크 아오자이
+Áo blouse trắng tay bồng | White puff-sleeve blouse | 白いパフスリーブブラウス | 화이트 퍼프소매 블라우스
+Áo len dệt kim nâu đất | Earth brown knit sweater | アースブラウンのニットセーター | 어스 브라운 니트 스웨터
+Áo blazer kẻ caro xám | Grey checked blazer | グレーチェックのブレザー | 그레이 체크 블레이저
+Chân váy xếp ly trắng | White pleated skirt | 白いプリーツスカート | 화이트 플리츠 스커트
+Áo sơ mi linen cổ tàu | Mandarin collar linen shirt | スタンドカラーのリネンシャツ | 차이나칼라 리넨 셔츠
+Áo thun cotton hữu cơ trắng | White organic cotton T-shirt | 白いオーガニックコットンTシャツ | 화이트 유기농 코튼 티셔츠
+Áo polo cotton piqué | Cotton piqué polo shirt | コットンピケのポロシャツ | 코튼 피케 폴로 셔츠
+Áo khoác denim cổ nhung | Corduroy collar denim jacket | コーデュロイ襟のデニムジャケット | 코듀로이 칼라 데님 재킷
+Quần jeans ống đứng | Straight-leg jeans | ストレートジーンズ | 스트레이트 진
+Quần kaki dáng côn | Tapered chinos | テーパードチノパンツ | 테이퍼드 치노 팬츠
+Quần short linen | Linen shorts | リネンショートパンツ | 리넨 쇼츠
+Giày sneaker da trắng | White leather sneakers | 白いレザースニーカー | 화이트 가죽 스니커즈
+Giày lười da bò nâu | Brown leather loafers | ブラウンレザーのローファー | 브라운 가죽 로퍼
+Sandal đế xuồng quai chéo | Cross-strap wedge sandals | クロスストラップのウェッジサンダル | 크로스 스트랩 웨지 샌들
+Giày cao gót mũi nhọn kem | Cream pointed-toe heels | クリーム色のポインテッドトゥヒール | 크림 포인티드 토 힐
+Túi tote vải canvas | Canvas tote bag | キャンバストートバッグ | 캔버스 토트백
+Túi da đeo chéo nâu bò | Tan leather crossbody bag | タンレザーのショルダーバッグ | 탄 가죽 크로스백
+Nón cói rộng vành | Wide-brim straw hat | つば広の麦わら帽子 | 챙 넓은 밀짚모자
+Khăn lụa vuông họa tiết hoa | Floral square silk scarf | 花柄シルクスクエアスカーフ | 플로럴 실크 스퀘어 스카프
+Thắt lưng da bò đan | Braided leather belt | 編み込みレザーベルト | 꼬임 가죽 벨트
+Set công sở blazer và chân váy (size M) | Blazer and skirt office set (size M) | ブレザーとスカートのオフィスセット (サイズM) | 블레이저 & 스커트 오피스 세트 (M 사이즈)
+Bộ phụ kiện đi biển | Beach accessory set | ビーチ小物セット | 해변 액세서리 세트
+Về Fashion Store | About Fashion Store | Fashion Store について | Fashion Store 소개
+Lụa tơ tằm mềm rủ, mát khi mặc ngày nóng. | Soft, fluid mulberry silk that stays cool on hot days. | やわらかく落ち感のある絹。暑い日も涼しく着られます。 | 부드럽게 떨어지는 실크로 더운 날에도 시원합니다.
+Váy hai dây cắt xéo vải nên ôm nhẹ theo dáng mà không bó. Dây vai điều chỉnh được. Mặc riêng hoặc khoác thêm blazer khi đi làm. | Cut on the bias, so it follows the body without clinging. Adjustable straps. Wear it alone or under a blazer for work. | バイアス裁ちで、締めつけずに体に沿います。ストラップは調節可能。一枚でも、仕事の日はブレザーを羽織っても。 | 바이어스 재단으로 조이지 않고 몸을 따라 흐릅니다. 어깨끈 조절 가능. 단독으로 또는 출근 시 블레이저와 함께 입으세요.
+100% lụa tơ tằm Bảo Lộc | 100% Bao Loc mulberry silk | バオロック産シルク100% | 바오록 실크 100%
+Giặt tay nước lạnh, phơi trong bóng râm | Hand wash cold, dry in the shade | 冷水で手洗い、陰干し | 찬물 손세탁, 그늘 건조
+Linen thoáng, dáng suông dễ mặc cả ngày. | Breathable linen in an easy, straight cut for all day. | 通気性のよいリネン、一日中楽なストレートシルエット。 | 통기성 좋은 리넨, 하루 종일 편한 일자 핏.
+Đầm linen dáng suông dài qua gối, có túi hai bên. Linen càng giặt càng mềm, nếp nhăn nhẹ là đặc trưng của vải. | A straight linen dress that falls below the knee, with side pockets. Linen softens with every wash; light creases are part of its character. | ひざ下丈のストレートなリネンワンピース、両脇ポケット付き。洗うほどやわらかくなり、軽いしわもリネンの持ち味です。 | 무릎 아래 길이의 일자 리넨 원피스로 양옆에 주머니가 있습니다. 세탁할수록 부드러워지며 가벼운 주름은 리넨의 특징입니다.
+100% linen | 100% linen | リネン100% | 리넨 100%
+Giặt máy chế độ nhẹ, ủi khi vải còn ẩm | Machine wash gentle, iron while damp | 洗濯機の弱水流、湿っているうちにアイロン | 세탁기 약하게, 약간 젖었을 때 다림질
+Hoa nhí trên nền đỏ, dáng midi nữ tính. | Tiny flowers on red, a feminine midi length. | 赤地に小花、女性らしいミディ丈。 | 붉은 바탕의 잔꽃 무늬, 여성스러운 미디 길이.
+Đầm hoa nhí cổ tim, dây mảnh, dài ngang bắp chân. Hợp đi biển, dạo phố hoặc hẹn hò cuối tuần. | V-neck, thin straps, mid-calf length. For the beach, the city or a weekend date. | Vネック、細いストラップ、ふくらはぎ丈。海辺、街歩き、週末のデートに。 | 브이넥, 얇은 어깨끈, 종아리 길이. 해변, 산책, 주말 데이트에 어울립니다.
+Lụa satin pha | Satin silk blend | シルク混サテン | 실크 혼방 새틴
+Giặt tay, không vắt mạnh | Hand wash, do not wring | 手洗い、強く絞らない | 손세탁, 세게 짜지 마세요
+Áo dài lụa trắng, may đo theo bảng size chuẩn. | A white silk ao dai, tailored to a standard size chart. | 標準サイズ表に合わせて仕立てた白いシルクのアオザイ。 | 표준 사이즈표에 맞춰 재단한 화이트 실크 아오자이.
+Áo dài tà dài, cổ cao 3 phân, tay ráp lăng. Vải lụa trắng ngà không xuyên thấu nhờ lớp lót cotton mỏng. Có thể đặt sửa số đo sau khi nhận. | Long panels, a 3 cm collar and raglan sleeves. A thin cotton lining keeps the ivory silk from being see-through. Alterations can be ordered after delivery. | 長い裾、3 cmの立ち襟、ラグラン袖。薄いコットンの裏地でアイボリーのシルクも透けません。お届け後のお直しも承ります。 | 긴 옷자락, 3 cm 칼라, 래글런 소매. 얇은 면 안감이 있어 아이보리 실크가 비치지 않습니다. 수령 후 수선을 주문할 수 있습니다.
+Lụa tơ tằm Bảo Lộc, lót cotton | Bao Loc mulberry silk, cotton lining | バオロック産シルク、コットン裏地 | 바오록 실크, 면 안감
+Giặt khô hoặc giặt tay nhẹ | Dry clean or gentle hand wash | ドライクリーニングまたはやさしく手洗い | 드라이클리닝 또는 가벼운 손세탁
+Tay bồng, bo chun nhẹ ở gấu áo. | Puff sleeves and a lightly elasticated hem. | パフスリーブ、裾は軽いゴム入り。 | 퍼프소매, 밑단은 가벼운 밴딩.
+Áo blouse cotton voan trắng, tay bồng nhún, gấu bo chun. Sơ vin với chân váy hoặc quần jeans đều hợp. | White cotton voile with gathered puff sleeves and an elasticated hem. Tuck it into a skirt or jeans. | 白いコットンボイル、ギャザー入りのパフスリーブ、ゴム入りの裾。スカートにもジーンズにもタックインできます。 | 화이트 코튼 보일 소재에 주름 잡힌 퍼프소매와 밴딩 밑단. 스커트나 청바지에 넣어 입기 좋습니다.
+Cotton voan | Cotton voile | コットンボイル | 코튼 보일
+Giặt máy chế độ nhẹ trong túi lưới | Machine wash gentle in a mesh bag | ネットに入れて洗濯機の弱水流 | 세탁망에 넣어 약하게 세탁
+Len dệt kim dày vừa, ấm mà không bí. | Mid-weight knit, warm without being stuffy. | 程よい厚みのニット、暖かくても蒸れません。 | 적당한 두께의 니트로 따뜻하면서 답답하지 않습니다.
+Áo len cổ tròn màu nâu đất, dệt kim dày vừa, dáng hơi rộng. Mặc riêng hoặc khoác ngoài sơ mi khi trời se lạnh. | An earth brown crew neck in a mid-weight knit, slightly loose. Wear it alone or over a shirt when it gets chilly. | アースブラウンのクルーネック。程よい厚みでややゆったり。一枚でも、肌寒い日はシャツに重ねても。 | 어스 브라운 라운드넥으로 적당한 두께에 약간 여유 있는 핏입니다. 단독으로 또는 쌀쌀할 때 셔츠 위에 입으세요.
+70% cotton, 30% len merino | 70% cotton, 30% merino wool | コットン70%、メリノウール30% | 면 70%, 메리노 울 30%
+Giặt tay, phơi nằm ngang để giữ dáng | Hand wash, dry flat to keep its shape | 手洗い、型崩れ防止に平干し | 손세탁, 형태 유지를 위해 뉘어서 건조
+Blazer dáng suông, đệm vai mỏng. | A straight blazer with light shoulder pads. | ストレートシルエット、薄い肩パッド入り。 | 일자 핏, 얇은 어깨 패드.
+Blazer kẻ caro xám hai hàng khuy, đệm vai mỏng, lót lụa bên trong. Mặc đi làm với quần âu hoặc phối cùng jeans cho cuối tuần. | A double-breasted grey checked blazer with light shoulder pads and a silk lining. With trousers for work or jeans at the weekend. | グレーチェックのダブルブレスト、薄い肩パッド、シルクの裏地。仕事にはスラックス、週末はジーンズと。 | 더블브레스트 그레이 체크 블레이저로 얇은 어깨 패드와 실크 안감. 출근에는 슬랙스, 주말에는 청바지와 입으세요.
+Vải tuýt pha len, lót lụa | Wool-blend tweed, silk lining | ウール混ツイード、シルク裏地 | 울 혼방 트위드, 실크 안감
+Giặt khô | Dry clean | ドライクリーニング | 드라이클리닝
+Ly ép nhiệt giữ nếp sau nhiều lần giặt. | Heat-set pleats that hold wash after wash. | 熱加工のプリーツは洗濯を重ねても崩れません。 | 열처리 주름으로 여러 번 세탁해도 유지됩니다.
+Chân váy xếp ly dài qua bắp chân, cạp chun sau lưng nên dễ mặc. Ly ép nhiệt không bị mất nếp khi giặt máy. | Below-the-calf length with an elastic back waist for comfort. The heat-set pleats survive the washing machine. | ふくらはぎ下丈、後ろウエストはゴムで楽な着心地。熱加工のプリーツは洗濯機でも崩れません。 | 종아리 아래 길이에 뒤쪽 허리 밴딩으로 편합니다. 열처리 주름은 세탁기에 빨아도 유지됩니다.
+Polyester chống nhăn | Crease-resistant polyester | 防しわポリエステル | 구김 방지 폴리에스터
+Giặt máy, treo lên ngay sau khi giặt | Machine wash, hang up right after washing | 洗濯機可、洗濯後すぐに吊るす | 세탁기 가능, 세탁 후 바로 걸어 두기
+Cổ tàu, tay ngắn, vải linen trắng mộc. | Mandarin collar, short sleeves, natural white linen. | スタンドカラー、半袖、生成りのリネン。 | 차이나칼라, 반소매, 내추럴 화이트 리넨.
+Sơ mi linen cổ tàu, nẹp khuy ngắn, tay ngắn. Dáng thẳng, mặc thả ngoài quần short hay quần kaki đều gọn. | A short-sleeved linen shirt with a mandarin collar and a short button placket. Straight cut, neat untucked over shorts or chinos. | 短い前立ての半袖リネンシャツ。ストレートな形で、ショートパンツやチノに出して着てもすっきり。 | 짧은 단추 여밈의 반소매 리넨 셔츠. 일자 핏이라 쇼츠나 치노 위에 빼 입어도 깔끔합니다.
+Giặt máy chế độ nhẹ, ủi khi còn ẩm | Machine wash gentle, iron while damp | 洗濯機の弱水流、湿っているうちにアイロン | 세탁기 약하게, 약간 젖었을 때 다림질
+Vải dày 220 gsm, cổ không bai sau khi giặt. | Heavy 220 gsm fabric; the collar keeps its shape after washing. | 220 gsmの厚手生地、洗っても襟が伸びません。 | 220 gsm 두꺼운 원단, 세탁 후에도 목이 늘어나지 않습니다.
+Áo thun cổ tròn trắng trơn, cotton hữu cơ dệt dày, đường may cổ hai lớp nên không bai dão. | A plain white crew neck in heavy organic cotton, with a double-stitched collar that does not stretch out. | 無地の白いクルーネック。厚手のオーガニックコットンと二重縫いの襟で伸びにくい一枚です。 | 무지 화이트 라운드넥으로 두꺼운 유기농 면과 이중 봉제 목선이라 늘어나지 않습니다.
+100% cotton hữu cơ, 220 gsm | 100% organic cotton, 220 gsm | オーガニックコットン100%、220 gsm | 유기농 면 100%, 220 gsm
+Giặt máy nước lạnh, lộn trái khi phơi | Machine wash cold, dry inside out | 冷水で洗濯機洗い、裏返して干す | 찬물 세탁, 뒤집어서 건조
+Năm màu cơ bản, dệt piqué thoáng khí. | Five basic colors in breathable piqué. | ベーシックな5色、通気性のよいピケ編み。 | 기본 다섯 가지 색상, 통기성 좋은 피케 조직.
+Áo polo cotton piqué, cổ dệt bo, xẻ tà hai bên. Có màu đen, trắng, xám, hồng và be. | Cotton piqué polo with a ribbed collar and side vents. In black, white, grey, pink and beige. | リブ襟とサイドスリットのコットンピケポロ。黒、白、グレー、ピンク、ベージュ。 | 골지 칼라와 옆트임이 있는 코튼 피케 폴로. 블랙, 화이트, 그레이, 핑크, 베이지.
+100% cotton piqué | 100% cotton piqué | コットンピケ100% | 면 피케 100%
+Giặt máy, không sấy nóng | Machine wash, no hot tumble drying | 洗濯機可、高温乾燥不可 | 세탁기 가능, 고온 건조 금지
+Denim raw 13 oz, cổ nhung tăm màu bò. | 13 oz raw denim with a tan corduroy collar. | 13 ozのローデニム、タンカラーのコーデュロイ襟。 | 13 oz 로 데님, 탄색 코듀로이 칼라.
+Áo khoác denim nhuộm chàm đậm, cổ nhung tăm, khuy đồng. Vải sẽ bạc màu dần theo cách bạn mặc. | Deep indigo denim jacket with a corduroy collar and copper buttons. It fades over time the way you wear it. | 濃いインディゴのデニムジャケット。コーデュロイ襟に銅ボタン。着るほどに自分だけの色落ちになります。 | 진한 인디고 데님 재킷으로 코듀로이 칼라와 구리 단추. 입는 방식에 따라 자연스럽게 색이 빠집니다.
+Denim 13 oz, cổ nhung tăm | 13 oz denim, corduroy collar | デニム13 oz、コーデュロイ襟 | 데님 13 oz, 코듀로이 칼라
+Giặt lộn trái, lần đầu giặt riêng | Wash inside out, separately the first time | 裏返して洗濯、初回は単独洗い | 뒤집어서 세탁, 첫 세탁은 단독으로
+Ống đứng, cạp vừa, gấu lơ-vê sẵn. | Straight leg, mid rise, turned-up hem. | ストレート、ミッドライズ、裾は折り返し済み。 | 스트레이트 핏, 미드라이즈, 롤업 밑단.
+Quần jeans ống đứng xanh trung bình, cạp vừa, năm túi. Gấu có thể cắt ngắn miễn phí tại cửa hàng. | Mid-blue straight jeans with a mid rise and five pockets. Free hemming in store. | ミッドブルーのストレート、ミッドライズ、5ポケット。店頭で裾上げ無料。 | 미드 블루 스트레이트 진, 미드라이즈, 파이브 포켓. 매장에서 기장 수선 무료.
+Denim cotton 12 oz | 12 oz cotton denim | コットンデニム12 oz | 코튼 데님 12 oz
+Giặt lộn trái, nước lạnh | Wash inside out in cold water | 裏返して冷水で洗濯 | 뒤집어서 찬물 세탁
+Co giãn nhẹ, ống côn gọn gàng. | A little stretch and a neat tapered leg. | 軽いストレッチ、すっきりしたテーパード。 | 약간의 신축성, 깔끔한 테이퍼드 핏.
+Quần kaki màu be, dáng côn, co giãn nhẹ nên ngồi lâu vẫn thoải mái. Mặc đi làm hay đi chơi đều hợp. | Beige tapered chinos with a little stretch, comfortable even after hours of sitting. For work or time off. | ベージュのテーパードチノ。軽いストレッチで長時間座っても快適。仕事にもお出かけにも。 | 베이지 테이퍼드 치노로 약간의 신축성이 있어 오래 앉아도 편합니다. 출근과 외출 모두 어울립니다.
+98% cotton, 2% spandex | 98% cotton, 2% spandex | コットン98%、スパンデックス2% | 면 98%, 스판덱스 2%
+Giặt máy, ủi mặt trái | Machine wash, iron inside out | 洗濯機可、裏からアイロン | 세탁기 가능, 뒤집어서 다림질
+Cạp chun có dây rút, dài trên gối. | Elastic drawstring waist, above the knee. | ゴム入りドローストリングのウエスト、ひざ上丈。 | 드로스트링 밴딩 허리, 무릎 위 길이.
+Quần short linen màu rêu nhạt, cạp chun dây rút, hai túi chéo. Hợp đi biển và ngày hè. | Light moss green linen shorts with a drawstring waist and two slant pockets. For the beach and summer days. | 淡いモスグリーンのリネンショーツ。ドローストリングのウエストと斜めポケット2つ。海や夏の日に。 | 연한 모스 그린 리넨 쇼츠로 드로스트링 허리와 사선 주머니 2개. 해변과 여름날에 좋습니다.
+Linen pha cotton | Linen and cotton blend | リネンコットン混 | 리넨 면 혼방
+Giặt máy chế độ nhẹ | Machine wash gentle | 洗濯機の弱水流 | 세탁기 약하게
+Da bò mềm, đế cao su khâu viền. | Soft leather, stitched rubber sole. | やわらかい牛革、縫い付けのラバーソール。 | 부드러운 소가죽, 스티치 고무 밑창.
+Sneaker da trắng tối giản, lót da, đế cao su khâu viền chắc chắn. Mang được với cả váy và quần. | Minimal white leather sneakers with a leather lining and a sturdy stitched rubber sole. They go with dresses and trousers alike. | ミニマルな白いレザースニーカー。革の裏地と丈夫な縫い付けソール。スカートにもパンツにも合います。 | 미니멀한 화이트 가죽 스니커즈로 가죽 안감과 튼튼한 스티치 고무 밑창. 원피스와 바지 모두 잘 어울립니다.
+Da bò nappa, đế cao su | Nappa leather, rubber sole | ナッパレザー、ラバーソール | 나파 가죽, 고무 밑창
+Lau bằng khăn ẩm, không giặt máy | Wipe with a damp cloth, do not machine wash | 湿った布で拭く、洗濯機不可 | 젖은 천으로 닦기, 세탁기 금지
+Penny loafer da nâu, may tay tại Hội An. | Brown penny loafers, hand-stitched in Hoi An. | ホイアンで手縫いした茶色のペニーローファー。 | 호이안에서 손바느질한 브라운 페니 로퍼.
+Giày lười kiểu penny loafer, da bò thuộc thực vật, may tay tại xưởng Hội An. Da sẽ lên màu đẹp hơn theo thời gian. | Penny loafers in vegetable-tanned leather, hand-stitched in a Hoi An workshop. The leather grows richer with time. | 植物タンニンなめしの牛革を使い、ホイアンの工房で手縫いしたペニーローファー。時とともに色合いが深まります。 | 식물성 태닝 소가죽으로 호이안 공방에서 손바느질한 페니 로퍼. 시간이 지날수록 색이 깊어집니다.
+Da bò thuộc thực vật | Vegetable-tanned leather | 植物タンニンなめし牛革 | 식물성 태닝 소가죽
+Đánh xi định kỳ, cất trong túi vải | Polish regularly, store in a cloth bag | 定期的に靴クリーム、布袋で保管 | 정기적으로 구두약, 천 주머니에 보관
+Đế xuồng 6 phân, quai chéo màu mận. | 6 cm wedge, plum cross straps. | 6 cmのウェッジ、プラム色のクロスストラップ。 | 6 cm 웨지, 자두색 크로스 스트랩.
+Sandal đế xuồng cao 6 phân, quai chéo màu mận chín, có khoá cài sau gót. Cao mà vẫn êm khi đi lâu. | 6 cm wedge sandals with plum cross straps and a heel buckle. Tall, yet comfortable for long walks. | 6 cmのウェッジサンダル。プラム色のクロスストラップとかかとのバックル付き。高さがあっても長時間歩けます。 | 6 cm 웨지 샌들로 자두색 크로스 스트랩과 뒤꿈치 버클. 굽이 높아도 오래 걸어도 편합니다.
+Da tổng hợp, đế gỗ ép | Synthetic leather, pressed wood sole | 合成皮革、圧縮ウッドソール | 합성 가죽, 압축 목재 밑창
+Lau bằng khăn khô | Wipe with a dry cloth | 乾いた布で拭く | 마른 천으로 닦기
+Gót 8 phân, mũi nhọn thanh lịch. | 8 cm heel, elegant pointed toe. | 8 cmヒール、上品なポインテッドトゥ。 | 8 cm 굽, 우아한 포인티드 토.
+Giày cao gót mũi nhọn màu kem, da lộn mềm, gót 8 phân có lớp đệm êm ở mũi chân. | Cream pointed-toe heels in soft suede, with an 8 cm heel and cushioning under the toes. | やわらかいスエードのクリーム色ヒール。8 cmヒールで、つま先にクッション入り。 | 부드러운 스웨이드 크림 힐로 8 cm 굽과 앞발 쿠션이 있습니다.
+Da lộn, gót 8 phân | Suede, 8 cm heel | スエード、8 cmヒール | 스웨이드, 8 cm 굽
+Chải bằng bàn chải da lộn | Brush with a suede brush | スエードブラシでブラッシング | 스웨이드 브러시로 손질
+Đựng vừa laptop 14 inch. | Fits a 14-inch laptop. | 14インチのノートPCが入ります。 | 14인치 노트북이 들어갑니다.
+Túi tote canvas mộc, quai dài đeo vai, đáy rộng 10 phân. Đựng vừa laptop 14 inch và đồ dùng hằng ngày. | Natural canvas tote with long shoulder straps and a 10 cm base. Holds a 14-inch laptop and your everyday things. | 生成りのキャンバストート。長い肩掛けハンドルと10 cmのマチ。14インチのノートPCと日用品が入ります。 | 내추럴 캔버스 토트로 긴 어깨끈과 10 cm 바닥 폭. 14인치 노트북과 일상용품이 들어갑니다.
+Canvas cotton 12 oz | 12 oz cotton canvas | コットンキャンバス12 oz | 코튼 캔버스 12 oz
+Giặt tay | Hand wash | 手洗い | 손세탁
+Da bò nguyên tấm, quai đeo chỉnh được. | Full-grain leather, adjustable strap. | フルグレインレザー、調節できるストラップ。 | 풀그레인 가죽, 조절 가능한 끈.
+Túi đeo chéo nắp gập, da bò nguyên tấm màu nâu bò, khoá nam châm. Có ngăn nhỏ bên trong đựng thẻ. | A flap crossbody bag in tan full-grain leather with a magnetic clasp and a small inner pocket for cards. | タンカラーのフルグレインレザーを使ったフラップ型ショルダー。マグネット留めで、内側にカード用ポケット付き。 | 탄색 풀그레인 가죽 플랩 크로스백으로 자석 잠금과 카드용 안주머니가 있습니다.
+Da bò nguyên tấm | Full-grain leather | フルグレインレザー | 풀그레인 가죽
+Lau bằng khăn mềm, tránh nước | Wipe with a soft cloth, keep away from water | やわらかい布で拭く、水を避ける | 부드러운 천으로 닦기, 물 피하기
+Cói đan tay tại làng nghề Phú Vinh. | Straw woven by hand in the craft village of Phu Vinh. | 工芸村フービンで手編みしたもの。 | 공예 마을 푸빈에서 손으로 엮었습니다.
+Nón cói rộng vành 9 phân, đan tay tại làng nghề Phú Vinh. Che nắng tốt khi đi biển hay dạo phố. | A straw hat with a 9 cm brim, woven by hand in Phu Vinh. Good shade at the beach or in the city. | つば9 cmの麦わら帽子。フービン村の手編みです。海でも街でもしっかり日よけ。 | 챙 9 cm의 밀짚모자로 푸빈 마을에서 손으로 엮었습니다. 해변과 거리에서 햇빛을 잘 가려 줍니다.
+Cói tự nhiên đan tay | Hand-woven natural straw | 手編みの天然草 | 손으로 엮은 천연 왕골
+Để nơi khô ráo, tránh gấp vành | Keep dry, do not fold the brim | 乾いた場所で保管、つばを折らない | 건조한 곳에 보관, 챙 접지 않기
+Khăn vuông 90 cm, in hoạ tiết hoa. | A 90 cm square with a floral print. | 90 cm角、花柄プリント。 | 90 cm 정사각, 플로럴 프린트.
+Khăn lụa vuông in hoa, viền cuốn tay. Quàng cổ, buộc tóc hoặc thắt vào quai túi đều đẹp. | A printed silk square with hand-rolled edges. Around the neck, in your hair or tied to a bag. | 花柄のシルクスカーフ、縁は手巻き仕上げ。首に、髪に、バッグの持ち手にも。 | 꽃무늬 실크 스카프로 가장자리는 손으로 말아 마감. 목에, 머리에, 가방 손잡이에 묶어도 예쁩니다.
+100% lụa tơ tằm, 90 x 90 cm | 100% mulberry silk, 90 x 90 cm | シルク100%、90 x 90 cm | 실크 100%, 90 x 90 cm
+Giặt tay nước lạnh | Hand wash cold | 冷水で手洗い | 찬물 손세탁
+Đan tay, đục lỗ ở mọi vị trí. | Hand-braided, buckles at any point. | 手編み、どの位置でも留められます。 | 수작업 꼬임, 어느 위치에서나 채울 수 있습니다.
+Thắt lưng da bò đan tay bản 3 phân, khoá thép không gỉ. Có thể cài ở bất kỳ vị trí nào nên vừa mọi vòng eo. | A 3 cm hand-braided leather belt with a stainless steel buckle. It fastens at any point, so it fits every waist. | 幅3 cmの手編みレザーベルト、ステンレスバックル。どこでも留められるので、どんなウエストにも合います。 | 폭 3 cm 수작업 꼬임 가죽 벨트, 스테인리스 버클. 어느 위치에나 채울 수 있어 모든 허리에 맞습니다.
+Da bò đan tay, khoá thép không gỉ | Hand-braided leather, stainless steel buckle | 手編み牛革、ステンレスバックル | 수작업 꼬임 소가죽, 스테인리스 버클
+Lau bằng khăn mềm | Wipe with a soft cloth | やわらかい布で拭く | 부드러운 천으로 닦기
+Blazer kẻ caro xám và chân váy xếp ly trắng, size M. | Grey checked blazer and white pleated skirt, size M. | グレーチェックのブレザーと白いプリーツスカート、サイズM。 | 그레이 체크 블레이저와 화이트 플리츠 스커트, M 사이즈.
+Set phối sẵn cho ngày đi làm: áo blazer kẻ caro xám và chân váy xếp ly trắng, cùng size M. Mua theo set rẻ hơn mua lẻ. | A ready-made office outfit: the grey checked blazer and the white pleated skirt, both size M. Cheaper than buying them separately. | 仕事用のコーディネートセット。グレーチェックのブレザーと白いプリーツスカート、どちらもサイズM。単品で買うよりお得です。 | 출근용 코디 세트: 그레이 체크 블레이저와 화이트 플리츠 스커트, 모두 M 사이즈. 따로 사는 것보다 저렴합니다.
+Nón cói, túi tote canvas và khăn lụa cho chuyến đi biển. | Straw hat, canvas tote and silk scarf for a trip to the beach. | 海へ出かける日の麦わら帽子、キャンバストート、シルクスカーフ。 | 해변 여행을 위한 밀짚모자, 캔버스 토트백, 실크 스카프.
+Nón cói rộng vành, túi tote vải canvas và khăn lụa vuông họa tiết hoa trong một hộp quà. | The wide-brim straw hat, the canvas tote bag and the floral square silk scarf in one gift box. | つば広の麦わら帽子、キャンバストートバッグ、花柄シルクスカーフを1つのギフトボックスに。 | 챙 넓은 밀짚모자, 캔버스 토트백, 플로럴 실크 스카프를 선물 상자 하나에 담았습니다.
+Công ty TNHH Dệt lụa Bảo Lộc | Bao Loc Silk Weaving Co., Ltd. | バオロック絹織物有限会社 | 바오록 실크직물 유한회사
+Lụa tơ tằm, đặt trước 3 tuần. | Mulberry silk, order 3 weeks ahead. | シルク生地、3週間前に発注。 | 실크 원단, 3주 전 주문.
+Xưởng may Chàm Studio | Cham Studio Sewing Workshop | チャム・スタジオ縫製工房 | 짬 스튜디오 봉제 공방
+Jeans, áo khoác denim; công nợ 30 ngày. | Jeans and denim jackets; 30 days' credit. | ジーンズ、デニムジャケット。掛け払い30日。 | 청바지, 데님 재킷. 외상 30일.
+Công ty Da thuộc Hội An | Hoi An Leather Company | ホイアン皮革会社 | 호이안 피혁 회사
+HTX Mây tre đan Phú Vinh | Phu Vinh Rattan and Bamboo Cooperative | フービン籐竹細工協同組合 | 푸빈 라탄·대나무 공예 협동조합
+Xưởng may Tân Phú | Tan Phu Sewing Workshop | タンフー縫製工房 | 떤푸 봉제 공방
+Ngừng hợp tác do giao trễ. | No longer a supplier: late deliveries. | 納期遅延のため取引終了。 | 납기 지연으로 거래 종료.
+Hàng bộ sưu tập Thu Đông | Autumn-Winter collection | 秋冬コレクションの入荷 | 가을/겨울 컬렉션 입고
+Đóng showroom Quận 1, chuyển hàng về kho tổng | District 1 showroom closed, stock moved to the main warehouse | 1区ショールーム閉鎖、在庫を中央倉庫へ移動 | 1군 쇼룸 폐쇄, 재고를 중앙 창고로 이동
+Kiểm hàng lỗi cuối tháng | End-of-month defect check | 月末の不良品検査 | 월말 불량품 점검
+Sai đơn giá, đã lập lại phiếu PN000010 | Wrong unit price, replaced by PN000010 | 単価の誤り、PN000010で作り直し | 단가 오류, PN000010으로 재작성
+Quà tặng KOL buổi ra mắt bộ sưu tập | Gifts for influencers at the collection launch | コレクション発表会でのインフルエンサー向けギフト | 컬렉션 출시 행사 인플루언서 선물
+Chụp ảnh lookbook | Lookbook photo shoot | ルックブック撮影 | 룩북 촬영
+Hàng lỗi phát hiện khi soạn đơn | Defects found while packing orders | 出荷準備中に見つかった不良品 | 주문 포장 중 발견된 불량품
+Giá lụa tăng 10% | Silk price up 10% | シルク価格が10%上昇 | 실크 가격 10% 인상
+Gửi chành xe, dự kiến tới sau 2 ngày | Sent by truck, expected in 2 days | トラック便で発送、2日後に到着予定 | 화물차로 발송, 2일 후 도착 예정
+Chờ QC kiểm hàng | Waiting for quality control | 品質検査待ち | 품질 검사 대기
+Lỗi đường may | Stitching defect | 縫製不良 | 봉제 불량
+Ố vàng cổ áo | Yellowed collar | 襟の黄ばみ | 칼라 황변
+Sai màu wash so với mẫu | Wash color differs from the sample | ウォッシュの色がサンプルと違う | 워싱 색상이 샘플과 다름
+Bung chỉ vai áo | Loose shoulder seam | 肩の縫い目のほつれ | 어깨 솔기 풀림
+Rách túi quần | Torn trouser pocket | ポケットの破れ | 바지 주머니 찢어짐
+Kiểm kê định kỳ | Regular stock count | 定期棚卸 | 정기 실사
+Kiểm hàng da giá trị cao | Count of high-value leather goods | 高額な革製品の棚卸 | 고가 가죽 제품 실사
+Mất tem | Tag missing | タグ紛失 | 태그 분실
+Thiếu 1 áo, nghi nhầm size | 1 item short, probably a size mix-up | 1点不足、サイズ取り違えの可能性 | 1벌 부족, 사이즈 혼동 의심
+Thừa 1 áo | 1 item extra | 1点過剰 | 1벌 초과
+Trầy góc, chuyển hàng lỗi | Scuffed corner, moved to defects | 角に擦り傷、不良品へ | 모서리 긁힘, 불량품으로 이동
+Bạn được đổi size miễn phí trong 7 ngày nếu sản phẩm còn nguyên tem mác. Xem bảng size ở trang từng sản phẩm trước khi đặt hàng. | Exchange sizes for free within 7 days as long as the tags are still on. Check the size chart on each product page before ordering. | タグが付いたままなら7日以内のサイズ交換は無料です。ご注文前に各商品ページのサイズ表をご確認ください。 | 태그가 그대로 있으면 7일 이내 사이즈 교환이 무료입니다. 주문 전 각 상품 페이지의 사이즈표를 확인하세요.
+Fashion Store may quần áo tại xưởng ở Sài Gòn và Bảo Lộc, từ lụa tơ tằm, linen và denim. Phụ kiện da được may tay tại Hội An. | Fashion Store makes its clothes in workshops in Saigon and Bao Loc, from mulberry silk, linen and denim. The leather accessories are stitched by hand in Hoi An. | Fashion Store はサイゴンとバオロックの工房で、シルク、リネン、デニムの服を仕立てています。革小物はホイアンで手縫いしています。 | Fashion Store는 사이공과 바오록의 공방에서 실크, 리넨, 데님으로 옷을 만듭니다. 가죽 소품은 호이안에서 손바느질합니다.
+Bộ sưu tập trang chủ | Home page collection | トップページのコレクション | 홈 화면 컬렉션
+Màu đỏ cho mùa lễ hội | Red for the festive season | お祝いの季節に赤を | 축제 시즌의 레드
+Bộ sưu tập Thu Đông | Autumn-Winter collection | 秋冬コレクション | 가을/겨울 컬렉션
+Xem đồ nữ | Shop women | レディースを見る | 여성 보기
+Sơ mi và áo thun mới về | New shirts and T-shirts | シャツとTシャツの新作 | 새로 나온 셔츠와 티셔츠
+Cotton hữu cơ, linen, piqué | Organic cotton, linen, piqué | オーガニックコットン、リネン、ピケ | 유기농 면, 리넨, 피케
+Xem đồ nam | Shop men | メンズを見る | 남성 보기
+Phụ kiện cho mọi ngày | Everyday accessories | 毎日の小物 | 매일 쓰는 액세서리
+Túi da, khăn lụa, nón cói | Leather bags, silk scarves, straw hats | 革バッグ、シルクスカーフ、麦わら帽子 | 가죽 가방, 실크 스카프, 밀짚모자
+Xem phụ kiện | Shop accessories | 小物を見る | 액세서리 보기
+Hàng mới về | New arrivals | 新着商品 | 신상품
+Đồ nữ | For women | レディース | 여성용
+Đồ nam | For men | メンズ | 남성용
+Lụa rất mát | Lovely cool silk | とても涼しいシルク | 아주 시원한 실크
+Váy mặc mát, lụa mềm, đúng size theo bảng. | Cool to wear, soft silk, true to the size chart. | 涼しくてやわらかいシルク。サイズ表どおりでした。 | 시원하고 실크가 부드러워요. 사이즈표와 딱 맞아요.
+Áo dài đẹp | Beautiful ao dai | 美しいアオザイ | 예쁜 아오자이
+Đường may kỹ, mặc chụp ảnh Tết rất đẹp. | Careful stitching, and it looked wonderful in our Tet photos. | 縫製が丁寧で、テトの写真撮影にとても映えました。 | 바느질이 꼼꼼하고 뗏 사진 촬영에 입으니 정말 예뻤어요.
+Jeans vừa vặn | Jeans that fit | ぴったりのジーンズ | 딱 맞는 청바지
+Chọn size M theo bảng là vừa, vải dày dặn. | I took an M from the size chart and it fits. Good, thick fabric. | サイズ表でMを選んでぴったり。生地もしっかりしています。 | 사이즈표대로 M을 골랐더니 맞아요. 원단도 도톰해요.
+
+## Restaurant
+Kho quán | Restaurant stockroom | 店舗倉庫 | 식당 창고
+Khẩu phần | Portion | サイズ | 양
+Khai vị | Starters | 前菜 | 전채
+Món chính | Main dishes | メイン料理 | 메인 요리
+Cơm | Rice dishes | ごはんもの | 밥 요리
+Bún & Phở | Noodles & Pho | ブン・フォー | 국수·쌀국수
+Lẩu | Hot pot | 鍋料理 | 전골
+Tráng miệng | Desserts | デザート | 디저트
+Đồ uống | Drinks | ドリンク | 음료
+Cà phê & Trà | Coffee & Tea | コーヒー・お茶 | 커피·차
+Nước ép & Sinh tố | Juices & Smoothies | ジュース・スムージー | 주스·스무디
+Bia & Nước ngọt | Beer & Soft drinks | ビール・ソフトドリンク | 맥주·탄산음료
+Món thêm | Extras | 追加トッピング | 추가 메뉴
+Gỏi cuốn tôm thịt (2 cuốn) | Shrimp and pork fresh spring rolls (2 rolls) | えびと豚肉の生春巻き (2本) | 새우 돼지고기 월남쌈 (2개)
+Chả giò rế (6 cuốn) | Crispy net spring rolls (6 rolls) | 網目ライスペーパーの揚げ春巻き (6本) | 그물 라이스페이퍼 튀김만두 짜조 (6개)
+Nem nướng Nha Trang | Nha Trang grilled pork rolls | ニャチャン風豚つくね巻き | 냐짱식 넴느엉
+Gỏi đu đủ bò khô | Green papaya salad with beef jerky | 青パパイヤとビーフジャーキーのサラダ | 육포 그린파파야 샐러드
+Bánh xèo miền Tây | Mekong crispy pancake | メコン風バインセオ | 메콩식 반쎄오
+Cơm tấm sườn bì chả | Broken rice with grilled pork chop | 豚の炭火焼きコムタム | 돼지갈비 껌떰
+Cơm chiên hải sản | Seafood fried rice | 海鮮チャーハン | 해산물 볶음밥
+Cơm gà Hội An | Hoi An chicken rice | ホイアン風チキンライス | 호이안 닭고기밥
+Phở bò tái nạm | Pho with rare beef and brisket | 牛肉のフォー（レア・ともばら） | 소고기 쌀국수 (생고기·양지)
+Bún chả Hà Nội | Hanoi bun cha | ハノイ風ブンチャー | 하노이 분짜
+Bún bò Huế | Hue spicy beef noodle soup | フエ風ピリ辛牛肉麺 | 후에식 매운 소고기 국수
+Bò lúc lắc | Shaking beef | ボーリュックラック（牛肉のサイコロ炒め） | 보룩락 (깍둑 소고기 볶음)
+Cá kho tộ | Clay pot caramelized fish | 魚の土鍋煮付け | 뚝배기 생선조림
+Canh chua cá lóc | Sweet and sour snakehead fish soup | 雷魚の甘酸っぱいスープ | 가물치 새콤달콤 국
+Rau muống xào tỏi | Garlic water spinach | 空芯菜のにんにく炒め | 모닝글로리 마늘볶음
+Lẩu Thái hải sản | Thai seafood hot pot | タイ風海鮮鍋 | 태국식 해산물 전골
+Lẩu gà lá é | Chicken hot pot with lemon basil | 鶏とレモンバジルの鍋 | 레몬바질 닭 전골
+Chè thập cẩm | Mixed sweet dessert | ミックスチェー | 모둠 쩨
+Bánh flan caramen | Caramel flan | カスタードプリン | 캐러멜 플랑
+Cà phê đen đá | Iced black coffee | アイスブラックコーヒー | 아이스 블랙커피
+Cà phê sữa đá | Iced milk coffee | ベトナムアイスミルクコーヒー | 아이스 연유커피
+Bạc xỉu | Bac xiu white coffee | バクシウ（ミルク多めのコーヒー） | 박씨우 (밀크커피)
+Trà đào cam sả | Peach, orange and lemongrass tea | 桃とオレンジとレモングラスのお茶 | 복숭아 오렌지 레몬그라스 티
+Trà đá | Iced tea | アイスティー | 아이스티
+Nước cam ép | Fresh orange juice | しぼりたてオレンジジュース | 생오렌지 주스
+Sinh tố bơ | Avocado smoothie | アボカドスムージー | 아보카도 스무디
+Nước dừa tươi (trái) | Fresh coconut (whole) | フレッシュココナッツ (1個) | 생코코넛 (1개)
+Bia tươi (ly 500 ml) | Draft beer (500 ml glass) | 生ビール (グラス500 ml) | 생맥주 (500 ml 잔)
+Nước suối (chai 500 ml) | Mineral water (500 ml bottle) | ミネラルウォーター (ボトル500 ml) | 생수 (500 ml 병)
+Nước ngọt lon (330 ml) | Canned soft drink (330 ml) | 缶ソフトドリンク (330 ml) | 캔 탄산음료 (330 ml)
+Thêm thịt bò | Extra beef | 牛肉追加 | 소고기 추가
+Trứng chần | Poached egg | ポーチドエッグ | 수란
+Trân châu đen | Black tapioca pearls | ブラックタピオカ | 블랙 타피오카 펄
+Rau nhúng thêm | Extra hot pot greens | 鍋野菜追加 | 전골 채소 추가
+Về Quán Mộc | About Quán Mộc | Quán Mộc について | Quán Mộc 소개
+Đặt bàn | Book a table | テーブル予約 | 테이블 예약
+Bánh tráng cuốn tôm, thịt ba chỉ, bún và rau thơm, chấm tương đậu phộng. | Rice paper rolls with shrimp, pork belly, noodles and herbs, with peanut sauce. | えび、豚ばら肉、ブン、ハーブを巻いた生春巻き。ピーナッツだれで。 | 새우, 삼겹살, 쌀국수, 허브를 라이스페이퍼에 말아 땅콩 소스와 함께.
+Cuốn tại chỗ khi khách gọi để bánh tráng còn dẻo. Nước chấm tương đen xay cùng đậu phộng rang, ớt và tỏi. | Rolled to order so the rice paper stays supple. The sauce is hoisin blended with roasted peanuts, chili and garlic. | ライスペーパーがやわらかいうちにお出しできるよう、注文後に巻きます。たれは甘みそに炒りピーナッツ、唐辛子、にんにくを合わせました。 | 라이스페이퍼가 쫄깃하도록 주문 즉시 맙니다. 소스는 해선장에 볶은 땅콩, 고추, 마늘을 갈아 넣었습니다.
+Vỏ rế giòn rụm, nhân thịt heo, tôm, khoai môn. | Crunchy net wrapper filled with pork, shrimp and taro. | サクサクの網目の皮に、豚肉、えび、タロイモ。 | 바삭한 그물 피에 돼지고기, 새우, 토란.
+Chả giò cuốn bằng bánh tráng rế, chiên hai lần cho vỏ giòn lâu. Ăn kèm xà lách, rau thơm và nước mắm chua ngọt. | Rolled in net rice paper and fried twice so they stay crisp. Served with lettuce, herbs and sweet and sour fish sauce. | 網目のライスペーパーで巻き、二度揚げして長くサクサクに。レタス、ハーブ、甘酸っぱいヌクマムだれを添えて。 | 그물 라이스페이퍼로 말아 두 번 튀겨 오래 바삭합니다. 상추, 허브, 새콤달콤한 느억맘 소스와 함께.
+Nem nướng than hồng, cuốn bánh tráng, rau sống và chả ram. | Pork grilled over charcoal, to roll in rice paper with fresh greens and crispy rolls. | 炭火焼きの豚つくねを、ライスペーパーで生野菜や揚げ皮と巻いて。 | 숯불에 구운 돼지고기를 라이스페이퍼에 채소, 바삭한 튀김피와 함께 싸서.
+Nem heo quết dai nướng trên than hồng, chấm nước sốt gan heo đậu phộng theo kiểu Nha Trang. | Springy pork paste grilled over charcoal, with a Nha Trang style pork liver and peanut sauce. | 弾力のある豚つくねを炭火で焼き、ニャチャン風の豚レバーとピーナッツのソースで。 | 쫄깃한 돼지고기 완자를 숯불에 구워 냐짱식 돼지간 땅콩 소스에 찍어 드세요.
+Đu đủ bào giòn, bò khô, rau răm, đậu phộng. | Crunchy shredded papaya, beef jerky, Vietnamese coriander, peanuts. | シャキシャキの青パパイヤ、ビーフジャーキー、ベトナムコリアンダー、ピーナッツ。 | 아삭한 채 썬 파파야, 육포, 베트남 고수, 땅콩.
+Đu đủ xanh bào sợi ngâm nước đá cho giòn, trộn bò khô, gan cháy, rau răm và nước trộn chua cay. | Shredded green papaya crisped in ice water, tossed with beef jerky, seared liver, Vietnamese coriander and a hot and sour dressing. | 氷水でパリッとさせた青パパイヤの千切りに、ビーフジャーキー、焼きレバー、ベトナムコリアンダー、甘酸っぱ辛いドレッシングを和えます。 | 얼음물에 담가 아삭하게 만든 그린파파야 채에 육포, 구운 간, 베트남 고수, 새콤매콤한 드레싱을 버무립니다.
+Bánh xèo vỏ mỏng giòn, nhân tôm thịt giá đỗ, ăn kèm rau rừng. | A thin, crisp pancake with shrimp, pork and bean sprouts, served with wild greens. | 薄くパリッとした生地に、えび、豚肉、もやし。野草の葉を添えて。 | 얇고 바삭한 부침에 새우, 돼지고기, 숙주. 산나물 쌈채소와 함께.
+Bột gạo pha nước cốt dừa và nghệ, đổ chảo gang cho vỏ mỏng và giòn. Cuốn cải bẹ xanh, lá lốt, chấm nước mắm chua ngọt. | Rice batter with coconut milk and turmeric, cooked thin and crisp in a cast iron pan. Wrap it in mustard greens and betel leaves and dip it in sweet and sour fish sauce. | ココナッツミルクとターメリックを混ぜた米粉の生地を鉄鍋で薄くパリッと焼きます。からし菜やロットの葉で巻き、甘酸っぱいヌクマムだれで。 | 코코넛 밀크와 강황을 넣은 쌀 반죽을 무쇠 팬에 얇고 바삭하게 부칩니다. 갓잎과 라롯 잎에 싸서 새콤달콤한 느억맘 소스에 찍어 드세요.
+Sườn cốt lết nướng mật ong, bì, chả trứng, mỡ hành. | Honey-grilled pork chop, shredded pork skin, egg meatloaf, scallion oil. | はちみつ焼きの豚ロース、豚皮の細切り、卵入り蒸しミートローフ、ねぎ油。 | 꿀에 재운 돼지갈비 구이, 돼지껍질 채, 달걀찜 고기, 파기름.
+Sườn ướp sả, mật ong, nướng than. Dọn kèm cơm tấm, bì heo, chả trứng hấp, đồ chua và nước mắm kẹo. | Pork chop marinated in lemongrass and honey, grilled over charcoal. Served with broken rice, pork skin, steamed egg meatloaf, pickles and thick fish sauce. | レモングラスとはちみつに漬けて炭火焼きに。砕き米、豚皮、蒸しミートローフ、なます、とろみのあるヌクマムだれを添えて。 | 레몬그라스와 꿀에 재워 숯불에 굽습니다. 껌떰(싸라기밥), 돼지껍질, 달걀찜 고기, 절임 채소, 진한 느억맘과 함께.
+Cơm chiên tơi hạt với tôm, mực, trứng và rau củ. | Fluffy fried rice with shrimp, squid, egg and vegetables. | えび、いか、卵、野菜のパラパラチャーハン。 | 새우, 오징어, 달걀, 채소를 넣은 고슬고슬한 볶음밥.
+Cơm nguội chiên lửa lớn cùng tôm, mực, trứng gà, đậu Hà Lan và cà rốt, nêm nước mắm và tiêu. | Day-old rice fried over high heat with shrimp, squid, egg, peas and carrots, seasoned with fish sauce and pepper. | 冷やごはんをえび、いか、卵、グリーンピース、にんじんと強火で炒め、ヌクマムとこしょうで味付け。 | 찬밥을 새우, 오징어, 달걀, 완두콩, 당근과 센불에 볶아 느억맘과 후추로 간합니다.
+Cơm nấu nước luộc gà, gà ta xé phay, rau răm, hành tây. | Rice cooked in chicken stock, shredded free-range chicken, Vietnamese coriander, onion. | 鶏のゆで汁で炊いたごはん、裂いた地鶏、ベトナムコリアンダー、玉ねぎ。 | 닭 육수로 지은 밥, 찢은 토종닭, 베트남 고수, 양파.
+Cơm vàng nấu bằng nước luộc gà và nghệ, dọn cùng gà ta luộc, gỏi hành tây rau răm và tương ớt Hội An. | Golden rice cooked in chicken stock and turmeric, served with poached free-range chicken, onion and herb salad and Hoi An chili sauce. | 鶏のゆで汁とターメリックで炊いた黄色いごはんに、ゆで地鶏、玉ねぎとハーブのサラダ、ホイアンのチリソースを添えて。 | 닭 육수와 강황으로 지은 노란 밥에 삶은 토종닭, 양파 허브 무침, 호이안 칠리소스를 곁들입니다.
+Nước dùng hầm xương 12 tiếng, bò tái, nạm, bánh phở tươi. | Broth simmered for 12 hours, rare beef, brisket, fresh rice noodles. | 12時間煮込んだスープ、レアの牛肉、ともばら、生のフォー麺。 | 12시간 우린 사골 육수, 생고기, 양지, 생쌀국수.
+Xương bò hầm với quế, hồi, thảo quả, gừng và hành nướng. Tô đặc biệt có thêm gầu, gân và bò viên. | Beef bones simmered with cinnamon, star anise, black cardamom, ginger and charred onion. The special bowl adds fatty brisket, tendon and beef balls. | 牛骨をシナモン、八角、草果、しょうが、焼き玉ねぎと煮込みます。特製は脂身のブリスケット、牛すじ、牛肉団子入り。 | 소뼈를 계피, 팔각, 초과, 생강, 구운 양파와 우립니다. 특대는 차돌, 힘줄, 소고기 완자가 추가됩니다.
+Tô thường | Regular bowl | 並盛り | 보통
+Tô đặc biệt | Special bowl | 特製 | 특대
+Chả viên và chả miếng nướng than, nước chấm chua ngọt, bún rối. | Pork patties and sliced pork grilled over charcoal, sweet and sour dipping sauce, rice noodles. | 炭火焼きの肉団子と豚肉、甘酸っぱいつけだれ、ブン。 | 숯불에 구운 완자와 돼지고기, 새콤달콤한 소스, 쌀국수.
+Thịt nạc vai và ba chỉ ướp hành, nước mắm, nướng trên than hoa. Ăn kèm bún, rau sống, tỏi ớt và đu đủ ngâm. | Pork shoulder and belly marinated in shallots and fish sauce, grilled over charcoal. With noodles, fresh herbs, garlic, chili and pickled papaya. | 豚肩肉とばら肉をエシャロットとヌクマムに漬けて炭火焼きに。ブン、生野菜、にんにく、唐辛子、パパイヤの漬物を添えて。 | 돼지 앞다리살과 삼겹살을 샬롯과 느억맘에 재워 숯불에 굽습니다. 쌀국수, 생채소, 마늘, 고추, 파파야 절임과 함께.
+Nước dùng sả, mắm ruốc, giò heo, bắp bò, chả cua. | Lemongrass and shrimp paste broth, pork knuckle, beef shank, crab cake. | レモングラスとえび味噌のスープ、豚足、牛すね肉、かにのすり身。 | 레몬그라스와 새우젓 육수, 족발, 소 사태, 게살 완자.
+Nước dùng đậm sả và mắm ruốc Huế, sợi bún to. Tô đặc biệt thêm giò heo và chả cua. | A broth rich in lemongrass and Hue shrimp paste, with thick noodles. The special bowl adds pork knuckle and crab cake. | レモングラスとフエのえび味噌が効いたスープに太めの麺。特製は豚足とかにのすり身入り。 | 레몬그라스와 후에 새우젓이 진한 육수에 굵은 면. 특대는 족발과 게살 완자가 추가됩니다.
+Thăn bò Úc xóc lửa lớn với tiêu đen, ớt chuông, hành tây. | Australian beef tossed over high heat with black pepper, bell peppers and onion. | オーストラリア産牛ヒレを黒こしょう、パプリカ、玉ねぎと強火で炒めて。 | 호주산 소고기를 흑후추, 파프리카, 양파와 센불에 볶습니다.
+Thăn bò cắt hạt lựu, áp chảo thật nhanh để còn hồng bên trong. Dọn kèm xà lách xoong và muối tiêu chanh. | Diced beef seared quickly so it stays pink inside. Served with watercress and salt, pepper and lime. | 角切りの牛肉をさっと焼き、中はピンク色に。クレソンと、塩こしょうライムを添えて。 | 깍둑 썬 소고기를 재빨리 구워 속은 분홍빛입니다. 물냉이와 소금 후추 라임을 곁들입니다.
+Cá basa kho tộ đất với nước màu, tiêu và ớt. | Basa fish braised in a clay pot with caramel, pepper and chili. | バサをカラメル、こしょう、唐辛子と土鍋で煮付け。 | 바사 생선을 캐러멜, 후추, 고추와 뚝배기에 조립니다.
+Kho liu riu trong tộ đất đến khi nước kho sánh lại, đậm đà ăn với cơm trắng. | Simmered gently in a clay pot until the sauce thickens. Rich, made for white rice. | 土鍋でたれにとろみがつくまでじっくり煮ます。濃いめの味は白いごはんにぴったり。 | 뚝배기에서 국물이 걸쭉해질 때까지 뭉근히 조려 흰밥과 잘 어울리는 진한 맛입니다.
+Canh chua me với cá lóc, thơm, cà chua, bạc hà, đậu bắp. | Tamarind soup with snakehead fish, pineapple, tomato, taro stem and okra. | 雷魚、パイナップル、トマト、はす芋、オクラのタマリンドスープ。 | 가물치, 파인애플, 토마토, 토란대, 오크라를 넣은 타마린드 국.
+Nồi canh chua kiểu Nam Bộ cho 2 đến 3 người, nêm me chua, rắc ngò om và tỏi phi. | A southern style sour soup for 2 to 3 people, with tamarind, rice paddy herb and fried garlic. | 南部風の酸味スープ、2〜3人前。タマリンドで味付けし、リモノフィラと揚げにんにくを散らします。 | 2~3인용 남부식 새콤한 국. 타마린드로 간하고 응오옴 허브와 튀긴 마늘을 뿌립니다.
+Rau muống xào lửa lớn với tỏi phi, giữ màu xanh giòn. | Water spinach stir-fried over high heat with garlic, green and crunchy. | 空芯菜をにんにくと強火で炒め、緑色とシャキシャキ感を残しました。 | 모닝글로리를 마늘과 센불에 볶아 푸르고 아삭합니다.
+Món rau quen thuộc ăn kèm cơm, xào nhanh tay để rau giòn và không bị thâm. | A familiar side for rice, cooked fast so the greens stay crisp and bright. | ごはんに合う定番の野菜料理。手早く炒めるので歯ごたえも色もきれいです。 | 밥에 곁들이는 익숙한 채소 요리로, 빠르게 볶아 아삭하고 색이 살아 있습니다.
+Nước lẩu chua cay sả, lá chanh, tôm, mực, nghêu, cá. | Hot and sour broth with lemongrass and lime leaves, shrimp, squid, clams, fish. | レモングラスとライムリーフの甘酸っぱ辛いスープに、えび、いか、あさり、魚。 | 레몬그라스와 라임잎의 새콤매콤한 육수에 새우, 오징어, 조개, 생선.
+Nước lẩu nấu từ sả, riềng, lá chanh, ớt và nước cốt me. Kèm rau nhúng, nấm và bún. Nồi nhỏ cho 2 đến 3 người, nồi lớn cho 4 đến 5 người. | The broth is made with lemongrass, galangal, lime leaves, chili and tamarind. Comes with greens, mushrooms and noodles. The small pot serves 2 to 3, the large pot 4 to 5. | レモングラス、ガランガル、ライムリーフ、唐辛子、タマリンドのスープ。野菜、きのこ、ブン付き。小鍋は2〜3人前、大鍋は4〜5人前。 | 레몬그라스, 갈랑가, 라임잎, 고추, 타마린드로 끓인 육수. 채소, 버섯, 쌀국수 포함. 소는 2~3인, 대는 4~5인용입니다.
+Nồi nhỏ | Small pot | 小鍋 | 소
+Nồi lớn | Large pot | 大鍋 | 대
+Gà ta nấu lá é, măng chua, nấm, chấm muối ớt xanh. | Free-range chicken with lemon basil, sour bamboo shoots and mushrooms, with green chili salt. | 地鶏、レモンバジル、発酵たけのこ、きのこ。青唐辛子塩で。 | 토종닭에 레몬바질, 신 죽순, 버섯. 풋고추 소금과 함께.
+Đặc sản Đà Lạt: gà ta chặt miếng, nước lẩu thơm lá é, ăn kèm bún và muối ớt xanh. | A Da Lat specialty: free-range chicken pieces in a broth scented with lemon basil, with noodles and green chili salt. | ダラット名物。ぶつ切りの地鶏をレモンバジル香るスープで煮て、ブンと青唐辛子塩を添えます。 | 달랏 명물: 토막 낸 토종닭을 레몬바질 향 육수에 끓여 쌀국수, 풋고추 소금과 함께 냅니다.
+Đậu đỏ, đậu xanh, thạch, trân châu, nước cốt dừa. | Red beans, mung beans, jelly, tapioca pearls, coconut milk. | あずき、緑豆、ゼリー、タピオカ、ココナッツミルク。 | 팥, 녹두, 젤리, 타피오카 펄, 코코넛 밀크.
+Ly chè nhiều tầng với đậu, thạch rau câu, hạt lựu và nước cốt dừa, thêm đá bào. | A layered glass of beans, agar jelly, water chestnut rubies and coconut milk over shaved ice. | 豆、寒天ゼリー、くわいのルビー、ココナッツミルクを重ね、かき氷をのせたグラスデザート。 | 콩, 한천 젤리, 물밤 루비, 코코넛 밀크를 층층이 담고 얼음을 갈아 올립니다.
+Flan trứng sữa mềm mịn, caramen đắng nhẹ. | Silky egg and milk custard with lightly bitter caramel. | なめらかな卵とミルクのプリン、ほろ苦いカラメル。 | 부드러운 달걀 우유 푸딩에 살짝 쌉쌀한 캐러멜.
+Hấp cách thủy mỗi sáng, ăn kèm đá bào và chút cà phê đen nếu thích. | Steamed every morning. Try it with shaved ice and a little black coffee. | 毎朝蒸しています。お好みでかき氷とブラックコーヒーを少しかけて。 | 매일 아침 쪄 냅니다. 취향에 따라 간 얼음과 블랙커피를 조금 곁들이세요.
+Cà phê phin rang mộc, đậm và thơm. | Drip coffee from plain-roasted beans, strong and fragrant. | 無添加焙煎の豆をドリップ、濃厚で香り高い。 | 첨가물 없이 볶은 원두를 핀으로 내려 진하고 향긋합니다.
+Robusta Buôn Ma Thuột pha phin, rót trên đá. | Buon Ma Thuot robusta, dripped through a phin and poured over ice. | バンメトート産ロブスタをフィンで淹れ、氷に注ぎます。 | 부온마투옷 로부스타를 핀으로 내려 얼음에 붓습니다.
+Cà phê phin với sữa đặc, uống cùng đá. | Drip coffee with condensed milk over ice. | フィンで淹れたコーヒーに練乳、氷を入れて。 | 핀 커피에 연유와 얼음.
+Phin đậm pha với sữa đặc, khuấy đều rồi rót lên ly đá đầy. | Strong drip coffee stirred with condensed milk and poured over a full glass of ice. | 濃く淹れたコーヒーに練乳をよく混ぜ、氷たっぷりのグラスに注ぎます。 | 진하게 내린 커피에 연유를 잘 섞어 얼음 가득한 잔에 붓습니다.
+Nhiều sữa, ít cà phê, béo nhẹ. | Plenty of milk, a little coffee, gently creamy. | ミルクたっぷり、コーヒー少なめ、まろやか。 | 우유는 많이, 커피는 조금, 부드럽고 고소합니다.
+Sữa tươi và sữa đặc với một chút cà phê phin, hợp với ai thích vị ngọt dịu. | Fresh and condensed milk with a dash of drip coffee, for those who like it mild and sweet. | 牛乳と練乳に少しのコーヒー。やさしい甘さが好きな方に。 | 우유와 연유에 핀 커피를 조금 넣어 은은한 단맛을 좋아하는 분께 어울립니다.
+Trà đen ủ lạnh, đào ngâm, cam vàng và sả đập dập. | Cold-brewed black tea, peaches in syrup, orange and crushed lemongrass. | 水出し紅茶、桃のシロップ漬け、オレンジ、つぶしたレモングラス。 | 콜드브루 홍차, 절인 복숭아, 오렌지, 으깬 레몬그라스.
+Trà đen ủ lạnh qua đêm, lắc cùng siro đào, cam vàng và sả. Ly lớn 700 ml. | Black tea brewed cold overnight, shaken with peach syrup, orange and lemongrass. The large glass is 700 ml. | 一晩水出しした紅茶を、桃シロップ、オレンジ、レモングラスとシェイク。Lサイズは700 ml。 | 밤새 우린 홍차를 복숭아 시럽, 오렌지, 레몬그라스와 흔들어 냅니다. 라지는 700 ml.
+Ly vừa | Medium glass | Mサイズ | 미디엄
+Ly lớn | Large glass | Lサイズ | 라지
+Trà xanh pha loãng, uống cùng đá. | Light green tea over ice. | 薄めの緑茶を氷で。 | 연한 녹차에 얼음.
+Miễn phí thêm ly khi ăn tại quán. | Free refills when you eat in. | 店内飲食ならおかわり無料。 | 매장 식사 시 리필 무료.
+Cam sành vắt tại chỗ, không pha nước. | Local oranges squeezed to order, no added water. | 地元のオレンジをその場でしぼり、水は加えません。 | 현지 오렌지를 즉석에서 짜며 물을 섞지 않습니다.
+Khoảng 4 trái cam cho một ly 350 ml. | About 4 oranges in a 350 ml glass. | 350 mlのグラスにオレンジ約4個。 | 350 ml 한 잔에 오렌지 약 4개.
+Bơ sáp Đắk Lắk xay cùng sữa đặc và đá. | Dak Lak avocado blended with condensed milk and ice. | ダクラク産アボカドを練乳と氷でミキサーに。 | 닥락 아보카도를 연유, 얼음과 갈아 만듭니다.
+Bơ sáp chín vừa xay mịn, béo ngậy, rưới thêm sữa đặc. | Ripe avocado blended smooth and rich, topped with condensed milk. | 食べ頃のアボカドをなめらかに撹拌し、練乳をかけた濃厚な一杯。 | 알맞게 익은 아보카도를 곱게 갈아 연유를 뿌린 진한 맛.
+Dừa xiêm Bến Tre ướp lạnh, uống nguyên trái. | Chilled Ben Tre coconut, served whole. | 冷やしたベンチェー産ココナッツを丸ごと。 | 차게 식힌 벤째 코코넛을 통째로.
+Mỗi trái khoảng 300 ml nước, có cùi dừa non. | About 300 ml of water in each, with soft young flesh. | 1個に約300 mlの果汁、やわらかい果肉付き。 | 한 개에 약 300 ml, 부드러운 과육이 있습니다.
+Bia tươi rót từ bom, lạnh sẵn. | Draft beer from the keg, ice cold. | 樽から注ぐ冷えた生ビール。 | 케그에서 바로 따르는 시원한 생맥주.
+Bom bia mới mỗi ngày, rót ly 500 ml. | A fresh keg every day, in 500 ml glasses. | 毎日新しい樽を開け、500 mlグラスで提供。 | 매일 새 케그, 500 ml 잔에 제공합니다.
+Nước khoáng đóng chai. | Bottled mineral water. | ボトル入りミネラルウォーター。 | 병에 든 생수.
+Chai 500 ml ướp lạnh. | A chilled 500 ml bottle. | 冷えた500 mlボトル。 | 차가운 500 ml 병.
+Nước ngọt có ga, lon 330 ml. | Fizzy soft drink, 330 ml can. | 炭酸飲料、330 ml缶。 | 탄산음료, 330 ml 캔.
+Lon ướp lạnh, có ly đá đi kèm. | A chilled can with a glass of ice. | 冷えた缶に氷入りグラス付き。 | 차가운 캔과 얼음 잔.
+Một phần bò tái thái mỏng. | One portion of thinly sliced rare beef. | 薄切り牛肉1人前。 | 얇게 썬 소고기 1인분.
+Gọi thêm cho phở, bún hoặc lẩu. | An extra for pho, noodles or hot pot. | フォー、麺、鍋の追加用。 | 쌀국수, 국수, 전골에 추가.
+Một quả trứng gà chần. | One poached egg. | ポーチドエッグ1個。 | 수란 1개.
+Gọi thêm cho phở hoặc bún. | An extra for pho or noodles. | フォーや麺の追加用。 | 쌀국수나 국수에 추가.
+Trân châu đường đen nấu mỗi sáng. | Brown sugar pearls cooked every morning. | 毎朝炊く黒糖タピオカ。 | 매일 아침 끓이는 흑당 펄.
+Topping cho trà và sinh tố. | A topping for tea and smoothies. | お茶とスムージーのトッピング。 | 차와 스무디 토핑.
+Rổ rau nhúng lẩu: cải, rau muống, nấm. | A basket of hot pot greens: mustard greens, water spinach, mushrooms. | 鍋用の野菜かご: 青菜、空芯菜、きのこ。 | 전골용 채소 바구니: 청채, 모닝글로리, 버섯.
+Gọi thêm cho các món lẩu. | An extra for hot pots. | 鍋料理の追加用。 | 전골 메뉴에 추가.
+Công ty TNHH Phân phối Nước giải khát Nam Sơn | Nam Son Beverage Distribution Co., Ltd. | ナムソン飲料販売有限会社 | 남선 음료유통 유한회사
+Giao thứ Hai và thứ Năm, đặt trước một ngày. | Delivers on Mondays and Thursdays, order a day ahead. | 月曜と木曜に配達、前日までに発注。 | 월요일과 목요일 배송, 하루 전 주문.
+Vựa dừa Ba Tri | Ba Tri Coconut Wholesale | バーチー ココナッツ卸 | 바찌 코코넛 도매
+Dừa xiêm, giao hai ngày một lần. | Coconuts, delivered every other day. | ココナッツ、2日に1回配達。 | 코코넛, 이틀에 한 번 배송.
+Nước uống cho nhân viên | Drinks for the staff | スタッフ用の飲み物 | 직원용 음료
+Chờ quản lý duyệt | Waiting for the manager's approval | 店長の承認待ち | 매니저 승인 대기
+Dừa nứt, chua | Cracked, sour coconuts | 割れて酸っぱくなったココナッツ | 깨지고 신 코코넛
+Nhà phân phối tăng giá | Distributor raised prices | 卸売業者の値上げ | 유통업체 가격 인상
+Kiểm kê đầu tuần | Start-of-week count | 週初めの棚卸 | 주초 실사
+Lon móp, bỏ | Dented cans, thrown away | へこみ缶、廃棄 | 찌그러진 캔, 폐기
+Quán giao món trong bán kính 5 km từ 10 giờ đến 21 giờ. Món lẩu được giao kèm bếp và nồi, nhân viên sẽ đến lấy lại vào hôm sau. | We deliver within 5 km from 10 am to 9 pm. Hot pots come with a stove and a pot, which we collect the next day. | 半径5 km以内、10時から21時まで配達します。鍋料理はコンロと鍋付きでお届けし、翌日スタッフが回収に伺います。 | 반경 5 km 이내, 오전 10시부터 오후 9시까지 배달합니다. 전골은 버너와 냄비를 함께 배달하고 다음 날 직원이 회수합니다.
+Quán Mộc nấu món Việt ba miền: phở và bún chả Hà Nội, bún bò Huế, cơm tấm và bánh xèo miền Tây. Nước dùng hầm mỗi sáng, rau mua trong ngày. | Quán Mộc cooks dishes from all over Vietnam: pho and bun cha from Hanoi, beef noodle soup from Hue, broken rice and crispy pancakes from the south. The broth simmers every morning and the greens are bought the same day. | Quán Mộc はベトナム各地の料理を作ります。ハノイのフォーとブンチャー、フエの牛肉麺、南部のコムタムとバインセオ。スープは毎朝煮込み、野菜はその日に仕入れます。 | Quán Mộc은 베트남 전국의 요리를 만듭니다. 하노이의 쌀국수와 분짜, 후에의 소고기 국수, 남부의 껌떰과 반쎄오. 육수는 매일 아침 우리고 채소는 당일 구매합니다.
+Quán có 8 bàn trong nhà, 4 bàn sân vườn và 2 phòng riêng cho nhóm đến 12 khách. | There are 8 tables inside, 4 in the garden and 2 private rooms for groups of up to 12. | 店内8卓、庭4卓、12名様までの個室が2室あります。 | 실내 8개, 정원 4개 테이블과 최대 12명까지 가능한 룸 2개가 있습니다.
+Gọi | Call | お電話 | 전화
+hoặc nhắn tin cho quán để giữ bàn. Phòng riêng cần đặt trước ít nhất một ngày. | or send us a message to hold a table. Private rooms need at least a day's notice. | またはメッセージでご予約ください。個室は前日までにご予約をお願いします。 | 또는 메시지로 예약해 주세요. 룸은 최소 하루 전에 예약해야 합니다.
+Giờ mở cửa: 9 giờ đến 22 giờ mỗi ngày. | Open every day from 9 am to 10 pm. | 営業時間: 毎日9時〜22時。 | 영업시간: 매일 오전 9시~오후 10시.
+Nội dung mẫu. Cập nhật điều khoản của quán trong phần quản trị. | Sample text. Write your restaurant's own terms in the admin. | サンプルの文章です。お店の規約は管理画面で編集してください。 | 예시 문구입니다. 식당의 약관은 관리자에서 수정하세요.
+Banner trang chủ | Home page banner | トップページのバナー | 홈 화면 배너
+Cơm nhà, vị quê | Home cooking, country flavors | 家庭のごはん、ふるさとの味 | 집밥, 고향의 맛
+Món Việt nấu mỗi ngày tại Quán Mộc | Vietnamese dishes cooked every day at Quán Mộc | Quán Mộc で毎日作るベトナム料理 | Quán Mộc에서 매일 만드는 베트남 요리
+Xem thực đơn | See the menu | メニューを見る | 메뉴 보기
+Bữa trưa nhanh, no lâu | A quick lunch that keeps you going | 早くて腹持ちのよいランチ | 빠르고 든든한 점심
+Cơm, bún, phở từ 65.000đ | Rice, noodles and pho from 65,000₫ | ごはん、ブン、フォーが65,000₫から | 밥, 국수, 쌀국수 65,000₫부터
+Xem cơm, bún, phở | See noodles and pho | ブンとフォーを見る | 국수와 쌀국수 보기
+Đặt bàn cho nhóm | Tables for groups | グループ予約 | 단체 예약
+Sân vườn và phòng riêng đến 12 khách | A garden and private rooms for up to 12 | 庭席と12名様までの個室 | 정원과 최대 12명 룸
+Món được gọi nhiều | Most ordered | 人気メニュー | 인기 메뉴
+Ưu đãi hôm nay | Today's offers | 本日のお得 | 오늘의 혜택
+Nước dùng ngọt thanh | A clear, sweet broth | 澄んだ旨みのスープ | 맑고 깊은 육수
+Phở đậm vị xương, bánh phở mềm. Tô đặc biệt rất đầy đặn. | Rich broth and soft noodles. The special bowl is very generous. | 骨の旨みが濃く、麺はやわらか。特製はボリューム満点。 | 사골 맛이 진하고 면이 부드러워요. 특대는 정말 푸짐해요.
+Bánh xèo giòn | Crispy pancake | パリパリのバインセオ | 바삭한 반쎄오
+Vỏ bánh giòn lâu, rau rừng tươi. Cả nhà đều thích. | It stays crisp and the greens are fresh. The whole family loved it. | 生地が長くパリパリで、野草も新鮮。家族みんな気に入りました。 | 오래 바삭하고 쌈채소가 신선해요. 온 가족이 좋아했어요.
+Cà phê ngon | Good coffee | おいしいコーヒー | 맛있는 커피
+Cà phê đậm, sữa vừa phải. Quán thoáng mát. | Strong coffee with just enough milk. An airy, pleasant place. | コーヒーは濃く、ミルクはほどよい量。風通しのよいお店です。 | 커피가 진하고 우유가 적당해요. 매장이 시원하고 쾌적해요.
+Lẩu ngon | Great hot pot | おいしい鍋 | 맛있는 전골
+Nồi lớn đủ cho 5 người ăn no, hải sản tươi. | The large pot filled up 5 of us, and the seafood was fresh. | 大鍋は5人でもおなかいっぱい。海鮮も新鮮でした。 | 큰 냄비로 5명이 배부르게 먹었고 해산물이 신선했어요.
+Bếp nóng | Hot kitchen | 温製キッチン | 온식 주방
+Bếp lạnh & tráng miệng | Cold kitchen & desserts | 冷製・デザート | 냉식·디저트 주방
+Quầy pha chế | Bar | ドリンクカウンター | 음료 바
+Độ cay | Spiciness | 辛さ | 맵기
+Gọi thêm | Extras | 追加 | 추가
+Gọi thêm cho lẩu | Hot pot extras | 鍋の追加 | 전골 추가
+Ghi chú bếp | Kitchen notes | 厨房へのメモ | 주방 메모
+Mức đường | Sugar | 甘さ | 당도
+Topping | Topping | トッピング | 토핑
+Đá | Ice | 氷 | 얼음
+Không cay | Not spicy | 辛くない | 안 맵게
+Cay vừa | Medium spicy | 普通の辛さ | 보통 맵기
+Cay nhiều | Very spicy | 激辛 | 아주 맵게
+Không hành | No onion | ねぎ抜き | 파 빼기
+Không rau thơm | No herbs | ハーブ抜き | 향채 빼기
+Ít mặn | Less salty | 塩分控えめ | 덜 짜게
+Ít đường | Less sugar | 甘さ控えめ | 덜 달게
+Không đường | No sugar | 砂糖なし | 설탕 없이
+Nhiều đường | Extra sugar | 甘め | 더 달게
+Ít đá | Less ice | 氷少なめ | 얼음 적게
+Không đá | No ice | 氷なし | 얼음 없이
+Đá để riêng | Ice on the side | 氷別添え | 얼음 따로
+Quầy thu ngân | Checkout counter | レジカウンター | 계산대
+Trong nhà | Indoors | 店内 | 실내
+Sân vườn | Garden | 庭席 | 정원
+Phòng riêng | Private rooms | 個室 | 룸
+
+## Kept as they are: people and addresses
+= Trần Thu Hằng
+= Lô C2, KCN Sài Đồng B
+= Lê Văn Hùng
+= Lô 12, đường số 3, KCN Hòa Khánh
+= Phạm Minh Tâm
+= 88 Trần Hưng Đạo
+= Nguyễn Văn Lâm
+= 12 Trại Mát, Phường 11, Đà Lạt, Lâm Đồng
+= Hà Thị Mai
+= Tiểu khu 4, Mộc Châu, Sơn La
+= Võ Thanh Phong
+= Ấp Hậu Thành, Cái Bè, Tiền Giang
+= Y Bhin Niê
+= 45 Lê Duẩn, Buôn Ma Thuột, Đắk Lắk
+= Đỗ Quang Huy
+= 102 Nguyễn Văn Trỗi, Phú Nhuận, TP.HCM
+= Nguyễn Thị Năm
+= Thôn Đông, Lý Sơn, Quảng Ngãi
+= Trương Văn Phát
+= Bến Lức, Long An
+= Thu Hà
+= Quốc Bảo
+= Nguyễn Thu Trang
+= Số 9 ngõ 82 Dịch Vọng Hậu
+= Trần Quốc Việt
+= 120 Bạch Đằng
+= Lý Ngọc Hân
+= 35 Lê Thánh Tôn
+= Trần Thị Hoa
+= 86 Trần Phú, Bảo Lộc, Lâm Đồng
+= Phạm Gia Khánh
+= 45/2 Tân Kỳ Tân Quý, Tân Phú, TP.HCM
+= Lâm Chí Thanh
+= Lô B4, KCN Tân Tạo, Bình Tân, TP.HCM
+= Huỳnh Văn Lộc
+= 12 Nguyễn Duy Hiệu, Hội An, Đà Nẵng
+= Đinh Thị Lụa
+= Phú Nghĩa, Chương Mỹ, Hà Nội
+= Võ Văn Bảy
+= Tân Phú, TP.HCM
+= Ngọc Trâm
+= Lê Hoàng Nam
+= 25 Cộng Hòa, Tân Bình, TP.HCM
+= Nguyễn Văn Út
+= Ấp 3, Ba Tri, Bến Tre
+= Hoàng Long
+= Thanh Tùng

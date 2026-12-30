@@ -107,6 +107,7 @@ public static class ModuleLoader
                 DisplayName = (string)theme["displayName"] ?? (string)theme["name"],
                 Version = (string)manifest["version"],
                 ThumbnailUrl = string.IsNullOrEmpty(thumbnail) ? null : $"/_content/{module.Id}/{thumbnail}",
+                ThumbnailLanguages = theme["thumbnailLanguages"]?.AsArray().Select(x => (string)x).ToList() ?? [],
                 WidgetZones = theme["widgetZones"]?.AsArray().Select(ReadWidgetZone).Where(x => !string.IsNullOrWhiteSpace(x.Key)).ToList() ?? []
             };
         }

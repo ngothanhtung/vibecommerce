@@ -4,7 +4,13 @@
     ViewData["Title"] = Model.MetaTitle ?? Model.Name;
     var published = Model.PublishedOn.ToStoreTime();
     // Medium date like the Next.js storefront (Intl dateStyle "medium"): "Dec 4, 2026" / "4 thg 12, 2026".
-    var dateFormat = System.Globalization.CultureInfo.CurrentCulture.TwoLetterISOLanguageName == "vi" ? "d 'thg' M, yyyy" : "MMM d, yyyy";
+    var dateFormat = System.Globalization.CultureInfo.CurrentCulture.TwoLetterISOLanguageName switch
+    {
+        "vi" => "d 'thg' M, yyyy",
+        "ja" => "yyyy年M月d日",
+        "ko" => "yyyy년 M월 d일",
+        _ => "MMM d, yyyy"
+    };
     var description = Model.MetaDescription ?? VibeCommerce.Infrastructure.Web.HtmlContent.ToPlainText(Model.ShortContent);
     // Editor HTML: readable spacing, responsive images and tables without a theme prose class.
     var rich = "tw:[&_p]:my-0 tw:[&_p+*]:mt-4 tw:[&_*+p]:mt-4 tw:[&_img]:h-auto tw:[&_img]:max-w-full tw:[&_img]:rounded-box tw:[&_h2]:mt-8 tw:[&_h3]:mt-6 tw:[&_a]:text-action tw:[&_a]:underline tw:[&_table]:block tw:[&_table]:overflow-x-auto tw:[&>:first-child]:mt-0";

@@ -63,6 +63,7 @@ import {
   UsersRoundIcon,
   UserCogIcon,
   WalletIcon,
+  WandSparklesIcon,
   WarehouseIcon,
   type LucideIcon,
   ScrollTextIcon,
@@ -73,7 +74,7 @@ import { t } from "@/lib/i18n"
 /* Back-office navigation: the sidebar (sidebar-07 block) and the header breadcrumb read it. A group holds links and
    folders (one more level, e.g. Nội dung > Widget > Vị trí widget); a folder's first link is its main page. */
 
-export type NavItem = { to: string; label: string; icon: LucideIcon; end?: boolean; /** Hidden without this permission. */ permission?: string }
+export type NavItem = { to: string; label: string; icon: LucideIcon; end?: boolean; /** Hidden without this permission. */ permission?: string; /** Administrators only. */ adminOnly?: boolean }
 export type NavFolder = { label: string; icon: LucideIcon; items: NavItem[] }
 export type NavEntry = NavItem | NavFolder
 export type NavGroup = { label: string; icon: LucideIcon; items: NavEntry[] }
@@ -292,6 +293,7 @@ export const NAV: NavGroup[] = [
       },
       { to: "/settings", label: t("Cài đặt"), icon: SettingsIcon, permission: "settings.system.manage" },
       { to: "/sample-data", label: t("Dữ liệu mẫu"), icon: DatabaseIcon, permission: "settings.sample-data" },
+      { to: "/setup", label: t("Chạy lại thiết lập"), icon: WandSparklesIcon, adminOnly: true },
     ],
   },
 ]
@@ -312,9 +314,9 @@ export function isActiveRoute(pathname: string, item: NavItem) {
   return item.end ? pathname === item.to : pathname === item.to || pathname.startsWith(item.to + "/")
 }
 
-/** Entries the user may open (by permission); a folder left with one link becomes that link. */
-export function visibleItems<T extends NavEntry>(entries: T[], can: (permission: string) => boolean): T[] {
-  const allowed = (item: NavItem) => !item.permission || can(item.permission)
+/** Entries the user may open (by permission, or as an administrator); a folder left with one link becomes that link. */
+export function visibleItems<T extends NavEntry>(entries: T[], can: (permission: string) => boolean, isAdmin: boolean): T[] {
+  const allowed = (item: NavItem) => (!item.permission || can(item.permission)) && (!item.adminOnly || isAdmin)
   return entries.flatMap((entry) => {
     if (!isFolder(entry)) return allowed(entry) ? [entry] : []
     const items = entry.items.filter(allowed)

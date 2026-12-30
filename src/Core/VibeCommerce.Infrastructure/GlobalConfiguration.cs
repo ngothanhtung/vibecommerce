@@ -22,7 +22,7 @@ public static class GlobalConfiguration
     /// is written in it, and it is the storefront language when the URL has no language prefix.
     /// Refreshed with <see cref="Cultures"/>.
     /// </summary>
-    public static string DefaultCulture { get; set; } = "vi-VN";
+    public static string DefaultCulture { get; set; } = "en-US";
 
     public static string WebRootPath { get; set; }
 

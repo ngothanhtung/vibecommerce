@@ -63,25 +63,20 @@ public class SetupAdminServiceTests
     }
 
     [Fact]
-    public async Task The_region_is_saved()
+    public async Task The_time_zone_is_saved()
     {
-        Assert.True((await Service().SaveRegion(new SetupRegionForm { CurrencyCulture = "en-US", CurrencyDecimalPlace = 2, TimeZoneId = "America/New_York" })).Success);
-        Assert.Equal("en-US", Saved("Global.CurrencyCulture"));
-        Assert.Equal("2", Saved("Global.CurrencyDecimalPlace"));
+        Assert.True((await Service().SaveTimeZone(new SetupTimeZoneForm { TimeZoneId = "America/New_York" })).Success);
         Assert.Equal("America/New_York", Saved("Global.TimeZoneId"));
+        Assert.Equal("vi-VN", Saved("Global.CurrencyCulture"));
     }
 
     [Theory]
-    [InlineData("", 0, "Asia/Ho_Chi_Minh")]
-    [InlineData("vi", 0, "Asia/Ho_Chi_Minh")]
-    [InlineData("xx-YY-nope", 0, "Asia/Ho_Chi_Minh")]
-    [InlineData("vi-VN", -1, "Asia/Ho_Chi_Minh")]
-    [InlineData("vi-VN", 5, "Asia/Ho_Chi_Minh")]
-    [InlineData("vi-VN", 0, "Mars/Base")]
-    [InlineData("vi-VN", 0, null)]
-    public async Task An_invalid_region_is_refused(string culture, int decimals, string timeZone)
+    [InlineData("")]
+    [InlineData("Mars/Base")]
+    [InlineData(null)]
+    public async Task An_invalid_time_zone_is_refused(string timeZone)
     {
-        Assert.False((await Service().SaveRegion(new SetupRegionForm { CurrencyCulture = culture, CurrencyDecimalPlace = decimals, TimeZoneId = timeZone })).Success);
-        Assert.Equal("vi-VN", Saved("Global.CurrencyCulture"));
+        Assert.False((await Service().SaveTimeZone(new SetupTimeZoneForm { TimeZoneId = timeZone })).Success);
+        Assert.Equal("Asia/Ho_Chi_Minh", Saved("Global.TimeZoneId"));
     }
 }

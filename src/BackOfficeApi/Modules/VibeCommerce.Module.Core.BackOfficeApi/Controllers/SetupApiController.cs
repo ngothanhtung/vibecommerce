@@ -20,8 +20,8 @@ public class SetupApiController(ISetupAdminService setupService) : Controller
     public async Task<IActionResult> Get() => Json(await _setupService.GetState());
 
     [RequirePermission(Permissions.SystemSettingsManage)]
-    [HttpPut("region")]
-    public async Task<IActionResult> Region([FromBody] SetupRegionForm model) => this.ToActionResult(await _setupService.SaveRegion(model), NoContent);
+    [HttpPut("time-zone")]
+    public async Task<IActionResult> TimeZone([FromBody] SetupTimeZoneForm model) => this.ToActionResult(await _setupService.SaveTimeZone(model), NoContent);
 
     [RequirePermission(Permissions.SystemSettingsManage)]
     [HttpPost("complete")]

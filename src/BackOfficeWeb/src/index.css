@@ -139,6 +139,11 @@
   html {
     @apply font-sans;
     }
+  /* Korean breaks lines between words, not inside them. */
+  html:lang(ko) {
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    }
 }
 /* Rich text editor content (Tiptap). Mirrors what the storefront renders. */
 @layer components {

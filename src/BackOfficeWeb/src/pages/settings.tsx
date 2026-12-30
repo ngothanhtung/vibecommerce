@@ -32,7 +32,10 @@ const KNOWN: Record<string, { label: string; hint?: string; type?: "bool" | "num
   "Orders.ReturnRequestNotifyEmail": { label: t("Email nhận thông báo trả hàng"), hint: t("Cửa hàng nhận email khi có yêu cầu mới; để trống để tắt.") },
 }
 
-const GROUP_LABEL: Record<string, string> = { Global: "Chung", Catalog: t("Sản phẩm"), Tax: t("Thuế"), ShippingTableRate: t("Vận chuyển"), News: t("Tin tức"), Localization: t("Ngôn ngữ"), Orders: t("Đơn hàng & trả hàng") }
+/** Currency cultures offered next to the saved one (each named in its own language). */
+const CULTURE_LABEL: Record<string, string> = { "en-US": "English (en-US)", "ja-JP": "日本語 (ja-JP)", "ko-KR": "한국어 (ko-KR)" }
+
+const GROUP_LABEL: Record<string, string> = { Global: t("Chung"), Catalog: t("Sản phẩm"), Tax: t("Thuế"), ShippingTableRate: t("Vận chuyển"), News: t("Tin tức"), Localization: t("Ngôn ngữ"), Orders: t("Đơn hàng & trả hàng") }
 
 export default function SettingsPage() {
   const session = useSession()
@@ -76,7 +79,7 @@ export default function SettingsPage() {
             {session.isAdmin ? (
               <Button variant="outline" render={<Link to="/setup" />}>
                 <WandSparklesIcon />
-                {t("Thiết lập ban đầu")}
+                {t("Chạy lại thiết lập")}
               </Button>
             ) : null}
             <Button variant="outline" render={<Link to="/settings/email" />}>
@@ -119,9 +122,9 @@ export default function SettingsPage() {
                         className="w-full"
                         value={value}
                         onValueChange={onChange}
-                        options={[...new Set(["vi-VN", "en-US", value])]
+                        options={[...new Set(["vi-VN", ...Object.keys(CULTURE_LABEL), value])]
                           .filter(Boolean)
-                          .map((c) => ({ value: c, label: c === "vi-VN" ? t("Tiếng Việt (vi-VN)") : c === "en-US" ? "English (en-US)" : c }))}
+                          .map((c) => ({ value: c, label: c === "vi-VN" ? t("Tiếng Việt (vi-VN)") : (CULTURE_LABEL[c] ?? c) }))}
                       />
                     ) : (
                       meta?.type === "number" ? (

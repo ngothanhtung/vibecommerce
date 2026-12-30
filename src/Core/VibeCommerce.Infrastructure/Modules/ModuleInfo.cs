@@ -37,8 +37,23 @@ public class ThemeInfo
 
     public string Version { get; set; }
 
-    /// <summary>Root-relative URL of the preview image (/_content/&lt;module id&gt;/thumbnail.png).</summary>
+    /// <summary>Root-relative URL of the preview image (/_content/&lt;module id&gt;/thumbnail.webp).</summary>
     public string ThumbnailUrl { get; set; }
+
+    /// <summary>
+    /// Languages (two letters) with a preview image of their own beside it, named thumbnail.&lt;language&gt;.webp; every
+    /// other language gets <see cref="ThumbnailUrl"/>.
+    /// </summary>
+    public IList<string> ThumbnailLanguages { get; set; } = [];
+
+    /// <summary>The preview image for a store in <paramref name="culture"/> ("ja-JP").</summary>
+    public string ThumbnailUrlFor(string culture)
+    {
+        var language = (culture ?? "").Split('-')[0].ToLowerInvariant();
+        var dot = ThumbnailUrl?.LastIndexOf('.') ?? -1;
+        return dot > 0 && (ThumbnailLanguages ?? []).Contains(language) ? $"{ThumbnailUrl[..dot]}.{language}{ThumbnailUrl[dot..]}" : ThumbnailUrl;
+    }
+
     /// <summary>
     /// Widget zones its views render (module.json "widgetZones"): standard zone keys as strings, or objects with
     /// key/name/page/description for zones of the theme's own. The storefront writes them to the widget zones

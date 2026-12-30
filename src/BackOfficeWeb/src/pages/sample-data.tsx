@@ -81,6 +81,7 @@ export default function SampleDataPage() {
           </a>{" "}
           {t("để xem kết quả.")}
         </p>
+        <p className="text-sm text-muted-foreground">{t("Nội dung mẫu theo ngôn ngữ mặc định của cửa hàng: Việt, Anh, Nhật hoặc Hàn; ngôn ngữ khác dùng tiếng Anh.")}</p>
       </Section>
     </>
   )

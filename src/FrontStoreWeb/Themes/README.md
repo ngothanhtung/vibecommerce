@@ -15,7 +15,7 @@ Themes/
     module.json                   kind "Theme", theme name/display name/thumbnail, dependsOn
     Themes/GreenStore/            views; same layout as a module's: Views/Shared/_Layout.cshtml, Areas/<Module>/Views/...
     Styles/site.css               Tailwind source (prefix tw:, no preflight)
-    wwwroot/                      built site.css, vendor/lucide.min.js, the theme's script, thumbnail.png
+    wwwroot/                      built site.css, vendor/lucide.min.js, the theme's script, thumbnail.webp (+ thumbnail.<lang>.webp)
     sample-data/                  generator of the matching sample data set
 ```
 
@@ -49,3 +49,9 @@ Bundled themes: `GreenStore` (default seed), `FashionStore` and `Vibe` (the look
 2. `dotnet sln add --include-references false --solution-folder FrontStoreWeb/Themes <csproj>` (and the
    `FrontStoreWeb.slnf`), reference it from `VibeCommerce.FrontStoreWeb.csproj` and list it in its `modules.json`.
 3. `npm install && npm run build` in `src/FrontStoreWeb`, then build the solution.
+
+## Preview pictures
+
+`theme.thumbnail` in `module.json` is the picture shown in the admin (1200 × 900 WebP of the home page with matching
+sample data, in English). `theme.thumbnailLanguages` lists the languages with a picture of their own beside it
+(`["vi", "ja", "ko"]` = `thumbnail.vi.webp`, …); the admin shows the one of the store's default language.

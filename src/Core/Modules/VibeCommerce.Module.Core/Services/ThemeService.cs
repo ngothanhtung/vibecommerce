@@ -25,6 +25,7 @@ public class ThemeService(
     {
         var storefront = _configuration["FrontStore:BaseUrl"]?.TrimEnd('/') ?? "";
         var current = _configuration[VibeConstants.ThemeConfigKey];
+        var culture = _configuration["Global.DefaultCultureUI"];
         return [.. ReadCatalog()
             .OrderBy(t => t.DisplayName, StringComparer.CurrentCultureIgnoreCase)
             .Select(t => new ThemeListItem
@@ -32,7 +33,7 @@ public class ThemeService(
                 Name = t.Name,
                 DisplayName = t.DisplayName,
                 IsCurrent = string.Equals(t.Name, current, StringComparison.OrdinalIgnoreCase),
-                ThumbnailUrl = t.ThumbnailUrl == null ? null : storefront + t.ThumbnailUrl
+                ThumbnailUrl = t.ThumbnailUrl == null ? null : storefront + t.ThumbnailUrlFor(culture)
             })];
     }
 

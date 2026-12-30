@@ -124,7 +124,7 @@
                     <li class="sort-by">
                         <label>Sort By :</label>
                         <div class="tw:inline-flex tw:flex-wrap tw:gap-2">
-                            <select asp-for="CurrentSearchOption.Sort" asp-items="Model.AvailableSortOptions" class="ui-input"></select>
+                            <select asp-for="CurrentSearchOption.Sort" asp-items="@Model.AvailableSortOptions.Select(x => new SelectListItem(Localizer[x.Text].Value, x.Value))" class="ui-input"></select>
                         </div>
                     </li>
                     @*<li class="pagination-option">

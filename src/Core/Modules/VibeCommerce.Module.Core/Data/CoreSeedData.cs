@@ -15,8 +15,8 @@ public static class CoreSeedData
             new AppSetting("Global.AssetVersion") { Module = "Core", IsVisibleInCommonSettingPage = true, Value = "1.0" },
             new AppSetting("Theme") { Module = "Core", IsVisibleInCommonSettingPage = false, Value = "GreenStore" },
             // Languages are managed on the back-office "Ngôn ngữ" page, not in the common settings.
-            new AppSetting("Global.DefaultCultureUI") { Module = "Core", IsVisibleInCommonSettingPage = false, Value = "vi-VN" },
-            new AppSetting("Global.DefaultCultureAdminUI") { Module = "Core", IsVisibleInCommonSettingPage = false, Value = "vi-VN" },
+            new AppSetting("Global.DefaultCultureUI") { Module = "Core", IsVisibleInCommonSettingPage = false, Value = FirstRunSetup.DefaultLanguage },
+            new AppSetting("Global.DefaultCultureAdminUI") { Module = "Core", IsVisibleInCommonSettingPage = false, Value = FirstRunSetup.DefaultLanguage },
             new AppSetting("Global.CurrencyCulture") { Module = "Core", IsVisibleInCommonSettingPage = true, Value = "vi-VN" },
             new AppSetting("Global.CurrencyDecimalPlace") { Module = "Core", IsVisibleInCommonSettingPage = true, Value = "0" },
             new AppSetting("Global.TimeZoneId") { Module = "Core", IsVisibleInCommonSettingPage = true, Value = StoreTime.DefaultTimeZoneId },

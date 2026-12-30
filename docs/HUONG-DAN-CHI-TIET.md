@@ -40,7 +40,7 @@ Khi nạp dữ liệu mẫu: quầy POS, máy đã ghép và cài đặt POS đ�
 
 Theme **Vibe** có giao diện giống bản Next.js (`src/HeadlessWebClients/FrontStoreWebNextjs`), dùng được với bộ dữ liệu mẫu nào cũng được.
 
-Ngôn ngữ của cửa hàng quản lý ở **Quản trị > Hệ thống > Ngôn ngữ**: ngôn ngữ mặc định (tiếng Việt) có địa chỉ không kèm mã, mỗi ngôn ngữ khác có địa chỉ riêng như `/en/`. Thêm, tắt hay đổi ngôn ngữ mặc định có hiệu lực ngay ở mọi host, không cần khởi động lại.
+Ngôn ngữ của cửa hàng quản lý ở **Quản trị > Hệ thống > Ngôn ngữ**: ngôn ngữ mặc định (cửa hàng mới: tiếng Anh) có địa chỉ không kèm mã, mỗi ngôn ngữ khác có địa chỉ riêng như `/vi/`. Thêm, tắt hay đổi ngôn ngữ mặc định có hiệu lực ngay ở mọi host, không cần khởi động lại.
 
 ## Sửa trang quản trị hoặc CSS theme
 

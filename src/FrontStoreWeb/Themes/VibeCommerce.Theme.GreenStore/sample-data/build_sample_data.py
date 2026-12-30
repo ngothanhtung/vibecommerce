@@ -24,6 +24,7 @@ HERE = Path(__file__).resolve().parent
 sys.dont_write_bytecode = True  # no __pycache__ in the repo
 sys.path.insert(0, str(HERE.parents[1] / "theme-kit"))
 import sample_inventory as inv  # noqa: E402  (shared with the other sets: warehouses, documents, counts, ledger)
+import sample_translations  # noqa: E402  (English, Japanese and Korean texts of the set)
 
 REPO = HERE.parents[4]
 OUT = REPO / "src/Core/Modules/VibeCommerce.Module.SampleData/SampleContent/GreenStore"
@@ -508,6 +509,7 @@ def emit(name, rows, inventory):
             # A merged tab points to the one it went into (self-referencing foreign key).
             out.append(f"UPDATE {table(t)} SET {q('MergedIntoTabId')} = NULL;")
         out.append(f"DELETE FROM {table(t)};")
+    out.append(sample_translations.DELETE_CONTENT_TRANSLATIONS)
     # Suppliers and warehouses (the seeded warehouse 1 is kept and renamed; vendors' warehouses are left alone).
     out.extend(inventory.statements(q, table, lambda v: render(v, d, name)))
 
@@ -538,6 +540,7 @@ def emit(name, rows, inventory):
         stmt = f"UPDATE {table('t_vibecommerce_core_app_settings')} SET {q('Value')} = {d['nstr']}'{value}' WHERE {q('Id')} = {d['nstr']}'{key}'"
         out.append(stmt + ";")
 
+    out.extend(sample_translations.NOTIFY_HOSTS)
     return "\n".join(out) + "\n"
 
 
@@ -565,6 +568,7 @@ def main():
         c = CREDITS[source]
         lines.append(f"| {file} (copy of {source}) | {c['photographer']} | {c['url']} |")
     (OUT / "CREDITS.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    sample_translations.write(OUT)
     print(f"wrote {OUT.relative_to(REPO)} ({len(PRODUCTS) + len(COMBOS)} products, {len(CREDITS) + len(copied_image_files())} images, "
           f"{len(rows[inv.MOVEMENTS][1])} stock ledger rows)")
 

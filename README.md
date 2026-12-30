@@ -3,7 +3,7 @@
 **English** · [Tiếng Việt](#tiếng-việt)
 
 An online store you run yourself: a shop for your customers, an admin site for you and a cash register app for the counter.
-It comes with three themes, **Green Store** (fresh produce), **Fashion Store** (clothing) and **Vibe**, in Vietnamese and English. Prices are in VND by default.
+It comes with three themes, **Green Store** (fresh produce), **Fashion Store** (clothing) and **Vibe**, in Vietnamese, English, Japanese and Korean. Prices are in VND by default.
 
 ## What's inside
 
@@ -36,7 +36,7 @@ dotnet dev-certs https --trust
 ```
 
 1. Open the admin at http://localhost:5173 and sign in with **admin@vibecommerce.com** / **1qazZAQ!**
-2. A setup wizard opens on a new database: language, sample data, theme, currency and time zone, then optional steps you can skip. It starts in Vietnamese; pick English in the first step.
+2. A setup wizard opens on a new database: language, sample data, theme, time zone, then optional steps you can skip. Everything starts in English; pick Vietnamese, Japanese or Korean in the first step.
 3. Open the shop at https://localhost:7100.
 
 Next time, `./scripts/dev.sh` is enough. The default password only works on a development machine.
@@ -73,7 +73,7 @@ Copyright 2026 Ngô Thanh Tùng (Tony Woo). VibeCommerce is a heavily modified v
 [English](#vibecommerce) · **Tiếng Việt**
 
 Phần mềm cửa hàng online bạn tự vận hành: trang bán hàng cho khách, trang quản trị cho bạn và app máy bán hàng cho quầy.
-Có sẵn ba giao diện, **Green Store** (rau củ quả), **Fashion Store** (thời trang) và **Vibe**, bằng tiếng Việt và tiếng Anh. Giá mặc định tính bằng VND.
+Có sẵn ba giao diện, **Green Store** (rau củ quả), **Fashion Store** (thời trang) và **Vibe**, bằng tiếng Việt, Anh, Nhật và Hàn. Giá mặc định tính bằng VND.
 
 ### Gồm những gì
 
@@ -106,7 +106,7 @@ dotnet dev-certs https --trust
 ```
 
 1. Mở trang quản trị http://localhost:5173, đăng nhập bằng **admin@vibecommerce.com** / **1qazZAQ!**
-2. Với database mới, phần thiết lập tự mở: ngôn ngữ, dữ liệu mẫu, giao diện, tiền tệ và múi giờ, rồi các bước tuỳ chọn có thể bỏ qua.
+2. Với database mới, phần thiết lập tự mở (mặc định bằng tiếng Anh, chọn tiếng Việt ngay ở bước đầu): ngôn ngữ, dữ liệu mẫu, giao diện, múi giờ, rồi các bước tuỳ chọn có thể bỏ qua.
 3. Mở cửa hàng https://localhost:7100.
 
 Những lần sau chỉ cần `./scripts/dev.sh`. Mật khẩu mặc định chỉ dùng được trên máy dev.

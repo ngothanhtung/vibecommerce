@@ -26,8 +26,8 @@ export function AppLayout() {
   const sidebarOpen = useUiStore((s) => s.sidebarOpen)
   const setSidebarOpen = useUiStore((s) => s.setSidebarOpen)
   const { group, folder, label } = locate(pathname)
-  const groupHome = group ? navLinks(visibleItems(group.items, can))[0] : undefined
-  const folderHome = folder ? visibleItems(folder.items, can)[0] : undefined
+  const groupHome = group ? navLinks(visibleItems(group.items, can, session.isAdmin))[0] : undefined
+  const folderHome = folder ? visibleItems(folder.items, can, session.isAdmin)[0] : undefined
 
   return (
     <SidebarProvider open={sidebarOpen} onOpenChange={setSidebarOpen}>

@@ -34,6 +34,7 @@ HERE = Path(__file__).resolve().parent
 sys.dont_write_bytecode = True  # no __pycache__ in the repo
 sys.path.insert(0, str(HERE.parents[1]))
 import sample_inventory as inv  # noqa: E402  (shared with the other sets: warehouses, documents, counts, ledger)
+import sample_translations  # noqa: E402  (English, Japanese and Korean texts of the set)
 
 REPO = HERE.parents[5]
 OUT = REPO / "src/Core/Modules/VibeCommerce.Module.SampleData/SampleContent/Restaurant"
@@ -527,7 +528,7 @@ def portion_option_statements():
     options were inserted with theirs, so the identity sequence may still be behind them."""
     options = table("t_vibecommerce_catalog_product_options")
     return [
-        f"INSERT INTO {options} ({q('Id')}, {q('Name')}) SELECT COALESCE(MAX({q('Id')}), 0) + 1, {text(PORTION_OPTION)} FROM {options} "
+        f"INSERT INTO {options} ({q('Id')}, {q('Name')}) SELECT (SELECT COALESCE(MAX({q('Id')}), 0) + 1 FROM {options}), {text(PORTION_OPTION)} "
         f"WHERE NOT EXISTS (SELECT 1 FROM {options} WHERE {q('Name')} = {text(PORTION_OPTION)});",
         f"SELECT pg_catalog.setval(pg_get_serial_sequence('{options}', 'Id'), (SELECT MAX({q('Id')}) FROM {options}), true);",
     ]
@@ -560,6 +561,7 @@ def emit(rows, inventory):
         if t == "t_vibecommerce_pos_tabs":
             out.append(f"UPDATE {table(t)} SET {q('MergedIntoTabId')} = NULL;")  # a merged tab points to the one it went into
         out.append(f"DELETE FROM {table(t)};")
+    out.append(sample_translations.DELETE_CONTENT_TRANSLATIONS)
     # Suppliers and warehouses (the seeded warehouse 1 is kept and renamed; vendors' warehouses are left alone).
     out.extend(inventory.statements(q, table, render))
     out.extend(portion_option_statements())
@@ -578,6 +580,7 @@ def emit(rows, inventory):
     settings = table("t_vibecommerce_core_app_settings")
     for key, value in [("Global.CurrencyCulture", "vi-VN"), ("Global.CurrencyDecimalPlace", "0"), *POS_SETTINGS]:
         out.append(f"UPDATE {settings} SET {q('Value')} = {text(value)} WHERE {q('Id')} = {text(key)};")
+    out.extend(sample_translations.NOTIFY_HOSTS)
     return "\n".join(out) + "\n"
 
 
@@ -608,6 +611,7 @@ def main():
     for file, source in copies:
         row(file, CREDITS[source], f" (copy of {source})")
     (OUT / "CREDITS.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    sample_translations.write(OUT)
     print(f"wrote {OUT.relative_to(REPO)} ({len(PRODUCTS)} products + variants, {len(CREDITS) + len(copies)} images, "
           f"{len(rows[inv.MOVEMENTS][1])} stock ledger rows)")
 

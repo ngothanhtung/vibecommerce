@@ -60,9 +60,9 @@ cd src/BackOfficeWeb && npm install && npm run dev                      # trang 
 
 ## 4. Thiết lập lần đầu
 
-Với database mới, trang quản trị tự mở phần **Thiết lập cửa hàng** ngay sau khi đăng nhập: ngôn ngữ, dữ liệu mẫu, giao diện, tiền tệ và múi giờ, mật khẩu, thanh toán, email. Bước không bắt buộc có nút **Bỏ qua**.
+Với database mới, trang quản trị tự mở phần **Thiết lập cửa hàng** ngay sau khi đăng nhập: ngôn ngữ, dữ liệu mẫu, giao diện, múi giờ, mật khẩu, thanh toán, email. Bước không bắt buộc có nút **Bỏ qua**.
 
-Mở lại sau này: **Hệ thống > Cài đặt > Thiết lập ban đầu**. Chỉ nạp dữ liệu mẫu: **Hệ thống > Dữ liệu mẫu**.
+Mở lại sau này: **Hệ thống > Chạy lại thiết lập** (mở thẳng bước cần sửa, thoát lúc nào cũng được). Chỉ nạp dữ liệu mẫu: **Hệ thống > Dữ liệu mẫu**.
 
 > Nạp dữ liệu mẫu **xoá toàn bộ** sản phẩm, đơn hàng và nội dung đang có.
 

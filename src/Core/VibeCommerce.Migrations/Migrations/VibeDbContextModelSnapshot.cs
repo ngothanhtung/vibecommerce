@@ -16,7 +16,7 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261220102923_AddPosRestaurant";
+    public override string LastMigrationId => "20261230162538_EnglishDefaultLanguage";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -145,6 +145,18 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                         Id = "vi-VN",
                         IsEnabled = true,
                         Name = "Tiếng Việt"
+                    },
+                    new
+                    {
+                        Id = "ja-JP",
+                        IsEnabled = true,
+                        Name = "日本語"
+                    },
+                    new
+                    {
+                        Id = "ko-KR",
+                        IsEnabled = true,
+                        Name = "한국어"
                     });
             });
 
@@ -1612,14 +1624,14 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                         Id = "Global.DefaultCultureUI",
                         IsVisibleInCommonSettingPage = false,
                         Module = "Core",
-                        Value = "vi-VN"
+                        Value = "en-US"
                     },
                     new
                     {
                         Id = "Global.DefaultCultureAdminUI",
                         IsVisibleInCommonSettingPage = false,
                         Module = "Core",
-                        Value = "vi-VN"
+                        Value = "en-US"
                     },
                     new
                     {

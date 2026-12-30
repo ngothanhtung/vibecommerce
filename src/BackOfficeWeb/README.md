@@ -73,7 +73,7 @@ Sign in at `/login` (admin@vibecommerce.com / 1qazZAQ!).
   custom links can be renamed.
 - The auth cookie is `Secure`, so the app only works over HTTPS.
 - `GET /api/themes` lists the themes the storefront published at startup; thumbnails are storefront URLs
-  (`/_content/VibeCommerce.Theme.<Name>/thumbnail.png`); "Xem thử" opens the storefront with
+  (`/_content/VibeCommerce.Theme.<Name>/thumbnail.webp`); "Xem thử" opens the storefront with
   `?previewTheme=<Name>` (`storefrontUrl` from `/api/admin-shell/me`).
 
 ## Rich text safety

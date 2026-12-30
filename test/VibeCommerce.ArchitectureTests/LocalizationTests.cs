@@ -15,10 +15,13 @@ public class LocalizationTests
 {
     private static readonly string RepoRoot = FindRepoRoot();
 
-    [Fact]
-    public void BundledVietnameseCoversEveryLiteralKeyInCode()
+    [Theory]
+    [InlineData("vi-VN")]
+    [InlineData("ja-JP")]
+    [InlineData("ko-KR")]
+    public void BundledTranslationsCoverEveryLiteralKeyInCode(string culture)
     {
-        var vi = LocalizationSeed.LoadBundled()["vi-VN"];
+        var strings = LocalizationSeed.LoadBundled()[culture];
         var key = new Regex(@"(?:Localizer|_localizer|\bL)\[\s*""((?:[^""\\]|\\.)*)""", RegexOptions.Compiled);
         var missing = new SortedSet<string>();
         foreach (var file in Directory.EnumerateFiles(Path.Combine(RepoRoot, "src"), "*.*", SearchOption.AllDirectories)
@@ -28,14 +31,14 @@ public class LocalizationTests
             foreach (Match m in key.Matches(File.ReadAllText(file)))
             {
                 var k = m.Groups[1].Value.Replace("\\\"", "\"");
-                if (!vi.ContainsKey(k))
+                if (!strings.ContainsKey(k))
                 {
                     missing.Add($"{k}  ({Path.GetRelativePath(RepoRoot, file)})");
                 }
             }
         }
 
-        Assert.True(missing.Count == 0, "UI strings without a vi-VN translation in Module.Localization/Resources/vi-VN.json:\n" + string.Join("\n", missing));
+        Assert.True(missing.Count == 0, $"UI strings without a translation in Module.Localization/Resources/{culture}.json:\n" + string.Join("\n", missing));
     }
 
     [Fact]

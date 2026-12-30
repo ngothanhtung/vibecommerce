@@ -30,7 +30,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   }, [pathname, isMobile, setOpenMobile])
 
   const can = useCan()
-  const groups = NAV.map((group) => ({ ...group, items: visibleItems(group.items, can) })).filter((group) => group.items.length)
+  const groups = NAV.map((group) => ({ ...group, items: visibleItems(group.items, can, session.isAdmin) })).filter((group) => group.items.length)
   const role = session.isAdmin ? t("Quản trị viên") : t("Nhân sự")
 
   return (
@@ -42,7 +42,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       </SidebarHeader>
       <SidebarContent>
         <NavMain home={DASHBOARD} groups={groups} />
-        <NavProjects items={visibleItems(QUICK_ACTIONS, can)} />
+        <NavProjects items={visibleItems(QUICK_ACTIONS, can, session.isAdmin)} />
       </SidebarContent>
       <SidebarFooter>
         <NavUser user={{ name: session.fullName, email: session.email, role, storefrontUrl: session.storefrontUrl }} />

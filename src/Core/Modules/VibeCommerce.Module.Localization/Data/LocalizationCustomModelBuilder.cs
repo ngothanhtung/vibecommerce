@@ -17,10 +17,12 @@ public class LocalizationCustomModelBuilder : ICustomModelBuilder
         // One translation per key and language (the seeder and the admin rely on it).
         modelBuilder.Entity<Resource>().HasIndex(x => new { x.CultureId, x.Key }).IsUnique();
 
-        // vi-VN is the default language (Global.DefaultCultureUI); en-US is the language of the keys in code.
+        // en-US is the language of the keys in code and the default language of a new store (Global.DefaultCultureUI).
         modelBuilder.Entity<Culture>().HasData(
            new Culture("en-US") { Name = "English", IsEnabled = true },
-           new Culture("vi-VN") { Name = "Tiếng Việt", IsEnabled = true }
+           new Culture("vi-VN") { Name = "Tiếng Việt", IsEnabled = true },
+           new Culture("ja-JP") { Name = "日本語", IsEnabled = true },
+           new Culture("ko-KR") { Name = "한국어", IsEnabled = true }
         );
 
         modelBuilder.Entity<AppSetting>().HasData(

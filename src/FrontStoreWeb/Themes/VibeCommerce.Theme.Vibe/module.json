@@ -7,7 +7,8 @@
   "theme": {
     "name": "Vibe",
     "displayName": "Vibe",
-    "thumbnail": "thumbnail.png",
+    "thumbnail": "thumbnail.webp",
+    "thumbnailLanguages": ["vi", "ja", "ko"],
     "widgetZones": [
       "home-featured",
       "home-main",

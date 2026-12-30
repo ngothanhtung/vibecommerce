@@ -12,7 +12,7 @@ namespace VibeCommerce.Module.Core.Services;
 /// </summary>
 public interface IThemeService
 {
-    /// <summary>The installed themes, as published by the storefront (thumbnails as absolute storefront URLs).</summary>
+    /// <summary>The installed themes, as published by the storefront (thumbnails as absolute storefront URLs, in the store's default language).</summary>
     IList<ThemeListItem> GetInstalledThemes();
 
     bool IsInstalled(string themeName);

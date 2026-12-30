@@ -14,6 +14,17 @@ html {
   -webkit-text-size-adjust: 100%;
 }
 
+/* Korean breaks lines between words, not inside them. */
+html:lang(ko) {
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
+/* Japanese headings break between phrases (browsers without auto-phrase keep the normal rule). */
+:is(h1, h2, h3):lang(ja) {
+  word-break: auto-phrase;
+}
+
 body {
   margin: 0;
 }

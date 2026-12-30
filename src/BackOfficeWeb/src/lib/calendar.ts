@@ -1,9 +1,9 @@
 import { format } from "date-fns"
-import { enUS, vi } from "date-fns/locale"
-import { locale } from "@/lib/i18n"
+import { enUS, ja, ko, vi } from "date-fns/locale"
+import { language } from "@/lib/i18n"
 
-const isVietnamese = locale.startsWith("vi")
-export const dateLocale = isVietnamese ? vi : enUS
+const isVietnamese = language === "vi"
+export const dateLocale = { vi, en: enUS, ja, ko }[language]
 
 /**
  * Calendar locale props shared by every admin calendar (pickers and list filters). Vietnamese weekday names are

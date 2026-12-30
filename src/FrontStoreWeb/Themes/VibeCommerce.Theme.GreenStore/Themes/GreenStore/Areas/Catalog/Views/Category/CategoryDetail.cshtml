@@ -37,7 +37,7 @@
     </div>
     <div class="sort-by tw:flex tw:items-center tw:gap-3">
         <label for="CurrentSearchOption_Sort" class="tw:m-0 tw:text-sm tw:text-ink-soft">@Localizer["Sort by"]</label>
-        <select asp-for="CurrentSearchOption.Sort" asp-items="Model.AvailableSortOptions" class="ui-input tw:w-auto"></select>
+        <select asp-for="CurrentSearchOption.Sort" asp-items="@Model.AvailableSortOptions.Select(x => new SelectListItem(Localizer[x.Text].Value, x.Value))" class="ui-input tw:w-auto"></select>
     </div>
 </div>
 

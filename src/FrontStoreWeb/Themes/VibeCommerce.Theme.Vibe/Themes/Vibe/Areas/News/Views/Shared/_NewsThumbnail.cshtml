@@ -4,7 +4,13 @@
     var excerpt = VibeCommerce.Infrastructure.Web.HtmlContent.ToPlainText(Model.ShortContent);
     var published = Model.PublishedOn.ToStoreTime();
     // Medium date like the Next.js storefront (Intl dateStyle "medium"): "Dec 4, 2026" / "4 thg 12, 2026".
-    var dateFormat = System.Globalization.CultureInfo.CurrentCulture.TwoLetterISOLanguageName == "vi" ? "d 'thg' M, yyyy" : "MMM d, yyyy";
+    var dateFormat = System.Globalization.CultureInfo.CurrentCulture.TwoLetterISOLanguageName switch
+    {
+        "vi" => "d 'thg' M, yyyy",
+        "ja" => "yyyy年M月d日",
+        "ko" => "yyyy년 M월 d일",
+        _ => "MMM d, yyyy"
+    };
 }
 
 <article class="tw:group tw:relative">

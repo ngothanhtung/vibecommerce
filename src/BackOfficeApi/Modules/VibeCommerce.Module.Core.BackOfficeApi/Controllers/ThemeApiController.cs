@@ -10,7 +10,7 @@ namespace VibeCommerce.Module.Core.BackOfficeApi.Controllers;
 
 /// <summary>
 /// Storefront themes. The list comes from the catalogue the storefront publishes at startup (Theme.Installed.*
-/// settings); thumbnails are absolute storefront URLs (/_content/VibeCommerce.Theme.&lt;Name&gt;/thumbnail.png).
+/// settings); thumbnails are absolute storefront URLs (/_content/VibeCommerce.Theme.&lt;Name&gt;/thumbnail.webp).
 /// </summary>
 [Area("Core")]
 [RequirePermission(Permissions.StoreSettingsManage)]
