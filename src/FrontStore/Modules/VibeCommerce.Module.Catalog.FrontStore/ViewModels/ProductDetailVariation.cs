@@ -13,6 +13,10 @@ public class ProductDetailVariation
 
     public string NormalizedName { get; set; }
 
+    public string Sku { get; set; }
+
+    public string Gtin { get; set; }
+
     public bool IsCallForPricing { get; set; }
 
     public bool IsAllowToOrder { get; set; }

@@ -63,6 +63,12 @@ Trang chủ, sản phẩm, danh mục, thương hiệu, tin tức, trang CMS là
 - Cache nằm trong bộ nhớ của tiến trình, nên chạy **một tiến trình** `next start`. Chạy nhiều bản thì cần `cacheHandlers` dùng chung và gửi làm mới tới từng bản.
 - API ngừng thì các trang đã lưu vẫn hiện; giỏ hàng và thanh toán thì không.
 
+## SEO và tốc độ
+
+- **Dữ liệu có cấu trúc (JSON-LD)** trong `src/lib/structured-data.ts`: cửa hàng (trang chủ), sản phẩm (giá theo tiền tệ của trang, còn hàng, số sao, SKU, mã vạch), bài viết, breadcrumb. Cần `SITE_URL`. Kiểm tra trang đã lên mạng bằng [Rich Results Test](https://search.google.com/test/rich-results).
+- Ảnh chính của trang dùng `preload fetchPriority="high"`, mỗi trang chỉ một ảnh; ảnh còn lại để tải trễ. Ảnh được đổi sang AVIF/WebP và lưu 31 ngày.
+- Đo bằng Lighthouse trên **bản production** (`npm run build && npm start`), không đo trên `npm run dev`. Mở trang một lần trước khi đo để ảnh đã được đổi định dạng.
+
 ## Trang
 
 | Đường dẫn | Nội dung |

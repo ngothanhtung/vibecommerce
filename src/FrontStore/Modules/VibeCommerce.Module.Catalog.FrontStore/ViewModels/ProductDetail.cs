@@ -14,6 +14,10 @@ public class ProductDetail
 
     public string Slug { get; set; }
 
+    public string Sku { get; set; }
+
+    public string Gtin { get; set; }
+
     public string ShortDescription { get; set; }
 
     public string MetaTitle { get; set; }

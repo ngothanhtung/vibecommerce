@@ -4,7 +4,9 @@ import { cache } from "react";
 import { htmlToText } from "@/lib/format";
 import { publicFind } from "@/lib/public-data";
 import { pageAddresses } from "@/lib/seo";
+import { getT } from "@/lib/server-i18n";
 import { sharedGet } from "@/lib/shared-data";
+import { SITE_NAME } from "@/lib/site-name";
 import type { Brand, CategoryDetail, CmsPage, NewsItem, PageCategory, ProductDetail, SitemapEntry, SlugTarget } from "@/lib/types";
 import { BrandView } from "./brand-view";
 import { CategoryView } from "./category-view";
@@ -67,11 +69,11 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/[currency]/[slug]">): Promise<Metadata> {
   const slug = decodeURIComponent((await params).slug);
-  const [entry, alternates] = await Promise.all([resolve(slug), pageAddresses(`/${encodeURIComponent(slug)}`)]);
+  const [entry, alternates, { t }] = await Promise.all([resolve(slug), pageAddresses(`/${encodeURIComponent(slug)}`), getT()]);
   if (!entry) return {};
   const pick = (name: string, meta?: { title: string | null; description: string | null } | null, fallback?: string | null) => ({
     title: meta?.title || name,
-    description: meta?.description || htmlToText(fallback).slice(0, 160) || undefined,
+    description: meta?.description || htmlToText(fallback).slice(0, 160) || t("{0} tại {1}: xem thông tin và mua sắm trực tuyến.", name, SITE_NAME),
     alternates,
   });
   switch (entry.type) {
@@ -91,7 +93,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/[currency]
     case "NewsItem":
       return pick(entry.news.name, entry.news.meta, entry.news.shortContent);
     case "NewsCategory":
-      return { title: entry.name, alternates };
+      return pick(entry.name);
   }
 }
 

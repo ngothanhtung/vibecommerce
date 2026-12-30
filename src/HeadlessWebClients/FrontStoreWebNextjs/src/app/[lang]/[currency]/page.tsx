@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { ArrowRight, RotateCcw, ShieldCheck, Truck } from "lucide-react";
+import { JsonLd } from "@/components/json-ld";
 import Link from "@/components/link";
 import { ProductGrid } from "@/components/product-card";
 import { WidgetZone } from "@/components/widgets/widget-zone";
@@ -9,6 +10,7 @@ import type { Translate } from "@/lib/i18n";
 import { pageAddresses } from "@/lib/seo";
 import { getT } from "@/lib/server-i18n";
 import { SITE_NAME } from "@/lib/site-name";
+import { storeData } from "@/lib/structured-data";
 import { getWidgets, ZONE } from "@/lib/widgets";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -33,6 +35,7 @@ export default async function HomePage() {
 
   return (
     <>
+      <JsonLd data={await storeData()} />
       {!firstHero && <Hero t={t} image={heroImage} />}
       {!firstHero && strip}
       {all.some((w) => w.type !== "HeroWidget") ? (
@@ -79,7 +82,7 @@ async function Hero({ t, image }: { t: Translate; image: string | null | undefin
         </div>
         {image && (
           <div className="relative aspect-[4/3] overflow-hidden rounded-3xl bg-white shadow-sm md:aspect-square lg:aspect-[4/3]">
-            <Image src={image} alt="" fill priority sizes="(min-width: 768px) 50vw, 100vw" className="object-cover" />
+            <Image src={image} alt="" fill preload fetchPriority="high" sizes="(min-width: 768px) 50vw, 100vw" className="object-cover" />
           </div>
         )}
       </div>

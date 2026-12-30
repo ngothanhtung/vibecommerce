@@ -122,6 +122,10 @@ public class ProductVariationDto
 
     public string NormalizedName { get; set; }
 
+    public string Sku { get; set; }
+
+    public string Gtin { get; set; }
+
     public PriceDto Price { get; set; }
 
     public bool IsAllowToOrder { get; set; }
@@ -154,6 +158,10 @@ public class ProductDetailDto
     public string Name { get; set; }
 
     public string Slug { get; set; }
+
+    public string Sku { get; set; }
+
+    public string Gtin { get; set; }
 
     public string ShortDescription { get; set; }
 

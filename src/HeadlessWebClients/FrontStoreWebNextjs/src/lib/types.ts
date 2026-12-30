@@ -78,6 +78,8 @@ export type ProductVariation = {
   id: number;
   name: string;
   normalizedName: string;
+  sku: string | null;
+  gtin: string | null;
   price: Price;
   isAllowToOrder: boolean;
   isCallForPricing: boolean;
@@ -93,6 +95,8 @@ export type ProductDetail = {
   id: number;
   name: string;
   slug: string;
+  sku: string | null;
+  gtin: string | null;
   shortDescription: string | null;
   description: string | null;
   specification: string | null;

@@ -10,17 +10,21 @@ export function formatDate(iso: string, culture: string, timeZone: string, withT
 /** The currency prices are shown in; amounts of the API are in the store's currency, `rate` units of this one each. */
 export type Currency = { culture: string; code: string; decimals: number; rate: number; roundTo: number; symbol: string | null; isStore: boolean };
 
-/** Prices the API returns without a preformatted text (filters, the cart with a coupon), converted like the API does. */
-export function formatMoney(storeAmount: number, currency: Currency) {
+/** An amount of the API in the currency it is shown in, converted like the API does. */
+export function shownAmount(storeAmount: number, currency: Currency) {
   const step = currency.roundTo || 10 ** -currency.decimals;
-  const value = currency.isStore || storeAmount <= 0 ? storeAmount : Math.max(Math.round((storeAmount * currency.rate) / step), 1) * step;
+  return currency.isStore || storeAmount <= 0 ? storeAmount : Math.max(Math.round((storeAmount * currency.rate) / step), 1) * step;
+}
+
+/** Prices the API returns without a preformatted text (filters, the cart with a coupon). */
+export function formatMoney(storeAmount: number, currency: Currency) {
   return new Intl.NumberFormat(currency.culture, {
     style: "currency",
     currency: currency.code,
     minimumFractionDigits: currency.decimals,
     maximumFractionDigits: currency.decimals,
   })
-    .formatToParts(value)
+    .formatToParts(shownAmount(storeAmount, currency))
     .map((part) => (part.type === "currency" ? (currency.symbol ?? part.value) : part.value))
     .join("");
 }

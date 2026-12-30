@@ -1,10 +1,12 @@
 import Image from "next/image";
 import { Breadcrumbs } from "@/components/breadcrumbs";
+import { JsonLd } from "@/components/json-ld";
 import Link from "@/components/link";
 import { formatDate } from "@/lib/format";
 import { localizeHtml } from "@/lib/locale";
 import { getT } from "@/lib/server-i18n";
 import { getStoreInfo } from "@/lib/shared-data";
+import { newsData } from "@/lib/structured-data";
 import type { NewsItem } from "@/lib/types";
 
 export async function NewsItemView({ news }: { news: NewsItem }) {
@@ -12,6 +14,7 @@ export async function NewsItemView({ news }: { news: NewsItem }) {
 
   return (
     <div className="container-page max-w-3xl py-10">
+      <JsonLd data={await newsData(news)} />
       <Breadcrumbs items={[{ label: t("Trang chủ"), href: "/" }, { label: t("Tin tức"), href: "/news" }, { label: news.name }]} />
       <h1 className="mt-4 text-4xl font-semibold">{news.name}</h1>
       <div className="mt-3 flex flex-wrap items-center gap-3 text-sm text-muted">

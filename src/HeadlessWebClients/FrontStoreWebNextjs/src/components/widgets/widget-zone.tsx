@@ -1,11 +1,11 @@
 import Image from "next/image";
 import { ArrowRight } from "lucide-react";
-import { DynamicIcon, type IconName } from "lucide-react/dynamic";
 import Link from "@/components/link";
 import { localizeHtml } from "@/lib/locale";
 import { getT } from "@/lib/server-i18n";
 import { getWidgets, type ZoneKey } from "@/lib/widgets";
 import type { CarouselSlide, HeroContent, SpaceBarItem, Widget } from "@/lib/types";
+import { NamedIcon } from "../named-icon";
 import { ProductGrid } from "../product-card";
 
 /** Storefront paths ("/thoi-trang-nu") open in the app; absolute URLs as plain links. */
@@ -47,7 +47,7 @@ export function HeroBanner({ hero, first = false, wrap = "container-page" }: { h
         </div>
         {hero.imageUrl && (
           <div className="relative aspect-[4/3] overflow-hidden rounded-3xl bg-white shadow-sm md:aspect-square lg:aspect-[4/3]">
-            <Image src={hero.imageUrl} alt="" fill priority={first} sizes="(min-width: 768px) 50vw, 100vw" className="object-cover" />
+            <Image src={hero.imageUrl} alt="" fill preload={first} fetchPriority={first ? "high" : undefined} sizes="(min-width: 768px) 50vw, 100vw" className="object-cover" />
           </div>
         )}
       </div>
@@ -65,7 +65,7 @@ function Carousel({ items, label, seeMore, wrap }: { items: CarouselSlide[]; lab
             key={`${slide.imageUrl}-${i}`}
             className="relative w-[85%] shrink-0 snap-start overflow-hidden rounded-2xl bg-ink md:w-[calc(50%-0.5rem)] lg:w-[calc(33.333%-0.667rem)]"
           >
-            <Image src={slide.imageUrl} alt="" fill sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 85vw" priority={i === 0} className="object-cover" />
+            <Image src={slide.imageUrl} alt="" fill sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 85vw" className="object-cover" />
             <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent" aria-hidden="true" />
             <div className="relative flex min-h-[26rem] flex-col justify-end gap-2 p-6 text-white">
               {slide.subCaption && <p className="text-sm text-white/85">{slide.subCaption}</p>}
@@ -83,9 +83,9 @@ function Carousel({ items, label, seeMore, wrap }: { items: CarouselSlide[]; lab
   );
 }
 
-function iconName(html: string | null): IconName | null {
+function iconName(html: string | null): string | null {
   const match = html?.match(/data-lucide=["']([a-z0-9-]+)["']/i);
-  return match ? (match[1].toLowerCase() as IconName) : null;
+  return match ? match[1].toLowerCase() : null;
 }
 
 /** Small "why shop here" strip: icon (lucide name from the admin's icon HTML) or image, title, text. */
@@ -99,7 +99,7 @@ function SpaceBar({ items, label, wrap }: { items: SpaceBarItem[]; label: string
             <li key={i} className="flex items-center gap-4">
               {icon ? (
                 <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-brand-soft text-brand">
-                  <DynamicIcon name={icon} className="size-5" />
+                  <NamedIcon name={icon} className="size-5" />
                 </span>
               ) : item.imageUrl ? (
                 <Image src={item.imageUrl} alt="" width={44} height={44} className="size-11 shrink-0 rounded-full object-cover" />

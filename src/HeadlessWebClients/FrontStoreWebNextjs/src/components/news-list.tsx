@@ -16,25 +16,8 @@ const PAGE_SIZE = 12;
 type News = { title: string; categoryId?: number; basePath: string };
 
 /** The first page is part of the static page; ?page= replaces it. */
-export function NewsList({ searchParams, ...news }: News & { searchParams: Promise<SearchParams> }) {
-  return (
-    <Suspense fallback={<NewsPage {...news} page={1} />}>
-      <RequestedNews {...news} searchParams={searchParams} />
-    </Suspense>
-  );
-}
-
-async function RequestedNews({ searchParams, ...news }: News & { searchParams: Promise<SearchParams> }) {
-  return <NewsPage {...news} page={Math.max(1, Number((await searchParams).page) || 1)} />;
-}
-
-async function NewsPage({ title, categoryId, basePath, page }: News & { page: number }) {
-  const [{ t, culture }, store, list, categories] = await Promise.all([
-    getT(),
-    getStoreInfo(),
-    publicGet<Paged<NewsSummary>>("/news", { category: categoryId, page, pageSize: PAGE_SIZE }),
-    publicGet<NewsCategory[]>("/news-categories"),
-  ]);
+export async function NewsList({ title, categoryId, basePath, searchParams }: News & { searchParams: Promise<SearchParams> }) {
+  const [{ t }, categories] = await Promise.all([getT(), publicGet<NewsCategory[]>("/news-categories")]);
 
   return (
     <div className="container-page py-10">
@@ -54,6 +37,26 @@ async function NewsPage({ title, categoryId, basePath, page }: News & { page: nu
         </div>
       )}
 
+      <Suspense fallback={<NewsPage categoryId={categoryId} basePath={basePath} page={1} />}>
+        <RequestedNews categoryId={categoryId} basePath={basePath} searchParams={searchParams} />
+      </Suspense>
+    </div>
+  );
+}
+
+async function RequestedNews({ searchParams, ...news }: Omit<News, "title"> & { searchParams: Promise<SearchParams> }) {
+  return <NewsPage {...news} page={Math.max(1, Number((await searchParams).page) || 1)} />;
+}
+
+async function NewsPage({ categoryId, basePath, page }: Omit<News, "title"> & { page: number }) {
+  const [{ t, culture }, store, list] = await Promise.all([
+    getT(),
+    getStoreInfo(),
+    publicGet<Paged<NewsSummary>>("/news", { category: categoryId, page, pageSize: PAGE_SIZE }),
+  ]);
+
+  return (
+    <>
       {list.items.length === 0 ? (
         <div className="card mt-10 flex flex-col items-center gap-3 px-6 py-16 text-center text-muted">
           <Newspaper className="size-10" />
@@ -76,6 +79,6 @@ async function NewsPage({ title, categoryId, basePath, page }: News & { page: nu
         </div>
       )}
       <Pagination basePath={basePath} params={{}} page={list.page} pageSize={list.pageSize} total={list.total} />
-    </div>
+    </>
   );
 }

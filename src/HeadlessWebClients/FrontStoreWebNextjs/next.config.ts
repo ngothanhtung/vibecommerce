@@ -22,6 +22,9 @@ const nextConfig: NextConfig = {
     },
   },
   images: {
+    // AVIF is the smallest; browsers without it get WebP. An uploaded image never changes (a new one gets a new name).
+    formats: ["image/avif", "image/webp"],
+    minimumCacheTTL: 31 * 24 * 60 * 60,
     // Product and news images are served by FrontStoreApi at /user-content.
     remotePatterns: [
       {

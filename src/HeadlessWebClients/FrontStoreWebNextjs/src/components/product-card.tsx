@@ -15,7 +15,8 @@ export function PriceTag({ price, callForPricing, callLabel, size = "md" }: { pr
   );
 }
 
-export function ProductImage({ src, alt, sizes, priority }: { src: string | null; alt: string; sizes: string; priority?: boolean }) {
+/** `eager`: on screen when the page opens, so it is not loaded lazily. */
+export function ProductImage({ src, alt, sizes, eager }: { src: string | null; alt: string; sizes: string; eager?: boolean }) {
   if (!src) {
     return (
       <div className="flex size-full items-center justify-center bg-stone-100 text-stone-300">
@@ -23,15 +24,15 @@ export function ProductImage({ src, alt, sizes, priority }: { src: string | null
       </div>
     );
   }
-  return <Image src={src} alt={alt} fill sizes={sizes} priority={priority} className="object-cover" />;
+  return <Image src={src} alt={alt} fill sizes={sizes} loading={eager ? "eager" : undefined} fetchPriority={eager ? "high" : undefined} className="object-cover" />;
 }
 
-export function ProductCard({ product, labels }: { product: ProductSummary; labels: { callForPricing: string; outOfStock: string } }) {
+export function ProductCard({ product, labels, eager }: { product: ProductSummary; labels: { callForPricing: string; outOfStock: string }; eager?: boolean }) {
   return (
     <Link href={`/${product.slug}`} className="group block">
       <div className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-stone-100">
         <div className="size-full transition-transform duration-500 group-hover:scale-105">
-          <ProductImage src={product.thumbnailUrl} alt={product.name} sizes="(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw" />
+          <ProductImage src={product.thumbnailUrl} alt={product.name} sizes="(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw" eager={eager} />
         </div>
         {product.price.percentOfSaving > 0 && (
           <span className="absolute left-3 top-3 rounded-full bg-accent px-2.5 py-1 text-xs font-semibold text-white">
@@ -58,11 +59,22 @@ export function ProductCard({ product, labels }: { product: ProductSummary; labe
   );
 }
 
-export function ProductGrid({ products, labels, columns = 4 }: { products: ProductSummary[]; labels: { callForPricing: string; outOfStock: string }; columns?: 3 | 4 }) {
+/** The first `eager` products are on screen when the page opens. */
+export function ProductGrid({
+  products,
+  labels,
+  columns = 4,
+  eager = 0,
+}: {
+  products: ProductSummary[];
+  labels: { callForPricing: string; outOfStock: string };
+  columns?: 3 | 4;
+  eager?: number;
+}) {
   return (
     <div className={`grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 ${columns === 4 ? "lg:grid-cols-4" : ""}`}>
-      {products.map((p) => (
-        <ProductCard key={p.id} product={p} labels={labels} />
+      {products.map((p, i) => (
+        <ProductCard key={p.id} product={p} labels={labels} eager={i < eager} />
       ))}
     </div>
   );

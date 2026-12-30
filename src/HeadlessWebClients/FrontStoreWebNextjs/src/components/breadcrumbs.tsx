@@ -1,9 +1,12 @@
 import { ChevronRight } from "lucide-react";
 import Link from "@/components/link";
+import { breadcrumbData } from "@/lib/structured-data";
+import { JsonLd } from "./json-ld";
 
-export function Breadcrumbs({ items }: { items: { label: string; href?: string }[] }) {
+export async function Breadcrumbs({ items }: { items: { label: string; href?: string }[] }) {
   return (
     <nav aria-label="Breadcrumb" className="text-sm text-muted">
+      <JsonLd data={await breadcrumbData(items)} />
       <ol className="flex flex-wrap items-center gap-1.5">
         {items.map((item, i) => (
           <li key={i} className="flex items-center gap-1.5">

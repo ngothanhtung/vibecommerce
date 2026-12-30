@@ -390,6 +390,9 @@ const en: Record<string, string> = {
   "Giá bằng {0} là giá quy đổi, chỉ gần đúng. Bạn thanh toán bằng {1}.": "Prices in {0} are converted and approximate. You pay in {1}.",
   "Giá đang hiển thị là giá quy đổi. Bạn sẽ thanh toán {0}.": "The prices shown are converted. You will be charged {0}.",
   "Lúc đặt bạn xem giá bằng {0}: khoảng {1}.": "You ordered with prices in {0}: about {1}.",
+  "Danh sách sản phẩm": "Products",
+  "{0} tại {1}: xem thông tin và mua sắm trực tuyến.": "{0} at {1}: see the details and shop online.",
+  "Tin tức và bài viết mới từ {0}.": "News and articles from {0}.",
 };
 
 export default en;

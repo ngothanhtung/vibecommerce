@@ -1,8 +1,10 @@
 import { Breadcrumbs } from "@/components/breadcrumbs";
+import { JsonLd } from "@/components/json-ld";
 import { ProductGrid } from "@/components/product-card";
 import { getCategoryPath } from "@/lib/catalog";
 import { localizeHtml } from "@/lib/locale";
 import { getT } from "@/lib/server-i18n";
+import { productData } from "@/lib/structured-data";
 import type { ProductDetail } from "@/lib/types";
 import { ProductPurchase } from "./product-purchase";
 import { WidgetSlot } from "@/components/widgets/widget-zone";
@@ -18,6 +20,7 @@ export async function ProductView({ product }: { product: ProductDetail }) {
 
   return (
     <div className="container-page py-10">
+      <JsonLd data={await productData(product)} />
       <Breadcrumbs
         items={[{ label: t("Trang chủ"), href: "/" }, ...path.map((c) => ({ label: c.name, href: `/${c.slug}` })), { label: product.name }]}
       />
