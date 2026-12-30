@@ -5,7 +5,7 @@ namespace VibeCommerce.Infrastructure.Data;
 /// <summary>
 /// What a headless storefront caches from this entity. Saving, adding or deleting one sends the tag on
 /// <see cref="StorefrontChanges.Channel"/>, and the storefront renders the pages that carry it again
-/// (tags of a page: <c>src/lib/cache-tags.ts</c> of FrontStoreWebNextjs).
+/// (tags of a page: <c>src/lib/cache-tags.ts</c> of FrontStoreWebNextjs, <c>server/utils/cache-tags.ts</c> of FrontStoreWebNuxtjs).
 /// </summary>
 [AttributeUsage(AttributeTargets.Class, AllowMultiple = true)]
 public sealed class StorefrontTagAttribute(string tag) : Attribute

@@ -17,6 +17,7 @@ It comes with four themes, **Green Store** (fresh produce), **Fashion Store** (c
 | **Shop** | What customers see: products, cart, checkout | https://localhost:7100 |
 | **Admin** | Where you manage products, stock, orders, customers and content | http://localhost:5173 |
 | **Next.js shop** | A second shop, built on the store API | http://localhost:3000 |
+| **Nuxt shop** | The same second shop, written with Nuxt (Vue): pick the one your team knows | http://localhost:3001 |
 | **Store API** | JSON API for your own shop or mobile app | https://localhost:7300/docs |
 | **Cash register (POS)** | Desktop app for selling at the counter or in a restaurant, with its own API | https://localhost:7400/docs |
 | **Database** | PostgreSQL, stores everything | runs in Docker |
@@ -87,6 +88,7 @@ Có sẵn bốn giao diện, **Green Store** (rau củ quả), **Fashion Store**
 | **Cửa hàng** | Nơi khách xem sản phẩm, đặt hàng, thanh toán | https://localhost:7100 |
 | **Trang quản trị** | Nơi bạn quản lý sản phẩm, kho, đơn hàng, khách hàng và nội dung | http://localhost:5173 |
 | **Cửa hàng Next.js** | Cửa hàng thứ hai, chạy trên API cửa hàng | http://localhost:3000 |
+| **Cửa hàng Nuxt** | Vẫn cửa hàng thứ hai đó, viết bằng Nuxt (Vue): chọn bản nhóm bạn quen dùng | http://localhost:3001 |
 | **API cửa hàng** | API JSON cho cửa hàng riêng hoặc app di động của bạn | https://localhost:7300/docs |
 | **Máy bán hàng (POS)** | App desktop bán tại quầy hoặc nhà hàng, có API riêng | https://localhost:7400/docs |
 | **Cơ sở dữ liệu** | PostgreSQL, lưu toàn bộ dữ liệu | chạy bằng Docker |

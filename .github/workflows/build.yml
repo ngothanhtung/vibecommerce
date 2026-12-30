@@ -129,3 +129,27 @@ jobs:
       - run: npm run check:i18n
       # Every route renders on demand, so the build does not call the Store API.
       - run: npm run build
+
+  frontstore-nuxtjs:
+    name: Headless storefront (Nuxt lint, types, translations, build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: src/HeadlessWebClients/FrontStoreWebNuxtjs
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: src/HeadlessWebClients/FrontStoreWebNuxtjs/package-lock.json
+
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run check:i18n
+      # Pages are rendered when somebody opens them, so the build does not call the Store API.
+      - run: npm run build

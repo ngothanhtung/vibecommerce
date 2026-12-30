@@ -11,7 +11,7 @@ Lệnh trong bài viết cho **Debian 13**. Khác biệt trên Ubuntu được g
 - [5. Cập nhật phiên bản](#5-cập-nhật-phiên-bản)
 - [6. Quay lại bản cũ](#6-quay-lại-bản-cũ)
 - [7. Sao lưu và phục hồi](#7-sao-lưu-và-phục-hồi)
-- [8. Cửa hàng Next.js (tuỳ chọn)](#8-cửa-hàng-nextjs-tuỳ-chọn)
+- [8. Cửa hàng Next.js hoặc Nuxt (tuỳ chọn)](#8-cửa-hàng-nextjs-hoặc-nuxt-tuỳ-chọn)
 - [9. App máy bán hàng POS (tuỳ chọn)](#9-app-máy-bán-hàng-pos-tuỳ-chọn)
 - [10. Xử lý lỗi](#10-xử-lý-lỗi)
 
@@ -21,7 +21,7 @@ Lệnh trong bài viết cho **Debian 13**. Khác biệt trên Ubuntu được g
 |---|---|---|---|---|
 | Cửa hàng (FrontStoreWeb) | `shop.example.vn` | 5100 | `vibecommerce-frontstore` | Luôn cần |
 | Trang quản trị (API + frontend tĩnh) | `admin.example.vn` | 5200 | `vibecommerce-backoffice` | Luôn cần |
-| API cửa hàng (FrontStoreApi) | `api.example.vn` | 5300 | `vibecommerce-storeapi` | Có Next.js hoặc app di động |
+| API cửa hàng (FrontStoreApi) | `api.example.vn` | 5300 | `vibecommerce-storeapi` | Có Next.js, Nuxt hoặc app di động |
 | API bán tại quầy (FrontStorePosApi) | `pos.example.vn` | 5400 | `vibecommerce-posapi` | Có máy bán hàng POS |
 
 Các service chỉ nghe ở `127.0.0.1`; từ ngoài vào phải qua Caddy. Tất cả dùng chung một database và một thư mục ảnh, nên luôn chạy **cùng một phiên bản**.
@@ -114,9 +114,9 @@ sudo nano /etc/vibecommerce/vibecommerce.env
 | `PosApi__PublicUrl` | `https://pos.example.vn`; không dùng POS thì xoá dòng này |
 | `Pdf__ChromiumPath` | `/usr/bin/chromium` |
 | `FrontStoreApi__AllowedOrigins__0` | Chỉ đặt khi muốn giới hạn web được gọi API, ví dụ `https://www.example.vn` |
-| `FrontStoreApi__StorefrontKey` | Chỉ khi dùng Next.js: khoá tạo bằng `openssl rand -hex 32` (xem mục 8) |
-| `FrontStoreApi__StorefrontUrl` | Chỉ khi dùng Next.js: `http://127.0.0.1:3000`, để thay đổi trong trang quản trị hiện ngay trên web |
-| `FrontStoreApi__PasswordResetUrl` | Chỉ khi dùng Next.js: `https://www.example.vn/reset-password` |
+| `FrontStoreApi__StorefrontKey` | Chỉ khi dùng Next.js hoặc Nuxt: khoá tạo bằng `openssl rand -hex 32` (xem mục 8) |
+| `FrontStoreApi__StorefrontUrl` | Chỉ khi dùng Next.js (`http://127.0.0.1:3000`) hoặc Nuxt (`http://127.0.0.1:3001`), để thay đổi trong trang quản trị hiện ngay trên web. Chạy cả hai thì ngăn cách bằng dấu `;` |
+| `FrontStoreApi__PasswordResetUrl` | Chỉ khi dùng Next.js hoặc Nuxt: `https://www.example.vn/reset-password` |
 | `Authentication__Google__…`, `Authentication__Facebook__…` | Chỉ khi cho khách đăng nhập bằng Google, Facebook |
 
 ### 3.5. Build và chép lên server
@@ -297,19 +297,22 @@ sudo -u postgres pg_restore -d vibecommerce /var/backups/vibecommerce/db-YYYY-MM
 
 Nên thử phục hồi trên một máy khác ít nhất một lần trước khi mở bán.
 
-## 8. Cửa hàng Next.js (tuỳ chọn)
+## 8. Cửa hàng Next.js hoặc Nuxt (tuỳ chọn)
 
-Cần `vibecommerce-storeapi` đang chạy và `api.example.vn` truy cập được từ ngoài. Ví dụ dưới đặt web ở `www.example.vn`, cổng nội bộ 3000.
+Hai bản có cùng tính năng, giao diện và địa chỉ trang, nên chỉ cần chọn **một** bản: Next.js (React) hoặc Nuxt (Vue).
 
-1. Cài Node.js 22 trên VPS sao cho có `/usr/bin/node` (ví dụ từ kho NodeSource).
-2. Từ máy build, chép mã nguồn:
+Cần `vibecommerce-storeapi` đang chạy và `api.example.vn` truy cập được từ ngoài. Ví dụ dưới đặt web ở `www.example.vn`. Cài Node.js 22 trên VPS sao cho có `/usr/bin/node` (ví dụ từ kho NodeSource).
+
+### 8.1. Next.js (cổng nội bộ 3000)
+
+1. Từ máy build, chép mã nguồn:
 
    ```bash
    rsync -az --delete --exclude node_modules --exclude .next --exclude .certs --exclude '.env*' \
      src/HeadlessWebClients/FrontStoreWebNextjs/ user@IP_VPS:~/vibe-nextjs/
    ```
 
-3. Trên VPS, tạo `~/vibe-nextjs/.env.production`:
+2. Trên VPS, tạo `~/vibe-nextjs/.env.production`:
 
    ```bash
    STORE_API_URL=https://api.example.vn
@@ -318,14 +321,14 @@ Cần `vibecommerce-storeapi` đang chạy và `api.example.vn` truy cập đư�
    STOREFRONT_KEY=giá trị của FrontStoreApi__StorefrontKey
    ```
 
-4. Build rồi chép vào chỗ chạy. Bước build có gọi Store API, nên API phải đang chạy:
+3. Build rồi chép vào chỗ chạy. Bước build có gọi Store API, nên API phải đang chạy:
 
    ```bash
    (cd ~/vibe-nextjs && npm ci && npm run build)
    sudo rsync -a --delete --chown=vibecommerce:vibecommerce ~/vibe-nextjs/ /opt/vibecommerce/nextjs/
    ```
 
-5. Tạo `/etc/systemd/system/vibecommerce-nextjs.service`:
+4. Tạo `/etc/systemd/system/vibecommerce-nextjs.service`:
 
    ```ini
    [Unit]
@@ -345,7 +348,7 @@ Cần `vibecommerce-storeapi` đang chạy và `api.example.vn` truy cập đư�
    WantedBy=multi-user.target
    ```
 
-6. Thêm vào `/etc/caddy/Caddyfile`:
+5. Thêm vào `/etc/caddy/Caddyfile`:
 
    ```caddyfile
    www.example.vn {
@@ -354,7 +357,7 @@ Cần `vibecommerce-storeapi` đang chạy và `api.example.vn` truy cập đư�
    }
    ```
 
-7. Bật lên:
+6. Bật lên:
 
    ```bash
    sudo systemctl daemon-reload
@@ -362,11 +365,87 @@ Cần `vibecommerce-storeapi` đang chạy và `api.example.vn` truy cập đư�
    sudo systemctl reload caddy
    ```
 
-Khi cập nhật: làm lại bước 2 và 4, rồi `sudo systemctl restart vibecommerce-nextjs`.
+Khi cập nhật: làm lại bước 1 và 3, rồi `sudo systemctl restart vibecommerce-nextjs`.
 
-**Khoá chung `STOREFRONT_KEY`:** Store API giới hạn số yêu cầu theo IP, mà Next.js gọi API từ server nên mọi khách có chung một IP. Khoá này cho API biết IP thật của từng khách. Giá trị phải giống `FrontStoreApi__StorefrontKey` trong file env (sửa xong thì chạy `sudo systemctl restart vibecommerce-storeapi`). Thiếu khoá thì khi đông khách sẽ gặp lỗi 429.
+### 8.2. Nuxt (cổng nội bộ 3001)
 
-**Trang tĩnh:** web Next.js lưu sẵn các trang và chỉ dựng lại khi dữ liệu đổi. Store API báo cho nó qua `FrontStoreApi__StorefrontUrl`, kèm khoá chung ở trên. Thiếu một trong hai thì thay đổi giá, nội dung hiện chậm: tới 1 phút khi không có khoá, tới 5 phút khi có khoá mà thiếu địa chỉ. Chỉ chạy một tiến trình Next.js cho mỗi web.
+1. Từ máy build, chép mã nguồn:
+
+   ```bash
+   rsync -az --delete --exclude node_modules --exclude .nuxt --exclude .output --exclude .cache --exclude .certs --exclude .env \
+     src/HeadlessWebClients/FrontStoreWebNuxtjs/ user@IP_VPS:~/vibe-nuxtjs/
+   ```
+
+2. Build ngay trên VPS (thư viện xử lý ảnh khác nhau theo hệ điều hành, nên bản build trên macOS hoặc Windows không chạy được ở đây), rồi chép phần chạy. Bước build không cần API:
+
+   ```bash
+   (cd ~/vibe-nuxtjs && npm ci && npm run build)
+   sudo rsync -a --delete --chown=vibecommerce:vibecommerce ~/vibe-nuxtjs/.output/ /opt/vibecommerce/nuxtjs/
+   ```
+
+3. Tạo `/etc/vibecommerce/nuxtjs.env`. File này được đọc khi service khởi động: sửa xong chỉ cần restart, không phải build lại.
+
+   ```bash
+   STORE_API_URL=https://api.example.vn
+   SITE_URL=https://www.example.vn
+   SITE_NAME="Tên cửa hàng"
+   STOREFRONT_KEY=giá trị của FrontStoreApi__StorefrontKey
+   HOST=127.0.0.1
+   PORT=3001
+   IMAGE_CACHE_DIR=/var/cache/vibecommerce-nuxtjs
+   ```
+
+   ```bash
+   sudo chown root:vibecommerce /etc/vibecommerce/nuxtjs.env && sudo chmod 640 /etc/vibecommerce/nuxtjs.env
+   ```
+
+4. Tạo `/etc/systemd/system/vibecommerce-nuxtjs.service`:
+
+   ```ini
+   [Unit]
+   Description=VibeCommerce Nuxt storefront
+   After=network.target vibecommerce-storeapi.service
+
+   [Service]
+   WorkingDirectory=/opt/vibecommerce/nuxtjs
+   ExecStart=/usr/bin/node server/index.mjs
+   EnvironmentFile=/etc/vibecommerce/nuxtjs.env
+   Environment=NODE_ENV=production
+   User=vibecommerce
+   Group=vibecommerce
+   # Thư mục /var/cache/vibecommerce-nuxtjs giữ ảnh đã thu nhỏ; xoá đi thì ảnh được tạo lại.
+   CacheDirectory=vibecommerce-nuxtjs
+   Restart=always
+   RestartSec=5
+
+   [Install]
+   WantedBy=multi-user.target
+   ```
+
+5. Thêm vào `/etc/caddy/Caddyfile`:
+
+   ```caddyfile
+   www.example.vn {
+   	encode zstd gzip
+   	reverse_proxy 127.0.0.1:3001
+   }
+   ```
+
+6. Bật lên:
+
+   ```bash
+   sudo systemctl daemon-reload
+   sudo systemctl enable --now vibecommerce-nuxtjs
+   sudo systemctl reload caddy
+   ```
+
+Khi cập nhật: làm lại bước 1 và 2, rồi `sudo systemctl restart vibecommerce-nuxtjs`.
+
+### 8.3. Chung cho cả hai bản
+
+**Khoá chung `STOREFRONT_KEY`:** Store API giới hạn số yêu cầu theo IP, mà web này gọi API từ server nên mọi khách có chung một IP. Khoá này cho API biết IP thật của từng khách. Giá trị phải giống `FrontStoreApi__StorefrontKey` trong file env (sửa xong thì chạy `sudo systemctl restart vibecommerce-storeapi`). Thiếu khoá thì khi đông khách sẽ gặp lỗi 429.
+
+**Trang lưu sẵn:** web lưu sẵn các trang và chỉ dựng lại khi dữ liệu đổi. Store API báo cho nó qua `FrontStoreApi__StorefrontUrl`, kèm khoá chung ở trên. Thiếu một trong hai thì thay đổi giá, nội dung hiện chậm: tới 1 phút khi không có khoá, tới 5 phút khi có khoá mà thiếu địa chỉ. Chỉ chạy một tiến trình cho mỗi web.
 
 ## 9. App máy bán hàng POS (tuỳ chọn)
 

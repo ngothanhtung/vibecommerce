@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Net.Http;
 using System.Net.Http.Json;
 using System.Threading;
@@ -14,9 +15,10 @@ using VibeCommerce.Infrastructure.Data;
 namespace VibeCommerce.Module.Core.FrontStoreApi;
 
 /// <summary>
-/// Tells the headless storefront (Next.js at <c>FrontStoreApi:StorefrontUrl</c>) which of its cached pages are out of
-/// date: collects the tags every host sends on <see cref="StorefrontChanges.Channel"/> and posts them to
-/// <c>/api/revalidate</c> with the shared <c>X-Storefront-Key</c>. Without the URL the storefront only refreshes by time.
+/// Tells the headless storefronts (Next.js, Nuxt; <c>FrontStoreApi:StorefrontUrl</c>, several addresses separated by
+/// <c>;</c>) which of their cached pages are out of date: collects the tags every host sends on
+/// <see cref="StorefrontChanges.Channel"/> and posts them to <c>/api/revalidate</c> with the shared
+/// <c>X-Storefront-Key</c>. Without the URL a storefront only refreshes by time.
 /// </summary>
 public sealed class StorefrontRevalidationService(IConfiguration configuration, IHttpClientFactory httpClientFactory, ILogger<StorefrontRevalidationService> logger) : BackgroundService
 {
@@ -30,26 +32,49 @@ public sealed class StorefrontRevalidationService(IConfiguration configuration, 
     private readonly IConfiguration _configuration = configuration;
     private readonly IHttpClientFactory _httpClientFactory = httpClientFactory;
     private readonly ILogger<StorefrontRevalidationService> _logger = logger;
-    private readonly Channel<string> _changes = Channel.CreateUnbounded<string>();
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        var setting = _configuration[UrlSetting];
-        if (string.IsNullOrWhiteSpace(setting))
+        var urls = ReadUrls(_configuration[UrlSetting], out var invalid);
+        foreach (var value in invalid)
+        {
+            _logger.LogError("{Setting} is not a URL: {Value}", UrlSetting, value);
+        }
+
+        if (urls.Count == 0)
         {
             return;
         }
 
-        if (!Uri.TryCreate(setting.TrimEnd('/') + "/api/revalidate", UriKind.Absolute, out var url))
-        {
-            _logger.LogError("{Setting} is not a URL: {Value}", UrlSetting, setting);
-            return;
-        }
-
-        await Task.WhenAll(Listen(stoppingToken), Send(url, stoppingToken));
+        // One queue per storefront, so one that is down does not hold up the others.
+        var storefronts = urls.Select(url => (Url: url, Changes: Channel.CreateUnbounded<string>())).ToList();
+        await Task.WhenAll([
+            Listen([.. storefronts.Select(x => x.Changes.Writer)], stoppingToken),
+            .. storefronts.Select(x => Send(x.Url, x.Changes.Reader, stoppingToken))]);
     }
 
-    private async Task Listen(CancellationToken stoppingToken)
+    /// <summary>The <c>/api/revalidate</c> addresses of a setting with one or more storefronts (separated by <c>;</c>, <c>,</c> or spaces).</summary>
+    public static IReadOnlyList<Uri> ReadUrls(string setting, out IReadOnlyList<string> invalid)
+    {
+        var urls = new List<Uri>();
+        var wrong = new List<string>();
+        foreach (var value in (setting ?? "").Split([';', ',', ' '], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+        {
+            if (!Uri.TryCreate(value.TrimEnd('/') + "/api/revalidate", UriKind.Absolute, out var url) || (url.Scheme != Uri.UriSchemeHttp && url.Scheme != Uri.UriSchemeHttps))
+            {
+                wrong.Add(value);
+            }
+            else if (!urls.Contains(url))
+            {
+                urls.Add(url);
+            }
+        }
+
+        invalid = wrong;
+        return urls;
+    }
+
+    private async Task Listen(ChannelWriter<string>[] storefronts, CancellationToken stoppingToken)
     {
         while (!stoppingToken.IsCancellationRequested)
         {
@@ -57,14 +82,14 @@ public sealed class StorefrontRevalidationService(IConfiguration configuration, 
             {
                 await using var connection = new NpgsqlConnection(_configuration.GetConnectionString("DefaultConnection"));
                 await connection.OpenAsync(stoppingToken);
-                connection.Notification += (_, e) => _changes.Writer.TryWrite(e.Payload);
+                connection.Notification += (_, e) => Tell(storefronts, e.Payload);
                 await using (var listen = new NpgsqlCommand($"LISTEN {StorefrontChanges.Channel}", connection))
                 {
                     await listen.ExecuteNonQueryAsync(stoppingToken);
                 }
 
                 // Whatever changed while nobody was listening.
-                _changes.Writer.TryWrite(StorefrontChanges.All);
+                Tell(storefronts, StorefrontChanges.All);
                 while (!stoppingToken.IsCancellationRequested)
                 {
                     await connection.WaitAsync(stoppingToken);
@@ -82,7 +107,7 @@ public sealed class StorefrontRevalidationService(IConfiguration configuration, 
         }
     }
 
-    private async Task Send(Uri url, CancellationToken stoppingToken)
+    private async Task Send(Uri url, ChannelReader<string> changes, CancellationToken stoppingToken)
     {
         var tags = new HashSet<string>();
         var failing = false;
@@ -92,11 +117,11 @@ public sealed class StorefrontRevalidationService(IConfiguration configuration, 
             {
                 if (tags.Count == 0)
                 {
-                    Add(tags, await _changes.Reader.ReadAsync(stoppingToken));
+                    Add(tags, await changes.ReadAsync(stoppingToken));
                 }
 
                 await Task.Delay(failing ? RetryAfter : CollectFor, stoppingToken);
-                while (_changes.Reader.TryRead(out var payload))
+                while (changes.TryRead(out var payload))
                 {
                     Add(tags, payload);
                 }
@@ -132,6 +157,14 @@ public sealed class StorefrontRevalidationService(IConfiguration configuration, 
 
                 failing = true;
             }
+        }
+    }
+
+    private static void Tell(ChannelWriter<string>[] storefronts, string payload)
+    {
+        foreach (var storefront in storefronts)
+        {
+            storefront.TryWrite(payload);
         }
     }
 

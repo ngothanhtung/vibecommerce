@@ -3,7 +3,7 @@
 #
 #   ./scripts/dev.sh                  # api + web (everything except the POS desktop app)
 #   ./scripts/dev.sh api              # the four .NET hosts
-#   ./scripts/dev.sh web              # shop + admin frontend + Next.js storefront (and the APIs they need)
+#   ./scripts/dev.sh web              # shop + admin frontend + Next.js and Nuxt storefronts (and the APIs they need)
 #   ./scripts/dev.sh store admin      # pick apps by name (list below)
 #   ./scripts/dev.sh all pos          # also the POS desktop app (Tauri, needs Rust)
 #   ./scripts/dev.sh --migrate        # apply database migrations first
@@ -15,8 +15,9 @@
 #        pos-api    FrontStorePosApi    https://localhost:7400/docs
 #        admin      BackOfficeWeb       http://localhost:5173   (needs admin-api)
 #        next       FrontStoreWebNextjs http://localhost:3000   (needs store-api)
+#        nuxt       FrontStoreWebNuxtjs http://localhost:3001   (needs store-api)
 #        pos        FrontStorePos       Tauri window            (needs pos-api)
-# Groups: api = admin-api store-api pos-api; web = store admin next; all = api + web.
+# Groups: api = admin-api store-api pos-api; web = store admin next nuxt; all = api + web.
 #
 # Before the .NET hosts start, the database of ConnectionStrings:DefaultConnection (environment variable, else
 # the shared user secrets `vibecommerce-dev`) must answer; when it is on this machine and down, the stopped
@@ -32,7 +33,7 @@ MIGRATE=0
 BUILD=1
 WANTED=""
 
-usage() { sed -n '2,26p' "$0" | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '2,27p' "$0" | sed 's/^# \{0,1\}//'; }
 
 add() { case " $WANTED " in *" $1 "*) ;; *) WANTED="$WANTED $1" ;; esac; }
 
@@ -41,18 +42,18 @@ for arg in "$@"; do
     --migrate) MIGRATE=1 ;;
     --no-build) BUILD=0 ;;
     -h|--help) usage; exit 0 ;;
-    all) for a in admin-api store-api pos-api store admin next; do add "$a"; done ;;
+    all) for a in admin-api store-api pos-api store admin next nuxt; do add "$a"; done ;;
     api) for a in admin-api store-api pos-api; do add "$a"; done ;;
-    web) for a in store admin next; do add "$a"; done ;;
-    store|admin-api|store-api|pos-api|admin|next|pos) add "$arg" ;;
+    web) for a in store admin next nuxt; do add "$a"; done ;;
+    store|admin-api|store-api|pos-api|admin|next|nuxt|pos) add "$arg" ;;
     *) echo "Không biết app '$arg'." >&2; usage >&2; exit 2 ;;
   esac
 done
-[ -z "$WANTED" ] && for a in admin-api store-api pos-api store admin next; do add "$a"; done
+[ -z "$WANTED" ] && for a in admin-api store-api pos-api store admin next nuxt; do add "$a"; done
 
 # A frontend brings the API it talks to.
 case " $WANTED " in *" admin "*) add admin-api ;; esac
-case " $WANTED " in *" next "*) add store-api ;; esac
+case " $WANTED " in *" next "*|*" nuxt "*) add store-api ;; esac
 case " $WANTED " in *" pos "*) add pos-api ;; esac
 
 # name -> kind | directory | port | url | label | color
@@ -64,15 +65,16 @@ app_info() {
     pos-api)   echo "dotnet|src/FrontStorePosApi/VibeCommerce.FrontStorePosApi|7400|https://localhost:7400/docs|POS API (FrontStorePosApi)|33" ;;
     admin)     echo "npm|src/BackOfficeWeb|5173|http://localhost:5173|Trang quản trị (BackOfficeWeb)|95" ;;
     next)      echo "npm|src/HeadlessWebClients/FrontStoreWebNextjs|3000|http://localhost:3000|Cửa hàng Next.js|96" ;;
+    nuxt)      echo "npm|src/HeadlessWebClients/FrontStoreWebNuxtjs|3001|http://localhost:3001|Cửa hàng Nuxt|92" ;;
     pos)       echo "tauri|src/FrontStorePos|1420|cửa sổ app|Máy bán hàng (Tauri)|93" ;;
   esac
 }
 field() { app_info "$1" | cut -d'|' -f"$2"; }
 
-# The API an app waits for before it starts (Next.js reads the Store API's dev certificate at start).
+# The API an app waits for before it starts (Next.js and Nuxt read the Store API's dev certificate at start).
 needs_port() {
   case "$1" in
-    next) echo 7300 ;;
+    next|nuxt) echo 7300 ;;
     pos) echo 7400 ;;
     *) echo "" ;;
   esac
@@ -148,7 +150,7 @@ ensure_db() {
 
 # Keep the apps in the order of the table, whatever order they were asked in.
 ORDERED=""
-for a in admin-api store-api pos-api store admin next pos; do
+for a in admin-api store-api pos-api store admin next nuxt pos; do
   case " $WANTED " in *" $a "*) ORDERED="$ORDERED $a" ;; esac
 done
 

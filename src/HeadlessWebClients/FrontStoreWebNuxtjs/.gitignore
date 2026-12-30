@@ -1,0 +1,14 @@
+/node_modules
+/.nuxt
+/.output
+/.cache
+/.data
+
+# ASP.NET Core dev certificate exported by scripts/dev.mjs
+/.certs/
+
+.env*
+!.env.example
+
+.DS_Store
+*.log
