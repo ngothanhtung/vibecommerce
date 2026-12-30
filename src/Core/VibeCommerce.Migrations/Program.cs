@@ -26,6 +26,7 @@ else
 if (isNewDatabase)
 {
     FirstRunSetup.SetDefaultLanguage(db);
+    FirstRunSetup.SetDefaultCurrency(db);
     FirstRunSetup.MarkPending(db);
     Console.WriteLine("New database: the admin app opens the setup wizard at the first sign-in.");
 }

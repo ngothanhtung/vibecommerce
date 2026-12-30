@@ -8,7 +8,12 @@ const CURRENCY_BY_CULTURE: Record<string, string> = {
   "en-GB": "GBP",
   "fr-FR": "EUR",
   "de-DE": "EUR",
+  "en-AU": "AUD",
+  "en-SG": "SGD",
+  "th-TH": "THB",
   "ja-JP": "JPY",
+  "ko-KR": "KRW",
+  "zh-CN": "CNY",
 }
 
 export function moneyFormatter(culture: string, decimals: number) {

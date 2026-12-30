@@ -24,7 +24,7 @@ public class AddToCartResultVm(ICurrencyService currencyService)
 
     public decimal CartAmount { get; set; }
 
-    public string ProductPriceString => _currencyService.FormatCurrency(ProductPrice);
+    public string ProductPriceString => _currencyService.FormatPrice(ProductPrice);
 
-    public string CartAmountString => _currencyService.FormatCurrency(CartAmount);
+    public string CartAmountString => _currencyService.FormatPrice(CartAmount);
 }

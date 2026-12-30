@@ -27,6 +27,9 @@ public class ProductGridFilter
     /// <summary>Any of "variants", "simple", "featured", "call-for-pricing".</summary>
     public List<string> Kind { get; set; } = [];
 
+    /// <summary>Products with a text not translated yet in any of these languages (ids).</summary>
+    public List<string> MissingTranslations { get; set; } = [];
+
     /// <summary>"min..max" (either side optional).</summary>
     public string Price { get; set; }
 

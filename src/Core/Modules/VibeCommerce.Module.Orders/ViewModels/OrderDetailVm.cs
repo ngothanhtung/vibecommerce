@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using VibeCommerce.Module.Checkouts.ViewModels;
+using VibeCommerce.Module.Core.Data;
 using VibeCommerce.Module.Core.Services;
 
 namespace VibeCommerce.Module.Orders.ViewModels;
@@ -60,6 +61,14 @@ public class OrderDetailVm(ICurrencyService currencyService)
     public string PaymentFeeAmountString { get { return _currencyService.FormatCurrency(PaymentFeeAmount); } }
 
     public string OrderTotalString { get { return _currencyService.FormatCurrency(OrderTotal); } }
+
+    /// <summary>The currency the shopper saw prices in when ordering, if not the store's, with its rate then.</summary>
+    public string ViewedCurrencyCode { get; set; }
+
+    public decimal? ViewedCurrencyRate { get; set; }
+
+    /// <summary>The order total in <see cref="ViewedCurrencyCode"/>; null when the shopper saw the store's currency.</summary>
+    public string ViewedTotalString => DisplayCurrency.FormatAt(ViewedCurrencyCode, ViewedCurrencyRate, OrderTotal);
 
     public ShippingAddressVm ShippingAddress { get; set; }
 

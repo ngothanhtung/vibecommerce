@@ -7,14 +7,22 @@ export function formatDate(iso: string, culture: string, timeZone: string, withT
   }).format(new Date(iso));
 }
 
-/** Prices the API returns without a preformatted text (shipping options carry one; filters do not). */
-export function formatMoney(value: number, culture: string, currency: string, decimals: number) {
-  return new Intl.NumberFormat(culture, {
+/** The currency prices are shown in; amounts of the API are in the store's currency, `rate` units of this one each. */
+export type Currency = { culture: string; code: string; decimals: number; rate: number; roundTo: number; symbol: string | null; isStore: boolean };
+
+/** Prices the API returns without a preformatted text (filters, the cart with a coupon), converted like the API does. */
+export function formatMoney(storeAmount: number, currency: Currency) {
+  const step = currency.roundTo || 10 ** -currency.decimals;
+  const value = currency.isStore || storeAmount <= 0 ? storeAmount : Math.max(Math.round((storeAmount * currency.rate) / step), 1) * step;
+  return new Intl.NumberFormat(currency.culture, {
     style: "currency",
-    currency,
-    minimumFractionDigits: decimals,
-    maximumFractionDigits: decimals,
-  }).format(value);
+    currency: currency.code,
+    minimumFractionDigits: currency.decimals,
+    maximumFractionDigits: currency.decimals,
+  })
+    .formatToParts(value)
+    .map((part) => (part.type === "currency" ? (currency.symbol ?? part.value) : part.value))
+    .join("");
 }
 
 /** One line of an address for lists and order summaries. */

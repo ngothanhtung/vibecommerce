@@ -1,3 +1,4 @@
+@inject VibeCommerce.Module.Core.Services.ICurrencyService Currency
 @{
     ViewData["Title"] = Localizer["Shopping Cart"];
 }
@@ -92,6 +93,10 @@
                     <td><strong x-text="cart.subTotalWithDiscountString"></strong></td>
                 </tr>
             </table>
+            @if (!Currency.Display.IsStore)
+            {
+                <p class="tw:mb-3 tw:text-sm">@Localizer["Prices in {0} are converted and approximate.", Currency.Display.Code] @Localizer["You pay in {0}.", Currency.Currencies.Store.Code]</p>
+            }
             <form asp-area="Checkouts" asp-controller="Checkout" asp-action="Create" method="POST">
                 <input type="hidden" name="CouponCode" x-bind:value="appliedCoupon" />
                 <button type="submit" x-bind:class="{ disabled: !cart.isValid }" x-bind:disabled="!cart.isValid" class="ui-btn ui-btn-primary btn-order tw:w-full">@Localizer["Process to Checkout"]</button>

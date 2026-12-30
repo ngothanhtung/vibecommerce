@@ -3,6 +3,7 @@ import "server-only";
 import { cookies, headers as requestHeaders } from "next/headers";
 import { COOKIE, GUEST_MAX_AGE, STORE_API_BASE, cookieOptions } from "./session-cookies";
 import { sharedHeaders, shopperHeaders } from "./storefront-server";
+import type { Currency } from "./format";
 import { langOf, translator } from "./i18n";
 import type { ActionResult, Problem, StoreInfo } from "./types";
 
@@ -44,8 +45,10 @@ async function read<T>(res: Response): Promise<T> {
 
 /** Store settings (languages, currency, time zone); cached for 5 minutes. */
 export async function getStoreInfo(): Promise<StoreInfo> {
-  const res = await fetch(`${STORE_API_BASE}/store`, { headers: sharedHeaders, next: { revalidate: 300 } });
-  return read<StoreInfo>(res);
+  const res = await fetch(`${STORE_API_BASE}/store`, { headers: sharedHeaders, next: { revalidate: 60 } });
+  const store = await read<StoreInfo>(res);
+  // An API from before currencies (deployed or restarted after this site) lists none: only the store's own is shown.
+  return { ...store, currencies: store.currencies ?? [] };
 }
 
 /** The shopper's language: the culture cookie when it is one of the store's languages, else the store default. */
@@ -55,13 +58,23 @@ export async function getCulture(): Promise<string> {
   return chosen && store.cultures.some((c) => c.id === chosen) ? chosen : store.defaultCulture;
 }
 
+/** The currency prices are shown in: the shopper's pick when the store still offers it, else their language's, else the store's. */
+export async function getCurrency(): Promise<Currency> {
+  const [jar, store, culture] = await Promise.all([cookies(), getStoreInfo(), getCulture()]);
+  const find = (code: string | null | undefined) => (code ? store.currencies.find((c) => c.code === code) : undefined);
+  const shown = find(jar.get(COOKIE.currency)?.value) ?? find(store.cultures.find((c) => c.id === culture)?.currency);
+  return shown && shown.code !== store.currency.code
+    ? { culture: shown.culture, code: shown.code, decimals: shown.decimalPlaces, rate: shown.rate, roundTo: shown.roundTo, symbol: shown.symbol, isStore: false }
+    : { culture: store.currency.culture || culture, code: store.currency.code, decimals: store.currency.decimalPlaces, rate: 1, roundTo: 0, symbol: null, isStore: true };
+}
+
 /**
  * Public catalog/CMS data: no credentials, cached by URL for `revalidate` seconds. The language goes in the
- * query (?culture=) so each language has its own cache entry.
+ * query (?culture=) so each language has its own cache entry, and so does the currency of the price texts.
  */
 export async function publicGet<T>(path: string, query: Query = {}, revalidate = 60): Promise<T> {
-  const culture = await getCulture();
-  const res = await fetch(STORE_API_BASE + withQuery(path, { ...query, culture }), {
+  const [culture, currency] = await Promise.all([getCulture(), getCurrency()]);
+  const res = await fetch(STORE_API_BASE + withQuery(path, { ...query, culture, currency: currency.isStore ? undefined : currency.code }), {
     headers: { Accept: "application/json", ...sharedHeaders },
     next: { revalidate },
   });
@@ -88,6 +101,8 @@ type CallOptions = { method?: string; body?: unknown; guestToken?: boolean };
 export async function storeApi<T>(path: string, { method = "GET", body, guestToken }: CallOptions = {}): Promise<T> {
   const jar = await cookies();
   const headers = new Headers({ Accept: "application/json", "Accept-Language": await getCulture(), ...shopperHeaders(await requestHeaders()) });
+  const currency = await getCurrency();
+  if (!currency.isStore) headers.set("X-Currency", currency.code);
   const access = jar.get(COOKIE.access)?.value;
   const guest = jar.get(COOKIE.guest)?.value;
   if (access) headers.set("Authorization", `Bearer ${access}`);

@@ -7,7 +7,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#2e6b3f">
     <title>@ViewData["Title"] - Green Store</title>
-    <link rel="icon" type="image/svg+xml" href="~/favicon.svg" />
+    <link rel="icon" type="image/svg+xml" href="~/_content/VibeCommerce.Theme.GreenStore/favicon.svg" asp-append-version="true" />
     @RenderSection("additionalMeta", false)
     <partial name="_LanguageAlternates" />
     @* Language prefix of this page ("/en" or ""), for scripts that build URLs by hand. *@
@@ -35,6 +35,7 @@
             </p>
             <div class="gs-account tw:hidden tw:items-center tw:gap-5 tw:md:flex">
                 <partial name="_SelectLanguagePartial" />
+                <partial name="_SelectCurrencyPartial" />
                 <partial name="_LoginPartial" />
             </div>
         </div>
@@ -44,9 +45,7 @@
         @* Below 360px the logo is only its name, smaller, so it and the three 44px buttons fit (320px and up). *@
         <div class="gs-container tw:flex tw:items-center tw:gap-2 tw:py-3 tw:sm:gap-4 tw:lg:gap-8">
             <a href="~/" class="tw:flex tw:shrink-0 tw:items-center tw:gap-2 tw:text-ink tw:no-underline tw:hover:text-ink tw:hover:no-underline" aria-label="@Localizer["Green Store home page"]">
-                <span class="tw:hidden tw:size-10 tw:place-items-center tw:rounded-full tw:bg-leaf tw:text-white tw:min-[22.5rem]:grid">
-                    <i data-lucide="sprout" aria-hidden="true"></i>
-                </span>
+                <img src="~/_content/VibeCommerce.Theme.GreenStore/favicon.svg" alt="" width="40" height="40" class="tw:hidden tw:size-10 tw:min-[22.5rem]:block" />
                 <span class="tw:text-lg tw:font-extrabold tw:tracking-tight tw:min-[22.5rem]:text-xl">Green Store</span>
             </a>
 
@@ -97,9 +96,7 @@
         <div class="gs-container tw:grid tw:gap-10 tw:py-14 tw:md:grid-cols-2 tw:lg:grid-cols-4">
             <div class="tw:lg:col-span-2">
                 <a href="~/" class="tw:inline-flex tw:items-center tw:gap-2 tw:text-white tw:no-underline tw:hover:text-white tw:hover:no-underline">
-                    <span class="tw:grid tw:size-10 tw:place-items-center tw:rounded-full tw:bg-leaf">
-                        <i data-lucide="sprout" aria-hidden="true"></i>
-                    </span>
+                    <img src="~/_content/VibeCommerce.Theme.GreenStore/favicon.svg" alt="" width="40" height="40" class="tw:size-10" />
                     <span class="tw:text-xl tw:font-extrabold">Green Store</span>
                 </a>
                 <p class="tw:mt-4 tw:max-w-md tw:text-cabbage/80">

@@ -46,3 +46,8 @@ export async function setCulture(culture: string) {
   (await cookies()).set(COOKIE.culture, culture, cookieOptions(CULTURE_MAX_AGE, false));
   refresh();
 }
+
+export async function setCurrency(code: string) {
+  (await cookies()).set(COOKIE.currency, code, cookieOptions(CULTURE_MAX_AGE, false));
+  refresh();
+}

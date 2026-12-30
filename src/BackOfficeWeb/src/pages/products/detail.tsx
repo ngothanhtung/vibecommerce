@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useVendorOptions } from "@/lib/vendors"
-import { StatusChip, YesNo } from "@/components/status"
+import { StatusChip, YesNo, StatusDot } from "@/components/status"
 import { CopyIcon, ExternalLinkIcon, FileIcon, ImageIcon, LanguagesIcon, PackageIcon, PencilIcon, PlusIcon, Trash2Icon } from "lucide-react"
 import { useState, type ReactNode } from "react"
 import { Link, useNavigate, useParams } from "react-router"
@@ -8,6 +8,7 @@ import { toast } from "sonner"
 import { api } from "@/lib/api"
 import { formatDateTime, useMoney } from "@/lib/format"
 import { t } from "@/lib/i18n"
+import { useContentLanguages } from "@/lib/languages"
 import { useSession } from "@/lib/session"
 import { ConfirmAction } from "@/components/confirm"
 import { DetailBody, DetailList, DetailRow, DetailSection, SectionMenu } from "@/components/detail-section"
@@ -20,7 +21,7 @@ import type { ProductVariation } from "./parts"
 import { LinkedProductsPanel } from "./linked-products"
 import { ProductComponentsSection, ProductStockSection } from "./stock"
 import { PriceDiscountRows, ProductDiscountsSection } from "./product-discounts"
-import { NO_FILES, fetchProduct, flattenTree, htmlText, productQueryKey, saveProduct, type Category, type NamedOption, type ProductVm } from "./model"
+import { NO_FILES, fetchProduct, flattenTree, htmlText, isMissingTranslation, productQueryKey, saveProduct, type Category, type NamedOption, type ProductVm } from "./model"
 
 /*
   Product detail, laid out like the Medusa admin: read-only sections (main column: the product, its media,
@@ -65,6 +66,7 @@ export default function ProductDetailPage() {
   const brands = useQuery({ queryKey: ["brands"], queryFn: () => api<NamedOption[]>("/api/brands") })
   const taxClasses = useQuery({ queryKey: ["tax-classes"], queryFn: () => api<NamedOption[]>("/api/tax-classes") })
   const vendors = useVendorOptions()
+  const { others: languages } = useContentLanguages()
   const [deletingVariant, setDeletingVariant] = useState<ProductVariation | null>(null)
 
   const removeVariant = useMutation({
@@ -166,6 +168,20 @@ export default function ProductDetailPage() {
               <DetailRow label={t("Thông số")}>
                 <TextPreview html={p.specification} />
               </DetailRow>
+              {languages.length ? (
+                <DetailRow label={t("Bản dịch")}>
+                  <span className="flex flex-wrap gap-x-4 gap-y-1">
+                    {languages.map((l) => {
+                      const missing = isMissingTranslation(p, l.id)
+                      return (
+                        <StatusDot key={l.id} tone={missing ? "amber" : "green"}>
+                          {l.name}: {missing ? t("chưa dịch đủ") : t("đã dịch đủ")}
+                        </StatusDot>
+                      )
+                    })}
+                  </span>
+                </DetailRow>
+              ) : null}
             </DetailList>
           </DetailSection>
 

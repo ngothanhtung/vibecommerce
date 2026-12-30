@@ -23,8 +23,10 @@ namespace VibeCommerce.Module.Orders.FrontStoreApi.Controllers;
 /// <c>return-invalid-action</c>.
 /// </summary>
 [Authorize]
-public class ReturnRequestsApiController(IReturnRequestService returnRequestService, IWorkContext workContext, IMediaService mediaService, ICurrencyService currencyService) : StoreApiControllerBase
+public class ReturnRequestsApiController(IReturnRequestService returnRequestService, IWorkContext workContext, IMediaService mediaService, ICurrencyService currencyService,
+    IContentLocalizationService contentLocalization) : StoreApiControllerBase
 {
+    private readonly IContentLocalizationService _contentLocalization = contentLocalization;
     private readonly IReturnRequestService _returnRequestService = returnRequestService;
     private readonly IWorkContext _workContext = workContext;
     private readonly IMediaService _mediaService = mediaService;
@@ -57,7 +59,7 @@ public class ReturnRequestsApiController(IReturnRequestService returnRequestServ
         return Ok(new ReturnFormDto(order.Id, order.CreatedOn, [.. items.Select(x => new ReturnFormItemDto(
             x.Item.Id,
             x.Item.ProductId,
-            x.Item.Product.Name,
+            _contentLocalization.GetLocalizedProperty(nameof(Product), x.Item.ProductId, nameof(Product.Name), x.Item.Product.Name),
             AbsoluteUrl(_mediaService.GetThumbnailUrl(x.Item.Product.ThumbnailImage)),
             Options(x.Item.Product),
             x.Item.ProductPrice,
@@ -97,7 +99,7 @@ public class ReturnRequestsApiController(IReturnRequestService returnRequestServ
         x.CustomNumber,
         x.OrderId,
         x.OrderItem.ProductId,
-        x.OrderItem.Product.Name,
+        _contentLocalization.GetLocalizedProperty(nameof(Product), x.OrderItem.ProductId, nameof(Product.Name), x.OrderItem.Product.Name),
         AbsoluteUrl(_mediaService.GetThumbnailUrl(x.OrderItem.Product.ThumbnailImage)),
         Options(x.OrderItem.Product),
         x.Quantity,

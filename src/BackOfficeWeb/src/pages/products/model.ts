@@ -50,6 +50,23 @@ export type ProductVm = {
   variations: ProductVariation[]
   relatedProducts: ProductLink[]
   crossSellProducts: ProductLink[]
+  /** The texts in the other enabled languages; a language not listed keeps its translation. */
+  translations: ProductTranslation[]
+}
+
+/** Texts of the product that are translated (ProductContentVm); an empty one shows the original to shoppers. */
+export type ProductTexts = { name: string | null; shortDescription: string | null; description: string | null; specification: string | null }
+export type ProductTranslation = ProductTexts & { culture: string }
+
+const TEXT_KEYS = ["name", "shortDescription", "description", "specification"] as const
+
+export const translationOf = (form: ProductVm, culture: string): ProductTranslation =>
+  form.translations.find((x) => x.culture === culture) ?? { culture, name: null, shortDescription: null, description: null, specification: null }
+
+/** Whether a text is still untranslated in the language (same rule as the list: empty originals need none). */
+export function isMissingTranslation(form: ProductVm, culture: string) {
+  const translation = translationOf(form, culture)
+  return TEXT_KEYS.some((key) => form[key]?.trim() && !translation[key]?.trim())
 }
 
 export const EMPTY_PRODUCT: ProductVm = {
@@ -91,6 +108,7 @@ export const EMPTY_PRODUCT: ProductVm = {
   variations: [],
   relatedProducts: [],
   crossSellProducts: [],
+  translations: [],
 }
 
 /** Files picked in the browser, sent next to the product (new thumbnail, gallery images, documents). */

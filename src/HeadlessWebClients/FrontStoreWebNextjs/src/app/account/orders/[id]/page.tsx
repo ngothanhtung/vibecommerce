@@ -87,6 +87,11 @@ export default async function OrderPage({ params }: PageProps<"/account/orders/[
             </div>
           ))}
         </dl>
+        {order.viewedCurrency && (
+          <p className="border-t border-line px-5 py-3 text-sm text-muted">
+            {t("Lúc đặt bạn xem giá bằng {0}: khoảng {1}.", order.viewedCurrency.code, order.viewedCurrency.orderTotalText)}
+          </p>
+        )}
         {order.giftCards.some((g) => g.returned) && (
           <p className="flex items-center gap-1.5 border-t border-line px-5 py-3 text-sm text-muted">
             <Ticket className="size-4" />

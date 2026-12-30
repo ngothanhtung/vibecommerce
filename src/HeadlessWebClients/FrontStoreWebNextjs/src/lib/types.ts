@@ -13,9 +13,14 @@ export type Meta = { title: string | null; keywords: string | null; description:
 
 export type StoreInfo = {
   defaultCulture: string;
-  cultures: { id: string; name: string }[];
+  /** currency = the one a language starts with; null = the store's. */
+  cultures: { id: string; name: string; currency: string | null }[];
+  /** What the store charges in: every number of the API is in it. */
   currency: { culture: string; code: string; decimalPlaces: number };
+  /** What shoppers can see prices in, the store's first. */
+  currencies: { culture: string; code: string; decimalPlaces: number; rate: number; roundTo: number; symbol: string | null }[];
   timeZone: string;
+  theme: string | null;
   storefrontUrl: string;
 };
 
@@ -284,6 +289,8 @@ export type Checkout = {
   taxAmountText: string | null;
   shippingAmountText: string | null;
   orderTotalText: string | null;
+  /** What is really charged, when the texts are in another currency. */
+  chargedTotalText: string | null;
   hasDeliveryInformation: boolean;
   isOrdered: boolean;
   /** The shopper's reward points; null when the store has no reward points program. */
@@ -415,6 +422,8 @@ export type OrderDetail = {
     giftCardAmountText: string;
     orderTotalText: string;
   };
+  /** The currency the shopper saw when ordering, if not the store's, with the total at that day's rate. */
+  viewedCurrency: { code: string; rate: number; orderTotalText: string } | null;
   /** Gift cards that paid part of the order; returned once given back (canceled or refunded). */
   giftCards: { code: string; amount: number; amountText: string; returned: boolean }[];
   rewardPoints: { redeemedPoints: number; earnedPoints: number; earnedReversed: boolean; redeemedReturned: boolean };

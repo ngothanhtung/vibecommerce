@@ -86,6 +86,13 @@ public class Order : EntityBase
 
     public decimal PaymentFeeAmount { get; set; }
 
+    /// <summary>The currency the shopper saw prices in, when it was not the store's (top-level orders); every amount here is in the store's currency.</summary>
+    [StringLength(3)]
+    public string ViewedCurrencyCode { get; set; }
+
+    /// <summary>Units of <see cref="ViewedCurrencyCode"/> per unit of the store's currency when the order was placed.</summary>
+    public decimal? ViewedCurrencyRate { get; set; }
+
     /// <summary>Service charge of a restaurant bill (cash register); part of <see cref="OrderTotal"/>, not taxed or discounted.</summary>
     public decimal ServiceChargeAmount { get; set; }
 

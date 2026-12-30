@@ -8,6 +8,7 @@ import { ErrorState, Field, PageHeader, Section, SelectInput } from "@/component
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Skeleton } from "@/components/ui/skeleton"
+import { CURRENCIES, currencyLabel } from "@/lib/format"
 import { t } from "@/lib/i18n"
 import { useSession } from "@/lib/session"
 import { NumberInput } from "@/components/number-input"
@@ -15,8 +16,8 @@ import { NumberInput } from "@/components/number-input"
 type Setting = { key: string; value: string }
 
 // Labels for the settings this store uses. Unknown keys are still editable as plain text.
-const KNOWN: Record<string, { label: string; hint?: string; type?: "bool" | "number" | "culture" }> = {
-  "Global.CurrencyCulture": { label: t("Định dạng tiền tệ"), hint: t("vi-VN hiển thị 35.000 ₫; en-US hiển thị $35.00."), type: "culture" },
+const KNOWN: Record<string, { label: string; hint?: string; type?: "bool" | "number" | "culture" | "currency" }> = {
+  "Global.CurrencyCulture": { label: t("Tiền tệ"), hint: t("Chỉ đổi cách hiển thị: giá đã nhập giữ nguyên con số, không quy đổi."), type: "currency" },
   "Global.CurrencyDecimalPlace": { label: t("Số chữ số thập phân của giá"), type: "number" },
   "Global.DefaultCultureUI": { label: t("Ngôn ngữ mặc định của cửa hàng"), type: "culture" },
   "Global.DefaultCultureAdminUI": { label: t("Ngôn ngữ mặc định của quản trị cũ"), type: "culture" },
@@ -32,7 +33,7 @@ const KNOWN: Record<string, { label: string; hint?: string; type?: "bool" | "num
   "Orders.ReturnRequestNotifyEmail": { label: t("Email nhận thông báo trả hàng"), hint: t("Cửa hàng nhận email khi có yêu cầu mới; để trống để tắt.") },
 }
 
-/** Currency cultures offered next to the saved one (each named in its own language). */
+/** Languages offered next to the saved one (each named in its own language). */
 const CULTURE_LABEL: Record<string, string> = { "en-US": "English (en-US)", "ja-JP": "日本語 (ja-JP)", "ko-KR": "한국어 (ko-KR)" }
 
 const GROUP_LABEL: Record<string, string> = { Global: t("Chung"), Catalog: t("Sản phẩm"), Tax: t("Thuế"), ShippingTableRate: t("Vận chuyển"), News: t("Tin tức"), Localization: t("Ngôn ngữ"), Orders: t("Đơn hàng & trả hàng") }
@@ -114,6 +115,20 @@ export default function SettingsPage() {
                         options={[
                           { value: "true", label: t("Bật") },
                           { value: "false", label: t("Tắt") },
+                        ]}
+                      />
+                    ) : meta?.type === "currency" ? (
+                      <SelectInput
+                        id={id}
+                        className="w-full"
+                        value={value}
+                        onValueChange={(next) => {
+                          const decimals = CURRENCIES.find((c) => c.culture === next)?.decimals
+                          setValues((v) => ({ ...v, [s.key]: next, ...(decimals === undefined ? {} : { "Global.CurrencyDecimalPlace": String(decimals) }) }))
+                        }}
+                        options={[
+                          ...CURRENCIES.map((c) => ({ value: c.culture, label: currencyLabel(c) })),
+                          ...(value && !CURRENCIES.some((c) => c.culture === value) ? [{ value, label: value }] : []),
                         ]}
                       />
                     ) : meta?.type === "culture" ? (

@@ -1,6 +1,7 @@
 /*
   Product listing filters (category, brand and search pages). The page renders
-  <script type="application/json" id="product-filter-data">{ currentSearchOption, priceSetting: { min, max, currentMin, currentMax } }</script>;
+  <script type="application/json" id="product-filter-data">{ currentSearchOption, priceSetting: { min, max, currentMin, currentMax, currency } }</script>
+  (amounts in the store's currency; currency = the shopper's: code, culture, decimals, rate, symbol = instead of the usual one);
   every change reloads the page with the new query: category/brand checkboxes (#collapse-category,
   #collapse-brand; values joined with "--"), the sort select (.sort-by select) and the price range slider
   (#priceSlider, noUiSlider; labels #minPrice and #maxPrice).
@@ -40,7 +41,8 @@
     const slider = document.getElementById('priceSlider');
     if (!slider || !window.noUiSlider || price.min >= price.max) { return; }
 
-    const number = new Intl.NumberFormat(document.documentElement.lang || undefined, { maximumFractionDigits: 0 });
+    const { code, culture, decimals, rate, symbol } = price.currency;
+    const money = new Intl.NumberFormat(culture, { style: 'currency', currency: code, minimumFractionDigits: decimals, maximumFractionDigits: decimals });
     const labels = [document.getElementById('minPrice'), document.getElementById('maxPrice')];
 
     window.noUiSlider.create(slider, {
@@ -52,7 +54,7 @@
     });
 
     slider.noUiSlider.on('update', (values, handle) => {
-        if (labels[handle]) { labels[handle].textContent = number.format(values[handle]); }
+        if (labels[handle]) { labels[handle].textContent = money.formatToParts(values[handle] * rate).map((part) => (part.type === 'currency' ? symbol ?? part.value : part.value)).join(''); }
     });
 
     slider.noUiSlider.on('change', ([min, max]) => {

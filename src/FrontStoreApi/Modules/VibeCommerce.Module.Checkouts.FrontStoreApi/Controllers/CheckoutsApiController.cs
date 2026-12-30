@@ -140,6 +140,12 @@ public class CheckoutsApiController(
 
         public string OrderTotalText { get; set; }
 
+        /// <summary>
+        /// What the shopper really pays, in the store's currency, when the texts are in another one (X-Currency); else null.
+        /// The numbers are always in the store's currency.
+        /// </summary>
+        public string ChargedTotalText { get; set; }
+
         /// <summary>True once the delivery step is saved (required before placing the order).</summary>
         public bool HasDeliveryInformation { get; set; }
 
@@ -494,7 +500,7 @@ public class CheckoutsApiController(
 
         return (new ShippingQuoteDto
         {
-            ShippingOptions = [.. quote.ShippingPrices.Select(x => new ShippingOptionDto { Name = x.Name, Description = x.Description, Price = x.Price, PriceText = _currencyService.FormatCurrency(x.Price) })],
+            ShippingOptions = [.. quote.ShippingPrices.Select(x => new ShippingOptionDto { Name = x.Name, Description = x.Description, Price = x.Price, PriceText = _currencyService.FormatPrice(x.Price) })],
             SelectedShippingMethod = quote.SelectedShippingMethodName,
             Checkout = await Load(id, customerId)
         }, null);
@@ -552,7 +558,7 @@ public class CheckoutsApiController(
                 ImageUrl = AbsoluteUrl(i.ProductImage),
                 Quantity = i.Quantity,
                 Price = i.CalculatedProductPrice?.Price ?? i.ProductPrice,
-                PriceText = _currencyService.FormatCurrency(i.CalculatedProductPrice?.Price ?? i.ProductPrice),
+                PriceText = _currencyService.FormatPrice(i.CalculatedProductPrice?.Price ?? i.ProductPrice),
                 IsAvailable = i.IsProductAvailabeToOrder,
                 GiftCardType = i.IsGiftCard ? (i.GiftCardType == GiftCardType.Virtual ? "virtual" : "physical") : null,
                 GiftCardRecipient = i.IsGiftCard ? i.GiftCard?.RecipientName ?? i.GiftCard?.RecipientEmail : null,
@@ -573,6 +579,7 @@ public class CheckoutsApiController(
             ShippingAmountText = vm.ShippingAmount.HasValue ? vm.ShippingAmountString : null,
             ShippingDiscountText = vm.ShippingDiscount > 0 ? vm.ShippingDiscountString : null,
             OrderTotalText = vm.OrderTotalString,
+            ChargedTotalText = vm.ChargedTotalString,
             HasDeliveryInformation = checkout.HasDelivery,
             IsOrdered = checkout.IsOrdered,
             RewardPoints = vm.RewardPointsEnabled ? new CheckoutRewardPointsDto

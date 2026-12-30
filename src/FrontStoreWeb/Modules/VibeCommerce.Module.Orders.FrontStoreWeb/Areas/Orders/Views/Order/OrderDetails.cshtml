@@ -138,6 +138,10 @@
                         <td class="tw:text-right tw:pr-0"><strong>@Model.OrderTotalString</strong></td>
                     </tr>
                 </table>
+                @if (Model.ViewedTotalString != null)
+                {
+                    <p class="tw:mt-2 tw:mb-0 tw:text-sm tw:text-right">@Localizer["You ordered with prices in {0}: about {1}.", Model.ViewedCurrencyCode, Model.ViewedTotalString]</p>
+                }
                 @if (Model.EarnedRewardPoints > 0)
                 {
                     <p class="tw:mt-2 tw:mb-0 tw:text-sm tw:text-right">

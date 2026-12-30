@@ -17,6 +17,7 @@ public class SampleDataTests
     [Theory]
     [InlineData("GreenStore")]
     [InlineData("FashionStore")]
+    [InlineData("BeautyStore")]
     [InlineData("Restaurant")]
     public void Every_set_has_up_to_date_translations(string set)
     {
@@ -54,6 +55,40 @@ public class SampleDataTests
         Assert.Equal("VALUES (1, 'Women''s tops', 'Áo nữ đẹp', 'c''est', '')", SampleSql.Translate("VALUES (1, 'Áo nữ', 'Áo nữ đẹp', 'it''s', '')", texts));
     }
 
+    [Theory]
+    [InlineData("GreenStore")]
+    [InlineData("FashionStore")]
+    [InlineData("BeautyStore")]
+    [InlineData("Restaurant")]
+    public void Records_get_content_translations_in_the_other_languages(string set)
+    {
+        var script = File.ReadAllLines(Path.Combine(Set(set), "ResetToSampleData_Postgres.sql"));
+        foreach (var main in SampleDataService.Cultures)
+        {
+            var others = SampleDataService.Cultures.Where(x => x != main).ToDictionary(x => x, x => SampleDataService.ReadTranslations(Set(set), x));
+            var texts = SampleDataService.ReadTranslations(Set(set), main);
+            var rows = script.SelectMany(x => SampleSql.ContentTranslations(x, texts, others)).ToList();
+            foreach (var culture in others.Keys)
+            {
+                foreach (var type in new[] { "Product", "Category", "Page", "WidgetInstance" })
+                {
+                    Assert.Contains(rows, x => x.Contains($", '{type}', ", StringComparison.Ordinal) && x.EndsWith($"= '{culture}' AND \"IsEnabled\";", StringComparison.Ordinal));
+                }
+
+                Assert.Contains(rows, x => x.Contains("localization_resources", StringComparison.Ordinal) && x.Contains($"= '{culture}' AND \"IsEnabled\" ON", StringComparison.Ordinal));
+            }
+        }
+    }
+
+    [Fact]
+    public void Content_translations_keep_quotes_and_skip_equal_texts()
+    {
+        const string Line = "INSERT INTO \"t_vibecommerce_catalog_categories\" (\"Id\", \"Name\", \"Slug\", \"Description\") VALUES (7, 'Áo nữ, váy', 'ao-nu', 'Mộc');";
+        var en = new Dictionary<string, string> { ["Áo nữ, váy"] = "Women's tops" };
+        var rows = SampleSql.ContentTranslations(Line, new Dictionary<string, string>(), new Dictionary<string, IReadOnlyDictionary<string, string>> { ["en-US"] = en }).ToList();
+        Assert.Contains("SELECT 7, 'Category', \"Id\", 'Name', 'Women''s tops' FROM", Assert.Single(rows));
+    }
+
     [Fact]
     public void A_theme_shows_the_picture_of_the_store_language()
     {
@@ -66,6 +101,7 @@ public class SampleDataTests
     [Theory]
     [InlineData("GreenStore")]
     [InlineData("FashionStore")]
+    [InlineData("BeautyStore")]
     [InlineData("Vibe")]
     public void Every_theme_ships_the_pictures_it_declares(string name)
     {

@@ -33,6 +33,8 @@ public class OrderCustomModelBuilder : ICustomModelBuilder
                 .OnDelete(DeleteBehavior.Restrict);
         });
 
+        modelBuilder.Entity<Order>().Property(x => x.ViewedCurrencyRate).HasPrecision(28, 12);
+
         modelBuilder.Entity<Order>(u =>
         {
             u.HasOne(x => x.ShippingAddress)

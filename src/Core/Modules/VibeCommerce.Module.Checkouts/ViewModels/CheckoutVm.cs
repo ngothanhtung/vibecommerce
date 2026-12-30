@@ -19,11 +19,11 @@ public class CheckoutVm(ICurrencyService currencyService)
 
     public decimal SubTotal { get; set; }
 
-    public string SubTotalString { get { return _currencyService.FormatCurrency(SubTotal); } }
+    public string SubTotalString { get { return _currencyService.FormatPrice(SubTotal); } }
 
     public decimal Discount { get; set; }
 
-    public string DiscountString { get { return _currencyService.FormatCurrency(Discount); } }
+    public string DiscountString { get { return _currencyService.FormatPrice(Discount); } }
 
     public string CouponValidationErrorMessage { get; set; }
 
@@ -37,7 +37,7 @@ public class CheckoutVm(ICurrencyService currencyService)
     {
         get
         {
-            return TaxAmount.HasValue ? _currencyService.FormatCurrency(TaxAmount.Value) : "-";
+            return TaxAmount.HasValue ? _currencyService.FormatPrice(TaxAmount.Value) : "-";
         }
     }
 
@@ -47,14 +47,14 @@ public class CheckoutVm(ICurrencyService currencyService)
     /// <summary>Discount on the shipping fee (shipping discounts), already taken off <see cref="ShippingAmount"/>.</summary>
     public decimal ShippingDiscount { get; set; }
 
-    public string ShippingDiscountString { get { return _currencyService.FormatCurrency(ShippingDiscount); } }
+    public string ShippingDiscountString { get { return _currencyService.FormatPrice(ShippingDiscount); } }
 
     /// <summary>Names of the discounts applied (automatic and coupon), comma-separated.</summary>
     public string DiscountNames { get; set; }
 
     public string ShippingAmountString
     {
-        get { return ShippingAmount.HasValue ? _currencyService.FormatCurrency(ShippingAmount.Value) : "-"; }
+        get { return ShippingAmount.HasValue ? _currencyService.FormatPrice(ShippingAmount.Value) : "-"; }
     }
 
     public decimal SubTotalWithDiscount
@@ -106,7 +106,7 @@ public class CheckoutVm(ICurrencyService currencyService)
 
     public decimal GiftCardAmount { get; set; }
 
-    public string GiftCardAmountString { get { return _currencyService.FormatCurrency(GiftCardAmount); } }
+    public string GiftCardAmountString { get { return _currencyService.FormatPrice(GiftCardAmount); } }
 
     /// <summary>The program is on and the shopper has an account (guests neither earn nor spend points).</summary>
     public bool RewardPointsEnabled { get; set; }
@@ -122,7 +122,7 @@ public class CheckoutVm(ICurrencyService currencyService)
 
     public decimal RewardPointsUsableAmount { get; set; }
 
-    public string RewardPointsUsableAmountString { get { return _currencyService.FormatCurrency(RewardPointsUsableAmount); } }
+    public string RewardPointsUsableAmountString { get { return _currencyService.FormatPrice(RewardPointsUsableAmount); } }
 
     /// <summary>The shopper chose to use points.</summary>
     public bool UseRewardPoints { get; set; }
@@ -132,12 +132,18 @@ public class CheckoutVm(ICurrencyService currencyService)
 
     public decimal RedeemedRewardPointsAmount { get; set; }
 
-    public string RedeemedRewardPointsAmountString { get { return _currencyService.FormatCurrency(RedeemedRewardPointsAmount); } }
+    public string RedeemedRewardPointsAmountString { get { return _currencyService.FormatPrice(RedeemedRewardPointsAmount); } }
 
     /// <summary>Points the order will earn, when the store shows it (null otherwise).</summary>
     public int? RewardPointsToEarn { get; set; }
 
-    public string OrderTotalString { get { return _currencyService.FormatCurrency(OrderTotal); } }
+    public string OrderTotalString { get { return _currencyService.FormatPrice(OrderTotal); } }
+
+    /// <summary>What the shopper really pays, in the store's currency; null when they already see that currency.</summary>
+    public string ChargedTotalString { get { return _currencyService.Display is { IsStore: false } ? _currencyService.FormatCurrency(OrderTotal) : null; } }
+
+    /// <summary>Code of the currency the shopper sees, for the note beside <see cref="ChargedTotalString"/>.</summary>
+    public string DisplayCurrencyCode { get { return _currencyService.Display?.Code; } }
 
     public IList<CheckoutItemVm> Items { get; set; } = [];
 

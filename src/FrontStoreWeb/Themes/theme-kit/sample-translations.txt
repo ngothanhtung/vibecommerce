@@ -1,4 +1,4 @@
-# Translations of the sample data sets (GreenStore, FashionStore, Restaurant), read by sample_translations.py.
+# Translations of the sample data sets (GreenStore, FashionStore, BeautyStore, Restaurant), read by sample_translations.py.
 # One text per line: Vietnamese | English | Japanese | Korean. HTML and JSON values are translated text by text.
 # "{0}", "{1}" stand for numbers. "= text" keeps a text as it is (names of people, addresses).
 # The URL of a category, brand or product comes from its English name.
@@ -388,6 +388,207 @@ Váy mặc mát, lụa mềm, đúng size theo bảng. | Cool to wear, soft silk
 Jeans vừa vặn | Jeans that fit | ぴったりのジーンズ | 딱 맞는 청바지
 Chọn size M theo bảng là vừa, vải dày dặn. | I took an M from the size chart and it fits. Good, thick fabric. | サイズ表でMを選んでぴったり。生地もしっかりしています。 | 사이즈표대로 M을 골랐더니 맞아요. 원단도 도톰해요.
 
+## BeautyStore
+Trang điểm | Makeup | メイクアップ | 메이크업
+Chăm sóc da | Skincare | スキンケア | 스킨케어
+Hương thơm và cơ thể | Fragrance and body | フレグランス・ボディ | 향수·바디
+Dụng cụ làm đẹp | Beauty tools | ビューティーツール | 뷰티 도구
+Son môi | Lips | リップ | 립
+Má và nền | Cheeks and face | チーク・フェイス | 치크·페이스
+Mắt | Eyes | アイメイク | 아이 메이크업
+Nước hoa | Perfume | 香水 | 향수
+Tắm và chăm sóc cơ thể | Bath and body | バス・ボディケア | 목욕·바디케어
+Cọ trang điểm | Makeup brushes | メイクブラシ | 메이크업 브러시
+Tóc, móng và phụ kiện | Hair, nails and accessories | ヘア・ネイル・小物 | 헤어·네일·소품
+Phấn Hoa | Phan Hoa | ファンホア | 판호아
+Sương Mai | Suong Mai | スオンマイ | 스엉마이
+Hương Vườn | Huong Vuon | フオンヴオン | 흐엉브언
+Mộc Lan | Moc Lan | モックラン | 목란
+Thảo Mộc Đà Lạt | Da Lat Herbs | ダラット・ハーブ | 달랏 허브
+Quy cách | Pack | 内容量・仕様 | 용량·구성
+Cách dùng | How to use | 使い方 | 사용 방법
+Đỏ tươi | Bright red | ブライトレッド | 브라이트 레드
+Hồng đất | Dusty rose | ダスティローズ | 더스티 로즈
+Đỏ dâu | Berry red | ベリーレッド | 베리 레드
+Đỏ cam | Orange red | オレンジレッド | 오렌지 레드
+Đỏ rượu | Wine red | ワインレッド | 와인 레드
+Cam đào | Peach | ピーチ | 피치
+San hô | Coral | コーラル | 코랄
+Mận chín | Ripe plum | プラム | 플럼
+Hồng đào | Peach pink | ピーチピンク | 피치 핑크
+Đỏ thẫm | Deep red | ディープレッド | 딥 레드
+Hồng phấn | Blush pink | ブラッシュピンク | 블러시 핑크
+Trắng | White | ホワイト | 화이트
+Son lì mịn như nhung | Velvet matte lipstick | ベルベットマットリップ | 벨벳 매트 립스틱
+Chất son lì nhưng mềm, không làm khô môi. | A soft matte that does not dry your lips. | やわらかなマット質感で、唇が乾きません。 | 부드러운 매트 질감으로 입술이 건조하지 않습니다.
+Son lì có bơ hạt mỡ và dầu jojoba nên lướt nhẹ, không lộ vân môi. Ba màu đỏ và hồng dễ dùng hằng ngày. | Shea butter and jojoba oil help this matte lipstick glide on without showing lip lines. Three reds and pinks that are easy to wear every day. | シアバターとホホバオイル配合でなめらかに伸び、縦じわが目立ちません。毎日使いやすい赤とピンクの3色です。 | 시어버터와 호호바 오일이 들어 있어 부드럽게 발리고 입술 주름이 도드라지지 않습니다. 매일 쓰기 좋은 레드와 핑크 세 가지 색상입니다.
+Thỏi 3,5 g | 3.5 g stick | 3.5 g スティック | 3.5 g 스틱
+Thoa từ giữa môi ra khoé, thấm khăn giấy rồi thoa thêm một lớp | Apply from the center of the lips outwards, blot with a tissue and add a second coat | 唇の中央から口角へ塗り、ティッシュオフしてからもう一度重ねます | 입술 중앙에서 바깥쪽으로 바르고 티슈로 살짝 눌러 준 뒤 한 번 더 바르세요
+Son thỏi đỏ cổ điển | Classic red lipstick | クラシックレッドリップ | 클래식 레드 립스틱
+Sắc đỏ lên chuẩn màu chỉ sau một lần thoa. | True red in a single coat. | ひと塗りで鮮やかに発色する赤。 | 한 번만 발라도 선명하게 발색되는 레드.
+Thỏi son vỏ kim loại, đầu son cắt vát để dễ đi viền môi. Chất son bán lì, giữ màu qua bữa ăn nhẹ. | A lipstick in a metal case with a slanted tip that makes lining easy. The semi-matte color stays on through a light meal. | メタルケースに入った、輪郭を取りやすい斜めカットのリップです。セミマットの色は軽い食事の後も残ります。 | 금속 케이스에 담긴 립스틱으로, 사선으로 깎인 팁이라 입술 라인을 그리기 쉽습니다. 세미 매트 색상이 가벼운 식사 후에도 남아 있습니다.
+Thỏi 3,8 g, vỏ kim loại | 3.8 g stick, metal case | 3.8 g スティック、メタルケース | 3.8 g 스틱, 금속 케이스
+Viền môi trước để đường son sắc nét | Line your lips first for a crisp edge | 先に輪郭を取るとくっきり仕上がります | 먼저 입술 라인을 그리면 선명하게 마무리됩니다
+Son kem lì năm sắc | Matte liquid lipstick in five shades | マットリキッドリップ 5色 | 매트 리퀴드 립 5색
+Son kem mỏng nhẹ, năm màu từ cam đào đến mận chín. | Light liquid color in five shades, from peach to ripe plum. | ピーチからプラムまで5色の軽いリキッドリップ。 | 피치부터 플럼까지 다섯 가지 색상의 가벼운 리퀴드 립.
+Kết cấu kem lỏng, khô thành lớp lì mỏng nhẹ. Có thể tán lòng môi hoặc đánh cả môi tuỳ ý. | A creamy liquid that dries to a thin matte layer. Blend it from the center of the lips or wear it all over. | クリーミーなリキッドが薄いマットな膜に仕上がります。中央からぼかしても、全体に塗っても楽しめます。 | 크리미한 리퀴드가 얇은 매트 막으로 마무리됩니다. 입술 안쪽에서 그라데이션하거나 전체에 발라도 좋습니다.
+Tuýp 5 ml, đầu cọ mềm | 5 ml tube, soft applicator | 5 ml チューブ、やわらかいチップ付き | 5 ml 튜브, 부드러운 팁
+Chấm ba điểm lên môi rồi tán đều, chờ một phút cho son khô | Dot on three spots, blend, then let it set for a minute | 唇の3か所にのせて伸ばし、1分ほど乾かします | 입술 세 곳에 찍어 고르게 펴 바른 뒤 1분간 말리세요
+Son bóng dưỡng môi hồng | Pink nourishing lip gloss | うるおいピンクグロス | 촉촉 핑크 립글로스
+Môi căng bóng, không dính tóc. | Glossy lips, no sticky hair. | つややかで、髪がくっつきにくい仕上がり。 | 윤기 있는 입술, 머리카락이 달라붙지 않습니다.
+Son bóng ánh hồng có vitamin E và dầu hạt nho. Chất son không dính, dùng riêng hoặc phủ lên son lì đều đẹp. | A pink gloss with vitamin E and grape seed oil. It is not sticky and looks good on its own or over a matte lipstick. | ビタミンEとグレープシードオイル配合のピンクグロスです。べたつかず、単品でもマットリップの重ね塗りでもきれいに仕上がります。 | 비타민 E와 포도씨 오일이 들어 있는 핑크 글로스입니다. 끈적이지 않으며 단독으로도, 매트 립 위에 덧발라도 예쁩니다.
+Tuýp 6 ml | 6 ml tube | 6 ml チューブ | 6 ml 튜브
+Thoa riêng hoặc phủ lên lớp son lì | Wear alone or over a matte lipstick | 単品で、またはマットリップに重ねて | 단독으로 또는 매트 립 위에 덧바르세요
+Bảng má hồng tám ô | Eight-pan blush palette | 8色チークパレット | 8구 블러셔 팔레트
+Tám sắc hồng, cam và nâu đất trong một bảng. | Eight pinks, corals and earthy browns in one palette. | ピンク、コーラル、アースブラウンの8色をひとつに。 | 핑크, 코랄, 어스 브라운 8색을 한 팔레트에.
+Tám ô má hồng dạng kem phấn, trộn được với nhau để ra màu hợp với da. Bảng có nắp kín, dễ mang theo. | Eight cream-to-powder blushes you can mix to suit your skin. The lid closes tightly, so it travels well. | 混ぜて肌に合う色を作れる、クリームからパウダーに変わるチーク8色です。しっかり閉まるふた付きで持ち運びにも便利です。 | 섞어서 피부에 맞는 색을 만들 수 있는 크림 투 파우더 블러셔 8색입니다. 뚜껑이 단단히 닫혀 휴대하기 좋습니다.
+8 ô x 3 g | 8 pans x 3 g | 8色 x 3 g | 8구 x 3 g
+Lấy ít phấn, tán từ gò má lên thái dương | Pick up a little color and blend from the cheekbones to the temples | 少量を取り、頬骨からこめかみへぼかします | 소량을 덜어 광대뼈에서 관자놀이 방향으로 펴 바르세요
+Phấn má hồng kèm gương | Blush compact with mirror | ミラー付きチーク | 거울 블러셔 콤팩트
+Hộp nhỏ bằng lòng bàn tay, có gương. | A palm-sized compact with a mirror. | 手のひらサイズの鏡付きコンパクト。 | 손바닥 크기의 거울 콤팩트.
+Phấn má hồng nén mịn, màu hồng nhạt hợp với da sáng đến trung bình. Hộp tròn có gương, bỏ vừa túi nhỏ. | A finely pressed soft pink blush for light to medium skin. The round compact has a mirror and fits a small bag. | 明るめから標準の肌に合う、きめ細かい淡いピンクのチークです。鏡付きの丸いコンパクトは小さなバッグにも入ります。 | 밝은 피부부터 중간 톤까지 어울리는 고운 연핑크 블러셔입니다. 거울이 달린 둥근 콤팩트라 작은 가방에도 들어갑니다.
+Hộp 5 g, có gương | 5 g compact with mirror | 5 g コンパクト、ミラー付き | 5 g 콤팩트, 거울 포함
+Mỉm cười rồi dặm phấn lên phần má nhô cao | Smile and dab onto the apples of your cheeks | にっこり笑って頬の高い位置にのせます | 미소를 지은 뒤 볼의 가장 높은 부분에 두드려 바르세요
+Phấn phủ nén kiềm dầu | Oil-control pressed powder | 皮脂コントロール プレストパウダー | 유분 컨트롤 프레스드 파우더
+Lớp phủ mỏng, giảm bóng dầu ở vùng chữ T. | A thin veil that cuts shine on the T-zone. | Tゾーンのテカリをおさえる薄いベール。 | T존의 번들거림을 줄여 주는 얇은 마무리.
+Phấn phủ hạt mịn, không màu khi lên da nên dùng được với nhiều tông nền. Hộp có gương và ngăn đựng bông phấn. | A fine powder that turns invisible on the skin, so it works with many foundation shades. The compact has a mirror and a compartment for the puff. | 肌にのせると透明になる微粒子パウダーで、さまざまなファンデーションに合います。ケースは鏡とパフ入れ付きです。 | 피부에 바르면 투명해지는 고운 파우더로 다양한 파운데이션 색상과 어울립니다. 케이스에 거울과 퍼프 수납칸이 있습니다.
+Hộp 10 g, có bông phấn | 10 g compact with puff | 10 g コンパクト、パフ付き | 10 g 콤팩트, 퍼프 포함
+Dặm nhẹ lên vùng chữ T, dặm lại khi cần | Press lightly onto the T-zone, touch up when needed | Tゾーンに軽く押さえ、必要に応じて重ねます | T존에 가볍게 눌러 바르고 필요할 때 덧바르세요
+Bảng mắt tông hồng khói | Smoky rose eyeshadow palette | スモーキーローズ アイパレット | 스모키 로즈 아이 팔레트
+Mười hai ô lì và nhũ, từ hồng phấn đến tím khói. | Twelve mattes and shimmers, from blush pink to smoky mauve. | ブラッシュピンクからスモーキーモーブまで、マットとラメの12色。 | 블러시 핑크부터 스모키 모브까지 매트와 시머 12색.
+Bảng phấn mắt tông hồng khói với cả ô lì lẫn ô nhũ. Gương lớn trong nắp hộp tiện trang điểm khi đi du lịch. | A smoky rose palette with both mattes and shimmers. The large mirror in the lid is handy for doing your makeup on a trip. | マットとラメをそろえたスモーキーローズのパレットです。ふたの大きな鏡は旅先でのメイクに便利です。 | 매트와 시머를 모두 담은 스모키 로즈 팔레트입니다. 뚜껑의 큰 거울은 여행 중 메이크업할 때 편리합니다.
+12 ô x 1,2 g, có gương lớn | 12 pans x 1.2 g, large mirror | 12色 x 1.2 g、大きなミラー付き | 12구 x 1.2 g, 큰 거울
+Tán màu nhạt khắp bầu mắt, nhấn màu đậm ở đuôi mắt | Sweep a light shade over the lid and deepen the outer corner | 淡い色をまぶた全体に、濃い色を目尻に | 밝은 색을 눈두덩 전체에, 짙은 색을 눈꼬리에 바르세요
+Bảng mắt nhiều màu chuyên nghiệp | Professional multicolor eyeshadow palette | プロ用マルチカラー アイパレット | 전문가용 멀티 컬러 아이 팔레트
+Đủ dải màu cho chụp ảnh, sân khấu và cô dâu. | A full range for photo shoots, the stage and weddings. | 撮影、舞台、ブライダルまで対応する豊富な色。 | 촬영, 무대, 웨딩까지 아우르는 폭넓은 색상.
+Bảng 120 ô phấn mắt gồm màu lì, nhũ và nhung. Hợp với thợ trang điểm và người thích thử nhiều phong cách. | 120 eyeshadows in matte, shimmer and velvet finishes, for makeup artists and anyone who likes to try new looks. | マット、ラメ、ベルベットの120色。メイクアップアーティストや、いろいろな雰囲気を試したい方に。 | 매트, 시머, 벨벳 마감의 아이섀도 120색. 메이크업 아티스트와 다양한 스타일을 즐기는 분께 어울립니다.
+120 ô màu | 120 pans | 120色 | 120구
+Dùng cọ dẹt cho màu đậm, cọ tán cho màu nhạt | Use a flat brush for deep shades and a blending brush for light ones | 濃い色は平筆、淡い色はぼかしブラシで | 짙은 색은 납작 브러시, 밝은 색은 블렌딩 브러시로
+Bảng mắt mini kèm cọ | Mini eyeshadow palette with brush | ブラシ付きミニアイパレット | 브러시 포함 미니 아이 팔레트
+Mười ô nhũ nướng, kèm cọ hai đầu. | Ten baked shimmers with a double-ended brush. | ベイクドシマー10色と両端ブラシのセット。 | 베이크드 시머 10색과 양면 브러시.
+Bảng mắt nhỏ gọn với mười ô nhũ nướng và cọ hai đầu. Nắp trong suốt nên nhìn thấy ngay màu cần dùng. | A small palette with ten baked shimmers and a double-ended brush. The clear lid shows every shade at a glance. | ベイクドシマー10色と両端ブラシの小さなパレットです。透明なふたで使いたい色がすぐ見つかります。 | 베이크드 시머 10색과 양면 브러시가 든 작은 팔레트입니다. 투명 뚜껑이라 원하는 색이 바로 보입니다.
+10 ô x 0,8 g, kèm cọ hai đầu | 10 pans x 0.8 g, double-ended brush | 10色 x 0.8 g、両端ブラシ付き | 10구 x 0.8 g, 양면 브러시 포함
+Dùng đầu mút cho màu nhũ, đầu cọ để tán viền | Use the sponge tip for shimmer and the brush tip to blend the edges | ラメはスポンジチップ、境目はブラシでぼかします | 시머는 스펀지 팁으로, 경계는 브러시로 펴 바르세요
+Tinh chất vitamin C | Vitamin C serum | ビタミンC美容液 | 비타민 C 세럼
+Tinh chất dạng nước, thấm nhanh. | A watery serum that sinks in fast. | すばやくなじむ水のような美容液。 | 빠르게 스며드는 워터 타입 세럼.
+Tinh chất vitamin C trong chai thuỷ tinh nâu để tránh ánh sáng. Nên thử trên vùng da nhỏ trước khi dùng cả mặt. | Vitamin C serum in an amber glass bottle that keeps the light out. Test it on a small area before using it on your whole face. | 光を防ぐ茶色のガラス瓶に入ったビタミンC美容液です。顔全体に使う前に、目立たない部分でお試しください。 | 빛을 차단하는 갈색 유리병에 담긴 비타민 C 세럼입니다. 얼굴 전체에 사용하기 전에 좁은 부위에 먼저 테스트하세요.
+Chai thuỷ tinh nâu, ống nhỏ giọt | Amber glass bottle with dropper | 茶色のガラス瓶、スポイト付き | 갈색 유리병, 스포이트
+Nhỏ 3 giọt lên da sạch buổi sáng, sau đó bôi kem chống nắng | Apply 3 drops to clean skin in the morning, then sunscreen | 朝の清潔な肌に3滴、その後に日焼け止めを塗ります | 아침에 깨끗한 피부에 3방울 바르고 자외선 차단제를 바르세요
+Kem dưỡng ẩm ban ngày | Day moisturizer | デイクリーム | 데이 크림
+Kem nhẹ, thấm nhanh, hợp lót trang điểm. | Light, fast-absorbing, good under makeup. | 軽くてなじみやすく、メイク下地にも。 | 가볍고 흡수가 빨라 메이크업 전에 쓰기 좋습니다.
+Kem dưỡng ẩm có glycerin và chiết xuất rau má. Thấm nhanh nên dùng được trước lớp trang điểm. | A moisturizer with glycerin and centella extract. It sinks in quickly, so you can put makeup on right after. | グリセリンとツボクサエキス配合の保湿クリームです。すぐになじむので、そのままメイクができます。 | 글리세린과 병풀 추출물이 든 보습 크림입니다. 빠르게 흡수되어 바로 메이크업할 수 있습니다.
+Hũ thuỷ tinh 50 ml | 50 ml glass jar | 50 ml ガラスジャー | 50 ml 유리 용기
+Lấy lượng bằng hạt đậu, vỗ nhẹ lên mặt và cổ | Take a pea-sized amount and pat onto face and neck | 豆粒大を取り、顔と首にやさしくなじませます | 콩알만큼 덜어 얼굴과 목에 가볍게 두드려 바르세요
+Kem dưỡng da ban đêm | Night cream | ナイトクリーム | 나이트 크림
+Kem đặc hơn cho da khô và phòng máy lạnh. | A richer cream for dry skin and air-conditioned rooms. | 乾燥肌や冷房の効いた部屋に、こっくりとしたクリーム。 | 건성 피부와 냉방된 방을 위한 더 진한 크림.
+Kem dưỡng đêm giàu bơ hạt mỡ và dầu hoa anh thảo. Hợp với da khô hoặc người ngủ phòng máy lạnh. | A night cream rich in shea butter and evening primrose oil, for dry skin or for sleeping with the air conditioning on. | シアバターと月見草オイルをたっぷり配合したナイトクリームです。乾燥肌や冷房をつけて眠る方に。 | 시어버터와 달맞이꽃 오일이 풍부한 나이트 크림입니다. 건성 피부나 에어컨을 켜고 자는 분께 어울립니다.
+Hũ có nắp trong giữ kem sạch | Jar with an inner lid that keeps the cream clean | 中ぶた付きで清潔に保てるジャー | 속뚜껑이 있어 위생적인 용기
+Thoa sau bước tinh chất, trước khi ngủ 30 phút | Apply after serum, 30 minutes before bed | 美容液の後、寝る30分前に塗ります | 세럼 다음 단계에, 잠들기 30분 전에 바르세요
+Dầu dưỡng hương thảo | Rosemary body and hair oil | ローズマリー ボディ&ヘアオイル | 로즈마리 바디·헤어 오일
+Dầu nền hạnh nhân, hương thảo dịu. | Almond oil base with a gentle rosemary scent. | アーモンドオイルベース、やさしいローズマリーの香り。 | 아몬드 오일 베이스에 은은한 로즈마리 향.
+Dầu hạnh nhân ngâm lá hương thảo trồng ở Đà Lạt. Dùng để massage cơ thể hoặc dưỡng ngọn tóc khô. | Almond oil infused with rosemary grown in Da Lat. Use it for a body massage or on dry hair ends. | ダラット産ローズマリーを漬け込んだアーモンドオイルです。ボディマッサージや乾いた毛先のケアに。 | 달랏에서 기른 로즈마리를 우린 아몬드 오일입니다. 바디 마사지나 건조한 모발 끝에 사용하세요.
+Chai thuỷ tinh 50 ml | 50 ml glass bottle | 50 ml ガラス瓶 | 50 ml 유리병
+Làm ấm vài giọt trong lòng bàn tay, thoa lên da hoặc ngọn tóc | Warm a few drops in your palms, then smooth onto skin or hair ends | 数滴を手のひらで温め、肌や毛先になじませます | 몇 방울을 손바닥에서 데워 피부나 모발 끝에 바르세요
+Nước hoa hồng phấn | Powdery rose perfume | パウダリーローズの香水 | 파우더리 로즈 향수
+Hoa hồng, phấn và chút xạ hương trắng. | Rose, powder and a touch of white musk. | ローズとパウダー、ほのかなホワイトムスク。 | 장미와 파우더, 은은한 화이트 머스크.
+Mở đầu bằng quả lê, giữa là hoa hồng và mẫu đơn, cuối là xạ hương trắng. Hợp dùng ban ngày và nơi công sở. | It opens with pear, moves to rose and peony and settles on white musk. A good choice for daytime and the office. | 洋梨から始まり、ローズとピオニー、最後はホワイトムスクへ。日中やオフィスに合う香りです。 | 배 향으로 시작해 장미와 작약을 거쳐 화이트 머스크로 마무리됩니다. 낮 시간과 사무실에 잘 어울립니다.
+Chai thuỷ tinh thắt nơ | Glass bottle with a bow | リボン付きガラスボトル | 리본 장식 유리병
+Xịt lên cổ tay và sau tai, cách da 15 cm | Spray on wrists and behind the ears from 15 cm away | 15 cm離して手首と耳の後ろにスプレーします | 15 cm 거리에서 손목과 귀 뒤에 뿌리세요
+Nước hoa vườn hoa trắng | White garden perfume | ホワイトガーデンの香水 | 화이트 가든 향수
+Hoa nhài, cẩm chướng và gỗ tuyết tùng. | Jasmine, carnation and cedar wood. | ジャスミン、カーネーション、シダーウッド。 | 재스민, 카네이션, 시더우드.
+Hương hoa trắng tươi mát với nhài và cẩm chướng, nền gỗ tuyết tùng ấm. Hợp buổi tối và những dịp đặc biệt. | A fresh white floral with jasmine and carnation over warm cedar. Made for evenings and special occasions. | ジャスミンとカーネーションのみずみずしい花の香りに、温かなシダーウッドを合わせました。夜や特別な日に。 | 재스민과 카네이션의 산뜻한 화이트 플로럴에 따뜻한 시더우드가 어우러집니다. 저녁과 특별한 날에 어울립니다.
+Chai thuỷ tinh cắt cạnh | Cut-glass bottle | カットガラスのボトル | 커트 글라스 병
+Xịt lên áo hoặc tóc để hương giữ lâu hơn | Spray on clothes or hair for a longer-lasting scent | 服や髪にスプレーすると香りが長持ちします | 옷이나 머리카락에 뿌리면 향이 더 오래갑니다
+Xà phòng thủ công sữa dê | Handmade goat milk soap | 手作りヤギミルクソープ | 수제 산양유 비누
+Xà phòng ủ lạnh, bọt mịn. | Cold-process soap with a fine lather. | コールドプロセス製法、きめ細かい泡。 | 저온 숙성 비누, 고운 거품.
+Bánh xà phòng làm thủ công từ sữa dê và dầu dừa, ủ sáu tuần. Bọt mịn, tắm xong da không bị căng khô. | Made by hand from goat milk and coconut oil, then cured for six weeks. The lather is fine and skin does not feel tight afterwards. | ヤギミルクとココナッツオイルで手作りし、6週間熟成させた石けんです。泡がきめ細かく、洗い上がりもつっぱりません。 | 산양유와 코코넛 오일로 손수 만들어 6주간 숙성한 비누입니다. 거품이 곱고 씻은 뒤에도 피부가 당기지 않습니다.
+Bánh 100 g | 100 g bar | 100 g 固形 | 100 g 비누
+Để ráo sau khi dùng, tránh ngâm nước | Let it dry after use, do not leave it in water | 使用後は水気を切り、水につけたままにしない | 사용 후 물기를 빼고 물에 담가 두지 마세요
+Khăn tắm cotton mềm | Soft cotton bath towel | やわらかコットンバスタオル | 부드러운 면 목욕 수건
+Dày 500 gsm, thấm nước nhanh. | 500 gsm, dries you fast. | 500 gsm、吸水性に優れています。 | 500 gsm, 빠른 물기 흡수.
+Khăn tắm cotton sợi dài dày 500 gsm, mềm và thấm nước nhanh. Hai màu dễ phối trong phòng tắm. | A 500 gsm towel in long-staple cotton, soft and absorbent. Two colors that suit any bathroom. | 長繊維コットンの500 gsmバスタオル。やわらかく、水をよく吸います。浴室に合わせやすい2色です。 | 장섬유 면으로 만든 500 gsm 수건으로 부드럽고 흡수가 빠릅니다. 욕실에 어울리는 두 가지 색상입니다.
+100% cotton, 70 x 140 cm | 100% cotton, 70 x 140 cm | コットン100%、70 x 140 cm | 면 100%, 70 x 140 cm
+Giặt máy 40 độ, không dùng nước xả vải | Machine wash at 40°C, no fabric softener | 40度で洗濯機洗い、柔軟剤は使わない | 40도 세탁기 세탁, 섬유유연제 사용 금지
+Lược gỗ lông tự nhiên | Wooden hairbrush with natural bristles | 天然毛の木製ヘアブラシ | 천연모 원목 헤어 브러시
+Cán gỗ vừa tay, lông mềm không rát da đầu. | A wooden handle that fits the hand and bristles that are kind to the scalp. | 手になじむ木の柄と、頭皮にやさしい毛。 | 손에 잘 맞는 나무 손잡이와 두피에 순한 모.
+Lược đệm hơi cán gỗ, lông tự nhiên giúp tóc suôn và bớt tĩnh điện. Hợp với tóc thẳng đến gợn sóng. | A cushioned wooden brush whose natural bristles smooth the hair and reduce static. For straight to wavy hair. | クッション付きの木製ブラシです。天然毛が髪をなめらかに整え、静電気を抑えます。直毛からゆるいウェーブの髪に。 | 쿠션이 있는 원목 브러시로 천연모가 머릿결을 정돈하고 정전기를 줄여 줍니다. 직모부터 웨이브 모발까지 어울립니다.
+Dài 22 cm, cán gỗ sơn bóng | 22 cm long, lacquered wooden handle | 長さ22 cm、つや塗りの木製ハンドル | 길이 22 cm, 유광 나무 손잡이
+Chải từ ngọn lên chân tóc khi tóc khô | Brush dry hair from the ends up to the roots | 乾いた髪を毛先から根元へとかします | 마른 머리를 끝에서 뿌리 쪽으로 빗으세요
+Cọ phủ phấn đầu tròn | Round powder brush | ラウンドパウダーブラシ | 둥근 파우더 브러시
+Lông tổng hợp mềm, dày, không rụng. | Soft, dense synthetic bristles that do not shed. | やわらかく密度の高い、抜けにくい合成毛。 | 부드럽고 촘촘하며 빠지지 않는 합성모.
+Cọ phủ đầu tròn, lông tổng hợp dày và mềm. Dùng cho phấn phủ, má hồng hay phấn bắt sáng. | A round brush with dense, soft synthetic bristles, for powder, blush or highlighter. | 密度が高くやわらかい合成毛の丸いブラシです。パウダー、チーク、ハイライトに使えます。 | 촘촘하고 부드러운 합성모의 둥근 브러시입니다. 파우더, 블러셔, 하이라이터에 사용하세요.
+Dài 17 cm, lông tổng hợp | 17 cm long, synthetic bristles | 長さ17 cm、合成毛 | 길이 17 cm, 합성모
+Chấm phấn, gõ nhẹ cán cọ rồi phủ đều | Dip, tap off the excess and dust evenly | 粉を取り、柄を軽くたたいてから均一にのせます | 파우더를 묻혀 가볍게 털어 낸 뒤 고르게 바르세요
+Bộ cọ trang điểm kèm bao cuộn | Makeup brush set with roll case | ロールケース付きメイクブラシセット | 롤 케이스 메이크업 브러시 세트
+Đủ 24 cây cho mặt, mắt và môi. | 24 brushes for face, eyes and lips. | 顔、目元、唇まで使える24本。 | 얼굴, 눈, 입술용 브러시 24개.
+Bộ 24 cây cọ từ cọ nền đến cọ kẻ mắt, xếp trong bao cuộn giả da. Mỗi cây có ngăn riêng nên lông cọ không bị bẹp. | 24 brushes, from foundation to eyeliner, in a faux-leather roll. Each one has its own slot, so the bristles keep their shape. | ファンデーション用からアイライン用まで24本を合成皮革のロールケースに収めました。1本ずつポケットがあり、毛がつぶれません。 | 파운데이션부터 아이라인용까지 24개를 인조 가죽 롤 케이스에 담았습니다. 칸이 나뉘어 있어 모가 눌리지 않습니다.
+24 cây, bao cuộn giả da | 24 brushes, faux-leather roll | 24本、合成皮革のロールケース | 24개, 인조 가죽 롤 케이스
+Giặt cọ mỗi tuần bằng dầu gội dịu nhẹ | Wash weekly with a mild shampoo | 週に一度、マイルドなシャンプーで洗います | 매주 순한 샴푸로 세척하세요
+Cọ nền đầu oval | Oval foundation brushes | オーバルファンデーションブラシ | 오벌 파운데이션 브러시
+Lông dày, tán kem nền nhanh và đều. | Dense bristles that blend foundation fast and evenly. | 密度の高い毛で、ファンデーションを手早く均一に。 | 촘촘한 모로 파운데이션을 빠르고 고르게.
+Ba cây cọ đầu oval lông dày, cán cong dễ cầm. Tán kem nền và kem che khuyết điểm mà không để lại vệt. | Three dense oval brushes with curved handles that are easy to hold. They blend foundation and concealer without streaks. | 密度の高いオーバルブラシ3本。カーブした柄が持ちやすく、ファンデーションやコンシーラーをすじ残りなく伸ばせます。 | 촘촘한 오벌 브러시 3개로, 휘어진 손잡이가 쥐기 편합니다. 파운데이션과 컨실러를 자국 없이 펴 바릅니다.
+Bộ 3 cỡ | Set of 3 sizes | 3サイズセット | 3가지 크기 세트
+Tán kem nền theo chiều từ giữa mặt ra ngoài | Blend foundation from the center of the face outwards | 顔の中心から外側へ伸ばします | 얼굴 중앙에서 바깥쪽으로 펴 바르세요
+Bộ dụng cụ làm móng tại nhà | At-home manicure kit | おうちネイルセット | 홈 매니큐어 세트
+Sơn, dũa, bấm móng và miếng tách ngón. | Polish, files, clippers and toe separators. | ポリッシュ、やすり、爪切り、トゥセパレーター。 | 매니큐어, 파일, 손톱깎이, 발가락 분리대.
+Trọn bộ làm móng tại nhà gồm ba lọ sơn, dũa các loại, bấm móng và miếng tách ngón. Hợp làm quà tặng bạn thân. | Everything for a manicure at home: three polishes, assorted files, clippers and toe separators. A nice gift for a friend. | ポリッシュ3本、各種やすり、爪切り、トゥセパレーターがそろった自宅用ネイルセットです。友人への贈り物にも。 | 매니큐어 3병, 여러 가지 파일, 손톱깎이, 발가락 분리대가 모두 든 홈 네일 세트입니다. 친구 선물로도 좋습니다.
+3 lọ sơn, 5 dũa, bấm móng, tách ngón | 3 polishes, 5 files, clippers, toe separators | ポリッシュ3本、やすり5本、爪切り、トゥセパレーター | 매니큐어 3병, 파일 5개, 손톱깎이, 발가락 분리대
+Dũa một chiều, sơn lớp mỏng và chờ khô giữa các lớp | File in one direction, paint thin coats and let each one dry | 一方向にやすりをかけ、薄く塗って一層ずつ乾かします | 한 방향으로 다듬고 얇게 바른 뒤 매번 말리세요
+Túi đựng mỹ phẩm hoạ tiết | Patterned makeup pouch | 柄入りコスメポーチ | 패턴 화장품 파우치
+Lớp lót chống thấm, miệng túi mở rộng. | Water-resistant lining and a wide opening. | はっ水の裏地、大きく開く口。 | 방수 안감, 넓게 열리는 입구.
+Túi đựng mỹ phẩm viền hồng, lót chống thấm nên phấn hay kem dây ra vẫn lau sạch. Vừa một bộ cọ và vài thỏi son. | A pink-trimmed pouch with a water-resistant lining, so spilled powder or cream wipes off. It holds a brush set and a few lipsticks. | ピンクの縁取りのポーチです。はっ水の裏地なので、こぼれたパウダーやクリームも拭き取れます。ブラシセットとリップ数本が入ります。 | 핑크 테두리 파우치로 방수 안감이라 파우더나 크림이 묻어도 닦아 낼 수 있습니다. 브러시 세트와 립스틱 몇 개가 들어갑니다.
+22 x 15 cm, lót chống thấm | 22 x 15 cm, water-resistant lining | 22 x 15 cm、はっ水の裏地 | 22 x 15 cm, 방수 안감
+Lau lớp lót bằng khăn ẩm | Wipe the lining with a damp cloth | 裏地は湿った布で拭きます | 안감은 젖은 천으로 닦으세요
+Set trang điểm hằng ngày | Everyday makeup set | 毎日のメイクセット | 데일리 메이크업 세트
+Son lì, phấn má hồng và cọ phủ phấn cho buổi sáng bận rộn. | Lipstick, blush and powder brush for busy mornings. | 忙しい朝のためのリップ、チーク、パウダーブラシ。 | 바쁜 아침을 위한 립스틱, 블러셔, 파우더 브러시.
+Ba món đủ cho lớp trang điểm mười phút: son lì màu hồng đất, phấn má hồng kèm gương và cọ phủ phấn. Mua theo set rẻ hơn mua lẻ. | Three items for a ten-minute look: matte lipstick in dusty rose, blush compact with mirror and powder brush. Cheaper as a set than one by one. | 10分メイクに必要な3点: ダスティローズのマットリップ、ミラー付きチーク、パウダーブラシ。単品で買うよりお得です。 | 10분 메이크업에 필요한 세 가지: 더스티 로즈 매트 립스틱, 거울 블러셔 콤팩트, 파우더 브러시. 따로 사는 것보다 저렴합니다.
+Bộ dưỡng da ba bước | Three-step skincare set | 3ステップ スキンケアセット | 3단계 스킨케어 세트
+Tinh chất, kem dưỡng và dầu massage trong một hộp quà. | Serum, moisturizer and massage oil in one gift box. | 美容液、クリーム、マッサージオイルのギフトボックス。 | 세럼, 크림, 마사지 오일을 한 선물 상자에.
+Tinh chất vitamin C 30 ml, kem dưỡng ẩm ban ngày và dầu dưỡng hương thảo, gói sẵn trong hộp quà. | Vitamin C serum 30 ml, day moisturizer and rosemary oil, packed in a gift box. | ビタミンC美容液30 ml、デイクリーム、ローズマリーオイルをギフトボックスに入れました。 | 비타민 C 세럼 30 ml, 데이 크림, 로즈마리 오일을 선물 상자에 담았습니다.
+Công ty TNHH Mỹ phẩm Phấn Hoa | Phan Hoa Cosmetics Co., Ltd. | ファンホア化粧品有限会社 | 판호아 화장품 유한회사
+Son, phấn; công nợ 30 ngày. | Lipstick and powder; 30 days' credit. | リップとパウダー。30日後払い。 | 립스틱과 파우더, 30일 외상.
+Công ty Dược mỹ phẩm Sương Mai | Suong Mai Skincare Company | スオンマイ・スキンケア会社 | 스엉마이 스킨케어 회사
+Bảo quản dưới 30 độ khi vận chuyển. | Keep below 30°C in transit. | 輸送中は30度以下で保管。 | 운송 중 30도 이하로 보관.
+Xưởng nước hoa Hương Vườn | Huong Vuon Perfume Workshop | フオンヴオン香水工房 | 흐엉브언 향수 공방
+Công ty Dụng cụ làm đẹp Mộc Lan | Moc Lan Beauty Tools Company | モックラン・ビューティーツール会社 | 목란 뷰티 도구 회사
+HTX Thảo mộc Đà Lạt | Da Lat Herbs Cooperative | ダラット・ハーブ協同組合 | 달랏 허브 협동조합
+Đại lý mỹ phẩm Kim Thoa | Kim Thoa Cosmetics Agency | キムトア化粧品代理店 | 낌토아 화장품 대리점
+Son mới cho mùa hoa | New lipsticks for blossom season | 花の季節の新作リップ | 꽃 피는 계절의 새 립스틱
+Vỡ phấn khi vận chuyển | Powder broken in transit | 輸送中にパウダーが破損 | 운송 중 파우더 파손
+Rò nắp hũ | Leaking jar lid | ふたからの漏れ | 용기 뚜껑 누액
+Sai màu so với mẫu | Shade differs from the sample | 色がサンプルと違う | 색상이 샘플과 다름
+Quà tặng KOL buổi ra mắt son mới | Gifts for influencers at the lipstick launch | 新作リップ発表会のインフルエンサー向けギフト | 새 립스틱 출시 행사 인플루언서 선물
+Làm hàng thử tại quầy | Testers for the counter | 店頭テスター用 | 매장 테스터용
+Móp hộp | Dented box | 箱のへこみ | 상자 찌그러짐
+Giá tinh dầu tăng 10% | Essential oil price up 10% | 精油価格が10%上昇 | 에센셜 오일 가격 10% 인상
+Khăn bị ố | Stained towel | タオルの染み | 수건 얼룩
+Thiếu 1 thỏi, nghi nhầm màu | 1 stick short, probably a shade mix-up | 1本不足、色の取り違えの可能性 | 1개 부족, 색상 착오로 추정
+Thừa 1 thỏi | 1 stick extra | 1本過剰 | 1개 초과
+Rách bao cuộn, chuyển hàng lỗi | Torn roll case, moved to defects | ロールケースの破れ、不良品へ | 롤 케이스 찢어짐, 불량품으로 이동
+Kiểm hàng giá trị cao | Count of high-value goods | 高額商品の棚卸 | 고가 상품 실사
+Về Beauty Store | About Beauty Store | Beauty Storeについて | Beauty Store 소개
+Bạn được đổi trả trong 7 ngày nếu sản phẩm còn nguyên niêm phong. Nếu chưa chắc màu son hay phấn nền hợp với mình, hãy nhắn cho cửa hàng trước khi đặt. | You can return a product within 7 days if its seal is unbroken. If you are not sure a lipstick or powder shade suits you, message us before you order. | 未開封の商品は7日以内であれば返品・交換できます。リップやパウダーの色に迷ったら、ご注文前にお問い合わせください。 | 봉인이 뜯기지 않은 상품은 7일 이내에 교환·반품할 수 있습니다. 립이나 파우더 색상이 어울릴지 고민된다면 주문 전에 문의해 주세요.
+Beauty Store chọn mỹ phẩm, nước hoa và dụng cụ làm đẹp cho phụ nữ, ưu tiên thương hiệu nhỏ ghi rõ thành phần và cách dùng. | Beauty Store picks cosmetics, perfume and beauty tools for women, with a preference for small brands that state their ingredients and directions clearly. | Beauty Storeは女性のための化粧品、香水、ビューティーツールを選び、成分と使い方を明記する小さなブランドを大切にしています。 | Beauty Store는 여성을 위한 화장품, 향수, 뷰티 도구를 고르며, 성분과 사용법을 분명히 밝히는 작은 브랜드를 우선합니다.
+Lì, bóng và son kem | Matte, gloss and liquid | マット、グロス、リキッド | 매트, 글로스, 리퀴드
+Xem son môi | Shop lips | リップを見る | 립 보기
+Bảng màu cho mọi ánh nhìn | A palette for every look | どんな目元にも合うパレット | 모든 눈빛을 위한 팔레트
+Phấn mắt, má hồng | Eyeshadow and blush | アイシャドウとチーク | 아이섀도와 블러셔
+Xem đồ trang điểm | Shop makeup | メイクアップを見る | 메이크업 보기
+Spa nhỏ tại nhà | A little spa at home | おうちで小さなスパ | 집에서 즐기는 작은 스파
+Khăn cotton, xà phòng, dầu dưỡng | Cotton towels, soap, body oil | コットンタオル、石けん、オイル | 면 수건, 비누, 바디 오일
+Xem đồ chăm sóc cơ thể | Shop bath and body | バス・ボディケアを見る | 목욕·바디케어 보기
+Góc trang điểm | Makeup corner | メイクアップコーナー | 메이크업 코너
+Chăm sóc da mỗi ngày | Everyday skincare | 毎日のスキンケア | 매일 쓰는 스킨케어
+Màu lên đẹp | Lovely color | きれいな発色 | 예쁜 발색
+Son mềm, không khô môi, màu hồng đất hợp da ngăm. | Soft, not drying, and dusty rose suits my darker skin. | やわらかくて乾燥せず、ダスティローズは濃いめの肌にも合います。 | 부드럽고 건조하지 않으며 더스티 로즈가 어두운 피부에도 잘 어울려요.
+Thấm nhanh | Sinks in fast | すぐなじむ | 빠른 흡수
+Dùng buổi sáng rồi trang điểm không bị vón. | I use it in the morning and my makeup does not pill. | 朝使ってもメイクがよれません。 | 아침에 바르고 화장해도 밀리지 않아요.
+Bộ cọ đáng tiền | Brushes worth the money | 値段以上のブラシ | 값어치 하는 브러시
+Lông cọ mềm, bao cuộn chắc chắn, mang đi làm rất gọn. | Soft bristles and a sturdy roll, easy to take to work. | 毛がやわらかく、ケースも丈夫で持ち運びやすいです。 | 모가 부드럽고 케이스가 튼튼해서 출근할 때 들고 다니기 좋아요.
+= 86 Trần Phú, Quận 5, TP.HCM
+= 12 Phù Đổng Thiên Vương, Đà Lạt, Lâm Đồng
+= Minh Châu
+
 ## Restaurant
 Kho quán | Restaurant stockroom | 店舗倉庫 | 식당 창고
 Khẩu phần | Portion | サイズ | 양
@@ -534,7 +735,7 @@ Cơm nhà, vị quê | Home cooking, country flavors | 家庭のごはん、ふ�
 Món Việt nấu mỗi ngày tại Quán Mộc | Vietnamese dishes cooked every day at Quán Mộc | Quán Mộc で毎日作るベトナム料理 | Quán Mộc에서 매일 만드는 베트남 요리
 Xem thực đơn | See the menu | メニューを見る | 메뉴 보기
 Bữa trưa nhanh, no lâu | A quick lunch that keeps you going | 早くて腹持ちのよいランチ | 빠르고 든든한 점심
-Cơm, bún, phở từ 65.000đ | Rice, noodles and pho from 65,000₫ | ごはん、ブン、フォーが65,000₫から | 밥, 국수, 쌀국수 65,000₫부터
+Cơm, bún, phở nấu trong ngày | Rice, noodles and pho, cooked today | ごはん、ブン、フォーを毎日手作り | 밥, 국수, 쌀국수를 매일 조리
 Xem cơm, bún, phở | See noodles and pho | ブンとフォーを見る | 국수와 쌀국수 보기
 Đặt bàn cho nhóm | Tables for groups | グループ予約 | 단체 예약
 Sân vườn và phòng riêng đến 12 khách | A garden and private rooms for up to 12 | 庭席と12名様までの個室 | 정원과 최대 12명 룸

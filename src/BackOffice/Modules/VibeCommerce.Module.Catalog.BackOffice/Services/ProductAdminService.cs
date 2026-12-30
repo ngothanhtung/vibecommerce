@@ -129,6 +129,16 @@ public class ProductAdminService(
             item.ThumbnailImageUrl = item.ThumbnailImageUrl == null ? null : _mediaService.GetMediaUrl(item.ThumbnailImageUrl);
         }
 
+        var ids = gridData.Items.Select(x => x.Id).ToList();
+        foreach (var culture in TranslationCultures())
+        {
+            var missing = await MissingTranslation(culture).Where(x => ids.Contains(x)).ToListAsync();
+            foreach (var item in gridData.Items.Where(x => missing.Contains(x.Id)))
+            {
+                item.MissingTranslations.Add(culture);
+            }
+        }
+
         return gridData;
     }
 
@@ -252,6 +262,19 @@ public class ProductAdminService(
             Value = x.Value
         })];
 
+        foreach (var culture in TranslationCultures())
+        {
+            var translated = await _translations.Get(nameof(Product), id, culture);
+            productVm.Translations.Add(new ProductContentVm
+            {
+                Culture = culture,
+                Name = translated.Or(nameof(Product.Name), null),
+                ShortDescription = translated.Or(nameof(Product.ShortDescription), null),
+                Description = translated.Or(nameof(Product.Description), null),
+                Specification = translated.Or(nameof(Product.Specification), null)
+            });
+        }
+
         return Result.Ok(productVm);
     }
 
@@ -260,6 +283,11 @@ public class ProductAdminService(
         if (await CheckVendor(model.Product.VendorId) is { } vendorProblem)
         {
             return Result.Fail<long>(vendorProblem);
+        }
+
+        if (CheckTranslations(model) is { } translationProblem)
+        {
+            return Result.Fail<long>(translationProblem);
         }
 
         var currentUser = await _backOffice.GetUser();
@@ -325,6 +353,7 @@ public class ProductAdminService(
         product.PriceHistories.Add(CreatePriceHistory(currentUser, product));
 
         await _productService.Create(product);
+        await SaveTranslations(product.Id, model);
         return Result.Ok(product.Id);
     }
 
@@ -353,6 +382,11 @@ public class ProductAdminService(
         if (product.VendorId != model.Product.VendorId && await CheckVendor(model.Product.VendorId) is { } vendorProblem)
         {
             return Result.Fail(vendorProblem);
+        }
+
+        if (CheckTranslations(model) is { } translationProblem)
+        {
+            return Result.Fail(translationProblem);
         }
 
         var currentUser = await _backOffice.GetUser();
@@ -423,6 +457,7 @@ public class ProductAdminService(
         }
 
         await _productService.Update(product);
+        await SaveTranslations(product.Id, model);
         return Result.Ok();
     }
 
@@ -508,14 +543,54 @@ public class ProductAdminService(
             return Result.Fail(ResultErrors.NotFound);
         }
 
-        await _translations.Save(nameof(Product), id, culture, new Dictionary<string, string>
+        await SaveTranslation(id, new ProductContentVm
         {
-            [nameof(Product.Name)] = model.Name,
-            [nameof(Product.ShortDescription)] = HtmlContent.Sanitize(model.ShortDescription),
-            [nameof(Product.Description)] = HtmlContent.Sanitize(model.Description),
-            [nameof(Product.Specification)] = HtmlContent.Sanitize(model.Specification)
+            Culture = culture,
+            Name = model.Name,
+            ShortDescription = model.ShortDescription,
+            Description = model.Description,
+            Specification = model.Specification
         });
         return Result.Ok();
+    }
+
+    private Task SaveTranslation(long id, ProductContentVm content) =>
+        _translations.Save(nameof(Product), id, content.Culture, new Dictionary<string, string>
+        {
+            [nameof(Product.Name)] = content.Name?.Trim(),
+            [nameof(Product.ShortDescription)] = HtmlContent.Sanitize(content.ShortDescription),
+            [nameof(Product.Description)] = HtmlContent.Sanitize(content.Description),
+            [nameof(Product.Specification)] = HtmlContent.Sanitize(content.Specification)
+        });
+
+    private async Task SaveTranslations(long id, ProductForm model)
+    {
+        foreach (var content in model.Product.Translations)
+        {
+            await SaveTranslation(id, content);
+        }
+    }
+
+    /// <summary>Before anything is saved: a language that is gone (or became the default) would fail halfway.</summary>
+    private static string CheckTranslations(ProductForm model) =>
+        model.Product.Translations.All(x => TranslationCultures().Contains(x.Culture))
+            ? null
+            : "Danh sách ngôn ngữ vừa thay đổi. Hãy tải lại trang rồi lưu lại.";
+
+    /// <summary>Enabled languages other than the default one, which the product itself is written in.</summary>
+    private static List<string> TranslationCultures() =>
+        [.. GlobalConfiguration.Cultures.Where(x => x.IsEnabled && !string.Equals(x.Id, GlobalConfiguration.DefaultCulture, StringComparison.OrdinalIgnoreCase)).Select(x => x.Id)];
+
+    /// <summary>Products with a text that has no translation in the language (empty originals need none).</summary>
+    private IQueryable<long> MissingTranslation(string culture)
+    {
+        var translated = _translations.Translated(nameof(Product), culture);
+        return _productRepository.Query()
+            .Where(x => !translated.Any(t => t.EntityId == x.Id && t.ProperyName == nameof(Product.Name))
+                || (!string.IsNullOrEmpty(x.ShortDescription) && !translated.Any(t => t.EntityId == x.Id && t.ProperyName == nameof(Product.ShortDescription)))
+                || (!string.IsNullOrEmpty(x.Description) && !translated.Any(t => t.EntityId == x.Id && t.ProperyName == nameof(Product.Description)))
+                || (!string.IsNullOrEmpty(x.Specification) && !translated.Any(t => t.EntityId == x.Id && t.ProperyName == nameof(Product.Specification))))
+            .Select(x => x.Id);
     }
 
     private static Task<Result> CheckAccess(Product product) =>
@@ -590,6 +665,12 @@ public class ProductAdminService(
                 (simple && !x.ProductLinks.Any(l => l.LinkType == ProductLinkType.Super && !l.LinkedProduct.IsDeleted)) ||
                 (featured && x.IsFeatured) ||
                 (callForPricing && x.IsCallForPricing));
+        }
+
+        if (TranslationCultures().Intersect(filter.MissingTranslations).Select(MissingTranslation).ToList() is { Count: > 0 } missing)
+        {
+            var ids = missing.Aggregate((a, b) => a.Concat(b));
+            query = query.Where(x => ids.Contains(x.Id));
         }
 
         query = query.WhereInNumberRange(x => x.Price, filter.Price);

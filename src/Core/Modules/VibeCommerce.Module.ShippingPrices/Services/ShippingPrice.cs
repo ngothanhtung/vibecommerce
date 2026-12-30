@@ -16,7 +16,7 @@ public class ShippingPrice(ICurrencyService currencyService)
     {
         get
         {
-           return _currencyService.FormatCurrency(Price);
+           return _currencyService.FormatPrice(Price);
         }
     }
 }

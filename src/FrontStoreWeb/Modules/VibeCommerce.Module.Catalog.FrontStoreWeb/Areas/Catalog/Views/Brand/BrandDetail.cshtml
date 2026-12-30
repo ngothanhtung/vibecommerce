@@ -1,3 +1,4 @@
+@inject VibeCommerce.Module.Core.Services.ICurrencyService Currency
 @model VibeCommerce.Module.Catalog.FrontStoreWeb.ViewModels.ProductsByBrand
 @{
     ViewBag.Title = Model.BrandName;
@@ -69,8 +70,6 @@
                             <div class="ui-card-body">
                                 <div id="priceSlider"></div>
                                 <div>
-                                    <input type="hidden" id="originMinPrice" value="@Model.FilterOption.Price.MinPrice.ToString("F0")" />
-                                    <input type="hidden" id="originMaxPrice" value="@Model.FilterOption.Price.MaxPrice.ToString("F0")" />
                                     <span id="minPrice"></span>
                                     <span id="maxPrice"></span>
                                 </div>
@@ -144,6 +143,6 @@
 
 @section scripts {
     <script vibe-append-version="true" src="~/_content/VibeCommerce.Module.Core.FrontStoreWeb/vendor/nouislider.min.js"></script>
-    <script type="application/json" id="product-filter-data">{ "currentSearchOption": @Html.Raw(Model.CurrentSearchOption.ToJson()), "priceSetting": { "min": @Model.FilterOption.Price.MinPrice.ToString("F0"), "max": @Model.FilterOption.Price.MaxPrice.ToString("F0"), "currentMin": @((Model.CurrentSearchOption.MinPrice ?? Model.FilterOption.Price.MinPrice).ToString("F0")), "currentMax": @((Model.CurrentSearchOption.MaxPrice ?? Model.FilterOption.Price.MaxPrice).ToString("F0")) } }</script>
+    <script type="application/json" id="product-filter-data">{ "currentSearchOption": @Html.Raw(Model.CurrentSearchOption.ToJson()), "priceSetting": @Html.Raw(Model.FilterOption.Price.ToSliderJson(Model.CurrentSearchOption.MinPrice, Model.CurrentSearchOption.MaxPrice, Currency.Display)) }</script>
     <script vibe-append-version="true" src="~/_content/VibeCommerce.Module.Catalog.FrontStoreWeb/product-filter.js"></script>
 }

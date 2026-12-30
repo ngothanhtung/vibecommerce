@@ -1,4 +1,4 @@
-"""Translations of the sample data sets, shared by the three build_sample_data.py scripts.
+"""Translations of the sample data sets, shared by the build_sample_data.py scripts.
 
 The SQL script of a set is written in Vietnamese. `write(set folder)` reads its text literals, translates them with
 sample-translations.txt and writes SampleContent/<Set>/Translations/{en-US,ja-JP,ko-KR}.json: Vietnamese literal ->

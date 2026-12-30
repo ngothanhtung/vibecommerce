@@ -263,7 +263,7 @@ public class CartApiController(ICartService cartService, IWorkContext workContex
             result.CouponCode,
             result.CouponRuleName,
             result.DiscountAmount,
-            DiscountText = _currencyService.FormatCurrency(result.DiscountAmount),
+            DiscountText = _currencyService.FormatPrice(result.DiscountAmount),
             AppliesToShipping = appliesToShipping
         });
     }
@@ -275,9 +275,9 @@ public class CartApiController(ICartService cartService, IWorkContext workContex
             return new CartDto
             {
                 IsValid = true,
-                SubTotalText = _currencyService.FormatCurrency(0),
-                DiscountText = _currencyService.FormatCurrency(0),
-                SubTotalWithDiscountText = _currencyService.FormatCurrency(0)
+                SubTotalText = _currencyService.FormatPrice(0),
+                DiscountText = _currencyService.FormatPrice(0),
+                SubTotalWithDiscountText = _currencyService.FormatPrice(0)
             };
         }
 
@@ -294,7 +294,7 @@ public class CartApiController(ICartService cartService, IWorkContext workContex
                 OldPrice = x.CalculatedProductPrice.OldPrice,
                 PriceText = x.CalculatedProductPrice.PriceString,
                 LineTotal = x.Quantity * x.CalculatedProductPrice.Price,
-                LineTotalText = _currencyService.FormatCurrency(x.Quantity * x.CalculatedProductPrice.Price),
+                LineTotalText = _currencyService.FormatPrice(x.Quantity * x.CalculatedProductPrice.Price),
                 IsAvailable = x.IsProductAvailabeToOrder,
                 StockQuantity = x.ProductStockTrackingIsEnabled ? x.ProductStockQuantity : null,
                 Options = [.. (x.VariationOptions ?? []).Select(o => new OptionValueDto { Name = o.OptionName, Value = o.Value })],

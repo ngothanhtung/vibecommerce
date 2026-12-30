@@ -41,8 +41,9 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         <TeamSwitcher store={{ name: "VibeCommerce", plan: role, storefrontUrl: session.storefrontUrl, canManageStore: can("settings.store.manage") }} />
       </SidebarHeader>
       <SidebarContent>
-        <NavMain home={DASHBOARD} groups={groups} />
-        <NavProjects items={visibleItems(QUICK_ACTIONS, can, session.isAdmin)} />
+        <NavMain home={DASHBOARD} groups={groups}>
+          <NavProjects items={visibleItems(QUICK_ACTIONS, can, session.isAdmin)} />
+        </NavMain>
       </SidebarContent>
       <SidebarFooter>
         <NavUser user={{ name: session.fullName, email: session.email, role, storefrontUrl: session.storefrontUrl }} />

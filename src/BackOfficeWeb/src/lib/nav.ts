@@ -274,6 +274,7 @@ export const NAV: NavGroup[] = [
         ],
       },
       { to: "/countries", label: t("Quốc gia và tỉnh thành"), icon: MapPinIcon, permission: "settings.store.manage" },
+      { to: "/currencies", label: t("Tiền tệ"), icon: CoinsIcon, permission: "settings.store.manage" },
       {
         label: t("Ngôn ngữ"),
         icon: GlobeIcon,

@@ -12,6 +12,7 @@
                Fires "ui:modal-shown" on the dialog (bubbles) after it opens.
   - Toasts:    vibeUi.toast(message, 'success' | 'error' | 'info').
   - Collapse:  [data-ui-toggle="collapse"] with data-ui-target or href="#id" toggles .is-open on .ui-collapse.
+  - Navigate:  select[data-ui-navigate] opens the URL that is the value of the picked option.
   - Dropdown:  [data-ui-toggle="dropdown"] toggles the .ui-dropdown-menu inside the same .ui-dropdown.
   - Alerts:    [data-ui-dismiss="alert"] removes the closest .ui-alert.
   - Ratings:   input.ui-rating (value 0-5) becomes stars; read-only when it has the readonly attribute.
@@ -192,6 +193,11 @@
                 trigger.setAttribute('aria-expanded', String(menu.classList.toggle('is-open')));
             }
         }
+    });
+
+    // Pickers whose options are URLs (currency): open the picked one.
+    document.addEventListener('change', (e) => {
+        if (e.target.matches?.('select[data-ui-navigate]')) { window.location.href = e.target.value; }
     });
 
     document.addEventListener('keydown', (e) => {

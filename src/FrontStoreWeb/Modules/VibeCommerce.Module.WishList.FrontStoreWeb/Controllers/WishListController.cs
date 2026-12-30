@@ -24,8 +24,10 @@ public class WishListController(
     IWishListService wishListService,
     IMediaService mediaService,
     IEmailSender emailSender,
-    IWorkContext workContext) : Controller
+    IWorkContext workContext,
+    IContentLocalizationService contentLocalization) : Controller
 {
+    private readonly IContentLocalizationService _contentLocalization = contentLocalization;
     private const int DefaultPageSize = 25;
 
     private readonly IRepository<Models.WishList> _wishListRepository = wishListRepository;
@@ -155,6 +157,10 @@ public class WishListController(
             .Skip(offset)
             .Take(itemsPerPage)
             .ToListAsync();
+        foreach (var item in wishlistVm.Items.Data)
+        {
+            item.ProductName = _contentLocalization.GetLocalizedProperty(nameof(Product), item.ProductId, nameof(Product.Name), item.ProductName);
+        }
 
         wishlistVm.Items.PageNumber = currentPageNum;
         wishlistVm.Items.PageSize = itemsPerPage;
@@ -209,7 +215,7 @@ public class WishListController(
                 {
                     Id = existingWishlistItem.Id,
                     WishListId = wishList.Id,
-                    ProductName = product.Name,
+                    ProductName = _contentLocalization.GetLocalizedProperty(nameof(Product), product.Id, nameof(Product.Name), product.Name),
                     ProductImage = _mediaService.GetThumbnailUrl(product.ThumbnailImage),
                     Quantity = existingWishlistItem.Quantity,
                 };
@@ -233,7 +239,7 @@ public class WishListController(
                 {
                     Id = wishListItem.Id,
                     WishListId = wishList.Id,
-                    ProductName = product.Name,
+                    ProductName = _contentLocalization.GetLocalizedProperty(nameof(Product), product.Id, nameof(Product.Name), product.Name),
                     ProductImage = _mediaService.GetThumbnailUrl(product.ThumbnailImage),
                     Quantity = model.Quantity,
                 };

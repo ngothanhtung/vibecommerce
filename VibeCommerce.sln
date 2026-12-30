@@ -371,6 +371,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VibeCommerce.Module.Pos.Bac
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VibeCommerce.Module.Pos.FrontStorePosApi", "src\FrontStorePosApi\Modules\VibeCommerce.Module.Pos.FrontStorePosApi\VibeCommerce.Module.Pos.FrontStorePosApi.csproj", "{A8395D48-EB56-40C0-BF5F-8DE9EB909027}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VibeCommerce.Theme.BeautyStore", "src\FrontStoreWeb\Themes\VibeCommerce.Theme.BeautyStore\VibeCommerce.Theme.BeautyStore.csproj", "{4FE09AB4-0470-4532-A81C-12EECF1FEBC2}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -2397,6 +2399,18 @@ Global
 		{A8395D48-EB56-40C0-BF5F-8DE9EB909027}.Release|x64.Build.0 = Release|Any CPU
 		{A8395D48-EB56-40C0-BF5F-8DE9EB909027}.Release|x86.ActiveCfg = Release|Any CPU
 		{A8395D48-EB56-40C0-BF5F-8DE9EB909027}.Release|x86.Build.0 = Release|Any CPU
+		{4FE09AB4-0470-4532-A81C-12EECF1FEBC2}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{4FE09AB4-0470-4532-A81C-12EECF1FEBC2}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{4FE09AB4-0470-4532-A81C-12EECF1FEBC2}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{4FE09AB4-0470-4532-A81C-12EECF1FEBC2}.Debug|x64.Build.0 = Debug|Any CPU
+		{4FE09AB4-0470-4532-A81C-12EECF1FEBC2}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{4FE09AB4-0470-4532-A81C-12EECF1FEBC2}.Debug|x86.Build.0 = Debug|Any CPU
+		{4FE09AB4-0470-4532-A81C-12EECF1FEBC2}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{4FE09AB4-0470-4532-A81C-12EECF1FEBC2}.Release|Any CPU.Build.0 = Release|Any CPU
+		{4FE09AB4-0470-4532-A81C-12EECF1FEBC2}.Release|x64.ActiveCfg = Release|Any CPU
+		{4FE09AB4-0470-4532-A81C-12EECF1FEBC2}.Release|x64.Build.0 = Release|Any CPU
+		{4FE09AB4-0470-4532-A81C-12EECF1FEBC2}.Release|x86.ActiveCfg = Release|Any CPU
+		{4FE09AB4-0470-4532-A81C-12EECF1FEBC2}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -2577,5 +2591,6 @@ Global
 		{BEDF9C91-F115-404D-9378-3A8A5CEE867D} = {4DE65079-820A-FEFD-A5AB-8AB21AC9608F}
 		{873AA029-CC59-4D3D-8C24-2EFFEAE5E2D3} = {4DE65079-820A-FEFD-A5AB-8AB21AC9608F}
 		{A8395D48-EB56-40C0-BF5F-8DE9EB909027} = {8C19F15F-FD45-DAC2-DFF3-2C09F574A426}
+		{4FE09AB4-0470-4532-A81C-12EECF1FEBC2} = {66AAC5C4-D52C-793F-D74E-4CCCD3F123C8}
 	EndGlobalSection
 EndGlobal

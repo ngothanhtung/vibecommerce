@@ -16,7 +16,7 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261230162538_EnglishDefaultLanguage";
+    public override string LastMigrationId => "20261230204518_OrderViewedCurrency";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -4219,6 +4219,14 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<long?>("VendorId")
                     .HasColumnType("bigint");
+
+                b.Property<string>("ViewedCurrencyCode")
+                    .HasMaxLength(3)
+                    .HasColumnType("character varying(3)");
+
+                b.Property<decimal?>("ViewedCurrencyRate")
+                    .HasPrecision(28, 12)
+                    .HasColumnType("numeric(28,12)");
 
                 b.HasKey("Id");
 

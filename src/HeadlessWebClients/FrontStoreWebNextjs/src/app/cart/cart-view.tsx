@@ -5,7 +5,7 @@ import { ArrowRight, Gift, ImageOff, Loader2, Minus, Plus, Tag, Trash2 } from "l
 import { useState, useTransition } from "react";
 import { checkCoupon, removeCartItem, setCartGiftCard, startCheckout, updateCartItem } from "@/app/actions/cart";
 import { useT } from "@/components/i18n-provider";
-import { formatMoney } from "@/lib/format";
+import { formatMoney, type Currency } from "@/lib/format";
 import type { Cart, CartItem, CouponResult } from "@/lib/types";
 
 /** Who the gift cards of a gift card line are for (emails only for e-gift cards). */
@@ -115,9 +115,7 @@ function CartLine({ item, onError }: { item: CartItem; onError: (message: string
   );
 }
 
-export type Currency = { culture: string; code: string; decimals: number };
-
-export function CartView({ cart, currency }: { cart: Cart; currency: Currency }) {
+export function CartView({ cart, currency, storeCurrency }: { cart: Cart; currency: Currency; storeCurrency: string }) {
   const t = useT();
   const [error, setError] = useState<string | null>(null);
   const [coupon, setCoupon] = useState<CouponResult | null>(null);
@@ -209,11 +207,14 @@ export function CartView({ cart, currency }: { cart: Cart; currency: Currency })
             <dt>{t("Tổng cộng")}</dt>
             <dd>
               {coupon
-                ? formatMoney(Math.max(0, cart.subTotalWithDiscount - coupon.discountAmount), currency.culture, currency.code, currency.decimals)
+                ? formatMoney(Math.max(0, cart.subTotalWithDiscount - coupon.discountAmount), currency)
                 : cart.subTotalWithDiscountText}
             </dd>
           </div>
         </dl>
+        {!currency.isStore && (
+          <p className="mt-3 text-sm text-muted">{t("Giá bằng {0} là giá quy đổi, chỉ gần đúng. Bạn thanh toán bằng {1}.", currency.code, storeCurrency)}</p>
+        )}
 
         <button type="button" className="btn-primary mt-6 w-full py-3" disabled={!cart.isValid || ordering} onClick={checkout}>
           {ordering ? <Loader2 className="size-4 animate-spin" /> : null}

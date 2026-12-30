@@ -100,4 +100,7 @@ public class ProductVm
     public List<ProductLinkItemVm> RelatedProducts { get; set; } = [];
 
     public List<ProductLinkItemVm> CrossSellProducts { get; set; } = [];
+
+    /// <summary>The texts in the other enabled languages. Languages missing from a form keep their translations.</summary>
+    public List<ProductContentVm> Translations { get; set; } = [];
 }

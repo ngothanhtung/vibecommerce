@@ -82,6 +82,7 @@ app.UseHttpsRedirection();
 app.UseStorefrontCulturePrefix();
 app.UseStorefrontStaticFiles();
 app.UseThemePreview();
+app.UseShopperCurrency();
 app.UseVibeUserContent();
 app.UseRouting();
 app.UseCookiePolicy();

@@ -63,6 +63,7 @@
         renderShippingMethods(document.getElementById('shippingMethods'), data.shippingPrices, data.selectedShippingMethodName);
         setText('orderSummaryTax', data.checkoutVm.taxAmountString);
         setText('orderTotal', data.checkoutVm.orderTotalString);
+        setText('chargedTotal', data.checkoutVm.chargedTotalString ?? '');
         setText('orderSummaryShipping', data.checkoutVm.shippingAmountString);
         setText('orderSummaryShippingDiscount', `-${data.checkoutVm.shippingDiscountString}`);
         const shippingDiscountRow = document.getElementById('orderSummaryShippingDiscountRow');

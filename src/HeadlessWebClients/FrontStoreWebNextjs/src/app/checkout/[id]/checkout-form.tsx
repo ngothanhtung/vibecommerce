@@ -374,6 +374,9 @@ export function CheckoutForm({
               <dd>{checkout.orderTotalText}</dd>
             </div>
           </dl>
+          {checkout.chargedTotalText && (
+            <p className="mt-3 text-sm text-muted">{t("Giá đang hiển thị là giá quy đổi. Bạn sẽ thanh toán {0}.", checkout.chargedTotalText)}</p>
+          )}
           {points?.pointsToEarn ? (
             <p className="mt-3 flex items-center gap-1.5 text-sm text-muted">
               <Gift className="size-4" /> {t("Bạn sẽ nhận {0} điểm thưởng với đơn hàng này.", points.pointsToEarn.toLocaleString(culture))}

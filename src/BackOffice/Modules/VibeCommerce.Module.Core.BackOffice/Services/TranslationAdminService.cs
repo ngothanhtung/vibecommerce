@@ -13,8 +13,14 @@ public interface ITranslationAdminService
     /// <summary>The translated values of an entity in a language, by property name.</summary>
     Task<IDictionary<string, string>> Get(string entityType, long entityId, string culture);
 
-    /// <summary>Creates or updates the given properties' translations (other properties are kept) and saves.</summary>
+    /// <summary>
+    /// Creates or updates the given properties' translations (other properties are kept) and saves. An empty value removes
+    /// the translation: shoppers see the original again.
+    /// </summary>
     Task Save(string entityType, long entityId, string culture, IDictionary<string, string> values);
+
+    /// <summary>Every translation of the entity type in a language that has a text, for queries.</summary>
+    IQueryable<LocalizedContentProperty> Translated(string entityType, string culture);
 }
 
 public class TranslationAdminService(IRepository<LocalizedContentProperty> localizedContentPropertyRepository) : ITranslationAdminService
@@ -33,6 +39,16 @@ public class TranslationAdminService(IRepository<LocalizedContentProperty> local
         foreach (var (property, value) in values)
         {
             var row = rows.FirstOrDefault(x => x.ProperyName == property);
+            if (string.IsNullOrWhiteSpace(value))
+            {
+                if (row != null)
+                {
+                    _localizedContentPropertyRepository.Remove(row);
+                }
+
+                continue;
+            }
+
             if (row == null)
             {
                 row = new LocalizedContentProperty { CultureId = culture, EntityId = entityId, EntityType = entityType, ProperyName = property };
@@ -45,6 +61,9 @@ public class TranslationAdminService(IRepository<LocalizedContentProperty> local
 
         await _localizedContentPropertyRepository.SaveChangesAsync();
     }
+
+    public IQueryable<LocalizedContentProperty> Translated(string entityType, string culture) =>
+        _localizedContentPropertyRepository.Query().Where(x => x.EntityType == entityType && x.CultureId == culture && !string.IsNullOrEmpty(x.Value));
 
     private IQueryable<LocalizedContentProperty> Query(string entityType, long entityId, string culture) =>
         _localizedContentPropertyRepository.Query().Where(x => x.EntityId == entityId && x.EntityType == entityType && x.CultureId == culture);

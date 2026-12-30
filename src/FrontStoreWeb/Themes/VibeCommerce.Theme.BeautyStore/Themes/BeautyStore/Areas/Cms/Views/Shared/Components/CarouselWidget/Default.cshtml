@@ -1,0 +1,36 @@
+@model VibeCommerce.Module.Cms.FrontStoreWeb.ViewModels.CarouselWidgetViewComponentVm
+
+@* Magazine spread: the first slide is large, the others stack beside it (one column on phones). *@
+@if (Model.Items.Any())
+{
+    <section class="tw:pt-10" aria-label="@Localizer["Collections"]">
+        <div class="bs-container">
+            <ul class="tw:m-0 tw:grid tw:list-none tw:gap-4 tw:p-0 @(Model.Items.Count > 1 ? "tw:md:grid-cols-[1.5fr_1fr]" : "")">
+                @for (var i = 0; i < Model.Items.Count; i++)
+                {
+                    var item = Model.Items[i];
+                    <li class="tw:relative tw:overflow-hidden tw:rounded-box tw:bg-pink-deep @(i == 0 && Model.Items.Count > 2 ? "tw:md:row-span-2" : "")">
+                        <img src="@item.Image" alt="" loading="lazy" class="tw:absolute tw:inset-0 tw:size-full tw:object-cover" />
+                        <div class="tw:absolute tw:inset-0 tw:bg-gradient-to-t tw:from-ink/90 @(i == 0 ? "tw:via-ink/25" : "tw:via-ink/60") tw:to-transparent" aria-hidden="true"></div>
+                        <div class="tw:relative tw:flex tw:h-full tw:flex-col tw:items-start tw:justify-end tw:gap-1 tw:p-6 tw:text-white @(i == 0 ? "tw:min-h-[22rem] tw:md:min-h-[32rem] tw:md:p-9" : "tw:min-h-[15rem]")">
+                            @if (!string.IsNullOrWhiteSpace(item.Caption))
+                            {
+                                <h2 class="tw:m-0 tw:max-w-[16ch] tw:text-white @(i == 0 ? "tw:text-4xl" : "tw:text-2xl")">@item.Caption</h2>
+                            }
+                            @if (!string.IsNullOrWhiteSpace(item.SubCaption))
+                            {
+                                <p class="tw:m-0">@item.SubCaption</p>
+                            }
+                            @if (!string.IsNullOrWhiteSpace(item.TargetUrl))
+                            {
+                                <a href="@item.TargetUrl" class="bs-btn bs-btn-ghost tw:mt-3 tw:border-white">
+                                    @(string.IsNullOrWhiteSpace(item.LinkText) ? Localizer["See the collection"].Value : item.LinkText)
+                                </a>
+                            }
+                        </div>
+                    </li>
+                }
+            </ul>
+        </div>
+    </section>
+}

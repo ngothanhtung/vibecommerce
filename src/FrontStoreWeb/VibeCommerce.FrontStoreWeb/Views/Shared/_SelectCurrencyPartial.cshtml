@@ -1,0 +1,21 @@
+@inject VibeCommerce.Module.Core.Services.ICurrencyService Currency
+
+@{
+    // Each option opens the current page with ?displayCurrency=, which the storefront turns into a cookie (UseShopperCurrency).
+    string UrlFor(string code) => Context.Request.PathBase + Context.Request.Path
+        + Microsoft.AspNetCore.Http.QueryString.Create(Context.Request.Query.Where(x => x.Key != "displayCurrency")).Add("displayCurrency", code);
+}
+
+@* Only for prices to look at: orders are charged in the store's currency. *@
+@if (Currency.Currencies.Enabled.Count > 1)
+{
+    <label class="tw:m-0 tw:flex tw:items-center">
+        <span class="tw:sr-only">@Localizer["Currency"]</span>
+        <select data-ui-navigate class="tw:cursor-pointer tw:border-0 tw:bg-transparent tw:px-1 tw:py-0.5 tw:text-sm tw:text-inherit">
+            @foreach (var currency in Currency.Currencies.Enabled)
+            {
+                <option value="@UrlFor(currency.Code)" selected="@(currency.Code == Currency.Display.Code)" class="tw:bg-white tw:text-black">@currency.Code</option>
+            }
+        </select>
+    </label>
+}

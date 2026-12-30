@@ -209,6 +209,8 @@ public class OrderAdminService(
             TaxAmount = order.TaxAmount,
             ShippingAmount = order.ShippingFeeAmount,
             OrderTotal = order.OrderTotal,
+            ViewedCurrencyCode = order.ViewedCurrencyCode,
+            ViewedCurrencyRate = order.ViewedCurrencyRate,
             OrderNote = order.OrderNote,
             ShippingAddress = ToAddressVm(order.ShippingAddress),
             BillingAddress = ToAddressVm(order.BillingAddress),

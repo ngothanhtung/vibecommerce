@@ -16,6 +16,31 @@ const CURRENCY_BY_CULTURE: Record<string, string> = {
   "zh-CN": "CNY",
 }
 
+/** Currencies offered for the store, as in StoreCurrency.cs: number culture and decimals per code. */
+export const CURRENCIES = [
+  { code: "VND", culture: "vi-VN", decimals: 0 },
+  { code: "USD", culture: "en-US", decimals: 2 },
+  { code: "JPY", culture: "ja-JP", decimals: 0 },
+  { code: "KRW", culture: "ko-KR", decimals: 0 },
+  { code: "EUR", culture: "de-DE", decimals: 2 },
+  { code: "GBP", culture: "en-GB", decimals: 2 },
+  { code: "AUD", culture: "en-AU", decimals: 2 },
+  { code: "SGD", culture: "en-SG", decimals: 2 },
+  { code: "THB", culture: "th-TH", decimals: 0 },
+  { code: "CNY", culture: "zh-CN", decimals: 2 },
+]
+
+/** "USD · US Dollar · $125,000.00" */
+export function currencyLabel({ code, culture, decimals }: (typeof CURRENCIES)[number]) {
+  return [code, new Intl.DisplayNames(locale, { type: "currency" }).of(code), moneySample({ code, culture }, decimals)].join(" · ")
+}
+
+/** An amount as the store shows it: "$125,000.00", "125.000 ₫". */
+export function moneySample({ code, culture }: { code: string; culture: string }, decimals: number) {
+  const format = new Intl.NumberFormat(culture, { style: "currency", currency: code, minimumFractionDigits: decimals, maximumFractionDigits: decimals })
+  return format.format(125000)
+}
+
 export function useMoney() {
   const { currencyCulture, currencyDecimalPlace } = useSession()
   const currency = CURRENCY_BY_CULTURE[currencyCulture]

@@ -8,6 +8,7 @@ import { SiteHeader } from "@/components/site-header";
 import { getStoreInfo } from "@/lib/api";
 import { getT } from "@/lib/server-i18n";
 import { SITE_NAME } from "@/lib/site-name";
+import { logoOf, themeOf } from "@/lib/theme";
 import "./globals.css";
 
 const sans = Be_Vietnam_Pro({
@@ -22,17 +23,18 @@ const display = Fraunces({
 });
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { t } = await getT();
+  const [{ t }, store] = await Promise.all([getT(), getStoreInfo()]);
   return {
     title: { default: SITE_NAME, template: `%s | ${SITE_NAME}` },
     description: t("Cửa hàng trực tuyến"),
+    icons: { icon: { url: logoOf(store), type: "image/svg+xml" } },
   };
 }
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const [{ lang, culture }, store] = await Promise.all([getT(), getStoreInfo()]);
   return (
-    <html lang={culture} className={`${sans.variable} ${display.variable}`}>
+    <html lang={culture} data-theme={themeOf(store)} className={`${sans.variable} ${display.variable}`}>
       <body className="flex min-h-screen flex-col">
         <I18nProvider lang={lang} culture={culture} timeZone={store.timeZone}>
           <SiteHeader />

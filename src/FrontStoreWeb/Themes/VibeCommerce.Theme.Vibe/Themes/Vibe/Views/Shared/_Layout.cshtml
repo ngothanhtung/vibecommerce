@@ -31,7 +31,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#1f4d3a">
     <title>@(string.IsNullOrWhiteSpace(pageTitle) ? "VibeCommerce" : $"{pageTitle} | VibeCommerce")</title>
-    <link rel="icon" type="image/svg+xml" href="~/favicon.svg" />
+    <link rel="icon" type="image/svg+xml" href="~/_content/VibeCommerce.Theme.Vibe/favicon.svg" asp-append-version="true" />
     <meta name="description" content="@Localizer["Online store"]" />
     @RenderSection("additionalMeta", false)
     <partial name="_LanguageAlternates" />
@@ -53,9 +53,9 @@
     <a href="#main" class="tw:sr-only tw:focus:not-sr-only tw:focus:absolute tw:focus:left-4 tw:focus:top-4 tw:focus:z-50 tw:focus:rounded-full tw:focus:bg-ink tw:focus:px-4 tw:focus:py-2 tw:focus:text-white">@Localizer["Skip to content"]</a>
 
     <header class="tw:sticky tw:top-0 tw:z-40 tw:border-b tw:border-line tw:bg-white/90 tw:backdrop-blur">
-        <div class="vb-container tw:flex tw:h-16 tw:items-center tw:gap-4">
+        <div class="vb-container tw:flex tw:min-h-16 tw:items-center tw:gap-4">
             @* Mobile menu: a drawer with the category tree, account and wishlist (vibe.js). *@
-            <div class="tw:lg:hidden">
+            <div class="tw:xl:hidden">
                 <button type="button" class="vb-btn vb-btn-ghost tw:-ml-3" data-vb-drawer-open aria-controls="vb-drawer" aria-expanded="false" aria-label="@Localizer["Open menu"]">
                     <i data-lucide="menu" aria-hidden="true"></i>
                 </button>
@@ -83,17 +83,22 @@
                 </div>
             </div>
 
-            <a href="~/" class="tw:font-display tw:text-2xl tw:font-semibold tw:tracking-tight tw:text-brand tw:hover:text-brand tw:hover:no-underline">VibeCommerce</a>
+            <a href="~/" class="tw:flex tw:shrink-0 tw:items-center tw:gap-2 tw:font-display tw:text-2xl tw:font-semibold tw:tracking-tight tw:text-brand tw:hover:text-brand tw:hover:no-underline">
+                <img src="~/_content/VibeCommerce.Theme.Vibe/favicon.svg" alt="" width="40" height="40" class="tw:hidden tw:size-8 tw:sm:block" />
+                VibeCommerce
+            </a>
 
-            <nav class="tw:ml-6 tw:hidden tw:items-center tw:gap-1 tw:lg:flex" aria-label="@Localizer["Categories"]">
+            <nav class="tw:ml-2 tw:hidden tw:min-w-0 tw:flex-wrap tw:items-center tw:xl:flex" aria-label="@Localizer["Categories"]">
                 @await Component.InvokeAsync("CategoryMenu")
             </nav>
 
-            <div class="tw:ml-auto tw:flex tw:items-center tw:gap-1">
-                <div class="tw:hidden tw:md:block">
+            @* The search box gives way to the menu first: category names differ in length per language. *@
+            <div class="tw:flex tw:flex-1 tw:items-center tw:justify-end tw:gap-1">
+                <div class="tw:hidden tw:min-w-32 tw:max-w-64 tw:flex-1 tw:md:block">
                     @await Component.InvokeAsync("SearchForm")
                 </div>
                 <partial name="_SelectLanguagePartial" />
+                <partial name="_SelectCurrencyPartial" />
                 <a href="@(User.Identity?.IsAuthenticated == true ? Url.Content("~/user") : Url.Content("~/login"))" class="vb-btn vb-btn-ghost tw:hidden tw:sm:inline-flex" aria-label="@Localizer["Account"]">
                     <i data-lucide="user" aria-hidden="true"></i>
                 </a>
@@ -142,7 +147,7 @@
             @foreach (var menu in footerMenus)
             {
                 <div>
-                    <p class="tw:m-0 tw:text-sm tw:font-semibold tw:uppercase tw:tracking-wider tw:text-muted">@menu.Name</p>
+                    <p class="tw:m-0 tw:text-sm tw:font-semibold tw:uppercase tw:tracking-wider tw:text-muted">@Localizer[menu.Name]</p>
                     <vc:menu menu-id="menu.Id"></vc:menu>
                 </div>
             }

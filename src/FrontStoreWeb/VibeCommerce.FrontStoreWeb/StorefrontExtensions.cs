@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Net;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authentication;
@@ -12,6 +13,9 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Net.Http.Headers;
 using VibeCommerce.Infrastructure.Security;
+using VibeCommerce.Module.Core.Data;
+using VibeCommerce.Module.Core.Services;
+using VibeCommerce.Module.Localization.FrontStoreWeb.Extensions;
 
 namespace VibeCommerce.FrontStoreWeb;
 
@@ -118,6 +122,41 @@ public static class StorefrontExtensions
             await next();
         });
     }
+
+    /// <summary>Remembers the currency the shopper picked to see prices in (?displayCurrency=, the header picker).</summary>
+    public const string CurrencyCookie = ".Vibe.Store.Currency";
+
+    /// <summary>
+    /// The currency of the shopper's prices: their pick, else the one of the page's language, else the store's. A link with
+    /// ?displayCurrency= saves the pick and goes back to the page without it, so pages keep one URL.
+    /// </summary>
+    public static IApplicationBuilder UseShopperCurrency(this IApplicationBuilder app) => app.Use(async (context, next) =>
+    {
+        var request = context.Request;
+        if (HttpMethods.IsGet(request.Method) && request.Query.TryGetValue("displayCurrency", out var picked))
+        {
+            if (StoreCurrency.FindByCode(picked) is { } currency)
+            {
+                context.Response.Cookies.Append(CurrencyCookie, currency.Code, new CookieOptions
+                {
+                    Path = "/",
+                    HttpOnly = true,
+                    IsEssential = true,
+                    SameSite = Microsoft.AspNetCore.Http.SameSiteMode.Lax,
+                    Secure = request.IsHttps,
+                    MaxAge = TimeSpan.FromDays(365)
+                });
+            }
+
+            var rest = QueryString.Create(request.Query.Where(x => x.Key != "displayCurrency"));
+            // One leading slash: "//host" would send the shopper to another site.
+            context.Response.Redirect("/" + (request.PathBase + request.Path).ToString().TrimStart('/', '\\') + rest);
+            return;
+        }
+
+        context.RequestServices.GetRequiredService<ICurrencyService>().SetDisplay(request.Cookies[CurrencyCookie], StorefrontCulture.CurrentCulture(context));
+        await next();
+    });
 
     private static Task RedirectOrStatus(RedirectContext<CookieAuthenticationOptions> context, HttpStatusCode status)
     {

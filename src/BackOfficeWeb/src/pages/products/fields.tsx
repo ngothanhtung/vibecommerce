@@ -1,9 +1,10 @@
 import { useQuery } from "@tanstack/react-query"
 import { FileIcon, ImagePlusIcon, XIcon } from "lucide-react"
-import { useEffect, useMemo, type Dispatch, type SetStateAction } from "react"
+import { useEffect, useMemo, useState, type Dispatch, type ReactNode, type SetStateAction } from "react"
 import { api } from "@/lib/api"
 import { slugify } from "@/lib/format"
 import { t } from "@/lib/i18n"
+import { useContentLanguages } from "@/lib/languages"
 import { CheckboxField, Field, SelectInput, SwitchField } from "@/components/common"
 import { DateTimePicker } from "@/components/date-picker"
 import { RichTextEditor } from "@/components/rich-text-editor"
@@ -11,14 +12,18 @@ import { Button } from "@/components/ui/button"
 import { FieldLegend, FieldSet } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Textarea } from "@/components/ui/textarea"
 import {
   flattenTree,
+  isMissingTranslation,
   numberOrNull,
+  translationOf,
   type Category,
   type NamedOption,
   type ProductFiles,
   type ProductSetter,
+  type ProductTexts,
   type ProductVm,
 } from "./model"
 import { NumberInput } from "@/components/number-input"
@@ -32,27 +37,76 @@ import { useVendorOptions } from "@/lib/vendors"
 type Props = { form: ProductVm; set: ProductSetter; errors?: Record<string, string> }
 type FileProps = Props & { files: ProductFiles; setFiles: Dispatch<SetStateAction<ProductFiles>> }
 
+/** Tab of the texts in the store's default language. */
+const ORIGINAL = "original"
+const NO_ERRORS: Record<string, string> = {}
+
+/** Name and descriptions in one language, plus whatever goes below the name (the slug, shared by every language). */
+function TextFields({
+  culture,
+  texts,
+  onChange,
+  error,
+  original,
+  children,
+}: {
+  /** Set for a translation; empty fields then show the original to shoppers. */
+  culture?: string
+  texts: ProductTexts
+  onChange: (key: keyof ProductTexts, value: string) => void
+  error?: string
+  original?: ProductTexts
+  children?: ReactNode
+}) {
+  const id = (name: string) => (culture ? `${name}-${culture}` : name)
+  // Only where there is an original to fall back on.
+  const hint = (key: keyof ProductTexts, text?: string) => (original ? (original[key] ? t("Để trống để dùng bản gốc.") : undefined) : text)
+  return (
+    <>
+      <Field label={t("Tên sản phẩm")} htmlFor={id("name")} required={!culture} error={error} hint={hint("name")}>
+        <Input id={id("name")} value={texts.name ?? ""} placeholder={original?.name ?? undefined} aria-invalid={!!error} onChange={(e) => onChange("name", e.target.value)} />
+      </Field>
+      {children}
+      <Field label={t("Mô tả ngắn")} htmlFor={id("short")} hint={hint("shortDescription", t("Hiện cạnh giá trên trang sản phẩm."))}>
+        <RichTextEditor id={id("short")} mediaSource="products" minHeight="6rem" value={texts.shortDescription ?? ""} onChange={(v) => onChange("shortDescription", v)} />
+      </Field>
+      <Field label={t("Mô tả chi tiết")} htmlFor={id("desc")} hint={hint("description")}>
+        <RichTextEditor id={id("desc")} mediaSource="products" minHeight="14rem" value={texts.description ?? ""} onChange={(v) => onChange("description", v)} />
+      </Field>
+      <Field label={t("Thông số")} htmlFor={id("spec")} hint={hint("specification", t("Ví dụ bảng xuất xứ, chất liệu, cách bảo quản."))}>
+        <RichTextEditor id={id("spec")} mediaSource="products" minHeight="8rem" value={texts.specification ?? ""} onChange={(v) => onChange("specification", v)} />
+      </Field>
+    </>
+  )
+}
+
+/** With two or more languages the texts get one tab per language, saved together with the product. */
 export function GeneralFields({
   form,
   set,
-  errors = {},
+  errors = NO_ERRORS,
   setForm,
   slugTouched,
   onSlugTouched,
 }: Props & { setForm: Dispatch<SetStateAction<ProductVm>>; slugTouched: boolean; onSlugTouched: () => void }) {
-  return (
-    <>
-      <Field label={t("Tên sản phẩm")} htmlFor="name" required error={errors.name}>
-        <Input
-          id="name"
-          value={form.name}
-          aria-invalid={!!errors.name}
-          onChange={(e) => {
-            const name = e.target.value
-            setForm((f) => ({ ...f, name, slug: slugTouched ? f.slug : slugify(name) }))
-          }}
-        />
-      </Field>
+  const { main, others } = useContentLanguages()
+  const [tab, setTab] = useState(ORIGINAL)
+  // A failed save about the original texts opens their tab (adjusting state while rendering, no effect).
+  const [seenErrors, setSeenErrors] = useState(errors)
+  if (errors !== seenErrors) {
+    setSeenErrors(errors)
+    if (errors.name || errors.slug) setTab(ORIGINAL)
+  }
+
+  const original = (
+    <TextFields
+      texts={form}
+      error={errors.name}
+      onChange={(key, value) => {
+        if (key === "name") setForm((f) => ({ ...f, name: value, slug: slugTouched ? f.slug : slugify(value) }))
+        else set(key, value || null)
+      }}
+    >
       <Field label={t("Đường dẫn (slug)")} htmlFor="slug" required error={errors.slug} hint={t("Trang sản phẩm: /{0}", [form.slug || "…"])}>
         <Input
           id="slug"
@@ -64,16 +118,33 @@ export function GeneralFields({
           }}
         />
       </Field>
-      <Field label={t("Mô tả ngắn")} htmlFor="short" hint={t("Hiện cạnh giá trên trang sản phẩm.")}>
-        <RichTextEditor id="short" mediaSource="products" minHeight="6rem" value={form.shortDescription ?? ""} onChange={(v) => set("shortDescription", v || null)} />
-      </Field>
-      <Field label={t("Mô tả chi tiết")} htmlFor="desc">
-        <RichTextEditor id="desc" mediaSource="products" minHeight="14rem" value={form.description ?? ""} onChange={(v) => set("description", v || null)} />
-      </Field>
-      <Field label={t("Thông số")} htmlFor="spec" hint={t("Ví dụ bảng xuất xứ, chất liệu, cách bảo quản.")}>
-        <RichTextEditor id="spec" mediaSource="products" minHeight="8rem" value={form.specification ?? ""} onChange={(v) => set("specification", v || null)} />
-      </Field>
-    </>
+    </TextFields>
+  )
+  if (!others.length) return original
+
+  const translate = (culture: string, key: keyof ProductTexts, value: string) =>
+    setForm((f) => ({ ...f, translations: [...f.translations.filter((x) => x.culture !== culture), { ...translationOf(f, culture), [key]: value }] }))
+
+  return (
+    <Tabs value={tab} onValueChange={(value) => setTab(String(value))} className="gap-4">
+      <TabsList aria-label={t("Ngôn ngữ nội dung")}>
+        <TabsTrigger value={ORIGINAL}>{t("{0} (gốc)", [main?.name ?? ""])}</TabsTrigger>
+        {others.map((l) => (
+          <TabsTrigger key={l.id} value={l.id}>
+            {l.name}
+            {form.name.trim() && isMissingTranslation(form, l.id) ? <span className="size-2 rounded-[2px] bg-amber-500" role="img" aria-label={t("Chưa dịch đủ")} title={t("Chưa dịch đủ")} /> : null}
+          </TabsTrigger>
+        ))}
+      </TabsList>
+      <TabsContent value={ORIGINAL} className="grid gap-4">
+        {original}
+      </TabsContent>
+      {others.map((l) => (
+        <TabsContent key={l.id} value={l.id} className="grid gap-4">
+          <TextFields culture={l.id} texts={translationOf(form, l.id)} original={form} onChange={(key, value) => translate(l.id, key, value)} />
+        </TabsContent>
+      ))}
+    </Tabs>
   )
 }
 

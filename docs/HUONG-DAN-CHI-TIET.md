@@ -40,7 +40,28 @@ Khi nạp dữ liệu mẫu: quầy POS, máy đã ghép và cài đặt POS đ�
 
 Theme **Vibe** có giao diện giống bản Next.js (`src/HeadlessWebClients/FrontStoreWebNextjs`), dùng được với bộ dữ liệu mẫu nào cũng được.
 
-Ngôn ngữ của cửa hàng quản lý ở **Quản trị > Hệ thống > Ngôn ngữ**: ngôn ngữ mặc định (cửa hàng mới: tiếng Anh) có địa chỉ không kèm mã, mỗi ngôn ngữ khác có địa chỉ riêng như `/vi/`. Thêm, tắt hay đổi ngôn ngữ mặc định có hiệu lực ngay ở mọi host, không cần khởi động lại.
+Ngôn ngữ của cửa hàng quản lý ở **Quản trị > Hệ thống > Ngôn ngữ**: ngôn ngữ mặc định (cửa hàng mới: chỉ bật tiếng Anh, chọn thêm ở bước đầu của phần thiết lập) có địa chỉ không kèm mã, mỗi ngôn ngữ khác có địa chỉ riêng như `/vi/`. Thêm, tắt hay đổi ngôn ngữ mặc định có hiệu lực ngay ở mọi host, không cần khởi động lại.
+
+## Nhập sản phẩm bằng nhiều ngôn ngữ
+
+Khi cửa hàng bật từ hai ngôn ngữ, form tạo và sửa sản phẩm có một tab cho mỗi ngôn ngữ. Nhập tên và mô tả ở từng tab rồi lưu một lần:
+
+- Tab đầu là ngôn ngữ mặc định và bắt buộc có tên. Giá, ảnh, tồn kho, đường dẫn và các trường SEO dùng chung cho mọi ngôn ngữ.
+- Tab có chấm vàng là chưa dịch đủ. Phần để trống sẽ hiện nội dung của ngôn ngữ mặc định trên cửa hàng.
+- Danh sách sản phẩm có cột **Bản dịch** và bộ lọc theo ngôn ngữ còn thiếu bản dịch.
+
+Danh mục, trang nội dung, menu và các nội dung khác vẫn dịch ở trang dịch riêng.
+
+## Nhiều tiền tệ
+
+Vào **Hệ thống > Tiền tệ** để cho khách xem giá bằng tiền tệ khác:
+
+1. Nhập tỷ giá thật (tỷ giá có sẵn chỉ để tham khảo và không tự cập nhật), chọn mức làm tròn rồi bật tiền tệ.
+2. Chọn tiền tệ mặc định cho từng ngôn ngữ, ví dụ tiếng Nhật thì thấy giá bằng JPY.
+
+Cửa hàng hiện nút đổi tiền tệ khi có từ hai tiền tệ trở lên. Đơn hàng luôn thu bằng tiền tệ của cửa hàng: giỏ hàng và trang thanh toán ghi rõ điều này, còn đơn hàng lưu lại tiền tệ khách đã xem và tỷ giá lúc đặt.
+
+App di động hoặc trang web riêng gửi mã tiền tệ trong header `X-Currency` khi gọi Store API; chỉ các trường `...Text` được quy đổi.
 
 ## Sửa trang quản trị hoặc CSS theme
 

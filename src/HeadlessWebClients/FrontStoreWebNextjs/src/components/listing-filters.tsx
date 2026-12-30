@@ -3,7 +3,7 @@
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { SlidersHorizontal, X } from "lucide-react";
 import { useState, useTransition } from "react";
-import { formatMoney } from "@/lib/format";
+import { formatMoney, type Currency } from "@/lib/format";
 import type { Facet } from "@/lib/types";
 import { useT } from "./i18n-provider";
 
@@ -73,7 +73,7 @@ export function ListingFilters({
   brands: Facet[];
   minPrice: number;
   maxPrice: number;
-  currency: { culture: string; code: string; decimals: number };
+  currency: Currency;
 }) {
   const t = useT();
   const { params, update, pending } = useQueryUpdater();
@@ -86,7 +86,13 @@ export function ListingFilters({
     update({ [key]: next.join(",") || null });
   };
   const hasFilters = ["categories", "brands", "minPrice", "maxPrice"].some((k) => params.get(k));
-  const money = (v: number) => formatMoney(v, currency.culture, currency.code, currency.decimals);
+  const money = (v: number) => formatMoney(v, currency);
+  // The boxes are in the shown currency, the URL and the API in the store's.
+  const shown = (key: string) => {
+    const value = Number(params.get(key));
+    return value > 0 ? String(Number((value * currency.rate).toFixed(currency.decimals))) : "";
+  };
+  const typed = (value: FormDataEntryValue | null) => (Number(value) > 0 ? String(Number((Number(value) / currency.rate).toFixed(4))) : null);
 
   return (
     <div>
@@ -103,11 +109,11 @@ export function ListingFilters({
         <FacetGroup title={t("Thương hiệu")} name="brands" facets={brands} selected={list("brands")} onToggle={toggle("brands")} />
         {maxPrice > minPrice && (
           <form
-            key={`${params.get("minPrice")}-${params.get("maxPrice")}`}
+            key={`${params.get("minPrice")}-${params.get("maxPrice")}-${currency.code}`}
             onSubmit={(e) => {
               e.preventDefault();
               const data = new FormData(e.currentTarget);
-              update({ minPrice: String(data.get("minPrice") || "") || null, maxPrice: String(data.get("maxPrice") || "") || null });
+              update({ minPrice: typed(data.get("minPrice")), maxPrice: typed(data.get("maxPrice")) });
             }}
           >
             <p className="mb-1 text-sm font-semibold">{t("Khoảng giá")}</p>
@@ -115,9 +121,9 @@ export function ListingFilters({
               {money(minPrice)} – {money(maxPrice)}
             </p>
             <div className="flex items-center gap-2">
-              <input name="minPrice" type="number" min={0} inputMode="numeric" placeholder={t("Từ")} defaultValue={params.get("minPrice") ?? ""} className="input px-2.5 py-2" />
+              <input name="minPrice" type="number" min={0} inputMode="decimal" placeholder={t("Từ")} step="any" defaultValue={shown("minPrice")} className="input px-2.5 py-2" />
               <span className="text-muted">–</span>
-              <input name="maxPrice" type="number" min={0} inputMode="numeric" placeholder={t("Đến")} defaultValue={params.get("maxPrice") ?? ""} className="input px-2.5 py-2" />
+              <input name="maxPrice" type="number" min={0} inputMode="decimal" placeholder={t("Đến")} step="any" defaultValue={shown("maxPrice")} className="input px-2.5 py-2" />
             </div>
             <button type="submit" className="btn-outline mt-3 w-full py-2">
               {t("Áp dụng")}

@@ -7,6 +7,7 @@ using Microsoft.EntityFrameworkCore;
 using VibeCommerce.Infrastructure;
 using VibeCommerce.Infrastructure.Data;
 using VibeCommerce.Infrastructure.Json;
+using VibeCommerce.Module.Core.Data;
 using VibeCommerce.Module.Core.Models;
 using VibeCommerce.Module.Core.Services;
 using VibeCommerce.Module.SampleData.Data;
@@ -17,7 +18,12 @@ namespace VibeCommerce.Module.SampleData.Services;
 public class SampleDataService(ISqlRepository sqlRepository, IMediaService mediaService,
     IRepositoryWithTypedId<AppSetting, string> appSettingRepository) : ISampleDataService
 {
+    private const string DefaultCultureKey = "Global.DefaultCultureUI";
+
     private const string FallbackCulture = "en-US";
+
+    /// <summary>Languages every set comes in; Vietnamese is the one the scripts are written in.</summary>
+    public static readonly string[] Cultures = ["vi-VN", "en-US", "ja-JP", "ko-KR"];
 
     private readonly ISqlRepository _sqlRepository = sqlRepository;
     private readonly IMediaService _mediaService = mediaService;
@@ -49,10 +55,18 @@ public class SampleDataService(ISqlRepository sqlRepository, IMediaService media
 
         var sampleContentFolder = Path.Combine(SampleContentRoot, model.Industry);
         // Read from the database: the running configuration may not have seen a change made a moment ago.
-        var culture = await _appSettingRepository.Query().Where(x => x.Id == "Global.DefaultCultureUI").Select(x => x.Value).FirstOrDefaultAsync();
+        string[] keys = [DefaultCultureKey, StoreCurrency.CultureKey, StoreCurrency.DecimalPlacesKey, .. StoreCurrency.AmountSettings.Keys];
+        var settings = await _appSettingRepository.Query().Where(x => keys.Contains(x.Id)).ToDictionaryAsync(x => x.Id, x => x.Value);
+        var culture = settings.GetValueOrDefault(DefaultCultureKey);
+        var savedCurrency = StoreCurrency.FindByCulture(settings.GetValueOrDefault(StoreCurrency.CultureKey));
+        var currency = StoreCurrency.FindByCode(model.CurrencyCode) ?? savedCurrency ?? StoreCurrency.FindByCode(FirstRunSetup.DefaultCurrency);
+        var decimals = currency == savedCurrency && int.TryParse(settings.GetValueOrDefault(StoreCurrency.DecimalPlacesKey), out var saved) ? saved : currency.DecimalPlaces;
         var translations = ReadTranslations(sampleContentFolder, culture);
+        // The records hold the default language; the store's other languages (enabled ones only) get content translations.
+        var others = Cultures.Where(x => x != culture).ToDictionary(x => x, x => ReadTranslations(sampleContentFolder, x));
         var lines = File.ReadLines(Path.Combine(sampleContentFolder, "ResetToSampleData_Postgres.sql"))
-            .Select(line => SampleSql.Translate(line, translations));
+            .SelectMany(line => SampleSql.ContentTranslations(line, translations, others).Prepend(SampleSql.Translate(line, translations)))
+            .Concat(SampleSql.InCurrency(currency, decimals, currency.ConvertSettings(settings)));
         _sqlRepository.RunCommands(_sqlRepository.PostgresCommands(lines));
 
         await CopyImages(sampleContentFolder);

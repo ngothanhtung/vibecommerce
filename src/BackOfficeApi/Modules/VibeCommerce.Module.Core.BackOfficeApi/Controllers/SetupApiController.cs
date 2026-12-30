@@ -24,6 +24,10 @@ public class SetupApiController(ISetupAdminService setupService) : Controller
     public async Task<IActionResult> TimeZone([FromBody] SetupTimeZoneForm model) => this.ToActionResult(await _setupService.SaveTimeZone(model), NoContent);
 
     [RequirePermission(Permissions.SystemSettingsManage)]
+    [HttpPut("currency")]
+    public async Task<IActionResult> Currency([FromBody] SetupCurrencyForm model) => this.ToActionResult(await _setupService.SaveCurrency(model), NoContent);
+
+    [RequirePermission(Permissions.SystemSettingsManage)]
     [HttpPost("complete")]
     public async Task<IActionResult> Complete()
     {

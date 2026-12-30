@@ -6,6 +6,8 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using VibeCommerce.Infrastructure.Data;
+using VibeCommerce.Module.Catalog.Models;
+using VibeCommerce.Module.Core.Data;
 using VibeCommerce.Module.Core.Extensions;
 using VibeCommerce.Module.Core.FrontStoreApi.Controllers;
 using VibeCommerce.Module.Core.FrontStoreApi.ViewModels;
@@ -20,8 +22,9 @@ namespace VibeCommerce.Module.Orders.FrontStoreApi.Controllers;
 [Authorize]
 [Route(Prefix + "/orders")]
 public class OrdersApiController(IRepository<Order> orderRepository, IWorkContext workContext, ICurrencyService currencyService, IMediaService mediaService, IReturnRequestService returnRequestService, IRewardPointsService rewardPointsService,
-    IGiftCardService giftCardService) : StoreApiControllerBase
+    IGiftCardService giftCardService, IContentLocalizationService contentLocalization) : StoreApiControllerBase
 {
+    private readonly IContentLocalizationService _contentLocalization = contentLocalization;
     private readonly IReturnRequestService _returnRequestService = returnRequestService;
     private readonly IRewardPointsService _rewardPointsService = rewardPointsService;
     private readonly IGiftCardService _giftCardService = giftCardService;
@@ -132,6 +135,13 @@ public class OrdersApiController(IRepository<Order> orderRepository, IWorkContex
                 GiftCardAmountText = Money(order.GiftCardAmount),
                 OrderTotalText = Money(order.OrderTotal)
             },
+            // The currency the shopper saw when ordering, if not the store's: the total at that day's rate.
+            ViewedCurrency = order.ViewedCurrencyCode == null ? null : new
+            {
+                Code = order.ViewedCurrencyCode,
+                Rate = order.ViewedCurrencyRate,
+                OrderTotalText = DisplayCurrency.FormatAt(order.ViewedCurrencyCode, order.ViewedCurrencyRate, order.OrderTotal)
+            },
             RewardPoints = new
             {
                 RedeemedPoints = order.RedeemedRewardPoints,
@@ -158,7 +168,7 @@ public class OrdersApiController(IRepository<Order> orderRepository, IWorkContex
             Items = order.OrderItems.Select(i => new
             {
                 i.ProductId,
-                ProductName = i.Product.Name,
+                ProductName = _contentLocalization.GetLocalizedProperty(nameof(Product), i.ProductId, nameof(Product.Name), i.Product.Name),
                 ImageUrl = AbsoluteUrl(_mediaService.GetThumbnailUrl(i.Product.ThumbnailImage)),
                 Options = i.Product.OptionCombinations.OrderBy(o => o.SortIndex).Select(o => new { Name = o.Option.Name, o.Value }),
                 i.Quantity,

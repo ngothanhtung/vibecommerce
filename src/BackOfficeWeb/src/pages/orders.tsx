@@ -444,6 +444,9 @@ type OrderDetail = {
   /** Restaurant bill of a cash register, inside the total. */
   serviceChargeAmount: number;
   orderTotal: number;
+  /** The currency the shopper saw prices in, when it was not the store's, and the total in it at that day's rate. */
+  viewedCurrencyCode: string | null;
+  viewedTotalString: string | null;
   redeemedRewardPoints: number;
   redeemedRewardPointsAmount: number;
   earnedRewardPoints: number;
@@ -844,6 +847,12 @@ export function OrderDetailPage() {
                 <dt>{t("Tổng cộng")}</dt>
                 <dd className="tabular-nums">{money(o.orderTotal)}</dd>
               </div>
+              {o.viewedTotalString ? (
+                <div className="flex justify-between gap-4 text-muted-foreground">
+                  <dt>{t("Khách xem giá bằng {0}", [o.viewedCurrencyCode])}</dt>
+                  <dd className="tabular-nums">≈ {o.viewedTotalString}</dd>
+                </div>
+              ) : null}
             </dl>
             <dl className="grid gap-2 border-t border-dashed px-4 py-3 text-sm">
               <div className="flex justify-between gap-4">

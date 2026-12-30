@@ -15,6 +15,7 @@ import { t } from "@/lib/i18n"
 export const SAMPLE_LABELS: Record<string, string> = {
   GreenStore: t("Rau củ quả (Green Store)"),
   FashionStore: t("Thời trang (Fashion Store)"),
+  BeautyStore: t("Mỹ phẩm (Beauty Store)"),
   Restaurant: t("Nhà hàng (Quán Mộc)"),
 }
 
@@ -81,7 +82,7 @@ export default function SampleDataPage() {
           </a>{" "}
           {t("để xem kết quả.")}
         </p>
-        <p className="text-sm text-muted-foreground">{t("Nội dung mẫu theo ngôn ngữ mặc định của cửa hàng: Việt, Anh, Nhật hoặc Hàn; ngôn ngữ khác dùng tiếng Anh.")}</p>
+        <p className="text-sm text-muted-foreground">{t("Nội dung mẫu theo ngôn ngữ mặc định của cửa hàng: Việt, Anh, Nhật hoặc Hàn; ngôn ngữ khác dùng tiếng Anh. Các ngôn ngữ đang bật còn lại có bản dịch kèm theo.")}</p>
       </Section>
     </>
   )

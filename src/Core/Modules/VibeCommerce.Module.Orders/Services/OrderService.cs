@@ -37,7 +37,8 @@ public class OrderService(IRepository<Order> orderRepository,
     IRewardPointsService rewardPointsService,
     IGiftCardService giftCardService,
     IAffiliateService affiliateService,
-    IOrderStockService orderStock) : IOrderService
+    IOrderStockService orderStock,
+    ICurrencyService currencyService) : IOrderService
 {
     /// <summary>Error of CreateOrder when the checkout already produced an order.</summary>
     public const string CheckoutAlreadyOrdered = "checkout-already-ordered";
@@ -57,6 +58,7 @@ public class OrderService(IRepository<Order> orderRepository,
     private readonly IGiftCardService _giftCardService = giftCardService;
     private readonly IAffiliateService _affiliateService = affiliateService;
     private readonly IOrderStockService _orderStock = orderStock;
+    private readonly ICurrencyService _currencyService = currencyService;
 
     public async Task<Result<Order>> CreateOrder(Guid checkoutId, string paymentMethod, decimal paymentFeeAmount, OrderStatus orderStatus = OrderStatus.New)
     {
@@ -239,6 +241,8 @@ public class OrderService(IRepository<Order> orderRepository,
             AffiliateId = options.AttachAffiliate ? await _affiliateService.AffiliateForOrder(checkout.Customer) : null,
             SalesChannel = options.SalesChannel,
             StockWarehouseId = options.StockWarehouseId,
+            ViewedCurrencyCode = _currencyService.Display.IsStore ? null : _currencyService.Display.Code,
+            ViewedCurrencyRate = _currencyService.Display.IsStore ? null : _currencyService.Display.Rate,
             ServiceChargeAmount = Math.Max(0, options.ServiceChargeAmount)
         };
         foreach (var checkoutItem in checkout.CheckoutItems)

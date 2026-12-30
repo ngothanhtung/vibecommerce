@@ -31,6 +31,18 @@
         }
     }
 
+    // Price filter: typed in the shopper's currency, filtered in the store's (data-vb-price-rate = units per store unit).
+    function initPriceFilter() {
+        for (const form of document.querySelectorAll('form[data-vb-price-rate]')) {
+            form.addEventListener('formdata', (e) => {
+                for (const name of ['minPrice', 'maxPrice']) {
+                    const value = Number(e.formData.get(name));
+                    if (value > 0) { e.formData.set(name, String(Number((value / Number(form.dataset.vbPriceRate)).toFixed(4)))); }
+                }
+            });
+        }
+    }
+
     // Cart badge: hidden at 0, "99+" above 99 (add-to-cart.js and the cart page write the plain count).
     function initCartBadge() {
         for (const badge of document.querySelectorAll('.cart-badge .badge')) {
@@ -85,6 +97,7 @@
         initQuantity();
         initDrawer();
         initLanguage();
+        initPriceFilter();
         initCartBadge();
     });
 })();

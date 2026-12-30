@@ -22,7 +22,7 @@ public class CartItemVm(ICurrencyService currencyService)
 
     public decimal ProductPrice { get; set; }
 
-    public string ProductPriceString => _currencyService.FormatCurrency(ProductPrice);
+    public string ProductPriceString => _currencyService.FormatPrice(ProductPrice);
 
     public int ProductStockQuantity { get; set; }
 
@@ -41,7 +41,7 @@ public class CartItemVm(ICurrencyService currencyService)
 
     public decimal Total => Quantity * ProductPrice;
 
-    public string TotalString => _currencyService.FormatCurrency(Total);
+    public string TotalString => _currencyService.FormatPrice(Total);
 
     public IEnumerable<ProductVariationOption> VariationOptions { get; set; } = new List<ProductVariationOption>();
 

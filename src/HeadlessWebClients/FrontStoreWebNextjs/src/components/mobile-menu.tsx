@@ -16,7 +16,7 @@ export function MobileMenu({ categories, signedIn }: { categories: CategoryNode[
   const setOpen = (value: boolean) => setOpenOn(value ? pathname : null);
 
   return (
-    <div className="lg:hidden">
+    <div className="xl:hidden">
       <button type="button" className="btn-ghost -ml-3" onClick={() => setOpen(true)} aria-label={t("Mở menu")}>
         <Menu className="size-5" />
       </button>

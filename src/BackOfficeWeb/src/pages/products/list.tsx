@@ -1,7 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { StatusDot, type StatusTone } from "@/components/status"
 import { EyeIcon, EyeOffIcon, ImageIcon, PencilIcon, PlusIcon, Trash2Icon } from "lucide-react"
-import { useMemo, useState } from "react"
+import { useState } from "react"
 import { Link, useNavigate, useSearchParams } from "react-router"
 import { toast } from "sonner"
 import { api, fetchGrid } from "@/lib/api"
@@ -16,6 +16,7 @@ import { Button } from "@/components/ui/button"
 import { DropdownMenuItem, DropdownMenuSeparator } from "@/components/ui/dropdown-menu"
 import { usePageSize } from "@/lib/ui-store"
 import { locale, t } from "@/lib/i18n"
+import { shortLanguage, useContentLanguages, type StoreLanguage } from "@/lib/languages"
 import { SectionMenu } from "@/components/detail-section"
 import { DiscountSummaryCell } from "./product-discounts"
 import { useProductDiscountSummaries } from "./discount-summaries"
@@ -37,11 +38,13 @@ type ProductRow = {
   thumbnailImageUrl?: string | null
   categoryNames?: string[]
   variantCount?: number
+  /** Languages in which a text is not translated yet. */
+  missingTranslations?: string[]
 }
 
 
 /** Filters of the product list (server-side, see ProductGridFilter). */
-function productFilters(money: (value: number) => string): FilterDef[] {
+function productFilters(money: (value: number) => string, languages: StoreLanguage[]): FilterDef[] {
   return [
     {
       key: "status",
@@ -94,6 +97,9 @@ function productFilters(money: (value: number) => string): FilterDef[] {
         { value: "call-for-pricing", label: t("Liên hệ báo giá") },
       ],
     },
+    ...(languages.length
+      ? [{ key: "untranslated", field: "MissingTranslations", label: t("Thiếu bản dịch"), type: "multi" as const, options: languages.map((l) => ({ value: l.id, label: l.name })) }]
+      : []),
     { key: "price", field: "Price", label: t("Giá bán"), type: "range", format: money },
     { key: "created", field: "Created", label: t("Ngày tạo"), type: "date" },
     { key: "updated", field: "Updated", label: t("Ngày cập nhật"), type: "date" },
@@ -107,7 +113,8 @@ export default function ProductListPage() {
   const sort = parseSort(params.get("sort"), { predicate: "Id", reverse: true })
   const queryClient = useQueryClient()
   const money = useMoney()
-  const filterDefs = useMemo(() => productFilters(money), [money])
+  const { others: languages } = useContentLanguages()
+  const filterDefs = productFilters(money, languages)
   const filters = useUrlFilters(filterDefs)
   const filtered = name !== "" || Object.keys(filters.values).length > 0
 
@@ -250,6 +257,20 @@ export default function ProductListPage() {
               ? [{ key: "discount", header: t("Giảm giá"), cell: (p: ProductRow) => <DiscountSummaryCell summary={discounts.byId.get(p.id)} /> }]
               : []),
             { key: "stock", sortKey: "StockQuantity", header: t("Tồn kho"), className: "text-right tabular-nums", cell: (p) => (p.stockQuantity ?? 0).toLocaleString(locale) },
+            ...(languages.length
+              ? [
+                  {
+                    key: "translations",
+                    header: t("Bản dịch"),
+                    cell: (p: ProductRow) =>
+                      p.missingTranslations?.length ? (
+                        <StatusDot tone="amber">{t("Chưa dịch {0}", [p.missingTranslations.map(shortLanguage).join(", ")])}</StatusDot>
+                      ) : (
+                        <StatusDot tone="green">{t("Đủ")}</StatusDot>
+                      ),
+                  },
+                ]
+              : []),
             {
               key: "status",
               sortKey: "IsPublished",

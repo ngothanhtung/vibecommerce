@@ -18,8 +18,9 @@ namespace VibeCommerce.Module.ShoppingCart.Services;
 
 public class CartService(IRepository<CartItem> cartItemRepository, ICouponService couponService,
     IMediaService mediaService, IConfiguration config, ICurrencyService currencyService, IStringLocalizerFactory stringLocalizerFactory, IProductPricingService productPricingService,
-    IRepository<Product> productRepository) : ICartService
+    IRepository<Product> productRepository, IContentLocalizationService contentLocalization) : ICartService
 {
+    private readonly IContentLocalizationService _contentLocalization = contentLocalization;
     private readonly IRepository<CartItem> _cartItemRepository = cartItemRepository;
     private readonly IMediaService _mediaService = mediaService;
     private readonly ICouponService _couponService = couponService;
@@ -173,7 +174,7 @@ public class CartService(IRepository<CartItem> cartItemRepository, ICouponServic
             {
                 Id = x.Id,
                 ProductId = x.ProductId,
-                ProductName = x.Product.Name,
+                ProductName = _contentLocalization.GetLocalizedProperty(nameof(Product), x.ProductId, nameof(Product.Name), x.Product.Name),
                 ProductPrice = x.Product.Price,
                 CalculatedProductPrice = _productPricingService.CalculateProductPrice(x.Product),
                 ProductStockQuantity = x.Product.StockQuantity,

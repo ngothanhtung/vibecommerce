@@ -217,7 +217,7 @@ public class CouponService(
 
         if (rule.MinOrderSubTotal is { } min && subTotal < min)
         {
-            return _localizer["The discount {0} needs an order of at least {1}.", rule.Name, _currencyService.FormatCurrency(min)];
+            return _localizer["The discount {0} needs an order of at least {1}.", rule.Name, _currencyService.FormatPrice(min)];
         }
 
         if (rule.CustomerGroups.Count > 0)

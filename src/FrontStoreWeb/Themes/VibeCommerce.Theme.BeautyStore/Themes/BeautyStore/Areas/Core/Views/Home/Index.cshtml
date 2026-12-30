@@ -1,0 +1,67 @@
+@model VibeCommerce.Module.Core.FrontStoreWeb.ViewModels.HomeViewModel
+
+@{
+    // A published HeroWidget in a home zone replaces the built-in hero; it shows where the admin placed it
+    // (zone + display order), like every widget.
+    var hasHeroWidget = Model.WidgetInstances.Any(x => x.WidgetId == "HeroWidget");
+    ViewData["Title"] = Localizer["Cosmetics and beauty tools for women"].Value;
+}
+
+@section featured {
+    @if (!hasHeroWidget)
+    {
+        var shades = new (string Color, string Name)[]
+        {
+            ("#e0517f", Localizer["Rose petal"].Value),
+            ("#e8705f", Localizer["Coral"].Value),
+            ("#b3224f", Localizer["Raspberry"].Value),
+            ("#7a1e3a", Localizer["Red wine"].Value),
+        };
+        <section class="bs-hero" data-bs-hero aria-labelledby="bs-hero-title">
+            <div class="bs-container tw:grid tw:items-center tw:gap-12 tw:py-12 tw:lg:grid-cols-[1.15fr_1fr] tw:lg:py-20">
+                <div>
+                    <h1 id="bs-hero-title" class="animate__animated animate__fadeInUp tw:m-0 tw:max-w-[13ch] tw:text-[clamp(2.6rem,6.4vw,5.2rem)] tw:leading-[1.12]">
+                        @Localizer["Find the shade that is yours."]
+                    </h1>
+                    <svg class="bs-smear tw:mt-3" viewBox="0 0 400 44" fill="currentColor" aria-hidden="true">
+                        <path d="M6 25C40 9 92 15 142 10c62-6 118-8 176-5 26 1 60 2 74 9 6 4-3 8-12 9 9 1 14 5 5 8-24 8-78 5-118 7-70 3-140 8-206 3-14-1-30-3-34-7 6-1 12-2 14-3-18 0-42-1-35-6z" />
+                        <path d="M40 22c90-9 210-12 310-8M60 32c84-4 180-7 262-6" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="2.5" stroke-linecap="round" />
+                    </svg>
+                    <p class="animate__animated animate__fadeInUp tw:mt-6 tw:mb-0 tw:max-w-[46ch] tw:text-lg tw:text-ink-soft" style="animation-delay:.12s">
+                        @Localizer["Beauty Store picks makeup, skincare, perfume and tools for women. Every product tells you what is in the pack and how to use it."]
+                    </p>
+                    <div class="tw:mt-8 tw:flex tw:flex-wrap tw:gap-3">
+                        <a href="#bs-products" class="bs-btn">@Localizer["See new arrivals"]</a>
+                        <a href="~/search?query=" class="bs-btn bs-btn-ghost">@Localizer["All products"]</a>
+                    </div>
+                    <ul class="tw:mt-10 tw:grid tw:max-w-2xl tw:list-none tw:grid-cols-1 tw:gap-3 tw:p-0 tw:text-sm tw:text-ink-soft tw:sm:grid-cols-3">
+                        <li class="tw:flex tw:items-center tw:gap-2"><i data-lucide="repeat" class="tw:text-pink" aria-hidden="true"></i>@Localizer["7-day returns on sealed products"]</li>
+                        <li class="tw:flex tw:items-center tw:gap-2"><i data-lucide="package-open" class="tw:text-pink" aria-hidden="true"></i>@Localizer["Check your order before you pay"]</li>
+                        <li class="tw:flex tw:items-center tw:gap-2"><i data-lucide="truck" class="tw:text-pink" aria-hidden="true"></i>@Localizer["Nationwide delivery in 2 to 4 days"]</li>
+                    </ul>
+                </div>
+
+                @* The palette: the theme's one loud element. beautystore.js puts the picked pan's colour in --bs-shade. *@
+                <div class="bs-palette tw:mx-auto tw:w-full tw:max-w-md">
+                    <div class="bs-palette-tray" role="group" aria-label="@Localizer["Pick a shade"]">
+                        <img src="~/_content/VibeCommerce.Theme.BeautyStore/hero.jpg" alt="" width="760" height="475" class="bs-mirror" />
+                        @for (var i = 0; i < shades.Length; i++)
+                        {
+                            <button type="button" class="bs-pan" style="--pan:@shades[i].Color" data-bs-shade="@shades[i].Color"
+                                    aria-pressed="@(i == 0 ? "true" : "false")" aria-label="@shades[i].Name" title="@shades[i].Name"></button>
+                        }
+                        <p class="tw:col-span-4 tw:m-0 tw:text-center tw:font-semibold" data-bs-shade-name aria-live="polite">@shades[0].Name</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    }
+
+    <partial name="_WidgetInstances" model="Model.WidgetInstances.Where(x => x.WidgetZoneKey == WidgetZoneKeys.HomeFeatured)" />
+}
+
+<div id="bs-products" class="tw:scroll-mt-32">
+    <partial name="_WidgetInstances" model="Model.WidgetInstances.Where(x => x.WidgetZoneKey == WidgetZoneKeys.HomeMain)" />
+</div>
+
+<partial name="_WidgetInstances" model="Model.WidgetInstances.Where(x => x.WidgetZoneKey == WidgetZoneKeys.HomeAfterMain)" />

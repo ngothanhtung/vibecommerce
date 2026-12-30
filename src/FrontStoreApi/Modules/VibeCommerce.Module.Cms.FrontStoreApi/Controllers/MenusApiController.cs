@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Localization;
 using VibeCommerce.Infrastructure.Data;
 using VibeCommerce.Module.Cms.Models;
 using VibeCommerce.Module.Core.FrontStoreApi.Controllers;
@@ -13,8 +14,11 @@ using VibeCommerce.Module.Core.Services;
 namespace VibeCommerce.Module.Cms.FrontStoreApi.Controllers;
 
 [Route(Prefix + "/menus")]
-public class MenusApiController(IRepository<Menu> menuRepository, IContentLocalizationService contentLocalizationService) : StoreApiControllerBase
+public class MenusApiController(IRepository<Menu> menuRepository, IContentLocalizationService contentLocalizationService,
+    IStringLocalizerFactory stringLocalizerFactory) : StoreApiControllerBase
 {
+    // Menu names (footer headings) are UI strings, like widget captions.
+    private readonly IStringLocalizer _localizer = stringLocalizerFactory.Create(null);
     private readonly IRepository<Menu> _menuRepository = menuRepository;
     private readonly IContentLocalizationService _contentLocalizationService = contentLocalizationService;
 
@@ -37,7 +41,8 @@ public class MenusApiController(IRepository<Menu> menuRepository, IContentLocali
 
     [HttpGet]
     public async Task<IActionResult> List() =>
-        Ok(await _menuRepository.Query().Where(x => x.IsPublished).OrderBy(x => x.Name).Select(x => new { x.Id, x.Name }).ToListAsync());
+        Ok((await _menuRepository.Query().Where(x => x.IsPublished).OrderBy(x => x.Name).Select(x => new { x.Id, x.Name }).ToListAsync())
+            .Select(x => new { x.Id, Name = _localizer[x.Name].Value }));
 
     /// <summary>A published menu as a tree of items in display order.</summary>
     [HttpGet("{id:long}")]
@@ -60,7 +65,7 @@ public class MenusApiController(IRepository<Menu> menuRepository, IContentLocali
         return Ok(new
         {
             menu.Id,
-            menu.Name,
+            Name = _localizer[menu.Name].Value,
             Items = menu.MenuItems.Where(x => !x.ParentId.HasValue).OrderBy(x => x.DisplayOrder).Select(x => Map(x, translators)).ToList()
         });
     }

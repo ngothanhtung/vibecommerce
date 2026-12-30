@@ -35,6 +35,9 @@ public class ProductListItem
 
     public decimal Price { get; set; }
 
+    /// <summary>Enabled languages (ids) in which a text of the product is not translated yet.</summary>
+    public IList<string> MissingTranslations { get; set; } = [];
+
     /// <summary>Stored file name in the query, turned into a URL before the grid is returned.</summary>
     public string ThumbnailImageUrl { get; set; }
 }

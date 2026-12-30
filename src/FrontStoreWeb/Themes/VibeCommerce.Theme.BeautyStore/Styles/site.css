@@ -1,0 +1,478 @@
+/*
+  Beauty Store theme for VibeCommerce.
+  Build: `npm run build` in src/FrontStoreWeb/Themes/VibeCommerce.Theme.BeautyStore (outputs wwwroot/site.css,
+  served at /_content/VibeCommerce.Theme.BeautyStore/site.css); dotnet build runs it when the npm workspace is installed.
+
+  Module pages (cart, checkout, account, reviews…) use Tailwind utilities and the shared ui-*
+  components from ../../theme-kit/ui.css, coloured by the semantic tokens below. Layers:
+  vendor (third-party CSS) < theme < base (shared reboot + theme base) < components < utilities.
+*/
+@layer vendor, theme, base, components, utilities;
+
+@import "animate.css/animate.css" layer(vendor);
+/* Module styles every theme compiles in (storefront base, product page, gallery, price slider). */
+@import "../../theme-kit/storefront.css" layer(vendor);
+@import "../../theme-kit/reboot.css" layer(base);
+@import "../../theme-kit/ui.css" layer(components);
+@import "tailwindcss/theme.css" layer(theme) prefix(tw);
+@import "tailwindcss/utilities.css" layer(utilities) prefix(tw);
+
+@source "../Themes/BeautyStore";
+/* Module views and scripts, and the host partials, also use tw: utilities. */
+@source "../../../Modules";
+@source "../../../VibeCommerce.FrontStoreWeb/Views";
+
+@theme {
+  --color-milk: #fff8fa;
+  --color-ink: #3b1427;
+  --color-ink-soft: #7b5365;
+  --color-pink: #c9285f;
+  --color-pink-deep: #8c1a45;
+  --color-blush: #fde6ee;
+  --color-line: #f1cbd8;
+  --color-petal: #f7a8c1;
+  --color-gold: #c08a5b;
+  --color-rose: #c9285f;
+
+  --font-sans: "Nunito Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Yeseva One", "Hiragino Mincho ProN", "Noto Serif CJK JP", "Apple SD Gothic Neo", ui-serif, Georgia, serif;
+
+  /* Modular scale, ratio 1.2 from a 16px base: the display face is wide, it needs no big jumps */
+  --text-xs: 0.8rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.15rem;
+  --text-xl: 1.3rem;
+  --text-2xl: 1.6rem;
+  --text-3xl: 1.95rem;
+  --text-4xl: 2.35rem;
+
+  /* Round like a powder pan: pills for controls, soft corners for boxes. */
+  --radius-cut: 999px;
+  --radius-panel: 1.25rem;
+
+  /* Semantic tokens used by the shared module UI (../../theme-kit/ui.css) and module views. */
+  --color-action: #c9285f;
+  --color-action-hover: #8c1a45;
+  --color-accent: #c9285f;
+  --color-tint: #fde6ee;
+  --color-page: #fff8fa;
+  --color-danger: #b3261e;
+  --radius-control: 999px;
+  --radius-field: 0.875rem;
+  --radius-box: 1.25rem;
+}
+
+/* ---------- Base (applies to theme and module pages alike) ---------- */
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    font-family: var(--tw-font-sans);
+    font-size: 1rem;
+    line-height: 1.6;
+    color: var(--tw-color-ink);
+    background-color: var(--tw-color-milk);
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--tw-font-display);
+    color: var(--tw-color-ink);
+    font-weight: 400;
+    line-height: 1.15;
+    letter-spacing: 0;
+  }
+
+  /* Small headings (module pages: cart lines, dialogs) read better in the text face. */
+  h4, h5, h6 {
+    font-family: var(--tw-font-sans);
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  h1 { font-size: var(--tw-text-4xl); }
+  h2 { font-size: var(--tw-text-3xl); }
+  h3 { font-size: var(--tw-text-2xl); }
+  h4 { font-size: var(--tw-text-xl); }
+
+  a {
+    color: var(--tw-color-pink);
+    text-underline-offset: 0.2em;
+  }
+
+  a:hover {
+    color: var(--tw-color-pink-deep);
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--tw-color-pink);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: var(--tw-color-petal);
+    color: var(--tw-color-ink);
+  }
+
+  [data-lucide] {
+    width: 1.25em;
+    height: 1.25em;
+    stroke-width: 1.6;
+    flex-shrink: 0;
+  }
+}
+
+/* ---------- Components ---------- */
+@layer components {
+  .bs-display {
+    font-family: var(--tw-font-display);
+    font-weight: 400;
+    letter-spacing: 0;
+  }
+
+  /* The one bold idea: a makeup palette. Picking a pan recolours the lipstick smear under the headline. */
+  .bs-hero {
+    --bs-shade: #e0517f;
+    background:
+      radial-gradient(60rem 30rem at 85% 10%, color-mix(in srgb, var(--bs-shade) 22%, transparent), transparent 70%),
+      var(--tw-color-blush);
+    transition: background-color 0.3s ease;
+  }
+
+  .bs-smear {
+    display: block;
+    width: min(24rem, 80%);
+    height: auto;
+    color: var(--bs-shade);
+    transition: color 0.3s ease;
+  }
+
+  .bs-palette {
+    padding: 1.25rem;
+    border-radius: 2rem;
+    background: linear-gradient(145deg, #f6d9c8, #d9a07c 45%, #f3cfbb 75%, #c98d69);
+    box-shadow: 0 30px 50px -28px rgb(140 26 69 / 0.55), inset 0 1px 0 rgb(255 255 255 / 0.7);
+  }
+
+  .bs-palette-tray {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.9rem;
+    padding: 1.1rem;
+    border-radius: 1.25rem;
+    background: #fff6f3;
+    box-shadow: inset 0 2px 8px rgb(140 26 69 / 0.18);
+  }
+
+  .bs-mirror {
+    grid-column: 1 / -1;
+    aspect-ratio: 16 / 10;
+    width: 100%;
+    border-radius: 1rem;
+    object-fit: cover;
+  }
+
+  .bs-pan {
+    aspect-ratio: 1;
+    width: 100%;
+    padding: 0;
+    border: 3px solid #fff;
+    border-radius: 999px;
+    background:
+      radial-gradient(circle at 32% 28%, rgb(255 255 255 / 0.45), transparent 45%),
+      var(--pan);
+    box-shadow: 0 0 0 1px rgb(140 26 69 / 0.2), inset 0 3px 7px rgb(59 20 39 / 0.3);
+    cursor: pointer;
+  }
+
+  .bs-pan[aria-pressed="true"] {
+    box-shadow: 0 0 0 3px var(--tw-color-ink), inset 0 3px 7px rgb(59 20 39 / 0.3);
+  }
+
+  /* Label (sale badge on product images): a plain solid tag. */
+  .bs-label {
+    display: inline-flex;
+    align-items: baseline;
+    padding: 0.35em 0.8em;
+    border-radius: var(--tw-radius-cut);
+    background: var(--tw-color-pink);
+    color: #fff;
+    font-weight: 700;
+    line-height: 1.1;
+    white-space: nowrap;
+  }
+
+  .bs-label-sale {
+    background: var(--tw-color-rose);
+  }
+
+  /* Price: just the number, in the text face (no box). */
+  .bs-price {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.1;
+    color: var(--tw-color-pink);
+    white-space: nowrap;
+  }
+
+  .bs-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0.6rem 1.35rem;
+    border-radius: var(--tw-radius-cut);
+    border: 2px solid var(--tw-color-pink);
+    background: var(--tw-color-pink);
+    color: #fff;
+    font-weight: 700;
+    line-height: 1.2;
+    text-decoration: none;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .bs-btn:hover {
+    background: var(--tw-color-pink-deep);
+    border-color: var(--tw-color-pink-deep);
+    color: #fff;
+    text-decoration: none;
+  }
+
+  .bs-btn-ghost {
+    background: #fff;
+    color: var(--tw-color-pink);
+  }
+
+  .bs-btn-ghost:hover {
+    background: var(--tw-color-blush);
+    border-color: var(--tw-color-pink-deep);
+    color: var(--tw-color-pink-deep);
+  }
+
+  .bs-container {
+    width: 100%;
+    max-width: 80rem;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+  }
+
+  @media (min-width: 768px) {
+    .bs-container { padding-inline: 2rem; }
+  }
+
+  /* Header category menu: children open on hover or keyboard focus. */
+  .bs-nav-item { position: relative; }
+
+  .bs-nav-item > .bs-submenu {
+    display: none;
+  }
+
+  @media (min-width: 1024px) {
+    .bs-nav-item:hover > .bs-submenu,
+    .bs-nav-item:focus-within > .bs-submenu {
+      display: block;
+    }
+  }
+
+  .bs-nav[data-open="true"] .bs-submenu {
+    display: block;
+  }
+
+  /* Undo Core/site.css rules written for the generic header. */
+  .cart-badge {
+    top: auto;
+    right: auto;
+    margin-left: 0;
+    padding: 0;
+  }
+
+  /* Product detail hooks kept from the Catalog module markup */
+  .product-quantity {
+    display: inline-flex;
+    align-items: center;
+    border: 2px solid var(--tw-color-line);
+    border-radius: var(--tw-radius-cut);
+    background: #fff;
+    overflow: hidden;
+  }
+
+  .product-quantity .quantity-button {
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 0;
+    background: transparent;
+    color: var(--tw-color-ink);
+    font-size: 1.25rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .product-quantity .quantity-button:hover {
+    background: var(--tw-color-blush);
+  }
+
+  .product-quantity .quantity-field {
+    width: 3rem;
+    border: 0;
+    text-align: center;
+    font-weight: 600;
+    background: transparent;
+    color: var(--tw-color-ink);
+  }
+
+  /* Category price filter (noUiSlider) */
+  .noUi-target {
+    border-color: var(--tw-color-line);
+    box-shadow: none;
+    background: var(--tw-color-blush);
+  }
+
+  .noUi-connect {
+    background: var(--tw-color-pink);
+  }
+
+  .noUi-handle {
+    border-color: var(--tw-color-line);
+    box-shadow: none;
+    border-radius: var(--tw-radius-cut);
+  }
+
+  .noUi-handle:focus-visible {
+    outline: 3px solid var(--tw-color-pink);
+    outline-offset: 2px;
+  }
+
+  /* Neutralise the generic product-detail.css look */
+  .product-price {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    overflow: visible;
+  }
+
+  .product-price .product-price-regular {
+    padding-top: 0;
+    font-size: var(--tw-text-base);
+  }
+
+  .product-price .product-price-saving {
+    color: #fff;
+  }
+
+  .product-detail .product-quantity {
+    float: none;
+    margin-right: 0;
+  }
+
+  .product-detail .quantity-button {
+    background: transparent;
+    color: var(--tw-color-ink);
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+
+  .product-detail .quantity-field {
+    height: 2.75rem;
+    margin: 0;
+    border: 0;
+    font-size: var(--tw-text-base);
+  }
+
+  .product-detail .btn-add-cart {
+    border-radius: var(--tw-radius-cut);
+    border: 2px solid var(--tw-color-pink);
+    background: var(--tw-color-pink);
+    font-size: var(--tw-text-base);
+    padding: 0.6rem 1.75rem;
+  }
+
+  .product-detail .btn-add-cart:hover:not(:disabled) {
+    background: var(--tw-color-pink-deep);
+    border-color: var(--tw-color-pink-deep);
+  }
+
+  .product-attrs label {
+    float: none;
+    width: auto;
+    height: auto;
+    font-size: var(--tw-text-sm);
+  }
+
+  .product-attrs label:hover {
+    border-color: var(--tw-color-ink);
+  }
+
+  .product-attr-options input[type="radio"] {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* Volume chips and shade chips (a dot of the colour and its name). */
+  .product-attr-options label {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-width: 3rem;
+    min-height: 2.75rem;
+    padding: 0.35rem 1.1rem;
+    border: 2px solid var(--tw-color-line);
+    border-radius: 999px;
+    background: #fff;
+    color: var(--tw-color-ink);
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .bs-shade-dot {
+    width: 1.5rem;
+    height: 1.5rem;
+    margin-left: -0.5rem;
+    border-radius: 999px;
+    box-shadow: inset 0 0 0 1px rgb(59 20 39 / 0.18);
+  }
+
+  .product-attr-options input[type="radio"]:checked + label {
+    background: var(--tw-color-blush);
+    border-color: var(--tw-color-pink);
+  }
+
+  .product-attr-options input[type="radio"]:focus-visible + label {
+    outline: 3px solid var(--tw-color-pink);
+    outline-offset: 2px;
+  }
+
+  .bs-prose img {
+    max-width: 100%;
+    height: auto;
+    border-radius: var(--tw-radius-panel);
+  }
+
+  .bs-prose p {
+    max-width: 70ch;
+  }
+
+  .bs-prose table {
+    border-collapse: collapse;
+    min-width: min(100%, 28rem);
+  }
+
+  .bs-prose td {
+    padding: 0.55rem 1.5rem 0.55rem 0;
+    border-bottom: 1px solid var(--tw-color-line);
+    vertical-align: top;
+  }
+
+  .bs-prose td:first-child {
+    color: var(--tw-color-ink-soft);
+    white-space: nowrap;
+  }
+}

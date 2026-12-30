@@ -12,7 +12,7 @@ public class CalculatedProductPrice(ICurrencyService currencyService)
 
     public int PercentOfSaving { get; set; }
 
-    public string PriceString => _currencyService.FormatCurrency(Price);
+    public string PriceString => _currencyService.FormatPrice(Price);
 
-    public string OldPriceString => OldPrice.HasValue ? _currencyService.FormatCurrency(OldPrice.Value) : string.Empty;
+    public string OldPriceString => OldPrice.HasValue ? _currencyService.FormatPrice(OldPrice.Value) : string.Empty;
 }

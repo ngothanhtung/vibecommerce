@@ -1,17 +1,21 @@
 import { useIsMutating, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { ArrowLeftIcon, ArrowRightIcon, CheckIcon, EyeIcon, InfoIcon, StoreIcon, TriangleAlertIcon, XIcon } from "lucide-react"
-import { useState, type FormEvent, type ReactNode } from "react"
+import { useMemo, useState, type FormEvent, type ReactNode } from "react"
 import { Link, Navigate, useNavigate, useSearchParams } from "react-router"
 import { toast } from "sonner"
-import { ErrorState, EmptyState, Section, SwitchField } from "@/components/common"
+import { ErrorState, EmptyState, Field, Section, SelectInput, SwitchField } from "@/components/common"
 import { ConfirmAction } from "@/components/confirm"
+import { BrandMark } from "@/components/brand-mark"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { FieldContent, FieldDescription, FieldLabel, FieldTitle, Field as UiField } from "@/components/ui/field"
+import { Checkbox } from "@/components/ui/checkbox"
+import { Combobox, ComboboxContent, ComboboxEmpty, ComboboxInput, ComboboxItem, ComboboxList } from "@/components/ui/combobox"
+import { FieldContent, FieldDescription, FieldGroup, FieldLabel, FieldTitle, Field as UiField } from "@/components/ui/field"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Skeleton } from "@/components/ui/skeleton"
 import { api } from "@/lib/api"
+import { CURRENCIES, currencyLabel, moneySample } from "@/lib/format"
 import { ADMIN_LANGUAGES, language, locale, setLanguage, t, type AdminLanguage } from "@/lib/i18n"
 import { sessionQueryKey, useSession, type Session } from "@/lib/session"
 import { ChangePasswordSection } from "@/pages/account-security"
@@ -33,12 +37,20 @@ type SetupState = {
   hasProducts: boolean
   usesDefaultPassword: boolean
   timeZoneId: string
+  currencyCode: string | null
+  currencyDecimalPlaces: number
 }
+
+type CurrencyPick = { code: string; decimals: number }
+
+const DEFAULT_CURRENCY = "USD" // of a new store, like FirstRunSetup.DefaultCurrency
+
+const languageCurrency = (culture: string) => CURRENCIES.find((c) => c.culture.startsWith(`${culture.split("-")[0]}-`))
 
 type StepKey = "language" | "data" | "theme" | "timezone" | "password" | "payments" | "email" | "done"
 
 const STEPS: { key: StepKey; label: string; optional?: boolean }[] = [
-  { key: "language", label: t("Ngôn ngữ") },
+  { key: "language", label: t("Ngôn ngữ và tiền tệ") },
   { key: "data", label: t("Dữ liệu ban đầu"), optional: true },
   { key: "theme", label: t("Giao diện cửa hàng"), optional: true },
   { key: "timezone", label: t("Múi giờ") },
@@ -54,6 +66,7 @@ export default function SetupPage() {
   const session = useSession()
   const [params, setParams] = useSearchParams()
   const [sample, setSample] = useState<string | null>(null)
+  const [currency, setCurrency] = useState<CurrencyPick | null>(null) // kept here: going back to its step shows the pick
   const query = useQuery({ queryKey: ["setup"], queryFn: () => api<SetupState>("/api/setup"), enabled: session.isAdmin, gcTime: 0 })
   // A step moves on when its save finishes: no leaving or jumping until then.
   const saving = useIsMutating() > 0
@@ -78,9 +91,7 @@ export default function SetupPage() {
       <div className="mx-auto grid w-full max-w-5xl gap-6 p-4 md:p-10 lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-10">
         <aside className="grid min-w-0 grid-cols-1 content-start gap-6">
           <div className="flex items-center gap-3">
-            <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-primary text-primary-foreground">
-              <StoreIcon className="size-5" aria-hidden />
-            </span>
+            <BrandMark className="size-10" />
             <div className="min-w-0 leading-tight">
               <h1 className="font-medium">{t("Thiết lập cửa hàng")}</h1>
               <p className="text-sm text-muted-foreground">{t("Bước {0}/{1}: {2}", [index + 1, steps.length, step.label])}</p>
@@ -114,8 +125,8 @@ export default function SetupPage() {
         <div className="min-w-0">
           {query.error ? <ErrorState error={query.error} /> : null}
           {!props && !query.error ? <Skeleton className="h-80 w-full" /> : null}
-          {props && step.key === "language" ? <LanguageStep {...props} /> : null}
-          {props && step.key === "data" ? <DataStep {...props} onLoaded={setSample} /> : null}
+          {props && step.key === "language" ? <LanguageStep {...props} pickedCurrency={currency} onPickCurrency={setCurrency} /> : null}
+          {props && step.key === "data" ? <DataStep {...props} pickedCurrency={currency} onLoaded={setSample} /> : null}
           {props && step.key === "theme" ? <ThemeStep {...props} sample={sample} /> : null}
           {props && step.key === "timezone" ? <TimeZoneStep {...props} /> : null}
           {props && step.key === "password" ? <PasswordStep {...props} /> : null}
@@ -181,22 +192,49 @@ function Choice({ id, value, title, description }: { id: string; value: string; 
   )
 }
 
-/* ---- 1. Languages ---- */
+/* ---- 1. Languages, currency and its format ---- */
 
-function LanguageStep({ onNext }: StepProps) {
+type LanguageStepProps = StepProps & { pickedCurrency: CurrencyPick | null; onPickCurrency: (currency: CurrencyPick) => void }
+
+function LanguageStep({ state, onNext, pickedCurrency, onPickCurrency }: LanguageStepProps) {
   const queryClient = useQueryClient()
   const languages = useQuery({ queryKey: ["languages"], queryFn: () => api<Language[]>("/api/languages") })
   const [picked, setPicked] = useState<string | null>(null)
-  const current = languages.data?.find((l) => l.isDefault)?.id ?? ""
-  const value = picked ?? current
+  const [pickedLanguages, setPickedLanguages] = useState<string[] | null>(null)
+  const all = languages.data ?? []
+  const current = all.find((l) => l.isDefault)?.id ?? ""
+  const isUsed = (l: Language) => pickedLanguages?.includes(l.id) ?? l.isEnabled
+  const used = all.filter(isUsed)
+  // The default is always one of the languages in use: leaving it out passes the role on to the first one left.
+  const value = [picked, current].find((id) => used.some((l) => l.id === id)) ?? used[0]?.id ?? ""
+  // Picking another language for a new, empty store brings its currency; otherwise the store keeps its own.
+  const suggested = state.pending && !state.hasProducts && value !== current ? languageCurrency(value) : undefined
+  const saved = CURRENCIES.some((c) => c.code === state.currencyCode) ? { code: state.currencyCode!, decimals: state.currencyDecimalPlaces } : null
+  const pick = pickedCurrency ?? suggested ?? saved ?? CURRENCIES.find((c) => c.code === DEFAULT_CURRENCY)!
+  const currency = CURRENCIES.find((c) => c.code === pick.code)
   const save = useMutation({
     mutationFn: async () => {
+      // Switched on first and off last: the default language is never off.
+      const toggle = (l: Language) => api(`/api/languages/${l.id}`, { method: "PUT", json: { name: l.name, isEnabled: !l.isEnabled } })
+      for (const l of used) if (!l.isEnabled) await toggle(l)
       if (value !== current) await api(`/api/languages/${value}/default`, { method: "POST" })
+      for (const l of all) if (l.isEnabled && !isUsed(l)) await toggle(l)
+      if (currency && (pick.code !== saved?.code || pick.decimals !== saved.decimals))
+        await api("/api/setup/currency", { method: "PUT", json: { currencyCode: pick.code, decimalPlaces: pick.decimals } })
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["languages"] })
+    onSuccess: async () => {
       queryClient.invalidateQueries({ queryKey: ["themes"] }) // their pictures are in the store's language
+      queryClient.invalidateQueries({ queryKey: ["settings"] })
+      queryClient.invalidateQueries({ queryKey: ["cultures"] })
+      queryClient.invalidateQueries({ queryKey: sessionQueryKey })
+      // The next step shows both.
+      await Promise.all([queryClient.invalidateQueries({ queryKey: ["languages"] }), queryClient.invalidateQueries({ queryKey: ["setup"] })])
       onNext()
+    },
+    onError: () => {
+      // Some of it may be saved: the next try starts from what the store has now.
+      setPickedLanguages(used.map((l) => l.id))
+      queryClient.invalidateQueries({ queryKey: ["languages"] })
     },
   })
   const submit = (event: FormEvent) => {
@@ -213,17 +251,71 @@ function LanguageStep({ onNext }: StepProps) {
           ))}
         </RadioGroup>
       </Section>
-      <Section title={t("Ngôn ngữ cửa hàng")} description={t("Ngôn ngữ mặc định khách nhìn thấy và là ngôn ngữ bạn nhập sản phẩm, bài viết.")}>
+      <Section title={t("Ngôn ngữ cửa hàng")} description={t("Chọn một hoặc nhiều ngôn ngữ khách xem được. Chọn một thì cửa hàng và dữ liệu mẫu chỉ có ngôn ngữ đó. Có thể bật thêm sau ở Hệ thống > Ngôn ngữ.")}>
         {languages.error ? <ErrorState error={languages.error} /> : null}
-        {languages.isPending ? <Skeleton className="h-16 w-full" /> : null}
+        {languages.isPending ? <Skeleton className="h-32 w-full" /> : null}
         {languages.data ? (
-          <RadioGroup aria-label={t("Ngôn ngữ cửa hàng")} className="sm:grid-cols-2" value={value} onValueChange={(next) => setPicked(String(next))}>
-            {languages.data
-              .filter((l) => l.isEnabled)
-              .map((l) => (
-                <Choice key={l.id} id={`store-${l.id}`} value={l.id} title={l.name} description={l.id} />
-              ))}
-          </RadioGroup>
+          <FieldGroup role="group" aria-label={t("Ngôn ngữ cửa hàng")} className="grid gap-3 sm:grid-cols-2">
+            {all.map((l) => (
+              <FieldLabel key={l.id} htmlFor={`store-${l.id}`}>
+                <UiField orientation="horizontal">
+                  <Checkbox
+                    id={`store-${l.id}`}
+                    checked={isUsed(l)}
+                    disabled={save.isPending || (used.length === 1 && isUsed(l))}
+                    onCheckedChange={(checked) => setPickedLanguages(all.filter((x) => (x.id === l.id ? checked : isUsed(x))).map((x) => x.id))}
+                  />
+                  <FieldContent>
+                    <FieldTitle>{l.name}</FieldTitle>
+                    <FieldDescription>{l.id}</FieldDescription>
+                  </FieldContent>
+                </UiField>
+              </FieldLabel>
+            ))}
+          </FieldGroup>
+        ) : null}
+        {languages.data ? (
+          <Field label={t("Ngôn ngữ mặc định")} htmlFor="store-default" hint={t("Ngôn ngữ mặc định khách nhìn thấy và là ngôn ngữ bạn nhập sản phẩm, bài viết.")}>
+            <SelectInput
+              id="store-default"
+              className="w-full"
+              value={value}
+              onValueChange={setPicked}
+              disabled={save.isPending || used.length < 2}
+              options={used.map((l) => ({ value: l.id, label: l.name }))}
+            />
+          </Field>
+        ) : null}
+      </Section>
+      <Section title={t("Tiền tệ và định dạng")} description={t("Đơn vị của giá bán, đơn hàng và báo cáo.")}>
+        <Field label={t("Tiền tệ của cửa hàng")} htmlFor="currency">
+          <SelectInput
+            id="currency"
+            className="w-full"
+            value={pick.code}
+            onValueChange={(code) => onPickCurrency(CURRENCIES.find((c) => c.code === code)!)}
+            placeholder={t("Chọn tiền tệ")}
+            disabled={save.isPending || languages.isPending}
+            options={CURRENCIES.map((c) => ({ value: c.code, label: currencyLabel(c) }))}
+          />
+        </Field>
+        {currency ? (
+          <Field label={t("Định dạng số tiền")} htmlFor="currency-format">
+            <SelectInput
+              id="currency-format"
+              className="w-full"
+              value={pick.decimals}
+              onValueChange={(decimals) => onPickCurrency({ code: pick.code, decimals: Number(decimals) })}
+              disabled={save.isPending || languages.isPending}
+              options={[...new Set([0, 2, pick.decimals])].map((decimals) => ({
+                value: decimals,
+                label: [moneySample(currency, decimals), decimals ? t("{0} chữ số thập phân", [decimals]) : t("không có phần thập phân")].join(" · "),
+              }))}
+            />
+          </Field>
+        ) : null}
+        {state.hasProducts && pick.code !== saved?.code ? (
+          <Notice warning>{t("Giá sản phẩm hiện có giữ nguyên con số, không được quy đổi sang tiền mới.")}</Notice>
         ) : null}
       </Section>
       <StepFooter>
@@ -233,27 +325,36 @@ function LanguageStep({ onNext }: StepProps) {
   )
 }
 
-/* ---- 2. Sample data ---- */
+/* ---- 2. Sample data (loaded in the languages and currency of step 1) ---- */
 
 const SAMPLE_DESCRIPTION: Record<string, string> = {
   GreenStore: t("Cửa hàng thực phẩm: rau, củ, trái cây, combo, kho hàng."),
   FashionStore: t("Cửa hàng quần áo: sản phẩm có size, bộ sưu tập, kho hàng."),
+  BeautyStore: t("Cửa hàng mỹ phẩm: son, dưỡng da, nước hoa, dụng cụ làm đẹp, có màu và dung tích."),
   Restaurant: t("Thực đơn, món thêm, sơ đồ bàn và bếp cho máy bán hàng."),
 }
 
 const EMPTY = "none"
 
 /** The sets come in the languages of the admin; a store in another language gets the English texts. */
-const sampleLanguage = (store: Language) => ADMIN_LANGUAGES.some((l) => store.id.startsWith(`${l.id}-`)) ? store.name : "English"
+const hasSample = (store: Language) => ADMIN_LANGUAGES.some((l) => store.id.startsWith(`${l.id}-`))
 
-function DataStep({ state, onNext, onBack, onLoaded }: StepProps & { onLoaded: (sample: string) => void }) {
+function DataStep({ state, onNext, onBack, pickedCurrency, onLoaded }: StepProps & { pickedCurrency: CurrencyPick | null; onLoaded: (sample: string) => void }) {
   const queryClient = useQueryClient()
   const sets = useQuery({ queryKey: ["sample-data"], queryFn: () => api<{ industries: string[] }>("/api/sample-data") })
   const languages = useQuery({ queryKey: ["languages"], queryFn: () => api<Language[]>("/api/languages") })
   const [value, setValue] = useState(EMPTY)
   const [confirming, setConfirming] = useState(false)
+  const [sampleCurrency, setSampleCurrency] = useState<string | null>(null)
+  const defaultLanguage = languages.data?.find((l) => l.isDefault)
+  const translated = (languages.data ?? []).filter((l) => l.isEnabled && !l.isDefault && hasSample(l))
+  // A store with products kept its currency in step 1, so that its prices still mean the same. The sample set replaces
+  // them all: it can come in the currency of the language, unless step 1 picked one.
+  const suggested = state.hasProducts && !pickedCurrency && defaultLanguage ? languageCurrency(defaultLanguage.id)?.code : undefined
+  const asksCurrency = value !== EMPTY && !!suggested && suggested !== state.currencyCode
+  const currency = (asksCurrency ? (sampleCurrency ?? suggested) : state.currencyCode) ?? DEFAULT_CURRENCY
   const load = useMutation({
-    mutationFn: () => api("/api/sample-data/reset", { method: "POST", json: { industry: value } }),
+    mutationFn: () => api("/api/sample-data/reset", { method: "POST", json: { industry: value, currencyCode: asksCurrency ? currency : undefined } }),
     onSuccess: async () => {
       toast.success(t("Đã nạp dữ liệu mẫu."))
       onLoaded(value)
@@ -267,7 +368,6 @@ function DataStep({ state, onNext, onBack, onLoaded }: StepProps & { onLoaded: (
     else if (state.hasProducts) setConfirming(true)
     else load.mutate()
   }
-  const defaultLanguage = languages.data?.find((l) => l.isDefault)
 
   return (
     <form onSubmit={submit}>
@@ -289,7 +389,24 @@ function DataStep({ state, onNext, onBack, onLoaded }: StepProps & { onLoaded: (
             ))}
           </RadioGroup>
         )}
-        {defaultLanguage ? <Notice>{t("Sản phẩm, danh mục và nội dung mẫu được nạp bằng ngôn ngữ của cửa hàng: {0}.", [sampleLanguage(defaultLanguage)])}</Notice> : null}
+        {asksCurrency ? (
+          <Field label={t("Tiền tệ của cửa hàng")} htmlFor="sample-currency" hint={t("Cửa hàng đang dùng {0}. Dữ liệu mẫu thay toàn bộ giá nên có thể đổi tiền tệ cùng lúc.", [state.currencyCode ?? "—"])}>
+            <SelectInput
+              id="sample-currency"
+              className="w-full"
+              value={currency}
+              onValueChange={setSampleCurrency}
+              disabled={load.isPending}
+              options={CURRENCIES.map((c) => ({ value: c.code, label: currencyLabel(c) }))}
+            />
+          </Field>
+        ) : null}
+        {defaultLanguage ? (
+          <Notice>
+            {t("Dữ liệu mẫu được nạp bằng ngôn ngữ {0}, giá đổi sang {1} theo tỷ giá tham khảo.", [hasSample(defaultLanguage) ? defaultLanguage.name : "English", currency])}
+            {translated.length ? ` ${t("Kèm bản dịch: {0}.", [translated.map((l) => l.name).join(", ")])}` : null}
+          </Notice>
+        ) : null}
       </Section>
       <StepFooter onBack={onBack} onSkip={onNext} disabled={load.isPending}>
         <NextButton pending={load.isPending} pendingLabel={t("Đang nạp…")} />
@@ -309,7 +426,14 @@ function DataStep({ state, onNext, onBack, onLoaded }: StepProps & { onLoaded: (
 /* ---- 3. Storefront theme ---- */
 
 /** The theme that suits each sample set. */
-const SAMPLE_THEME: Record<string, string> = { GreenStore: "GreenStore", FashionStore: "FashionStore", Restaurant: "Vibe" }
+const SAMPLE_THEME: Record<string, string> = { GreenStore: "GreenStore", FashionStore: "FashionStore", BeautyStore: "BeautyStore", Restaurant: "Vibe" }
+
+const THEME_DESCRIPTION: Record<string, string> = {
+  GreenStore: t("Tươi sáng, tông xanh lá. Hợp với thực phẩm và nông sản."),
+  FashionStore: t("Chữ lớn, tông xanh chàm, có bảng size. Hợp với quần áo và giày dép."),
+  BeautyStore: t("Tông hồng, bo tròn, chọn màu son ngay đầu trang. Hợp với mỹ phẩm và đồ làm đẹp."),
+  Vibe: t("Gọn, nhiều khoảng trắng. Hợp với nhà hàng, quà tặng và hầu hết ngành hàng."),
+}
 
 function ThemeStep({ onNext, onBack, sample }: StepProps & { sample: string | null }) {
   const session = useSession()
@@ -353,18 +477,25 @@ function ThemeStep({ onNext, onBack, sample }: StepProps & { sample: string | nu
         {themes.data?.length ? (
           <RadioGroup aria-label={t("Giao diện cửa hàng")} value={value} onValueChange={(next) => setPicked(String(next))}>
             {themes.data.map((theme) => (
-              <FieldLabel key={theme.name} htmlFor={`theme-${theme.name}`}>
-                <UiField orientation="horizontal">
-                  <RadioGroupItem value={theme.name} id={`theme-${theme.name}`} />
-                  <div className="grid min-w-0 flex-1 gap-4 sm:grid-cols-[minmax(0,20rem)_minmax(0,1fr)]">
-                    <img src={theme.thumbnailUrl} alt="" className="aspect-[4/3] w-full rounded-md border object-cover object-top" />
-                    <div className="grid content-start justify-items-start gap-2">
-                      <FieldTitle>{theme.displayName}</FieldTitle>
-                      {theme.isCurrent ? <Badge variant="secondary">{t("Đang dùng")}</Badge> : null}
-                      {theme.name === suggested ? <Badge variant="secondary">{t("Hợp với dữ liệu mẫu")}</Badge> : null}
+              <FieldLabel
+                key={theme.name}
+                htmlFor={`theme-${theme.name}`}
+                className="has-data-checked:border-primary has-data-checked:ring-1 has-data-checked:ring-primary dark:has-data-checked:border-primary"
+              >
+                <UiField orientation="horizontal" className="items-start">
+                  <div className="grid min-w-0 flex-1 gap-4 sm:grid-cols-[15rem_minmax(0,1fr)]">
+                    <img src={theme.thumbnailUrl} alt="" className="aspect-[16/10] w-full rounded-md border object-cover object-top" />
+                    <div className="flex flex-col items-start gap-2 sm:py-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <FieldTitle className="text-base">{theme.displayName}</FieldTitle>
+                        {theme.isCurrent ? <Badge variant="secondary">{t("Đang dùng")}</Badge> : null}
+                        {theme.name === suggested ? <Badge>{t("Hợp với dữ liệu mẫu")}</Badge> : null}
+                      </div>
+                      {THEME_DESCRIPTION[theme.name] ? <FieldDescription>{THEME_DESCRIPTION[theme.name]}</FieldDescription> : null}
                       <Button
                         variant="outline"
                         size="sm"
+                        className="mt-auto"
                         render={<a href={`${storefront}/?previewTheme=${encodeURIComponent(theme.name)}`} target="_blank" rel="noreferrer" />}
                         nativeButton={false}
                       >
@@ -372,6 +503,7 @@ function ThemeStep({ onNext, onBack, sample }: StepProps & { sample: string | nu
                       </Button>
                     </div>
                   </div>
+                  <RadioGroupItem value={theme.name} id={`theme-${theme.name}`} className="m-1" />
                 </UiField>
               </FieldLabel>
             ))}
@@ -385,7 +517,7 @@ function ThemeStep({ onNext, onBack, sample }: StepProps & { sample: string | nu
   )
 }
 
-/* ---- 4. Time zone (the currency comes with the data of step 2) ---- */
+/* ---- 4. Time zone ---- */
 
 // Browsers still list some zones under their old names.
 const ZONE_ALIAS: Record<string, string> = { "Asia/Saigon": "Asia/Ho_Chi_Minh", "Asia/Calcutta": "Asia/Kolkata", "Asia/Katmandu": "Asia/Kathmandu", "Asia/Rangoon": "Asia/Yangon" }
@@ -410,6 +542,23 @@ const zoneDetails = (zone: string) => {
   return [zone.replaceAll("_", " "), offset, new Intl.DateTimeFormat(locale, { timeZone: zone, hour: "2-digit", minute: "2-digit" }).format(now)].filter(Boolean).join(" · ")
 }
 
+type ZoneOption = { value: string; label: string }
+
+/** Every IANA time zone, west to east: "GMT+7 · Asia/Ho Chi Minh · Indochina Time". */
+const allZones = (): ZoneOption[] => {
+  const now = new Date()
+  const name = (zone: string, style: "shortOffset" | "longOffset" | "longGeneric", language = "en-US") =>
+    new Intl.DateTimeFormat(language, { timeZone: zone, timeZoneName: style }).formatToParts(now).find((p) => p.type === "timeZoneName")?.value ?? ""
+  const minutes = (zone: string) => {
+    const match = /([+-])(\d+):(\d+)/.exec(name(zone, "longOffset"))
+    return match ? (match[1] === "-" ? -1 : 1) * (Number(match[2]) * 60 + Number(match[3])) : 0
+  }
+  return [...new Set(["UTC", ...Intl.supportedValuesOf("timeZone").map((zone) => ZONE_ALIAS[zone] ?? zone)])]
+    .map((zone) => ({ zone, offset: minutes(zone) }))
+    .sort((a, b) => a.offset - b.offset || a.zone.localeCompare(b.zone))
+    .map(({ zone }) => ({ value: zone, label: [name(zone, "shortOffset"), zone.replaceAll("_", " "), name(zone, "longGeneric", locale)].join(" · ") }))
+}
+
 function TimeZoneStep({ state, onNext, onBack }: StepProps) {
   const queryClient = useQueryClient()
   const machine = browserZone()
@@ -428,18 +577,33 @@ function TimeZoneStep({ state, onNext, onBack }: StepProps) {
     event.preventDefault()
     save.mutate()
   }
+  const list = useMemo(allZones, [])
   const others = [...new Set([machine, state.pending ? machine : state.timeZoneId])].filter((zone) => !CAPITALS.some((c) => c.zone === zone))
   const zones = [...others.map((zone) => ({ zone, city: zone.split("/").at(-1)!.replaceAll("_", " ") })), ...CAPITALS]
 
   return (
     <form onSubmit={submit}>
-      <Section title={t("Múi giờ")} description={t("Dùng cho đơn hàng, hoá đơn và báo cáo theo ngày. Múi giờ khác đặt ở Hệ thống > Cài đặt.")}>
+      <Section title={t("Múi giờ")} description={t("Dùng cho đơn hàng, hoá đơn và báo cáo theo ngày.")}>
         <RadioGroup aria-label={t("Múi giờ")} value={value} onValueChange={(next) => setValue(String(next))}>
           {zones.map(({ zone, city }) => (
             <Choice key={zone} id={`zone-${zone}`} value={zone} title={zone === machine ? t("{0} (giờ của máy này)", [city]) : city} description={zoneDetails(zone)} />
           ))}
         </RadioGroup>
-        <Notice>{t("Tiền tệ đi theo dữ liệu ở bước trước: dữ liệu mẫu và cửa hàng mới dùng VND. Đổi ở Hệ thống > Cài đặt.")}</Notice>
+        <Field label={t("Múi giờ khác")} htmlFor="time-zone" hint={t("Đủ mọi múi giờ theo chuẩn IANA.")}>
+          <Combobox items={list} value={list.find((zone) => zone.value === value) ?? null} onValueChange={(next: ZoneOption | null) => next && setValue(next.value)}>
+            <ComboboxInput id="time-zone" className="w-full" placeholder={t("Gõ thành phố hoặc GMT, ví dụ Singapore, GMT+8…")} onFocus={(event) => event.currentTarget.select()} />
+            <ComboboxContent>
+              <ComboboxEmpty>{t("Không có múi giờ phù hợp.")}</ComboboxEmpty>
+              <ComboboxList>
+                {(zone: ZoneOption) => (
+                  <ComboboxItem key={zone.value} value={zone}>
+                    {zone.label}
+                  </ComboboxItem>
+                )}
+              </ComboboxList>
+            </ComboboxContent>
+          </Combobox>
+        </Field>
       </Section>
       <StepFooter onBack={onBack} disabled={save.isPending}>
         <NextButton pending={save.isPending} disabled={!value} />

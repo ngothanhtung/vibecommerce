@@ -92,6 +92,13 @@
         <td colspan="2" class="tw:text-right"><strong id="orderTotal">@Model.OrderTotalString</strong></td>
     </tr>
 </table>
+@if (Model.ChargedTotalString != null)
+{
+    <p class="tw:mt-3 tw:text-sm">
+        @Localizer["You will be charged"] <strong id="chargedTotal">@Model.ChargedTotalString</strong>.
+        @Localizer["Prices in {0} are converted and approximate.", Model.DisplayCurrencyCode]
+    </p>
+}
 @if (Model.RewardPointsToEarn > 0)
 {
     <p class="tw:mt-3 tw:text-sm">

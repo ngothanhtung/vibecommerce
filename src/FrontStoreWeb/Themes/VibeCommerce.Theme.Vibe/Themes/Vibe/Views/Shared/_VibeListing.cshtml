@@ -24,6 +24,9 @@
     };
     var currentSort = string.IsNullOrEmpty(current.Sort) ? "price-asc" : current.Sort;
     var number = filters.Price.MaxPrice > filters.Price.MinPrice;
+    // The price boxes are in the shopper's currency; vibe.js turns them back into the store's before the form is sent.
+    string Shown(decimal? price) => price?.ToString(System.Globalization.CultureInfo.InvariantCulture) is not { } text ? null
+        : Currency.Display.IsStore ? text : Currency.Display.Convert(price.Value).ToString(System.Globalization.CultureInfo.InvariantCulture);
 
     // Categories as a tree (parents first, their sub-categories indented below them).
     var shown = Model.Categories.Select(x => x.Id).ToHashSet();
@@ -88,17 +91,17 @@
 
             @if (number)
             {
-                <form method="get" action="@Model.BasePath" class="tw:mt-0">
+                <form method="get" action="@Model.BasePath" class="tw:mt-0" data-vb-price-rate="@(Currency.Display.IsStore ? null : Currency.Display.Rate.ToString(System.Globalization.CultureInfo.InvariantCulture))">
                     @foreach (var (key, value) in current.ToDictionary().Where(x => x.Key is not ("minPrice" or "maxPrice")))
                     {
                         <input type="hidden" name="@key" value="@value" />
                     }
                     <p class="tw:mb-1 tw:text-sm tw:font-semibold">@Localizer["Price range"]</p>
-                    <p class="tw:mt-0 tw:mb-3 tw:text-xs tw:text-muted">@Currency.FormatCurrency(filters.Price.MinPrice) – @Currency.FormatCurrency(filters.Price.MaxPrice)</p>
+                    <p class="tw:mt-0 tw:mb-3 tw:text-xs tw:text-muted">@Currency.FormatPrice(filters.Price.MinPrice) – @Currency.FormatPrice(filters.Price.MaxPrice)</p>
                     <div class="tw:flex tw:items-center tw:gap-2">
-                        <input name="minPrice" type="number" min="0" inputmode="numeric" placeholder="@Localizer["From"]" value="@current.MinPrice" class="vb-input tw:px-2.5! tw:py-2!" />
+                        <input name="minPrice" type="number" min="0" inputmode="numeric" placeholder="@Localizer["From"]" step="any" value="@Shown(current.MinPrice)" class="vb-input tw:px-2.5! tw:py-2!" />
                         <span class="tw:text-muted">–</span>
-                        <input name="maxPrice" type="number" min="0" inputmode="numeric" placeholder="@Localizer["To"]" value="@current.MaxPrice" class="vb-input tw:px-2.5! tw:py-2!" />
+                        <input name="maxPrice" type="number" min="0" inputmode="numeric" placeholder="@Localizer["To"]" step="any" value="@Shown(current.MaxPrice)" class="vb-input tw:px-2.5! tw:py-2!" />
                     </div>
                     <button type="submit" class="vb-btn vb-btn-outline tw:mt-3 tw:w-full tw:py-2!">@Localizer["Apply"]</button>
                 </form>
@@ -142,4 +145,4 @@
 </div>
 
 @* Data for product-filter.js (checkbox and sort changes reload the page with the new query). *@
-<script type="application/json" id="product-filter-data">{ "currentSearchOption": @Html.Raw(current.ToJson()), "priceSetting": { "min": @filters.Price.MinPrice.ToString("F0"), "max": @filters.Price.MaxPrice.ToString("F0"), "currentMin": @((current.MinPrice ?? filters.Price.MinPrice).ToString("F0")), "currentMax": @((current.MaxPrice ?? filters.Price.MaxPrice).ToString("F0")) } }</script>
+<script type="application/json" id="product-filter-data">{ "currentSearchOption": @Html.Raw(current.ToJson()), "priceSetting": @Html.Raw(filters.Price.ToSliderJson(current.MinPrice, current.MaxPrice, Currency.Display)) }</script>

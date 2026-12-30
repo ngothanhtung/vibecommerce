@@ -20,7 +20,7 @@ else
     foreach (var item in Model)
     {
         <div class="vb-nav-item">
-            <a href="@Url.Content("~/" + item.Slug)" class="tw:flex tw:items-center tw:gap-1 tw:rounded-full tw:px-3 tw:py-2 tw:text-sm tw:font-medium tw:text-stone-700 tw:hover:bg-stone-100 tw:hover:text-ink tw:hover:no-underline">
+            <a href="@Url.Content("~/" + item.Slug)" class="tw:flex tw:items-center tw:gap-1 tw:whitespace-nowrap tw:rounded-full tw:px-2 tw:py-2 tw:text-sm tw:font-medium tw:text-stone-700 tw:hover:bg-stone-100 tw:hover:text-ink tw:hover:no-underline">
                 @item.Name
                 @if (item.ChildItems.Any())
                 {

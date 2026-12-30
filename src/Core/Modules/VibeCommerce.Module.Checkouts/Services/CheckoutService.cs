@@ -7,6 +7,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using VibeCommerce.Infrastructure;
 using VibeCommerce.Infrastructure.Data;
+using VibeCommerce.Module.Catalog.Models;
 using VibeCommerce.Module.Catalog.Services;
 using VibeCommerce.Module.Checkouts.Models;
 using VibeCommerce.Module.Checkouts.ViewModels;
@@ -31,8 +32,10 @@ public class CheckoutService(
     IProductPricingService productPriceService,
     IRewardPointsService rewardPointsService,
     IGiftCardService giftCardService,
-    ILocationValidator locations) : ICheckoutService
+    ILocationValidator locations,
+    IContentLocalizationService contentLocalization) : ICheckoutService
 {
+    private readonly IContentLocalizationService _contentLocalization = contentLocalization;
     private readonly IRepositoryWithTypedId<Checkout, Guid> _checkoutRepository = checkoutRepository;
     private readonly IRepository<UserAddress> _userAddressRepository = userAddressRepository;
     private readonly IShippingPriceService _shippingPriceService = shippingPriceService;
@@ -190,7 +193,7 @@ public class CheckoutService(
             {
                 Id = x.Id,
                 ProductId = x.ProductId,
-                ProductName = x.Product.Name,
+                ProductName = _contentLocalization.GetLocalizedProperty(nameof(Product), x.ProductId, nameof(Product.Name), x.Product.Name),
                 CalculatedProductPrice = _productPriceService.CalculateProductPrice(x.Product),
                 ProductPrice = x.Product.Price,
                 ProductStockQuantity = x.Product.StockQuantity,

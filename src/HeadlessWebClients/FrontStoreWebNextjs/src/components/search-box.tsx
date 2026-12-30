@@ -28,7 +28,7 @@ function SearchForm({ className }: { className?: string }) {
           type="search"
           defaultValue={params.get("q") ?? ""}
           placeholder={t("Tìm sản phẩm…")}
-          className="input rounded-full py-2 pl-9 md:w-64"
+          className="input rounded-full py-2 pl-9"
         />
       </label>
     </form>

@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using VibeCommerce.Infrastructure.Data;
+using VibeCommerce.Module.Catalog.Models;
 using VibeCommerce.Module.Checkouts.FrontStoreWeb.ViewModels;
 using VibeCommerce.Module.Checkouts.ViewModels;
 using VibeCommerce.Module.Core.Extensions;
@@ -21,8 +22,9 @@ namespace VibeCommerce.Module.Orders.FrontStoreWeb.Controllers;
 [Area("Orders")]
 [Authorize]
 public class OrderController(IRepository<Order> orderRepository, IWorkContext workContext, IMediaService mediaService, ICurrencyService currencyService, IReturnRequestService returnRequestService, IRewardPointsService rewardPointsService,
-    IGiftCardService giftCardService, IShipmentQueryService shipmentQueries) : Controller
+    IGiftCardService giftCardService, IShipmentQueryService shipmentQueries, IContentLocalizationService contentLocalization) : Controller
 {
+    private readonly IContentLocalizationService _contentLocalization = contentLocalization;
     private readonly IShipmentQueryService _shipmentQueries = shipmentQueries;
     private readonly IReturnRequestService _returnRequestService = returnRequestService;
     private readonly IRewardPointsService _rewardPointsService = rewardPointsService;
@@ -52,7 +54,7 @@ public class OrderController(IRepository<Order> orderRepository, IWorkContext wo
                 OrderItems = [.. x.OrderItems.Select(i => new OrderHistoryProductVm
                 {
                     ProductId = i.ProductId,
-                    ProductName = i.Product.Name,
+                    ProductName = _contentLocalization.GetLocalizedProperty(nameof(Product), i.ProductId, nameof(Product.Name), i.Product.Name),
                     Quantity = i.Quantity,
                     ThumbnailImage = i.Product.ThumbnailImage.FileName,
                     ProductOptions = i.Product.OptionCombinations.Select(o => o.Value)
@@ -114,6 +116,8 @@ public class OrderController(IRepository<Order> orderRepository, IWorkContext wo
             TaxAmount = order.TaxAmount,
             ShippingAmount = order.ShippingFeeAmount,
             OrderTotal = order.OrderTotal,
+            ViewedCurrencyCode = order.ViewedCurrencyCode,
+            ViewedCurrencyRate = order.ViewedCurrencyRate,
             OrderNote = order.OrderNote,
             ShippingAddress = new ShippingAddressVm
             {
@@ -129,7 +133,7 @@ public class OrderController(IRepository<Order> orderRepository, IWorkContext wo
             {
                 Id = x.Id,
                 ProductId = x.Product.Id,
-                ProductName = x.Product.Name,
+                ProductName = _contentLocalization.GetLocalizedProperty(nameof(Product), x.ProductId, nameof(Product.Name), x.Product.Name),
                 ProductPrice = x.ProductPrice,
                 Quantity = x.Quantity,
                 DiscountAmount = x.DiscountAmount,

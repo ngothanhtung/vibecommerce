@@ -63,12 +63,8 @@ public class ContentLocalizationService(IRepository<LocalizedContentProperty> en
         }
 
         var localizedProperty = localizedProperties.FirstOrDefault(x => x.ProperyName == propertyName);
-        if (localizedProperty != null)
-        {
-            return localizedProperty.Value;
-        }
-
-        return propertyValue;
+        // An empty translation means "not translated".
+        return string.IsNullOrEmpty(localizedProperty?.Value) ? propertyValue : localizedProperty.Value;
     }
 
     public Func<long, string, string, string> GetLocalizationFunction<TEntity>()
@@ -89,7 +85,7 @@ public class ContentLocalizationService(IRepository<LocalizedContentProperty> en
 
             var result = localizedContentProperties.Where(lcp => lcp.EntityId == entityId && lcp.ProperyName == propertyName);
 
-            return result.FirstOrDefault()?.Value ?? propertyValue;
+            return result.FirstOrDefault()?.Value is { Length: > 0 } value ? value : propertyValue;
         };
 
         return resultFunction;

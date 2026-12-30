@@ -320,6 +320,7 @@ export const routes: RouteObject[] = [
       { path: "review-replies", element: page(() => content().then((m) => ({ default: () => <m.ModerationPage kind="replies" /> }))) },
       { path: "contacts", element: named(content, "ContactListPage") },
       { path: "languages", element: page(() => import("@/pages/languages")) },
+      { path: "currencies", element: page(() => import("@/pages/currencies")) },
       { path: "localization", element: named(content, "LocalizationPage") },
 
       // System

@@ -16,8 +16,10 @@ namespace VibeCommerce.Module.Orders.FrontStoreWeb.Controllers;
 /// <summary>The shopper's return requests: the form of a delivered order and the list of sent requests.</summary>
 [Area("Orders")]
 [Authorize]
-public class ReturnRequestController(IReturnRequestService returnRequestService, IWorkContext workContext, IMediaService mediaService, ICurrencyService currencyService) : Controller
+public class ReturnRequestController(IReturnRequestService returnRequestService, IWorkContext workContext, IMediaService mediaService, ICurrencyService currencyService,
+    IContentLocalizationService contentLocalization) : Controller
 {
+    private readonly IContentLocalizationService _contentLocalization = contentLocalization;
     private readonly IReturnRequestService _returnRequestService = returnRequestService;
     private readonly IWorkContext _workContext = workContext;
     private readonly IMediaService _mediaService = mediaService;
@@ -55,7 +57,7 @@ public class ReturnRequestController(IReturnRequestService returnRequestService,
         {
             CustomNumber = x.CustomNumber,
             OrderId = x.OrderId,
-            ProductName = x.OrderItem.Product.Name,
+            ProductName = _contentLocalization.GetLocalizedProperty(nameof(Product), x.OrderItem.ProductId, nameof(Product.Name), x.OrderItem.Product.Name),
             ImageUrl = x.OrderItem.Product.ThumbnailImage == null ? null : _mediaService.GetThumbnailUrl(x.OrderItem.Product.ThumbnailImage),
             Options = OptionText(x.OrderItem.Product),
             Quantity = x.Quantity,
@@ -92,7 +94,7 @@ public class ReturnRequestController(IReturnRequestService returnRequestService,
             Items = [.. items.Select(x => new ReturnRequestFormItemVm
             {
                 OrderItemId = x.Item.Id,
-                ProductName = x.Item.Product.Name,
+                ProductName = _contentLocalization.GetLocalizedProperty(nameof(Product), x.Item.ProductId, nameof(Product.Name), x.Item.Product.Name),
                 ImageUrl = x.Item.Product.ThumbnailImage == null ? null : _mediaService.GetThumbnailUrl(x.Item.Product.ThumbnailImage),
                 Options = OptionText(x.Item.Product),
                 PriceText = _currencyService.FormatCurrency(x.Item.ProductPrice),

@@ -1,5 +1,6 @@
 import { BadgePercentIcon, PackageIcon, ShoppingBagIcon } from "lucide-react"
 import type { ReactNode } from "react"
+import { BrandMark } from "@/components/brand-mark"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { ADMIN_LANGUAGES, language, setLanguage, t } from "@/lib/i18n"
@@ -28,11 +29,7 @@ export function AuthShell({ children }: { children: ReactNode }) {
                 className="pointer-events-none absolute inset-0 bg-[radial-gradient(var(--color-border)_1px,transparent_1px)] [background-size:18px_18px] [mask-image:linear-gradient(to_bottom,black,transparent)]"
               />
               <div className="relative flex items-center gap-3">
-                <span className="grid size-10 place-items-center rounded-lg bg-primary text-primary-foreground">
-                  <span className="text-base font-medium" aria-hidden>
-                    V
-                  </span>
-                </span>
+                <BrandMark className="size-10" />
                 <div className="leading-tight">
                   <p className="font-medium">VibeCommerce</p>
                   <p className="text-sm text-muted-foreground">{t("Quản trị cửa hàng")}</p>
@@ -69,11 +66,7 @@ export function AuthShell({ children }: { children: ReactNode }) {
 export function AuthTitle({ id, title, description }: { id: string; title: string; description?: ReactNode }) {
   return (
     <div className="flex flex-col items-center gap-2 text-center">
-      <span className="mb-2 grid size-10 place-items-center rounded-lg bg-primary text-primary-foreground md:hidden">
-        <span className="text-base font-medium" aria-hidden>
-          V
-        </span>
-      </span>
+      <BrandMark className="mb-2 size-10 md:hidden" />
       <h1 id={id} className="text-2xl font-medium">
         {title}
       </h1>

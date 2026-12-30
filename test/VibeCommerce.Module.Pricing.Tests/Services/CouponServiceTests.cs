@@ -85,7 +85,7 @@ public class CouponServiceTests
         var factory = new Mock<IStringLocalizerFactory>();
         factory.Setup(x => x.Create(It.IsAny<Type>())).Returns(localizer.Object);
         var currency = new Mock<ICurrencyService>();
-        currency.Setup(x => x.FormatCurrency(It.IsAny<decimal>())).Returns((decimal v) => v.ToString("0"));
+        currency.Setup(x => x.FormatPrice(It.IsAny<decimal>())).Returns((decimal v) => v.ToString("0"));
 
         return new CouponService(
             Repo(_coupons).Object, Repo(_rules).Object, Repo(_usages).Object, Repo(_products).Object, Repo(_links).Object,

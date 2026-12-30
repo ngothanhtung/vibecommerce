@@ -11,10 +11,10 @@ public class CheckoutGiftCardVm(ICurrencyService currencyService)
     /// <summary>What the card pays on the order.</summary>
     public decimal Amount { get; set; }
 
-    public string AmountString => _currencyService.FormatCurrency(Amount);
+    public string AmountString => _currencyService.FormatPrice(Amount);
 
     /// <summary>Balance left on the card after the order.</summary>
     public decimal RemainingAfter { get; set; }
 
-    public string RemainingAfterString => _currencyService.FormatCurrency(RemainingAfter);
+    public string RemainingAfterString => _currencyService.FormatPrice(RemainingAfter);
 }

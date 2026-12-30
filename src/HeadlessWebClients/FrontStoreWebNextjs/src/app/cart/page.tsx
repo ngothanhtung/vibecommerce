@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ShoppingBag } from "lucide-react";
 import { WidgetSlot } from "@/components/widgets/widget-zone";
-import { getStoreInfo, storeApi } from "@/lib/api";
+import { getCurrency, getStoreInfo, storeApi } from "@/lib/api";
 import { getT } from "@/lib/server-i18n";
 import type { Cart } from "@/lib/types";
 import { ZONE } from "@/lib/widgets";
@@ -14,8 +14,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function CartPage() {
-  const [{ t, culture }, cart, store] = await Promise.all([getT(), storeApi<Cart>("/cart"), getStoreInfo()]);
-  const currency = { culture: store.currency.culture || culture, code: store.currency.code, decimals: store.currency.decimalPlaces };
+  const [{ t }, cart, store, currency] = await Promise.all([getT(), storeApi<Cart>("/cart"), getStoreInfo(), getCurrency()]);
 
   return (
     <div className="container-page py-10">
@@ -30,7 +29,7 @@ export default async function CartPage() {
           </Link>
         </div>
       ) : (
-        <CartView cart={cart} currency={currency} />
+        <CartView cart={cart} currency={currency} storeCurrency={store.currency.code} />
       )}
       <WidgetSlot zone={ZONE.cartBottom} inset />
     </div>

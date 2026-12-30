@@ -15,11 +15,11 @@ public class CartVm(ICurrencyService currencyService)
 
     public decimal SubTotal { get; set; }
 
-    public string SubTotalString { get { return _currencyService.FormatCurrency(SubTotal); } }
+    public string SubTotalString { get { return _currencyService.FormatPrice(SubTotal); } }
 
     public decimal Discount { get; set; }
 
-    public string DiscountString { get { return _currencyService.FormatCurrency(Discount); } }
+    public string DiscountString { get { return _currencyService.FormatPrice(Discount); } }
 
     public string CouponValidationErrorMessage { get; set; }
 
@@ -31,7 +31,7 @@ public class CartVm(ICurrencyService currencyService)
         }
     }
 
-    public string SubTotalWithDiscountString { get { return _currencyService.FormatCurrency(SubTotalWithDiscount); } }
+    public string SubTotalWithDiscountString { get { return _currencyService.FormatPrice(SubTotalWithDiscount); } }
 
     public IList<CartItemVm> Items { get; set; } = [];
 

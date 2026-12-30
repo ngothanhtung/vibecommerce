@@ -1,4 +1,4 @@
-import { useMutation, useQuery } from "@tanstack/react-query"
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { ArrowLeftIcon, LanguagesIcon } from "lucide-react"
 import { useEffect, useState } from "react"
 import { Link, useParams, useSearchParams } from "react-router"
@@ -183,6 +183,7 @@ export default function TranslationPage() {
 
 function EntityTranslation({ type, id }: { type: string; id: string }) {
   const spec = TYPES[type]
+  const queryClient = useQueryClient()
   const cultures = useQuery({ queryKey: ["cultures"], queryFn: () => api<Culture[]>("/api/localization/get-cultures") })
   const source = useQuery({ queryKey: ["translation-source", type, id], queryFn: () => api<Record<string, unknown>>(spec.source(id)), enabled: !!spec })
   const [culture, setCulture] = useState("")
@@ -204,7 +205,13 @@ function EntityTranslation({ type, id }: { type: string; id: string }) {
 
   const save = useMutation({
     mutationFn: () => api(`${spec.api}/${id}?culture=${encodeURIComponent(culture)}`, { method: "PUT", json: values }),
-    onSuccess: () => toast.success(t("Đã lưu bản dịch")),
+    onSuccess: () => {
+      toast.success(t("Đã lưu bản dịch"))
+      // The product carries its translations (language tabs, "missing" marks of the list).
+      void queryClient.invalidateQueries({ queryKey: ["product", id] })
+      void queryClient.invalidateQueries({ queryKey: ["products"] })
+      void queryClient.invalidateQueries({ queryKey: ["translation", type, id] })
+    },
   })
 
   if (!spec) return <ErrorState error={new Error(t("Loại nội dung không hỗ trợ dịch."))} />
@@ -257,7 +264,7 @@ function EntityTranslation({ type, id }: { type: string; id: string }) {
                       <p className="rounded-lg border bg-muted/30 px-3 py-1.5 text-sm">{sourceValue(f.name) || "—"}</p>
                     )}
                   </Field>
-                  <Field label={t("Bản dịch ({0})", [culture])} htmlFor={`tr-${f.name}`}>
+                  <Field label={t("Bản dịch ({0})", [culture])} htmlFor={`tr-${f.name}`} hint={t("Để trống để dùng bản gốc.")}>
                     {f.rich ? (
                       <RichTextEditor id={`tr-${f.name}`} value={values[f.name] ?? ""} onChange={(v) => setValues((all) => ({ ...all, [f.name]: v }))} />
                     ) : (

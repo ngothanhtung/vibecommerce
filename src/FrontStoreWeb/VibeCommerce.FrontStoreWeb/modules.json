@@ -370,6 +370,11 @@
     "version": "1.0.0"
   },
   {
+    "id": "VibeCommerce.Theme.BeautyStore",
+    "isBundledWithHost": true,
+    "version": "1.0.0"
+  },
+  {
     "id": "VibeCommerce.Theme.FashionStore",
     "isBundledWithHost": true,
     "version": "1.0.0"

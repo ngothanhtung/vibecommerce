@@ -1,5 +1,5 @@
 import { PackageSearch } from "lucide-react";
-import { getStoreInfo } from "@/lib/api";
+import { getCurrency } from "@/lib/api";
 import { listProducts, readListingParams, type ProductQuery } from "@/lib/catalog";
 import { getT } from "@/lib/server-i18n";
 import { ListingFilters, SortSelect } from "./listing-filters";
@@ -25,9 +25,9 @@ export async function ProductListing({
   keep?: Record<string, string>;
 }) {
   const params = readListingParams(searchParams);
-  const [{ t, culture }, store, list] = await Promise.all([
+  const [{ t }, currency, list] = await Promise.all([
     getT(),
-    getStoreInfo(),
+    getCurrency(),
     listProducts({ ...scope, ...params, pageSize: PAGE_SIZE, facets: true }),
   ]);
   const labels = { callForPricing: t("Liên hệ"), outOfStock: t("Hết hàng") };
@@ -42,7 +42,7 @@ export async function ProductListing({
             brands={scope.brand ? [] : facets.brands}
             minPrice={facets.minPrice}
             maxPrice={facets.maxPrice}
-            currency={{ culture: store.currency.culture || culture, code: store.currency.code, decimals: store.currency.decimalPlaces }}
+            currency={currency}
           />
         )}
       </aside>

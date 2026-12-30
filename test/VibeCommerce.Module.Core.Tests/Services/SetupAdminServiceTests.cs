@@ -70,6 +70,62 @@ public class SetupAdminServiceTests
         Assert.Equal("vi-VN", Saved("Global.CurrencyCulture"));
     }
 
+    [Fact]
+    public async Task The_currency_is_saved_with_its_decimals_and_default_amounts()
+    {
+        _rows.Add(new AppSetting("RewardPoints.ExchangeRate") { Value = "1000" });
+        _rows.Add(new AppSetting("Affiliates.MinimumPayout") { Value = "200000" });
+        for (var i = 0; i < 2; i++) // sent twice: converted once
+        {
+            Assert.True((await Service().SaveCurrency(new SetupCurrencyForm { CurrencyCode = "USD" })).Success);
+            Assert.Equal("en-US", Saved("Global.CurrencyCulture"));
+            Assert.Equal("2", Saved("Global.CurrencyDecimalPlace"));
+            Assert.Equal("0.04", Saved("RewardPoints.ExchangeRate"));
+            Assert.Equal("8", Saved("Affiliates.MinimumPayout"));
+        }
+
+        Assert.Equal("USD", (await Service().GetState()).CurrencyCode);
+    }
+
+    [Fact]
+    public async Task The_decimals_can_be_changed_alone()
+    {
+        _rows.Add(new AppSetting("Affiliates.MinimumPayout") { Value = "150000" });
+        Assert.True((await Service().SaveCurrency(new SetupCurrencyForm { CurrencyCode = "VND", DecimalPlaces = 2 })).Success);
+        Assert.Equal("2", Saved("Global.CurrencyDecimalPlace"));
+        Assert.Equal("150000", Saved("Affiliates.MinimumPayout"));
+        Assert.False((await Service().SaveCurrency(new SetupCurrencyForm { CurrencyCode = "VND", DecimalPlaces = 9 })).Success);
+        Assert.Equal("2", Saved("Global.CurrencyDecimalPlace"));
+    }
+
+    [Fact]
+    public async Task Default_amounts_survive_every_currency_and_typed_ones_are_converted()
+    {
+        _rows.Add(new AppSetting("Affiliates.MinimumPayout") { Value = "200000" });
+        _rows.Add(new AppSetting("RewardPoints.PointsForPurchasesAmount") { Value = "50000" });
+        foreach (var currency in StoreCurrency.All.Reverse())
+        {
+            Assert.True((await Service().SaveCurrency(new SetupCurrencyForm { CurrencyCode = currency.Code })).Success);
+            if (currency.Code == "CNY")
+            {
+                Assert.Equal("10", Saved("RewardPoints.PointsForPurchasesAmount"));
+            }
+        }
+
+        Assert.Equal("vi-VN", Saved("Global.CurrencyCulture"));
+        Assert.Equal("200000", Saved("Affiliates.MinimumPayout"));
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("XYZ")]
+    [InlineData(null)]
+    public async Task An_unknown_currency_is_refused(string code)
+    {
+        Assert.False((await Service().SaveCurrency(new SetupCurrencyForm { CurrencyCode = code })).Success);
+        Assert.Equal("vi-VN", Saved("Global.CurrencyCulture"));
+    }
+
     [Theory]
     [InlineData("")]
     [InlineData("Mars/Base")]

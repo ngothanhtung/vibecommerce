@@ -13,6 +13,7 @@ using VibeCommerce.Infrastructure.Modules;
 using VibeCommerce.Infrastructure.Web.ModelBinders;
 using VibeCommerce.Module.Core.Extensions;
 using VibeCommerce.Module.Core.FrontStoreApi;
+using VibeCommerce.Module.Core.Services;
 
 // Headless storefront API: JSON under /store/v1 for any client (Next.js storefront, mobile app…).
 // The theme-based storefront (FrontStoreWeb) keeps running separately and uses the same Core services.
@@ -82,7 +83,7 @@ services.AddOpenApi(options => options.AddDocumentTransformer((document, _, _) =
     document.Info.Title = "VibeCommerce Store API";
     document.Info.Version = "v1";
     document.Info.Description = "Headless storefront API. Sign in with POST /store/v1/auth/login and send \"Authorization: Bearer {accessToken}\". "
-        + "Guests send the X-Guest-Token header returned by the API. Language: Accept-Language or ?culture=.";
+        + "Guests send the X-Guest-Token header returned by the API. Language: Accept-Language or ?culture=. Currency of price texts: X-Currency or ?currency= (GET /store/v1/store lists them); numbers and charges stay in the store's currency.";
     return System.Threading.Tasks.Task.CompletedTask;
 }));
 
@@ -107,6 +108,17 @@ app.UseRateLimiter();
 app.UseAuthorization();
 // An explicit ?culture= or Accept-Language wins over the signed-in shopper's saved language.
 app.UseVibeRequestLocalization(new QueryStringRequestCultureProvider(), new AcceptLanguageHeaderRequestCultureProvider());
+// X-Currency / ?currency=: price texts in that currency. Without it (or with one the store does not offer) they are in the store's.
+app.Use(async (context, next) =>
+{
+    var currency = context.Request.Headers["X-Currency"].ToString() is { Length: > 0 } header ? header : context.Request.Query["currency"].ToString();
+    if (currency.Length > 0)
+    {
+        context.RequestServices.GetRequiredService<ICurrencyService>().SetDisplay(currency, null);
+    }
+
+    await next();
+});
 
 app.MapOpenApi();
 app.MapScalarApiReference("/docs", options => options.WithTitle("VibeCommerce Store API"));

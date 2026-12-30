@@ -161,7 +161,7 @@ REVIEWS = [
 
 CAROUSEL = [  # image key, caption, sub caption, link text, target
     ("banner-1", "Cơm nhà, vị quê", "Món Việt nấu mỗi ngày tại Quán Mộc", "Xem thực đơn", "/mon-chinh"),
-    ("banner-2", "Bữa trưa nhanh, no lâu", "Cơm, bún, phở từ 65.000đ", "Xem cơm, bún, phở", "/bun-pho"),
+    ("banner-2", "Bữa trưa nhanh, no lâu", "Cơm, bún, phở nấu trong ngày", "Xem cơm, bún, phở", "/bun-pho"),
     ("banner-3", "Đặt bàn cho nhóm", "Sân vườn và phòng riêng đến 12 khách", "Đặt bàn", "/dat-ban"),
 ]
 

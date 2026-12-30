@@ -15,6 +15,46 @@
   --color-danger: #b91c1c;
 }
 
+/* Colours of the storefront theme picked in the back office (data-theme from GET store/v1/store, see lib/theme.ts).
+   Vibe is the set above; the values follow each theme's Styles/site.css. */
+html[data-theme="GreenStore"] {
+  --color-ink: #1b2e22;
+  --color-muted: #4a5d50;
+  --color-line: #c9dcbf;
+  --color-paper: #f4f8f1;
+  --color-brand: #2e6b3f;
+  --color-brand-hover: #23532f;
+  --color-brand-soft: #dcebd2;
+  --color-stone-50: #f4f8f1;
+  --color-stone-100: #e8f1e2;
+}
+
+html[data-theme="FashionStore"] {
+  --color-ink: #14172b;
+  --color-muted: #50556e;
+  --color-line: #d2d8ea;
+  --color-paper: #f6f7fb;
+  --color-brand: #283c8f;
+  --color-brand-hover: #1b2865;
+  --color-brand-soft: #e5e9f6;
+  --color-accent: #c42a5a;
+  --color-stone-50: #f6f7fb;
+  --color-stone-100: #e9ecf7;
+}
+
+html[data-theme="BeautyStore"] {
+  --color-ink: #3b1427;
+  --color-muted: #7b5365;
+  --color-line: #f1cbd8;
+  --color-paper: #fff8fa;
+  --color-brand: #c9285f;
+  --color-brand-hover: #8c1a45;
+  --color-brand-soft: #fdeaf0;
+  --color-accent: #c9285f;
+  --color-stone-50: #fff8fa;
+  --color-stone-100: #fdeaf0;
+}
+
 @utility btn {
   @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50;
 }
