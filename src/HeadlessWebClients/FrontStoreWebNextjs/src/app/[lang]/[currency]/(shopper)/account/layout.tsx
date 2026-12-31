@@ -1,7 +1,6 @@
 import { Suspense } from "react";
 import { PagePlaceholder } from "@/components/page-placeholder";
-import { redirectTo } from "@/lib/api";
-import { getProfile, requireSignIn } from "@/lib/auth";
+import { requireSignIn } from "@/lib/auth";
 import { getT } from "@/lib/server-i18n";
 import { AccountNav } from "./account-nav";
 
@@ -14,10 +13,7 @@ export default function AccountLayout({ children }: LayoutProps<"/[lang]/[curren
 }
 
 async function Account({ children }: { children: React.ReactNode }) {
-  await requireSignIn("/account");
-  const [{ t }, profile] = await Promise.all([getT(), getProfile()]);
-  // The token was refused: sign in again.
-  if (!profile) return redirectTo("/login?returnUrl=/account");
+  const [{ t }, profile] = await Promise.all([getT(), requireSignIn("/account")]);
 
   return (
     <div className="container-page py-10">

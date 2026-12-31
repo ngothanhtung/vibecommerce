@@ -109,6 +109,24 @@ jobs:
   frontstore-nextjs:
     name: Headless storefront (Next.js lint, types, translations, build)
     runs-on: ubuntu-latest
+
+    # The build renders the public pages ahead, so it needs a running Store API: an empty store is enough.
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: vibecommerce
+        ports: [ "5432:5432" ]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+
+    env:
+      ConnectionStrings__DefaultConnection: Host=localhost;Port=5432;Database=vibecommerce;Username=postgres;Password=postgres
+      STORE_API_URL: http://localhost:7301
+      SITE_URL: http://localhost:3000
+
     defaults:
       run:
         working-directory: src/HeadlessWebClients/FrontStoreWebNextjs
@@ -127,8 +145,34 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm run check:i18n
-      # Every route renders on demand, so the build does not call the Store API.
+
+      - name: Setup .NET (from global.json)
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Start the Store API on an empty store
+        working-directory: .
+        env:
+          ASPNETCORE_ENVIRONMENT: Development
+          ASPNETCORE_URLS: http://localhost:7301
+        run: |
+          dotnet run --project src/Core/VibeCommerce.Migrations --configuration Release
+          dotnet build src/FrontStoreApi/VibeCommerce.FrontStoreApi --configuration Release
+          nohup dotnet run --project src/FrontStoreApi/VibeCommerce.FrontStoreApi --configuration Release --no-build --no-launch-profile > "$RUNNER_TEMP/store-api.log" 2>&1 &
+          curl --fail --silent --show-error --output /dev/null --retry 60 --retry-all-errors --retry-delay 1 "$STORE_API_URL/store/v1/store"
+
       - run: npm run build
+
+      - name: The built store answers
+        run: |
+          nohup npm start > "$RUNNER_TEMP/storefront.log" 2>&1 &
+          curl --fail --silent --show-error --output /dev/null --retry 30 --retry-all-errors --retry-delay 1 "$SITE_URL/"
+
+      - name: Logs
+        if: failure()
+        working-directory: .
+        run: tail -n 100 "$RUNNER_TEMP"/store-api.log "$RUNNER_TEMP"/storefront.log || true
 
   frontstore-nuxtjs:
     name: Headless storefront (Nuxt lint, types, translations, build)

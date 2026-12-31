@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { redirectTo } from "@/lib/api";
-import { isSignedIn, safeReturnUrl } from "@/lib/auth";
+import { getProfile, isSignedIn, safeReturnUrl } from "@/lib/auth";
 import { getT } from "@/lib/server-i18n";
+import { RefusedSession } from "../refused-session";
 import { RegisterForm } from "./register-form";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -12,6 +13,12 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function RegisterPage({ searchParams }: PageProps<"/[lang]/[currency]/register">) {
   const params = await searchParams;
   const returnUrl = safeReturnUrl(typeof params.returnUrl === "string" ? params.returnUrl : null);
-  if (await isSignedIn()) return redirectTo(returnUrl);
-  return <RegisterForm returnUrl={returnUrl} />;
+  // Not just "has a token": a refused one would send the shopper back and forth between here and `returnUrl`.
+  if (await getProfile()) return redirectTo(returnUrl);
+  return (
+    <>
+      {(await isSignedIn()) && <RefusedSession />}
+      <RegisterForm returnUrl={returnUrl} />
+    </>
+  );
 }
