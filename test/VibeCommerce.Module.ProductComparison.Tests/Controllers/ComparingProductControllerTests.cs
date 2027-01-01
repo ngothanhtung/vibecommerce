@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Moq;
 using VibeCommerce.Infrastructure.Data;
@@ -35,10 +34,7 @@ public class ComparingProductControllerTests
         var mediaServiceMock = new Mock<IMediaService>();
         var contentLocalizationServiceMock = new Mock<IContentLocalizationService>();
         var workContextMock = new Mock<IWorkContext>();
-        var userManagerMock = new Mock<UserManager<User>>(
-            Mock.Of<IUserStore<User>>(), null, null, null, null, null, null, null, null);
         var controller = new ComparingProductController(
-            userManagerMock.Object,
             repositoryMock.Object,
             comparingProductServiceMock.Object,
             productPricingServiceMock.Object,
@@ -77,10 +73,7 @@ public class ComparingProductControllerTests
         var mediaServiceMock = new Mock<IMediaService>();
         var contentLocalizationServiceMock = new Mock<IContentLocalizationService>();
         var workContextMock = new Mock<IWorkContext>();
-        var userManagerMock = new Mock<UserManager<User>>(
-            Mock.Of<IUserStore<User>>(), null, null, null, null, null, null, null, null);
         var controller = new ComparingProductController(
-            userManagerMock.Object,
             repositoryMock.Object,
             comparingProductServiceMock.Object,
             productPricingServiceMock.Object,
@@ -169,11 +162,8 @@ public class ComparingProductControllerTests
         contentLocalizationServiceMock.Setup(s => s.GetLocalizedProperty(It.IsAny<ComparingProduct>(), It.IsAny<string>(), It.IsAny<string>()))
             .Returns<string, string, string>((obj, propertyName, defaultValue) => defaultValue);
         var workContextMock = new Mock<IWorkContext>();
-        var userManagerMock = new Mock<UserManager<User>>(
-            Mock.Of<IUserStore<User>>(), null, null, null, null, null, null, null, null);
         workContextMock.Setup(w => w.GetCurrentUser()).ReturnsAsync(new User { Id = userId });
         var controller = new ComparingProductController(
-            userManagerMock.Object,
             repositoryMock.Object,
             comparingProductServiceMock.Object,
             productPricingServiceMock.Object,
@@ -207,10 +197,7 @@ public class ComparingProductControllerTests
         var mediaServiceMock = new Mock<IMediaService>();
         var contentLocalizationServiceMock = new Mock<IContentLocalizationService>();
         var workContextMock = new Mock<IWorkContext>();
-        var userManagerMock = new Mock<UserManager<User>>(
-            Mock.Of<IUserStore<User>>(), null, null, null, null, null, null, null, null);
         var controller = new ComparingProductController(
-            userManagerMock.Object,
             repositoryMock.Object,
             comparingProductServiceMock.Object,
             productPricingServiceMock.Object,
@@ -251,10 +238,7 @@ public class ComparingProductControllerTests
         var mediaServiceMock = new Mock<IMediaService>();
         var contentLocalizationServiceMock = new Mock<IContentLocalizationService>();
         var workContextMock = new Mock<IWorkContext>();
-        var userManagerMock = new Mock<UserManager<User>>(
-            Mock.Of<IUserStore<User>>(), null, null, null, null, null, null, null, null);
         var controller = new ComparingProductController(
-            userManagerMock.Object,
             repositoryMock.Object,
             comparingProductServiceMock.Object,
             productPricingServiceMock.Object,

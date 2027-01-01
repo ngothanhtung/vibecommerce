@@ -1,4 +1,5 @@
 ﻿using System.Threading.Tasks; 
+using MailKit;
 using MailKit.Net.Smtp;
 using Microsoft.Extensions.Configuration;
 using MimeKit;

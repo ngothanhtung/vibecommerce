@@ -4,7 +4,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore.Storage;
 using Microsoft.Extensions.Configuration;
-using MockQueryable.Moq;
+using MockQueryable;
 using Moq;
 using VibeCommerce.Infrastructure.Data;
 using VibeCommerce.Infrastructure.Models;

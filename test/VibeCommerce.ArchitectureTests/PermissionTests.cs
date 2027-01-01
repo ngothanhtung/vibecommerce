@@ -76,7 +76,7 @@ public partial class PermissionTests
             .SelectMany(c => new MemberInfo[] { c }.Concat(Actions(c)))
             .SelectMany(m => m.GetCustomAttributes<RequirePermissionAttribute>().SelectMany(a => a.Permissions))
             .Distinct();
-        Assert.Empty(used.Where(p => !declared.Contains(p)));
+        Assert.DoesNotContain(used, p => !declared.Contains(p));
     }
 
     /// <summary>The only back-office endpoints open without signing in: getting a token, signing in, resetting a password.</summary>

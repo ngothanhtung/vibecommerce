@@ -3,7 +3,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Configuration;
-using MockQueryable.Moq;
+using MockQueryable;
 using Moq;
 using VibeCommerce.Infrastructure.Data;
 using VibeCommerce.Module.Core.BackOffice.Services;
@@ -26,10 +26,10 @@ public class SetupAdminServiceTests
     private SetupAdminService Service()
     {
         var settings = new Mock<IRepositoryWithTypedId<AppSetting, string>>();
-        settings.Setup(x => x.Query()).Returns(() => _rows.AsQueryable().BuildMock());
+        settings.Setup(x => x.Query()).Returns(() => _rows.BuildMock());
         settings.Setup(x => x.Add(It.IsAny<AppSetting>())).Callback<AppSetting>(_rows.Add);
         var entities = new Mock<IRepository<Entity>>();
-        entities.Setup(x => x.Query()).Returns(() => _entities.AsQueryable().BuildMock());
+        entities.Setup(x => x.Query()).Returns(() => _entities.BuildMock());
         var userManager = new Mock<UserManager<User>>(Mock.Of<IUserStore<User>>(), null, null, null, null, null, null, null, null);
         var configuration = new ConfigurationBuilder().AddInMemoryCollection(_rows.ToDictionary(x => x.Id, x => x.Value)).Build();
         return new SetupAdminService(settings.Object, entities.Object, configuration, Mock.Of<IBackOfficeContext>(), userManager.Object);

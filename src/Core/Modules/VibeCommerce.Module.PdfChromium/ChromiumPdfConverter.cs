@@ -41,7 +41,7 @@ public sealed class ChromiumPdfConverter(IConfiguration configuration, ILogger<C
         await using var page = await browser.NewPageAsync();
         // Templates are static HTML: no scripts, nothing to wait for but images and fonts.
         await page.SetJavaScriptEnabledAsync(false);
-        await page.SetContentAsync(html, new NavigationOptions { WaitUntil = [WaitUntilNavigation.Load], Timeout = 30_000 });
+        await page.SetContentAsync(html, new SetContentOptions { WaitUntil = [WaitUntilNavigation.Load], Timeout = 30_000 });
         cancellationToken.ThrowIfCancellationRequested();
         return await page.PdfDataAsync(new PdfOptions
         {

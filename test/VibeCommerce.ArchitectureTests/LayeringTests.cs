@@ -62,9 +62,9 @@ public class LayeringTests
         Assert.Empty(TypesOf<EntityBase>(assembly));
         Assert.Empty(TypesOf<ICustomModelBuilder>(assembly));
         Assert.Empty(TypesOf<ViewComponent>(assembly));
-        Assert.Empty(TypesOf<Controller>(assembly)
-            .Where(t => t.GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly)
-                .Any(m => typeof(ViewResult).IsAssignableFrom(m.ReturnType) || typeof(PartialViewResult).IsAssignableFrom(m.ReturnType))));
+        Assert.DoesNotContain(TypesOf<Controller>(assembly), t => t
+            .GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly)
+            .Any(m => typeof(ViewResult).IsAssignableFrom(m.ReturnType) || typeof(PartialViewResult).IsAssignableFrom(m.ReturnType)));
         Assert.Empty(assembly.GetCustomAttributes<RazorCompiledItemAttribute>());
         Assert.DoesNotContain(assembly.GetReferencedAssemblies(), r => IsStorefrontLayer(r.Name) || r.Name.EndsWith(".BackOfficeApi"));
         Assert.Equal("BackOfficeApi", Manifest(assembly)["kind"]?.ToString());
@@ -184,7 +184,7 @@ public class LayeringTests
 
         var views = assembly.GetCustomAttributes<RazorCompiledItemAttribute>().Select(a => a.Identifier).ToList();
         Assert.Contains($"/Themes/{themeName}/Views/Shared/_Layout.cshtml", views);
-        Assert.Empty(views.Where(v => !v.StartsWith($"/Themes/{themeName}/", StringComparison.Ordinal)));
+        Assert.DoesNotContain(views, v => !v.StartsWith($"/Themes/{themeName}/", StringComparison.Ordinal));
     }
 
     [Theory]
@@ -230,7 +230,7 @@ public class LayeringTests
     public void The_theme_storefront_loads_every_theme()
     {
         var listed = ListedModules("src/FrontStoreWeb/VibeCommerce.FrontStoreWeb/modules.json");
-        Assert.Empty(Themes().Select(a => a.GetName().Name).Where(id => !listed.Contains(id)));
+        Assert.DoesNotContain(Themes().Select(a => a.GetName().Name), id => !listed.Contains(id));
     }
 
     [Theory]
@@ -246,7 +246,7 @@ public class LayeringTests
         var shaping = Modules("Core")
             .Where(a => TypesOf<EntityBase>(a).Any() || TypesOf<ICustomModelBuilder>(a).Any())
             .Select(a => a.GetName().Name);
-        Assert.Empty(shaping.Where(id => !listed.Contains(id)));
+        Assert.DoesNotContain(shaping, id => !listed.Contains(id));
 
         // Only modules the host kind may load (Core, its own kind, shared FrontStore for the two storefront hosts),
         // with all their dependencies.
@@ -268,7 +268,7 @@ public class LayeringTests
         foreach (var modulesJson in new[] { "src/FrontStoreWeb/VibeCommerce.FrontStoreWeb/modules.json", "src/FrontStoreApi/VibeCommerce.FrontStoreApi/modules.json" })
         {
             var listed = ListedModules(modulesJson);
-            Assert.Empty(Modules("FrontStore").Select(a => a.GetName().Name).Where(id => !listed.Contains(id)));
+            Assert.DoesNotContain(Modules("FrontStore").Select(a => a.GetName().Name), id => !listed.Contains(id));
         }
     }
 

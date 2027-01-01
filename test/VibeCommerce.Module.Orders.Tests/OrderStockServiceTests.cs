@@ -2,7 +2,7 @@
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore.Storage;
-using MockQueryable.Moq;
+using MockQueryable;
 using Moq;
 using VibeCommerce.Infrastructure.Data;
 using VibeCommerce.Infrastructure.Events;
@@ -207,7 +207,7 @@ public class OrderStockServiceTests
 
         // A second call (webhook and sync for the same parcel) changes nothing.
         Assert.True((await service.ReturnShipment(order.Id, 77, "again", userId: null)).Success);
-        Assert.Single(_movements.Where(x => x.Type == StockMovementType.ShipmentReturn));
+        Assert.Single(_movements, x => x.Type == StockMovementType.ShipmentReturn);
         Assert.Equal(10, StockOf(1, 10).Quantity);
     }
 

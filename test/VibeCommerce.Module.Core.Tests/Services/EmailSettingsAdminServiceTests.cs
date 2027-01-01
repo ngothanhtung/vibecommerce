@@ -3,7 +3,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging.Abstractions;
-using MockQueryable.Moq;
+using MockQueryable;
 using Moq;
 using VibeCommerce.Infrastructure.Data;
 using VibeCommerce.Module.Core.BackOffice.Services;
@@ -25,7 +25,7 @@ public class EmailSettingsAdminServiceTests
     private EmailSettingsAdminService Service()
     {
         var repository = new Mock<IRepositoryWithTypedId<AppSetting, string>>();
-        repository.Setup(x => x.Query()).Returns(_rows.AsQueryable().BuildMock());
+        repository.Setup(x => x.Query()).Returns(_rows.BuildMock());
         var configuration = new ConfigurationBuilder().AddInMemoryCollection(_rows.ToDictionary(x => x.Id, x => x.Value)).Build();
         return new EmailSettingsAdminService(repository.Object, configuration, Mock.Of<IEmailSender>(), NullLogger<EmailSettingsAdminService>.Instance);
     }

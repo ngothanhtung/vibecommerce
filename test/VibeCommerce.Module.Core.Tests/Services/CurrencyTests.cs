@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Configuration;
-using MockQueryable.Moq;
+using MockQueryable;
 using Moq;
 using VibeCommerce.Infrastructure.Data;
 using VibeCommerce.Module.Core.BackOffice.Services;
@@ -26,7 +26,7 @@ public class CurrencyTests
     private CurrencyAdminService Admin()
     {
         var settings = new Mock<IRepositoryWithTypedId<AppSetting, string>>();
-        settings.Setup(x => x.Query()).Returns(() => _rows.AsQueryable().BuildMock());
+        settings.Setup(x => x.Query()).Returns(() => _rows.BuildMock());
         settings.Setup(x => x.Add(It.IsAny<AppSetting>())).Callback<AppSetting>(_rows.Add);
         return new CurrencyAdminService(settings.Object, Configuration());
     }

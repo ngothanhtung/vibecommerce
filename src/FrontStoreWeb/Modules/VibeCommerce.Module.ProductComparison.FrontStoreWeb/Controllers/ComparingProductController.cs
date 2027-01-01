@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using VibeCommerce.Infrastructure.Data;
@@ -20,7 +19,6 @@ namespace VibeCommerce.Module.ProductComparison.FrontStoreWeb.Controllers;
 [Area("ProductComparison")]
 [ApiExplorerSettings(IgnoreApi = true)]
 public class ComparingProductController(
-    UserManager<User> userManager,
     IRepository<ComparingProduct> comparingProductRepository,
     IComparingProductService comparingProductService,
     IProductPricingService productPricingService,

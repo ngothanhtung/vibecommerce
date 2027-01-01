@@ -85,7 +85,8 @@ public class StorefrontChangesTests(PosApiFactory factory)
 
     private async Task<string[]> TagsOf(Action<VibeDbContext> change)
     {
-        await using var connection = new NpgsqlConnection(_factory.ConnectionString);
+        // Its own connection: one from the pool may still hold the notifications of an earlier listener.
+        await using var connection = new NpgsqlConnection(_factory.ConnectionString + ";Pooling=false");
         await connection.OpenAsync();
         var tags = new List<string>();
         var done = "done-" + Guid.NewGuid().ToString("N");

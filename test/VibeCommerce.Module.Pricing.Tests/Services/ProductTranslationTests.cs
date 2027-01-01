@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using MockQueryable.Moq;
+using MockQueryable;
 using Moq;
 using VibeCommerce.Infrastructure;
 using VibeCommerce.Infrastructure.Data;
@@ -37,7 +37,7 @@ public sealed class ProductTranslationTests : IDisposable
     private static Mock<IRepository<T>> Repo<T>(List<T> items) where T : Infrastructure.Models.EntityBase
     {
         var repository = new Mock<IRepository<T>>();
-        repository.Setup(x => x.Query()).Returns(() => items.AsQueryable().BuildMock());
+        repository.Setup(x => x.Query()).Returns(() => items.BuildMock());
         repository.Setup(x => x.Add(It.IsAny<T>())).Callback<T>(items.Add);
         repository.Setup(x => x.Remove(It.IsAny<T>())).Callback<T>(x => items.Remove(x));
         return repository;

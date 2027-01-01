@@ -115,8 +115,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.AspNetCore.Authentication.Facebook" Version="11.0.0" />
-    <PackageReference Include="Microsoft.AspNetCore.Authentication.Google" Version="11.0.0" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.Facebook" Version="11.0.1" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.Google" Version="11.0.1" />
   </ItemGroup>
 
 </Project>

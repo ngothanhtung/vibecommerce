@@ -51,7 +51,9 @@ public class InventoryStore(VibeDbContext db) : IInventoryStore
 
         var table = _db.Model.FindEntityType(typeof(Product))!.GetTableName();
         var ids = productIds.Distinct().OrderBy(x => x).ToArray();
+#pragma warning disable EF1002 // The table name comes from the EF model; the ids are a parameter.
         await _db.Database.ExecuteSqlRawAsync($"SELECT 1 FROM \"{table}\" WHERE \"Id\" = ANY({{0}}) ORDER BY \"Id\" FOR UPDATE", ids);
+#pragma warning restore EF1002
     }
 
     public void Discard(IEnumerable<object> entities)

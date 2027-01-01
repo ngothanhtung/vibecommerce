@@ -1,9 +1,8 @@
 @inject SignInManager<User> SignInManager
-@using Microsoft.AspNetCore.Authentication.OpenIdConnect
 
 @* Facebook / Google buttons, only when the store has configured them. *@
 @{
-    var providers = (await SignInManager.GetExternalAuthenticationSchemesAsync()).Where(x => x.DisplayName != OpenIdConnectDefaults.AuthenticationScheme).ToList();
+    var providers = (await SignInManager.GetExternalAuthenticationSchemesAsync()).ToList();
 }
 @if (providers.Count > 0)
 {

@@ -1,7 +1,6 @@
 ﻿@model LoginViewModel
 @inject SignInManager<User> SignInManager
 @using Microsoft.AspNetCore.Authentication
-@using Microsoft.AspNetCore.Authentication.OpenIdConnect
 
 @{
     ViewData["Title"] = Localizer["Log in"];
@@ -59,7 +58,7 @@
             <hr />
             @{
                 var schemes = await SignInManager.GetExternalAuthenticationSchemesAsync();
-                var loginProviders = schemes.Where(scheme => scheme.DisplayName != OpenIdConnectDefaults.AuthenticationScheme).ToList();
+                var loginProviders = schemes.ToList();
                 if (loginProviders.Count == 0)
                 {
                     <div>

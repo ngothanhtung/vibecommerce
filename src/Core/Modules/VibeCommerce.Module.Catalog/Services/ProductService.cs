@@ -44,7 +44,7 @@ public class ProductService(IRepository<Product> productRepository, IEntityServi
         {
             if (slug != null)
             {
-                _entityService.Remove(product.Id, ProductEntityTypeId);
+                await _entityService.Remove(product.Id, ProductEntityTypeId);
             }
         }
         await _productRepository.SaveChangesAsync();

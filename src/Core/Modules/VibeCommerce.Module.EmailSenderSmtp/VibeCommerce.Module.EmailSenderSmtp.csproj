@@ -2,7 +2,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\VibeCommerce.Module.Core\VibeCommerce.Module.Core.csproj" />
-    <PackageReference Include="MailKit" Version="4.16.0" />
+    <PackageReference Include="MailKit" Version="5.2.1" />
   </ItemGroup>
 
 </Project>

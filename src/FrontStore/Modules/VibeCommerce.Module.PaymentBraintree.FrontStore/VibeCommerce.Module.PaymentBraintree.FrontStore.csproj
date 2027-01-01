@@ -7,7 +7,7 @@
     <ProjectReference Include="..\..\..\Core\Modules\VibeCommerce.Module.Orders\VibeCommerce.Module.Orders.csproj" />
     <ProjectReference Include="..\..\..\Core\Modules\VibeCommerce.Module.Core\VibeCommerce.Module.Core.csproj" />
     <ProjectReference Include="..\VibeCommerce.Module.Payments.FrontStore\VibeCommerce.Module.Payments.FrontStore.csproj" />
-    <PackageReference Include="Braintree" Version="5.20.0" />
+    <PackageReference Include="Braintree" Version="5.42.0" />
   </ItemGroup>
 
 </Project>
