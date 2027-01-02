@@ -9,6 +9,7 @@ using VibeCommerce.Infrastructure;
 using VibeCommerce.Infrastructure.Data;
 using VibeCommerce.Infrastructure.Web;
 using VibeCommerce.Infrastructure.Web.SmartTable;
+using VibeCommerce.Module.Core.Emails;
 using VibeCommerce.Module.Core.Models;
 using VibeCommerce.Module.Core.Services;
 using VibeCommerce.Module.Orders.BackOffice.ViewModels;
@@ -71,6 +72,7 @@ public class AffiliateAdminService(
     IAffiliateRateResolver rates,
     ILocationValidator locations,
     IAffiliateEmailService emails,
+    IEmailQueue emailQueue,
     IConfiguration configuration) : IAffiliateAdminService
 {
     private static readonly AffiliatePayoutStatus[] OpenPayoutStatuses = [AffiliatePayoutStatus.Requested, AffiliatePayoutStatus.Processing];
@@ -95,6 +97,7 @@ public class AffiliateAdminService(
     private readonly IAffiliateRateResolver _rates = rates;
     private readonly ILocationValidator _locations = locations;
     private readonly IAffiliateEmailService _emails = emails;
+    private readonly IEmailQueue _emailQueue = emailQueue;
     private readonly IConfiguration _configuration = configuration;
 
     /// <summary>Registered (not guest-only) customers referred by the affiliate.</summary>
@@ -480,11 +483,10 @@ public class AffiliateAdminService(
         affiliate.StatusReason = null;
         affiliate.ApprovedOn ??= DateTimeOffset.UtcNow;
         affiliate.LatestUpdatedOn = DateTimeOffset.UtcNow;
+        using var transaction = _affiliateRepository.BeginTransaction();
         await _affiliateRepository.SaveChangesAsync();
-        if (wasApplication && affiliate.UserId != null)
-        {
-            await _emails.ApplicationApproved(affiliate);
-        }
+        await _emailQueue.CommitWith(transaction, EmailTypes.AffiliateApproved,
+            () => wasApplication && affiliate.UserId != null ? _emails.ApplicationApproved(affiliate) : Task.CompletedTask);
 
         return Result.Ok();
     }
@@ -505,11 +507,10 @@ public class AffiliateAdminService(
         affiliate.Status = AffiliateStatus.Rejected;
         affiliate.StatusReason = string.IsNullOrWhiteSpace(reason) ? null : reason.Trim();
         affiliate.LatestUpdatedOn = DateTimeOffset.UtcNow;
+        using var transaction = _affiliateRepository.BeginTransaction();
         await _affiliateRepository.SaveChangesAsync();
-        if (affiliate.UserId != null)
-        {
-            await _emails.ApplicationRejected(affiliate);
-        }
+        await _emailQueue.CommitWith(transaction, EmailTypes.AffiliateRejected,
+            () => affiliate.UserId != null ? _emails.ApplicationRejected(affiliate) : Task.CompletedTask);
 
         return Result.Ok();
     }

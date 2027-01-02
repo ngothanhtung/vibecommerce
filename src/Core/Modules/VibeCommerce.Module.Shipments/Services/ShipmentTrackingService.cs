@@ -11,6 +11,7 @@ using VibeCommerce.Infrastructure.Data;
 using VibeCommerce.Infrastructure.Events;
 using VibeCommerce.Module.Core.Models;
 using VibeCommerce.Module.Core.Services;
+using VibeCommerce.Module.Orders.Emails;
 using VibeCommerce.Module.Orders.Events;
 using VibeCommerce.Module.Orders.Models;
 using VibeCommerce.Module.Orders.Services;
@@ -82,6 +83,7 @@ public class ShipmentTrackingService(
     IDomainEventPublisher events,
     IStaffNotifier notifier,
     IWebhookPublisher webhooks,
+    IOrderEmails orderEmails,
     IConfiguration configuration,
     ILogger<ShipmentTrackingService> logger) : IShipmentTrackingService
 {
@@ -103,6 +105,7 @@ public class ShipmentTrackingService(
     private readonly IDomainEventPublisher _events = events;
     private readonly IStaffNotifier _notifier = notifier;
     private readonly IWebhookPublisher _webhooks = webhooks;
+    private readonly IOrderEmails _orderEmails = orderEmails;
     private readonly IConfiguration _configuration = configuration;
     private readonly ILogger<ShipmentTrackingService> _logger = logger;
 
@@ -187,7 +190,8 @@ public class ShipmentTrackingService(
         var moved = shipment.Events.Where(x => x.Status is ShipmentStatus.InTransit or ShipmentStatus.OutForDelivery or ShipmentStatus.Delivered)
             .OrderBy(x => x.OccurredOn).FirstOrDefault();
         // History may bring an earlier step later (a webhook first, the carrier's log on the next sync).
-        if (moved != null && (shipment.PickedUpOn == null || moved.OccurredOn < shipment.PickedUpOn))
+        var dispatched = moved != null && shipment.PickedUpOn == null;
+        if (moved != null && (dispatched || moved.OccurredOn < shipment.PickedUpOn))
         {
             shipment.PickedUpOn = moved.OccurredOn;
         }
@@ -200,16 +204,23 @@ public class ShipmentTrackingService(
         shipment.LastSyncError = null;
         shipment.LatestUpdatedOn = now;
 
-        if (shipment.Status == oldStatus)
-        {
-            await _shipmentRepository.SaveChangesAsync();
-            return Result.Ok();
-        }
-
         var label = ShipmentStatuses.Label(shipment.Status);
         using (var transaction = _shipmentRepository.BeginTransaction())
         {
             await _shipmentRepository.SaveChangesAsync();
+            // A parcel first heard of when it arrived is not on its way any more.
+            if (dispatched && CanMove(shipment.Status))
+            {
+                var carrier = shipment.CarrierId == ShippingCarriers.Manual ? null : _carriers.Find(shipment.CarrierId)?.Name;
+                await _orderEmails.ShipmentDispatched(shipment.Id, shipment.OrderId, carrier, shipment.TrackingNumber, shipment.TrackingUrl, shipment.ExpectedDeliveryOn);
+            }
+
+            if (shipment.Status == oldStatus)
+            {
+                await transaction.CommitAsync();
+                return Result.Ok();
+            }
+
             if (!ShipmentStatuses.Counts(shipment.Status) && shipment.RestockedOn == null)
             {
                 var restocked = await _orderStock.ReturnShipment(shipment.OrderId, shipment.Id, $"Vận đơn #{shipment.Id} {label.ToLowerInvariant()}", userId);
@@ -603,10 +614,13 @@ public class ShipmentTrackingService(
             return;
         }
 
+        // One transaction with everything that follows the status (history, stock, points, emails): all of it or none.
+        using var transaction = _orderRepository.BeginTransaction();
         order.OrderStatus = status;
         order.LatestUpdatedOn = DateTimeOffset.UtcNow;
         await _orderRepository.SaveChangesAsync();
         await _events.Publish(new OrderChanged { OrderId = order.Id, Order = order, OldStatus = old, NewStatus = status, UserId = userId, Note = note });
+        transaction.Commit();
     }
 
     private static string Value(string value, string current, int max) => string.IsNullOrWhiteSpace(value) ? current : Truncate(value.Trim(), max);

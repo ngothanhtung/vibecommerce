@@ -6,6 +6,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using VibeCommerce.Infrastructure;
 using VibeCommerce.Infrastructure.Data;
+using VibeCommerce.Module.Core.Emails;
 using VibeCommerce.Module.Core.Models;
 using VibeCommerce.Module.Core.Services;
 using VibeCommerce.Module.Orders.Models;
@@ -92,6 +93,7 @@ public class AffiliateCommissionService(
     IAffiliateRateResolver rates,
     IAffiliateTierService tiers,
     IAffiliateEmailService emails,
+    IEmailQueue emailQueue,
     IConfiguration configuration) : IAffiliateCommissionService
 {
     /// <summary>Orders that bring no money.</summary>
@@ -108,6 +110,7 @@ public class AffiliateCommissionService(
     private readonly IAffiliateRateResolver _rates = rates;
     private readonly IAffiliateTierService _tiers = tiers;
     private readonly IAffiliateEmailService _emails = emails;
+    private readonly IEmailQueue _emailQueue = emailQueue;
     private readonly IConfiguration _configuration = configuration;
 
     public AffiliateSettings Settings => AffiliateSettings.Read(_configuration);
@@ -737,8 +740,9 @@ public class AffiliateCommissionService(
             commission.LatestUpdatedOn = now;
         }
 
+        using var transaction = _payoutRepository.BeginTransaction();
         await _payoutRepository.SaveChangesAsync();
-        await _emails.PayoutPaid(payout);
+        await _emailQueue.CommitWith(transaction, EmailTypes.AffiliatePayoutPaid, () => _emails.PayoutPaid(payout));
         return Result.Ok();
     }
 
@@ -770,8 +774,9 @@ public class AffiliateCommissionService(
             commission.LatestUpdatedOn = now;
         }
 
+        using var transaction = _payoutRepository.BeginTransaction();
         await _payoutRepository.SaveChangesAsync();
-        await _emails.PayoutRejected(payout);
+        await _emailQueue.CommitWith(transaction, EmailTypes.AffiliatePayoutRejected, () => _emails.PayoutRejected(payout));
         return Result.Ok();
     }
 

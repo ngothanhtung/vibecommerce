@@ -17,7 +17,7 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20270102174640_PendingPaymentMinutes";
+    public override string LastMigrationId => "20270102180934_EmailQueue";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -2286,6 +2286,248 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("StateOrProvinceId");
 
                 b.ToTable("t_vibecommerce_core_districts");
+            });
+
+        modelBuilder.Entity("VibeCommerce.Module.Core.Models.EmailAttempt", b =>
+            {
+                var id = b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<int>("AttemptNo")
+                    .HasColumnType("integer");
+
+                b.Property<int?>("DurationMs")
+                    .HasColumnType("integer");
+
+                b.Property<string>("ErrorCode")
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
+                b.Property<DateTimeOffset?>("FinishedOn")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<long>("JobId")
+                    .HasColumnType("bigint");
+
+                b.Property<int>("Outcome")
+                    .HasColumnType("integer");
+
+                b.Property<string>("Provider")
+                    .HasMaxLength(50)
+                    .HasColumnType("character varying(50)");
+
+                b.Property<string>("ProviderMessageId")
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
+
+                b.Property<string>("SafeDetail")
+                    .HasMaxLength(500)
+                    .HasColumnType("character varying(500)");
+
+                b.Property<DateTimeOffset>("StartedOn")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("WorkerId")
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("JobId", "AttemptNo")
+                    .IsUnique();
+
+                b.ToTable("t_vibecommerce_core_email_attempts", t =>
+                    {
+                        t.HasCheckConstraint("CK_email_attempts_counters", "\"AttemptNo\" >= 1 AND (\"DurationMs\" IS NULL OR \"DurationMs\" >= 0)");
+                    });
+            });
+
+        modelBuilder.Entity("VibeCommerce.Module.Core.Models.EmailJob", b =>
+            {
+                var id = b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<DateTimeOffset?>("AcceptedOn")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<int>("AttemptCount")
+                    .HasColumnType("integer");
+
+                b.Property<DateTimeOffset>("AvailableOn")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<long?>("BusinessId")
+                    .HasColumnType("bigint");
+
+                b.Property<string>("BusinessType")
+                    .HasMaxLength(50)
+                    .HasColumnType("character varying(50)");
+
+                b.Property<string>("CorrelationId")
+                    .HasMaxLength(64)
+                    .HasColumnType("character varying(64)");
+
+                b.Property<DateTimeOffset>("CreatedOn")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<DateTimeOffset?>("ExpiresOn")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("IdempotencyKey")
+                    .IsRequired()
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
+
+                b.Property<int>("Lane")
+                    .HasColumnType("integer");
+
+                b.Property<string>("LastErrorCode")
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
+                b.Property<DateTimeOffset>("LatestUpdatedOn")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid?>("LeaseToken")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset?>("LeaseUntil")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Locale")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)");
+
+                b.Property<int>("MaxAttempts")
+                    .HasColumnType("integer");
+
+                b.Property<long?>("ParentId")
+                    .HasColumnType("bigint");
+
+                b.Property<string>("Payload")
+                    .HasColumnType("text");
+
+                b.Property<int>("Priority")
+                    .HasColumnType("integer");
+
+                b.Property<string>("Provider")
+                    .HasMaxLength(50)
+                    .HasColumnType("character varying(50)");
+
+                b.Property<string>("ProviderMessageId")
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
+
+                b.Property<string>("RecipientEmail")
+                    .HasMaxLength(256)
+                    .HasColumnType("character varying(256)");
+
+                b.Property<long?>("RecipientUserId")
+                    .HasColumnType("bigint");
+
+                b.Property<int>("Status")
+                    .HasColumnType("integer");
+
+                b.Property<int>("TemplateVersion")
+                    .HasColumnType("integer");
+
+                b.Property<string>("Type")
+                    .IsRequired()
+                    .HasMaxLength(50)
+                    .HasColumnType("character varying(50)");
+
+                b.Property<string>("WorkerId")
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("IdempotencyKey")
+                    .IsUnique();
+
+                b.HasIndex("LeaseUntil")
+                    .HasFilter("\"Status\" IN (30, 40)");
+
+                b.HasIndex("ParentId");
+
+                b.HasIndex("BusinessType", "BusinessId");
+
+                b.HasIndex("CreatedOn", "Id")
+                    .IsDescending();
+
+                b.HasIndex("Lane", "Priority", "AvailableOn", "Id")
+                    .IsDescending(false, true, false, false)
+                    .HasFilter("\"Status\" IN (10, 20)");
+
+                b.ToTable("t_vibecommerce_core_email_jobs", t =>
+                    {
+                        t.HasCheckConstraint("CK_email_jobs_attempts", "\"AttemptCount\" >= 0 AND \"MaxAttempts\" >= 1 AND \"AttemptCount\" <= \"MaxAttempts\"");
+
+                        t.HasCheckConstraint("CK_email_jobs_lease", "(\"LeaseToken\" IS NULL) = (\"LeaseUntil\" IS NULL) AND (\"LeaseToken\" IS NULL) = (\"WorkerId\" IS NULL)");
+                    });
+            });
+
+        modelBuilder.Entity("VibeCommerce.Module.Core.Models.EmailJobAction", b =>
+            {
+                var id = b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<string>("Action")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)");
+
+                b.Property<string>("ActorEmail")
+                    .HasMaxLength(256)
+                    .HasColumnType("character varying(256)");
+
+                b.Property<long>("ActorId")
+                    .HasColumnType("bigint");
+
+                b.Property<DateTimeOffset>("CreatedOn")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Evidence")
+                    .HasMaxLength(1000)
+                    .HasColumnType("character varying(1000)");
+
+                b.Property<long>("JobId")
+                    .HasColumnType("bigint");
+
+                b.Property<long?>("NewJobId")
+                    .HasColumnType("bigint");
+
+                b.Property<string>("Reason")
+                    .IsRequired()
+                    .HasMaxLength(500)
+                    .HasColumnType("character varying(500)");
+
+                b.Property<string>("RequestHash")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .HasColumnType("character varying(64)");
+
+                b.Property<Guid>("RequestId")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                b.HasIndex("JobId");
+
+                b.HasIndex("ActorId", "RequestId")
+                    .IsUnique();
+
+                b.ToTable("t_vibecommerce_core_email_job_actions");
             });
 
         modelBuilder.Entity("VibeCommerce.Module.Core.Models.Entity", b =>
@@ -7481,6 +7723,36 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("StateOrProvince");
             });
 
+        modelBuilder.Entity("VibeCommerce.Module.Core.Models.EmailAttempt", b =>
+            {
+                b.HasOne("VibeCommerce.Module.Core.Models.EmailJob", "Job")
+                    .WithMany("Attempts")
+                    .HasForeignKey("JobId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Job");
+            });
+
+        modelBuilder.Entity("VibeCommerce.Module.Core.Models.EmailJob", b =>
+            {
+                b.HasOne("VibeCommerce.Module.Core.Models.EmailJob", null)
+                    .WithMany()
+                    .HasForeignKey("ParentId")
+                    .OnDelete(DeleteBehavior.SetNull);
+            });
+
+        modelBuilder.Entity("VibeCommerce.Module.Core.Models.EmailJobAction", b =>
+            {
+                b.HasOne("VibeCommerce.Module.Core.Models.EmailJob", "Job")
+                    .WithMany()
+                    .HasForeignKey("JobId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Job");
+            });
+
         modelBuilder.Entity("VibeCommerce.Module.Core.Models.Entity", b =>
             {
                 b.HasOne("VibeCommerce.Module.Core.Models.EntityType", "EntityType")
@@ -9137,6 +9409,11 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
         modelBuilder.Entity("VibeCommerce.Module.Core.Models.CustomerGroup", b =>
             {
                 b.Navigation("Users");
+            });
+
+        modelBuilder.Entity("VibeCommerce.Module.Core.Models.EmailJob", b =>
+            {
+                b.Navigation("Attempts");
             });
 
         modelBuilder.Entity("VibeCommerce.Module.Core.Models.Role", b =>

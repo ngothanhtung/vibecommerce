@@ -309,6 +309,8 @@ public class OrderAdminService(
             return Result.Fail("unsupported order status");
         }
 
+        // One transaction with everything that follows the status (history, stock, points, emails): all of it or none.
+        using var transaction = _orderRepository.BeginTransaction();
         var oldStatus = order.OrderStatus;
         order.OrderStatus = (OrderStatus)model.StatusId;
         await _orderRepository.SaveChangesAsync();
@@ -322,6 +324,7 @@ public class OrderAdminService(
             UserId = (await _backOffice.GetUser()).Id,
             Note = model.Note
         });
+        transaction.Commit();
         return Result.Ok();
     }
 

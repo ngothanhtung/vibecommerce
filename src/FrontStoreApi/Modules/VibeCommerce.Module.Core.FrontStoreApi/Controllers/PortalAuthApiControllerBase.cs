@@ -12,6 +12,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Options;
 using VibeCommerce.Module.Core.Extensions;
 using VibeCommerce.Module.Core.FrontStore.Services;
+using VibeCommerce.Module.Core.Emails;
 using VibeCommerce.Module.Core.Models;
 using VibeCommerce.Module.Core.Services;
 
@@ -124,10 +125,8 @@ public abstract class PortalAuthApiControllerBase(
     [ProducesResponseType(StatusCodes.Status202Accepted)]
     public async Task<IActionResult> ForgotPassword(PortalForgotPasswordRequest request)
     {
-        var storefront = _configuration["FrontStore:BaseUrl"];
-        var page = (string.IsNullOrWhiteSpace(storefront) ? $"{Request.Scheme}://{Request.Host}" : storefront).TrimEnd('/') + StorefrontPath + "/reset-password";
-        await _portalAccounts.SendPasswordReset(AccountType, request.Email,
-            (email, token) => $"{page}?email={Uri.EscapeDataString(email)}&code={PasswordResetCode.Encode(token)}");
+        var site = SiteAddress.Shop(_configuration);
+        await _portalAccounts.SendPasswordReset(AccountType, request.Email, site == null ? null : site + StorefrontPath + "/reset-password");
         return Accepted();
     }
 

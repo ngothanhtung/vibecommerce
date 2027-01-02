@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using VibeCommerce.Infrastructure;
 using VibeCommerce.Infrastructure.Events;
 using VibeCommerce.Infrastructure.Modules;
+using VibeCommerce.Module.Core.Emails;
 using VibeCommerce.Module.Inventory.Event;
 using VibeCommerce.Module.Inventory.Services;
 
@@ -17,6 +18,8 @@ public class ModuleInitializer : IModuleInitializer
         serviceCollection.AddTransient<IInventoryService, InventoryService>();
         serviceCollection.AddTransient<IInventoryMonitor, InventoryMonitor>();
         serviceCollection.AddTransient<IStockSubscriptionService, StockSubscriptionService>();
+        serviceCollection.AddTransient<IEmailTemplate, BackInStockEmailTemplate>();
+        serviceCollection.AddTransient<IEmailTemplate, StockAlertEmailTemplate>();
         serviceCollection.AddTransient<IDomainEventHandler<ProductBackInStock>, ProductBackInStockSendEmailHandler>();
         serviceCollection.AddTransient<IDomainEventHandler<StockLow>, StockLowNotifyStaffHandler>();
         serviceCollection.AddTransient<IDomainEventHandler<StockLow>, StockLowWebhookHandler>();

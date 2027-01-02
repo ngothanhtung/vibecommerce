@@ -9,6 +9,7 @@ using VibeCommerce.Infrastructure;
 using VibeCommerce.Infrastructure.Events;
 using VibeCommerce.Module.Core.Events;
 using VibeCommerce.Infrastructure.Modules;
+using VibeCommerce.Module.Core.Emails;
 using VibeCommerce.Module.Core.Extensions;
 using VibeCommerce.Module.Core.Models;
 using VibeCommerce.Module.Core.Services;
@@ -48,8 +49,18 @@ public class ModuleInitializer : IModuleInitializer
             .ConfigurePrimaryHttpMessageHandler(WebhookSender.Handler)
             // The address may carry a token of the receiver: keep it out of the logs (every attempt is in the delivery list).
             .RemoveAllLoggers();
+        serviceCollection.AddOptions<EmailWorkerOptions>().BindConfiguration(EmailWorkerOptions.Section).ValidateDataAnnotations().ValidateOnStart();
+        serviceCollection.AddScoped<IEmailQueue, EmailQueue>();
+        serviceCollection.AddScoped<EmailQueueStatistics>();
+        serviceCollection.AddTransient<EmailWriter>();
+        serviceCollection.AddScoped<IAccountEmails, AccountEmails>();
+        serviceCollection.AddTransient<IEmailTemplate, AccountInvitationEmailTemplate>();
+        serviceCollection.AddTransient<IEmailTemplate, PasswordResetEmailTemplate>();
+        serviceCollection.AddSingleton<EmailWorkerState>();
+        serviceCollection.AddSingleton<IEmailDispatcher, EmailDispatcher>();
         if (GlobalConfiguration.RunsBackgroundJobs)
         {
+            serviceCollection.AddHostedService<EmailDispatchBackgroundService>();
             serviceCollection.AddHostedService<WebhookDeliveryBackgroundService>();
             serviceCollection.AddHostedService<AuditLogCleanupBackgroundService>();
         }

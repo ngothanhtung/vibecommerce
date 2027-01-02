@@ -144,7 +144,7 @@ public partial class PosSaleService
 
         if (order != null)
         {
-            // The confirmation email (skipped for accounts without an email, such as the walk-in customer), once committed.
+            // Once committed. The confirmation email was queued with the order (OrderCreated).
             try
             {
                 await _events.Publish(new AfterOrderCreated(order));

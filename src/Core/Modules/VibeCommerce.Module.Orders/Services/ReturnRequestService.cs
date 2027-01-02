@@ -5,14 +5,13 @@ using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Localization;
-using Microsoft.Extensions.Logging;
 using VibeCommerce.Infrastructure;
 using VibeCommerce.Infrastructure.Data;
-using VibeCommerce.Infrastructure.Templates;
+using VibeCommerce.Module.Core.Emails;
 using VibeCommerce.Module.Core.Models;
 using VibeCommerce.Module.Core.Services;
+using VibeCommerce.Module.Orders.Emails;
 using VibeCommerce.Module.Orders.Models;
-using VibeCommerce.Module.Orders.Templates;
 
 namespace VibeCommerce.Module.Orders.Services;
 
@@ -24,11 +23,9 @@ public class ReturnRequestService(
     IContentLocalizationService contentLocalization,
     IConfiguration configuration,
     IStringLocalizerFactory localizerFactory,
-    IEmailSender emailSender,
-    ITemplateRenderer templateRenderer,
+    IEmailQueue emailQueue,
     IAffiliateCommissionService affiliateCommissions,
-    IStaffNotifier notifier,
-    ILogger<ReturnRequestService> logger) : IReturnRequestService
+    IStaffNotifier notifier) : IReturnRequestService
 {
     /// <summary>Requests in these statuses no longer hold units of the order line.</summary>
     private static readonly ReturnRequestStatus[] ClosedStatuses = [ReturnRequestStatus.RequestRejected, ReturnRequestStatus.Cancelled];
@@ -40,10 +37,8 @@ public class ReturnRequestService(
     private readonly IContentLocalizationService _contentLocalization = contentLocalization;
     private readonly IConfiguration _configuration = configuration;
     private readonly IStringLocalizer _localizer = localizerFactory.Create(null);
-    private readonly IEmailSender _emailSender = emailSender;
-    private readonly ITemplateRenderer _templateRenderer = templateRenderer;
+    private readonly IEmailQueue _emailQueue = emailQueue;
     private readonly IAffiliateCommissionService _affiliateCommissions = affiliateCommissions;
-    private readonly ILogger _logger = logger;
     private readonly IStaffNotifier _notifier = notifier;
 
     /// <summary>UI-string key (English) of a status; vi-VN.json translates it.</summary>
@@ -215,12 +210,11 @@ public class ReturnRequestService(
                     new { Number = request.CustomNumber, request.OrderId, Product = request.OrderItem.Product?.Name, request.Quantity });
             }
 
-            transaction.Commit();
+            await _emailQueue.CommitWith(transaction, EmailTypes.ReturnRequest, () => NotifyCreated(order, requests));
         }
 
         // Returned items no longer earn the affiliate a commission.
         await _affiliateCommissions.SyncOrder(order.Id);
-        await NotifyCreated(order, requests);
         return Result.Ok<IList<ReturnRequest>>(requests);
     }
 
@@ -256,55 +250,41 @@ public class ReturnRequestService(
         _ => error
     };
 
-    public async Task NotifyStatusChanged(ReturnRequest request)
-    {
-        var customer = request.Customer;
-        if (string.IsNullOrWhiteSpace(customer?.Email))
-        {
-            return;
-        }
-
-        await SendEmail(customer.Email, _localizer["Return request #{0}: {1}", request.CustomNumber, _localizer[StatusKey(request.Status)]],
-            _localizer["The status of your return request has changed."], customer.FullName, [request]);
-    }
+    public Task NotifyStatusChanged(ReturnRequest request) =>
+        SendEmail($"return-request:{request.Id}:{Guid.NewGuid():N}:customer", request.Customer?.Email, request.CustomerId,
+            EmailData(ReturnRequestEmailKind.StatusChanged, request.OrderId, request.Customer, [request]));
 
     private async Task NotifyCreated(Order order, IList<ReturnRequest> requests)
     {
         var customer = await _orderRepository.Query().Where(x => x.Id == order.Id).Select(x => x.Customer).FirstOrDefaultAsync();
-        var numbers = string.Join(", ", requests.Select(x => "#" + x.CustomNumber));
-        var notifyEmail = GetSettings().NotifyEmail;
-        if (!string.IsNullOrWhiteSpace(notifyEmail))
-        {
-            await SendEmail(notifyEmail, _localizer["New return request {0} (order #{1})", numbers, order.Id],
-                _localizer["{0} asked to return items of order #{1}.", customer?.FullName ?? customer?.Email, order.Id], null, requests);
-        }
-
-        if (!string.IsNullOrWhiteSpace(customer?.Email))
-        {
-            await SendEmail(customer.Email, _localizer["We received your return request {0}", numbers],
-                _localizer["We received your return request for order #{0}. We will let you know when its status changes.", order.Id], customer.FullName, requests);
-        }
+        // One email for the lines asked back together, known by the first of them.
+        await SendEmail($"return-request:{requests[0].Id}:created:store", GetSettings().NotifyEmail, null,
+            EmailData(ReturnRequestEmailKind.ForStore, order.Id, customer, requests));
+        await SendEmail($"return-request:{requests[0].Id}:created:customer", customer?.Email, customer?.Id,
+            EmailData(ReturnRequestEmailKind.Received, order.Id, customer, requests));
     }
 
-    /// <summary>Emails never fail the request: an unconfigured or failing mail server is only logged.</summary>
-    private async Task SendEmail(string to, string subject, string intro, string customerName, IList<ReturnRequest> requests)
+    private Task SendEmail(string key, string to, long? userId, ReturnRequestEmailData data) => _emailQueue.Send(new EmailRequest
     {
-        try
-        {
-            var body = await _templateRenderer.RenderAsync<ReturnRequestEmail>(new Dictionary<string, object>
-            {
-                [nameof(ReturnRequestEmail.Title)] = subject,
-                [nameof(ReturnRequestEmail.Intro)] = intro,
-                [nameof(ReturnRequestEmail.CustomerName)] = customerName,
-                [nameof(ReturnRequestEmail.Requests)] = requests
-            });
-            await _emailSender.SendEmailAsync(to, subject, body, true);
-        }
-        catch (Exception ex)
-        {
-            _logger.LogWarning(ex, "Could not send the return request email \"{Subject}\" to {Email}", subject, to);
-        }
-    }
+        Key = key,
+        Type = EmailTypes.ReturnRequest,
+        RecipientEmail = to,
+        RecipientUserId = userId,
+        BusinessType = "order",
+        BusinessId = data.OrderId,
+        Data = data
+    });
+
+    private static ReturnRequestEmailData EmailData(ReturnRequestEmailKind kind, long orderId, User customer, IList<ReturnRequest> requests) => new()
+    {
+        Kind = kind,
+        OrderId = orderId,
+        Customer = string.IsNullOrWhiteSpace(customer?.FullName) ? EmailPrivacy.Mask(customer?.Email) : customer.FullName,
+        Reason = requests[0].ReasonForReturn,
+        Action = requests[0].RequestedAction,
+        Comments = requests[0].CustomerComments,
+        Lines = [.. requests.Select(x => new ReturnRequestEmailLine(x.CustomNumber, x.OrderItem?.Product?.Name, x.Quantity, StatusKey(x.Status)))]
+    };
 
     private static bool IsEligible(Order order, ReturnRequestSettings settings) => IsEligible(order.OrderStatus, order.CreatedOn, settings);
 

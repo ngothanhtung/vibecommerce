@@ -82,6 +82,12 @@ public static class Permissions
 
     /// <summary>API keys and webhooks. Webhooks send order and customer data to other software, whatever else the holder may see.</summary>
     public const string IntegrationsManage = "integrations.manage";
+
+    /// <summary>The email log: what was sent to whom (masked), and what failed.</summary>
+    public const string MailView = "mail.view";
+
+    /// <summary>Sending again, canceling and settling emails of the log.</summary>
+    public const string MailManage = "mail.manage";
 }
 
 /// <summary>Labels and groups of <see cref="Permissions"/> for the role editor (Vietnamese keys; the admin app translates them).</summary>
@@ -141,6 +147,8 @@ public class StandardPermissionProvider : IPermissionProvider
         new(Security.Permissions.StaffView, "System", "View staff and roles"),
         new(Security.Permissions.StaffManage, "System", "Add and edit staff, assign permissions"),
         new(Security.Permissions.AuditLogView, "System", "View the audit log"),
-        new(Security.Permissions.IntegrationsManage, "System", "API keys and webhooks (send orders and customers to other software)")
+        new(Security.Permissions.IntegrationsManage, "System", "API keys and webhooks (send orders and customers to other software)"),
+        new(Security.Permissions.MailView, "System", "View the email log"),
+        new(Security.Permissions.MailManage, "System", "Retry, cancel and resend emails")
     ];
 }

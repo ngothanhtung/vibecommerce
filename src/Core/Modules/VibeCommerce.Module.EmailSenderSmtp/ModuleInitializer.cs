@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.DependencyInjection;
 using VibeCommerce.Infrastructure.Modules;
+using VibeCommerce.Module.Core.Emails;
 using VibeCommerce.Module.Core.Services;
 
 namespace VibeCommerce.Module.EmailSenderSmtp;
@@ -12,6 +13,7 @@ public class ModuleInitializer : IModuleInitializer
     public void ConfigureServices(IServiceCollection serviceCollection)
     {
         serviceCollection.AddScoped<IEmailSender, EmailSender>();
+        serviceCollection.AddScoped<IEmailTransport, SmtpEmailTransport>();
     }
 
     public void Configure(IApplicationBuilder app, IWebHostEnvironment env)

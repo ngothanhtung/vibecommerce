@@ -16,6 +16,9 @@ public class WorkContext(UserManager<User> userManager,
                    IRepository<User> userRepository,
                    IConfiguration configuration) : IWorkContext
 {
+    /// <summary>Guests have an account without a real address; nothing is ever sent there.</summary>
+    public const string GuestEmailDomain = "@guest.vibecommerce.com";
+
     private const string UserGuidCookiesName = "VibeUserGuid";
 
     /// <summary>
@@ -72,7 +75,7 @@ public class WorkContext(UserManager<User> userManager,
         }
 
         var userGuid = Guid.NewGuid();
-        var dummyEmail = $"{userGuid}@guest.vibecommerce.com";
+        var dummyEmail = $"{userGuid}{GuestEmailDomain}";
         _currentUser = new User
         {
             FullName = "Guest",

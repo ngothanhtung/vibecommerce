@@ -10,4 +10,7 @@ public static class ResultErrors
     public const string NotFound = "not-found";
 
     public const string Forbidden = "forbidden";
+
+    /// <summary>Somebody else changed it first, so what was asked does not apply any more.</summary>
+    public const string Conflict = "conflict";
 }

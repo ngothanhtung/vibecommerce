@@ -2,7 +2,6 @@ using System;
 using System.IO;
 using System.Linq;
 using Microsoft.AspNetCore.Builder;
-using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
@@ -47,7 +46,7 @@ public static class VibeHostingExtensions
         GlobalConfiguration.WebRootPath = environment.WebRootPath;
         GlobalConfiguration.ContentRootPath = environment.ContentRootPath;
         GlobalConfiguration.HostKind = hostKind;
-        GlobalConfiguration.UserContentPath = ResolvePath(environment, configuration["Storage:LocalPath"])
+        GlobalConfiguration.UserContentPath = SharedIdentityTokens.ResolvePath(environment, configuration["Storage:LocalPath"])
             ?? Path.Combine(environment.WebRootPath ?? Path.Combine(environment.ContentRootPath, "wwwroot"), "user-content");
         Directory.CreateDirectory(GlobalConfiguration.UserContentPath);
         EnsurePlaceholderImage(GlobalConfiguration.UserContentPath);
@@ -66,12 +65,7 @@ public static class VibeHostingExtensions
         // Vietnamese text stays readable in views, emails and invoices instead of &#x...; entities.
         services.AddWebEncoders(o => o.TextEncoderSettings = new System.Text.Encodings.Web.TextEncoderSettings(System.Text.Unicode.UnicodeRanges.All));
 
-        var dataProtection = services.AddDataProtection().SetApplicationName($"VibeCommerce.{hostKind}");
-        var keysPath = ResolvePath(environment, configuration["DataProtection:KeysPath"]);
-        if (keysPath != null)
-        {
-            dataProtection.PersistKeysToFileSystem(new DirectoryInfo(keysPath));
-        }
+        services.AddVibeDataProtection(configuration, environment, hostKind);
 
         services.ConfigureModules();
         // In-process domain events; each module registers its IDomainEventHandler<T>s in its ModuleInitializer.
@@ -118,7 +112,9 @@ public static class VibeHostingExtensions
             .AddSignInManager<VibeSignInManager<User>>()
             .AddClaimsPrincipalFactory<VibeUserClaimsPrincipalFactory>()
             .AddPasswordValidator<StaffPasswordValidator>()
-            .AddDefaultTokenProviders();
+            .AddDefaultTokenProviders()
+            // Invitation and password reset codes work on every host, not only on the one that made them.
+            .AddTokenProvider<SharedTokenProvider>(TokenOptions.DefaultProvider);
         services.AddScoped<SignInAudience>();
         // One policy per portal audience ([AccountAudience("vendor")] = policy "account:vendor").
         services.AddAuthorization(options =>
@@ -196,15 +192,5 @@ public static class VibeHostingExtensions
 
         using var output = File.Create(target);
         source.CopyTo(output);
-    }
-
-    private static string ResolvePath(IWebHostEnvironment environment, string configured)
-    {
-        if (string.IsNullOrWhiteSpace(configured))
-        {
-            return null;
-        }
-
-        return Path.GetFullPath(Path.IsPathRooted(configured) ? configured : Path.Combine(environment.ContentRootPath, configured));
     }
 }

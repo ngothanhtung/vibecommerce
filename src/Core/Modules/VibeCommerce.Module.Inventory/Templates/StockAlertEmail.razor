@@ -1,0 +1,44 @@
+@* Daily email to the store (setting Inventory.AlertEmail): what runs low and what the stock checks found. *@
+@using VibeCommerce.Module.Inventory.Services
+@inject IStringLocalizer<StockAlertEmail> Localizer
+
+<div style="font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#333333">
+    @if (Data.LowStockCount > 0)
+    {
+        <h3>@Localizer["Low stock"] (@Data.LowStockCount)</h3>
+        <table cellpadding="4" style="border-collapse:collapse">
+            <tbody>
+                <tr>
+                    <th align="left">@Localizer["Product"]</th>
+                    <th align="left">@Localizer["Warehouse"]</th>
+                    <th>@Localizer["Available"]</th>
+                    <th>@Localizer["Reorder level"]</th>
+                </tr>
+                @foreach (var item in Data.LowStock)
+                {
+                    <tr>
+                        <td>@item.Product</td>
+                        <td>@item.Warehouse</td>
+                        <td align="right">@item.Available</td>
+                        <td align="right">@item.MinQuantity</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+    @if (Data.IssueCount > 0)
+    {
+        <h3>@Localizer["To check"] (@Data.IssueCount)</h3>
+        <ul>
+            @foreach (var issue in Data.Issues)
+            {
+                <li><b>@(issue.OrderId is { } orderId ? Localizer["Order #{0}", orderId] : issue.Product)</b>: @Localizer[issue.MessageFormat, [.. issue.MessageArgs]]</li>
+            }
+        </ul>
+    }
+    <p>@Localizer["Details are in the back office: Inventory > Stock monitor."]</p>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public StockAlertEmailData Data { get; set; }
+}

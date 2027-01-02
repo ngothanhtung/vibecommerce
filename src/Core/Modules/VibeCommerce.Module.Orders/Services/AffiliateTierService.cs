@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using VibeCommerce.Infrastructure.Data;
+using VibeCommerce.Module.Core.Emails;
 using VibeCommerce.Module.Core.Models;
 using VibeCommerce.Module.Core.Services;
 using VibeCommerce.Module.Orders.Models;
@@ -44,12 +45,14 @@ public class AffiliateTierService(
     IRepository<Affiliate> affiliateRepository,
     IRepository<AffiliateCommission> commissionRepository,
     IAffiliateEmailService emails,
+    IEmailQueue emailQueue,
     IConfiguration configuration) : IAffiliateTierService
 {
     private readonly IRepository<AffiliateTier> _tierRepository = tierRepository;
     private readonly IRepository<Affiliate> _affiliateRepository = affiliateRepository;
     private readonly IRepository<AffiliateCommission> _commissionRepository = commissionRepository;
     private readonly IAffiliateEmailService _emails = emails;
+    private readonly IEmailQueue _emailQueue = emailQueue;
     private readonly IConfiguration _configuration = configuration;
 
     private int PeriodDays => AffiliateSettings.Read(_configuration).TierPeriodDays;
@@ -135,12 +138,11 @@ public class AffiliateTierService(
         var previous = tiers.FirstOrDefault(x => x.Id == affiliate.TierId);
         affiliate.TierId = target?.Id;
         affiliate.LatestUpdatedOn = DateTimeOffset.UtcNow;
+        var upgraded = target != null && target.MinSales > 0 && (previous == null || target.MinSales > previous.MinSales)
+            && affiliate.Status == AffiliateStatus.Active;
+        using var transaction = _affiliateRepository.BeginTransaction();
         await _affiliateRepository.SaveChangesAsync();
-        if (target != null && target.MinSales > 0 && (previous == null || target.MinSales > previous.MinSales)
-            && affiliate.Status == AffiliateStatus.Active)
-        {
-            await _emails.TierUpgraded(affiliate.Id, target);
-        }
+        await _emailQueue.CommitWith(transaction, EmailTypes.AffiliateTierUpgraded, () => upgraded ? _emails.TierUpgraded(affiliate.Id, target) : Task.CompletedTask);
 
         return true;
     }

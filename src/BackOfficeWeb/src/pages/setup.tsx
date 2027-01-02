@@ -689,13 +689,13 @@ function EmailStep({ onNext, onBack }: StepProps) {
       <p className="mb-4 text-sm text-muted-foreground">{t("The mailbox that sends every email of the store: orders, password resets, staff invitations.")}</p>
       {email.loadError ? <ErrorState error={email.loadError} /> : null}
       {form ? <EmailSettingsFields email={email} /> : email.loadError ? null : <Skeleton className="h-64 w-full" />}
-      <StepFooter onBack={onBack} onSkip={email.hasPassword && !dirty ? undefined : onNext} disabled={save.isPending}>
+      <StepFooter onBack={onBack} onSkip={email.isComplete && !dirty ? undefined : onNext} disabled={save.isPending}>
         {dirty ? (
           <Button type="submit" disabled={save.isPending}>
             {save.isPending ? t("Saving…") : t("Save configuration")}
           </Button>
         ) : (
-          <NextButton pending={false} disabled={!email.hasPassword} />
+          <NextButton pending={false} disabled={!email.isComplete} />
         )}
       </StepFooter>
     </form>

@@ -62,6 +62,7 @@ const dialog = (path: string, element: ReactNode, options: { size?: "md" | "lg" 
 
 const content = () => import("@/pages/content")
 const integrations = () => import("@/pages/integrations")
+const emailJobs = () => import("@/pages/email-jobs")
 const media = () => import("@/pages/media")
 const sales = () => import("@/pages/sales")
 const shipments = () => import("@/pages/shipments")
@@ -218,12 +219,8 @@ const pages: RouteObject[] = [
         ...withDialogs(named(stockMonitor, "InventoryMonitorPage"), [dialog("settings", named(stockMonitor, "InventorySettingsPage"), { size: "md" })]),
       },
       { path: "themes", element: page(() => import("@/pages/themes")) },
-      {
-        path: "settings",
-        ...withDialogs(page(() => import("@/pages/settings")), [
-          dialog("email", named(() => import("@/pages/email-settings"), "EmailSettingsPage"), { size: "md" }),
-        ]),
-      },
+      { path: "settings", element: page(() => import("@/pages/settings")) },
+      { path: "settings/email", element: named(() => import("@/pages/email-settings"), "EmailSettingsPage") },
       { path: "sample-data", element: page(() => import("@/pages/sample-data")) },
 
       // Catalog
@@ -350,6 +347,12 @@ const pages: RouteObject[] = [
               dialog("deliveries/:deliveryId", named(integrations, "WebhookDeliveryPage"), { size: "lg", up: 2 }),
             ],
           }),
+        ]),
+      },
+      {
+        path: "email-jobs",
+        ...withDialogs(named(emailJobs, "EmailJobListPage"), [
+          dialog(":id", named(emailJobs, "EmailJobDetailPage"), { size: "lg", children: [dialog(":action", named(emailJobs, "EmailJobActionPage"), { size: "md" })] }),
         ]),
       },
       { path: "payments", ...withDialogs(named(system, "PaymentProvidersPage"), [dialog(":provider", named(system, "PaymentConfigPage"), { size: "lg" })]) },

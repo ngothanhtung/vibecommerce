@@ -9,12 +9,13 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using VibeCommerce.Infrastructure.Data;
 using VibeCommerce.Infrastructure.Templates;
-using VibeCommerce.Module.Catalog.Models;
 using VibeCommerce.Module.Checkouts.ViewModels;
+using VibeCommerce.Module.Core.Emails;
 using VibeCommerce.Module.Core.Models;
 using VibeCommerce.Module.Core.Services;
+using VibeCommerce.Module.Inventory.Services;
 using VibeCommerce.Module.Inventory.Templates;
-using VibeCommerce.Module.Orders.Models;
+using VibeCommerce.Module.Orders.Emails;
 using VibeCommerce.Module.Orders.Templates;
 using VibeCommerce.Module.Orders.ViewModels;
 using Xunit;
@@ -43,6 +44,8 @@ public class TemplateRenderingTests
             .AddSingleton(states.Object)
             .AddSingleton(districts.Object)
             .AddSingleton(localizer.Object)
+            .AddSingleton(Mock.Of<IStringLocalizer<ProductBackInStockEmail>>(x => x[It.IsAny<string>(), It.IsAny<object[]>()] == new LocalizedString("text", "text")
+                && x[It.IsAny<string>()] == new LocalizedString("text", "text")))
             .BuildServiceProvider();
         return new RazorComponentTemplateRenderer(services, NullLoggerFactory.Instance);
     }
@@ -50,20 +53,27 @@ public class TemplateRenderingTests
     [Fact]
     public async Task Order_email_lists_items_and_totals()
     {
-        var order = new Order
+        var order = new OrderPlacedData
         {
-            CreatedBy = new User { FullName = "Nguyễn Văn Khách" },
+            OrderId = 12,
+            CustomerName = "Nguyễn Văn Khách",
             CreatedOn = new DateTimeOffset(2026, 12, 1, 3, 0, 0, TimeSpan.Zero),
-            ShippingAddress = new OrderAddress { ContactName = "Khách", AddressLine1 = "12 Lê Lợi", Phone = "0909", StateOrProvinceId = 1 },
-            OrderTotal = 64000,
+            ContactName = "Khách <b>",
+            AddressLine = "12 Lê Lợi",
+            Phone = "0909",
+            Area = "Hồ Chí Minh",
+            Lines = [new OrderPlacedLine("Cà rốt Đà Lạt", 32000, 2)],
+            Total = 64000,
+            Currency = new EmailCurrency("vi-VN", 0)
         };
-        order.AddOrderItem(new OrderItem { Product = new Product { Name = "Cà rốt Đà Lạt" }, ProductPrice = 32000, Quantity = 2 });
 
         var html = await CreateRenderer().RenderAsync<OrderEmailToCustomer>(new Dictionary<string, object> { ["Order"] = order });
 
+        Assert.Contains("Khách &lt;b&gt;", html);
+        Assert.DoesNotContain("waiting for your payment", html);
         Assert.Contains("Nguyễn Văn Khách", html);
         Assert.Contains("Cà rốt Đà Lạt", html);
-        Assert.Contains("64,000 ₫", html);
+        Assert.Contains(new EmailCurrency("vi-VN", 0).Format(64000), html);
         Assert.Contains("Hồ Chí Minh", html);
         Assert.Contains("01/12/2026 10:00", html); // UTC shown in the store time zone (Asia/Ho_Chi_Minh)
     }
@@ -93,12 +103,10 @@ public class TemplateRenderingTests
     {
         var html = await CreateRenderer().RenderAsync<ProductBackInStockEmail>(new Dictionary<string, object>
         {
-            ["Product"] = new Product { Name = "Bông cải xanh" },
-            ["ProductUrl"] = "https://shop.example.vn/bong-cai-xanh",
-            ["Price"] = "45.000 ₫",
+            [nameof(ProductBackInStockEmail.Data)] = new BackInStockEmailData("Bông cải xanh", 45000, new EmailCurrency("vi-VN", 0), "https://shop.example.vn/bong-cai-xanh", null),
         });
 
         Assert.Contains("https://shop.example.vn/bong-cai-xanh", html);
-        Assert.Contains("45.000 ₫", html);
+        Assert.Contains("45.000", html);
     }
 }

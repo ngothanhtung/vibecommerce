@@ -4,6 +4,7 @@ import { useEffect, useState, type FormEvent } from "react"
 import { toast } from "sonner"
 import { ApiError, api } from "@/lib/api"
 import { formatDateTime } from "@/lib/format"
+import { useAccountEmailToast } from "@/lib/emails"
 import { portalPasswordProblem } from "@/lib/password"
 import { t, translateMessage } from "@/lib/i18n"
 import { ConfirmAction } from "@/components/confirm"
@@ -82,6 +83,7 @@ export function PortalAccountFormPage({
   const isNew = !id || id === "new"
   const { close } = useRouteDialog()
   const queryClient = useQueryClient()
+  const emailToast = useAccountEmailToast()
   const detail = useQuery({ queryKey: ["portal-account", endpoint, id], queryFn: () => api<PortalAccount>(`${endpoint}/${id}`), enabled: !isNew })
   const [form, setForm] = useState<PortalAccount>({ ...EMPTY, vendorId: vendorId ?? null })
   const [errors, setErrors] = useState<Record<string, string>>({})
@@ -100,12 +102,12 @@ export function PortalAccountFormPage({
   const save = useMutation({
     mutationFn: () =>
       isNew
-        ? api<{ id: number; warning: string | null }>(endpoint, { method: "POST", json: { ...form, password: form.sendInvite ? null : form.password } })
+        ? api<{ id: number; warning: string | null; emailJobId: number | null }>(endpoint, { method: "POST", json: { ...form, password: form.sendInvite ? null : form.password } })
         : api(`${endpoint}/${form.id}`, { method: "PUT", json: form }),
-    onSuccess: (created) => {
-      const warning = isNew ? (created as { warning: string | null } | undefined)?.warning : null
-      if (warning) toast.warning(translateMessage(warning))
-      else if (isNew && form.sendInvite) toast.success(t("Account created and invitation sent to {0}", [form.email]))
+    onSuccess: (result) => {
+      const created = isNew ? (result as { warning: string | null; emailJobId: number | null }) : null
+      if (created?.warning) toast.warning(translateMessage(created.warning))
+      else if (isNew && form.sendInvite) emailToast(created?.emailJobId, { queued: t("Account created; the invitation to {0} is queued", [form.email]), sent: t("Account created and invitation sent to {0}", [form.email]) })
       else toast.success(isNew ? t("Created the account {0}", [form.email]) : t("Saved the account {0}", [form.email]))
       refresh()
       close()
@@ -123,8 +125,14 @@ export function PortalAccountFormPage({
   })
 
   const sendReset = useMutation({
-    mutationFn: () => api(`${endpoint}/${form.id}/password-reset`, { method: "POST" }),
-    onSuccess: () => toast.success(form.isPendingInvite ? t("Invitation sent again to {0}", [form.email]) : t("Password reset email sent to {0}", [form.email])),
+    mutationFn: () => api<{ emailJobId: number | null }>(`${endpoint}/${form.id}/password-reset`, { method: "POST" }),
+    onSuccess: ({ emailJobId }) =>
+      emailToast(
+        emailJobId,
+        form.isPendingInvite
+          ? { queued: t("The invitation to {0} is queued again", [form.email]), sent: t("Invitation sent again to {0}", [form.email]) }
+          : { queued: t("The password reset email to {0} is queued", [form.email]), sent: t("Password reset email sent to {0}", [form.email]) },
+      ),
     onError: showError,
   })
 

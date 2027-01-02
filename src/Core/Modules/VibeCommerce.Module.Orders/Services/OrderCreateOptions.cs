@@ -31,7 +31,7 @@ public sealed class OrderCreateOptions
     public string OrderNote { get; init; }
 
     /// <summary>
-    /// The caller runs the order inside its own transaction and publishes <c>AfterOrderCreated</c> (confirmation email)
+    /// The caller runs the order inside its own transaction and publishes <c>AfterOrderCreated</c>
     /// once that transaction commits, so nothing leaves for an order that is rolled back.
     /// </summary>
     public bool DeferAfterCreated { get; init; }

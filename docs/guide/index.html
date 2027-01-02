@@ -146,6 +146,7 @@
     <a href="#buy-x-get-y">Khuyến mãi mua X tặng Y</a>
     <a href="#orders">Đơn nháp và sửa đơn</a>
     <a href="#refunds">Hoàn tiền</a>
+    <a href="#emails">Email và nhật ký email</a>
     <a href="#built-in-data">Dữ liệu có sẵn</a></div>
   <div><h2>Giao hàng và đối tác</h2>
     <a href="#carriers">GHN, GrabExpress và bản đồ</a>
@@ -273,7 +274,7 @@ cd src/BackOfficeWeb &amp;&amp; npm install &amp;&amp; npm run dev              
     <li><b>VPS</b> Linux x64, đăng nhập SSH bằng user có quyền <code>sudo</code>.</li>
     <li><b>DNS:</b> trỏ bản ghi A của các tên miền sẽ dùng về IP của VPS. Caddy chỉ lấy được chứng chỉ HTTPS khi DNS đã trỏ đúng và cổng 80, 443 đã mở.</li>
     <li><b>Máy build</b> (máy dev hoặc CI): mã nguồn, Node.js 22 và .NET SDK 11.0.100 trở lên trong nhánh 11.0. VPS không cần SDK.</li>
-    <li><b>Hộp thư SMTP</b> dùng cổng 587 hoặc 465, tên đăng nhập là địa chỉ email.</li>
+    <li><b>Hộp thư SMTP</b> dùng cổng 587 hoặc 465.</li>
   </ul>
   <h3>Các phần chạy trên server</h3>
   <div class="table"><table>
@@ -292,7 +293,7 @@ cd src/BackOfficeWeb &amp;&amp; npm install &amp;&amp; npm run dev              
     <tbody>
       <tr><td><code>/opt/vibecommerce/</code></td><td>Chương trình, thay mới mỗi lần cập nhật</td><td>Không</td></tr>
       <tr><td><code>/var/lib/vibecommerce/user-content/</code></td><td>Ảnh đã tải lên</td><td><b>Có</b></td></tr>
-      <tr><td><code>/var/lib/vibecommerce/keys/</code></td><td>Khoá mã hoá phiên đăng nhập</td><td><b>Có</b></td></tr>
+      <tr><td><code>/var/lib/vibecommerce/keys/</code></td><td>Khoá mã hoá phiên đăng nhập và khoá của link đặt mật khẩu (<code>keys/shared</code>, dùng chung cho mọi service)</td><td><b>Có</b></td></tr>
       <tr><td><code>/etc/vibecommerce/vibecommerce.env</code></td><td>Cấu hình và mật khẩu, không commit</td><td><b>Có</b></td></tr>
     </tbody>
   </table></div>
@@ -407,11 +408,12 @@ curl https://pos.example.vn/pos/v1/health            <i># nếu dùng POS: "stat
     <li>Tạo tài khoản riêng cho từng người ở <b>Hệ thống &gt; Nhân sự</b>.</li>
   </ol>
   <h3>Gửi email</h3>
-  <p>Vào <b>Hệ thống &gt; Cài đặt &gt; Email gửi đi</b>, điền máy chủ SMTP, lưu, rồi bấm <b>Gửi thử</b>. Có hiệu lực ngay, không cần khởi động lại.</p>
+  <p>Vào <b>Hệ thống &gt; Email gửi đi</b>, điền máy chủ SMTP, lưu, rồi bấm <b>Gửi thử</b>. Có hiệu lực ngay, không cần khởi động lại.</p>
   <ul>
-    <li>Tên đăng nhập cũng là địa chỉ người gửi, nên phải là một email.</li>
+    <li>Tên đăng nhập không phải địa chỉ email thì điền thêm <b>Địa chỉ người gửi</b>.</li>
     <li>Gmail: máy chủ <code>smtp.gmail.com</code>, cổng 587, dùng mật khẩu ứng dụng.</li>
     <li>Kết nối được mã hoá và chứng chỉ của máy chủ được kiểm tra. Chỉ bật <b>Cho phép kết nối không an toàn</b> cho máy chủ mail riêng chưa có chứng chỉ hợp lệ.</li>
+    <li>Trong mục <b>Gửi qua hàng đợi</b>, chọn các loại email cần tự gửi lại khi máy chủ thư gặp sự cố: xem <a href="#emails">Email và nhật ký email</a>.</li>
   </ul>
   <h3>Cửa hàng</h3>
   <p>Trong nhóm <b>Hệ thống</b>, kiểm tra giao diện, thanh toán, vận chuyển, thuế, quốc gia và ngôn ngữ. Mọi cổng thanh toán đang bật phải dùng khoá thật, không phải khoá thử nghiệm. Hãng vận chuyển: xem <a href="#carriers">GHN, GrabExpress và bản đồ</a>.</p>
@@ -457,6 +459,7 @@ systemctl --no-pager status $SERVICES | grep -E '●|Active:'</code></pre></div>
   <ul>
     <li>Script dừng ngay khi có lỗi và <b>để service ở trạng thái tắt</b>: sửa lỗi rồi bật lại, hoặc quay lại bản cũ.</li>
     <li>Nếu bản mới có thay đổi trong <code>deploy/</code> (service, Caddyfile, file cấu hình mẫu), cập nhật các file đó trên server bằng tay.</li>
+    <li>Bản cài từ trước khi có hàng đợi email: chép lại các file <code>deploy/systemd/*.service</code>, vì các service nay cần <code>DataProtection__SharedKeysPath</code> và không chạy nếu thiếu. Link mời và đặt lại mật khẩu gửi trước lúc cập nhật hết dùng được: gửi lại.</li>
   </ul>
   <h3>Quay lại bản cũ</h3>
   <div class="code"><pre><code>sudo systemctl stop 'vibecommerce-*'
@@ -638,7 +641,8 @@ journalctl -u caddy -n 100 --no-pager</code></pre></div>
       <tr><td>Không có HTTPS</td><td>DNS chưa trỏ về VPS, hoặc cổng 80/443 bị chặn: xem log của Caddy</td></tr>
       <tr><td>Đăng nhập xong lại bị đăng xuất, hoặc mất phiên sau mỗi lần khởi động lại</td><td>Phải vào bằng HTTPS; user <code>vibecommerce</code> phải ghi được vào <code>/var/lib/vibecommerce/keys</code></td></tr>
       <tr><td>Ảnh tải lên ở trang quản trị không hiện ở cửa hàng</td><td>Các service phải dùng chung <code>Storage__LocalPath</code>, và user <code>vibecommerce</code> phải ghi được vào đó</td></tr>
-      <tr><td>Không gửi được email</td><td>Kiểm tra <a href="#server-after-install">cấu hình email</a> và cổng SMTP ra ngoài có bị nhà cung cấp VPS chặn không. Email mời nhân sự còn cần <code>BackOffice__BaseUrl</code></td></tr>
+      <tr><td>Service không chạy, log có <code>DataProtection:SharedKeysPath is not set</code></td><td>Chép lại file service trong <code>deploy/systemd/</code>, chạy <code>sudo systemctl daemon-reload</code> rồi khởi động lại</td></tr>
+      <tr><td>Không gửi được email</td><td>Kiểm tra <a href="#server-after-install">cấu hình email</a> và cổng SMTP ra ngoài có bị nhà cung cấp VPS chặn không. Email mời nhân sự còn cần <code>BackOffice__BaseUrl</code>. Lý do của từng email nằm ở <a href="#emails">Nhật ký email</a></td></tr>
       <tr><td>In PDF lỗi <code>Failed to launch browser</code> hoặc <code>Pdf:ChromiumPath does not exist</code></td><td>Kiểm tra đường dẫn Chromium trong file cấu hình</td></tr>
       <tr><td>Chữ tiếng Việt trong PDF thành ô vuông</td><td>Cài <code>fonts-noto-core</code></td></tr>
       <tr><td>Đổi cài đặt ở trang quản trị nhưng cửa hàng chưa đổi</td><td>Khởi động lại <code>vibecommerce-frontstore</code>, rồi tìm lỗi kết nối PostgreSQL trong log</td></tr>
@@ -775,6 +779,48 @@ journalctl -u caddy -n 100 --no-pager</code></pre></div>
     <li>Đổi trạng thái đơn sang "Đã hoàn tiền" không tự trả tiền cho khách.</li>
     <li>Mặc định chỉ quản trị viên hoàn tiền được. Muốn giao cho vai trò khác, bật quyền <b>Hoàn tiền cho đơn hàng</b> ở <b>Nhân sự &gt; Vai trò và quyền</b>.</li>
   </ul>
+</section>
+
+<section id="emails">
+  <h2>Email và nhật ký email</h2>
+  <p>Cửa hàng ghi email vào hàng đợi cùng lúc với đơn hàng, rồi trang quản trị gửi lần lượt. Máy chủ thư hỏng thì email được giữ lại và tự gửi sau, khách vẫn đặt hàng bình thường.</p>
+  <h3>Bật, tắt và hạn mức</h3>
+  <p>Mở <b>Hệ thống &gt; Email gửi đi</b>. Mọi thay đổi có hiệu lực ngay.</p>
+  <ul>
+    <li><b>Email gửi khách hàng:</b> xác nhận đơn hàng bật sẵn. Email nhận thanh toán, huỷ đơn, giao hàng và hoàn tiền tắt sẵn, bật loại bạn cần.</li>
+    <li><b>Số email mỗi phút:</b> đặt theo giới hạn của dịch vụ gửi thư.</li>
+    <li><b>Gửi qua hàng đợi:</b> cửa hàng mới nên chọn hết. Cửa hàng đang chạy nên thêm từng loại, xem nhật ký rồi thêm loại tiếp theo. Loại chưa chọn được gửi thẳng, hỏng thì không tự gửi lại.</li>
+  </ul>
+  <h3>Đọc nhật ký email</h3>
+  <p>Mở <b>Hệ thống &gt; Nhật ký email</b>. Người không phải quản trị viên cần quyền <b>Xem nhật ký email</b>; muốn thử lại, huỷ hoặc gửi lại thì cần thêm <b>Thử lại, huỷ và gửi lại email</b>. Địa chỉ người nhận được che bớt và nội dung không hiện ở đây.</p>
+  <div class="table"><table>
+    <thead><tr><th>Trạng thái</th><th>Cần làm gì</th></tr></thead>
+    <tbody>
+      <tr><td>Đang chờ gửi, Sẽ thử lại</td><td>Không cần làm gì. Email được thử tối đa 6 lần. Có thể huỷ nếu không muốn gửi nữa</td></tr>
+      <tr><td>Máy chủ thư đã nhận</td><td>Xong. Khách báo không thấy thì nhờ xem hộp thư rác, rồi mới bấm <b>Gửi lại</b>: khách sẽ nhận thêm một bản</td></tr>
+      <tr><td>Không gửi được</td><td>Đọc lý do. Sửa xong thì bấm <b>Thử thêm một lần</b></td></tr>
+      <tr><td>Chưa rõ kết quả</td><td>Mất kết nối đúng lúc đang gửi nên không biết email đã đi chưa, và hệ thống không tự gửi lại để tránh gửi trùng. Tìm mã thư trong nhật ký của dịch vụ gửi thư, rồi bấm <b>Xác nhận kết quả</b></td></tr>
+      <tr><td>Không còn cần gửi</td><td>Ví dụ đã quá hạn hoặc tài khoản đã khoá. Không cần làm gì</td></tr>
+    </tbody>
+  </table></div>
+  <p>Lời mời và email đặt lại mật khẩu không gửi lại được từ nhật ký: gửi email mới từ trang tài khoản. Chuông báo khi máy chủ thư từ chối đăng nhập, khi có email chưa rõ kết quả, hoặc khi email đặt lại mật khẩu phải chờ hơn 5 phút.</p>
+  <h3>Dừng khẩn cấp và quay lại cách gửi cũ</h3>
+  <ul>
+    <li><b>Dừng gửi ngay:</b> tắt <b>Gửi email</b>. Email mới vẫn được giữ lại và sẽ gửi khi bật lại.</li>
+    <li><b>Đưa một loại về gửi thẳng:</b> bỏ chọn loại đó ở <b>Gửi qua hàng đợi</b>, để hàng đợi gửi hết email đã có rồi xử lý các email chưa rõ kết quả.</li>
+    <li><b>Không xoá các bảng <code>t_vibecommerce_core_email_…</code></b>: email chưa gửi nằm trong đó.</li>
+  </ul>
+  <h3>Thử email trên máy dev</h3>
+  <p>Dùng một máy chủ thư giả để không gửi nhầm cho người thật. Email nhận được hiện ở <code>http://localhost:8025</code>.</p>
+  <div class="code"><pre><code>docker run -d --name mailpit -p 127.0.0.1:1025:1025 -p 127.0.0.1:8025:8025 axllent/mailpit</code></pre></div>
+  <ul>
+    <li>Ở <b>Email gửi đi</b>: máy chủ <code>127.0.0.1</code>, cổng <code>1025</code>, để trống tên đăng nhập, điền địa chỉ người gửi bất kỳ, bật <b>Cho phép kết nối không an toàn</b>.</li>
+    <li>Chỉ BackOfficeApi gửi email trong hàng đợi. Không chạy host này thì email chỉ nằm chờ.</li>
+    <li>Thử lỗi: tắt container rồi đặt hàng. Email chuyển sang <b>Sẽ thử lại</b>, và tự đi khi bật container lại.</li>
+    <li>Nhịp làm việc và số lần thử: mục <code>EmailQueue</code> trong <code>appsettings.json</code> của BackOfficeApi.</li>
+  </ul>
+  <div class="code"><pre><code>SELECT "Status", count(*), min("AvailableOn") FROM t_vibecommerce_core_email_jobs GROUP BY "Status";
+<i>-- 10 chờ, 20 thử lại, 40 đang gửi, 50 máy chủ thư đã nhận, 60 không gửi được, 70 chưa rõ kết quả</i></code></pre></div>
 </section>
 
 <section id="built-in-data">
@@ -1171,6 +1217,43 @@ const EN = {
 "<b>Chờ kết quả</b> nghĩa là cổng thanh toán chưa trả lời rõ ràng. Đừng hoàn lại lần nữa: bấm <b>Kiểm tra lại</b>, hoặc xem giao dịch trên trang của cổng rồi bấm <b>Xác nhận kết quả</b>.": "<b>Awaiting result</b> means the payment gateway has not given a clear answer. Do not refund again: click <b>Check again</b>, or look up the transaction on the gateway's website and click <b>Confirm result</b>.",
 "Đổi trạng thái đơn sang \"Đã hoàn tiền\" không tự trả tiền cho khách.": "Changing the order status to \"Refunded\" does not pay the customer back.",
 "Mặc định chỉ quản trị viên hoàn tiền được. Muốn giao cho vai trò khác, bật quyền <b>Hoàn tiền cho đơn hàng</b> ở <b>Nhân sự &gt; Vai trò và quyền</b>.": "By default only administrators can refund. To let another role do it, turn on the <b>Refund orders</b> permission in <b>Staff &gt; Roles &amp; permissions</b>.",
+"Email và nhật ký email": "Emails and the email log",
+"Trong mục <b>Gửi qua hàng đợi</b>, chọn các loại email cần tự gửi lại khi máy chủ thư gặp sự cố: xem <a href=\"#emails\">Email và nhật ký email</a>.": "Under <b>Sent through the queue</b>, pick the kinds of email to try again by themselves when the mail server is down: see <a href=\"#emails\">Emails and the email log</a>.",
+"Bản cài từ trước khi có hàng đợi email: chép lại các file <code>deploy/systemd/*.service</code>, vì các service nay cần <code>DataProtection__SharedKeysPath</code> và không chạy nếu thiếu. Link mời và đặt lại mật khẩu gửi trước lúc cập nhật hết dùng được: gửi lại.": "Installed before the email queue existed: copy the files <code>deploy/systemd/*.service</code> again, because the services now need <code>DataProtection__SharedKeysPath</code> and do not start without it. Invitation and password reset links sent before the update stop working: send them again.",
+"Service không chạy, log có <code>DataProtection:SharedKeysPath is not set</code>": "A service does not start and its log says <code>DataProtection:SharedKeysPath is not set</code>",
+"Chép lại file service trong <code>deploy/systemd/</code>, chạy <code>sudo systemctl daemon-reload</code> rồi khởi động lại": "Copy the service file of <code>deploy/systemd/</code> again, run <code>sudo systemctl daemon-reload</code>, then restart",
+"Cửa hàng ghi email vào hàng đợi cùng lúc với đơn hàng, rồi trang quản trị gửi lần lượt. Máy chủ thư hỏng thì email được giữ lại và tự gửi sau, khách vẫn đặt hàng bình thường.": "The store writes an email into a queue together with the order, and the back office sends the queue one by one. When the mail server is down, emails are kept and sent later; customers can still order.",
+"Bật, tắt và hạn mức": "Switches and limits",
+"Mở <b>Hệ thống &gt; Email gửi đi</b>. Mọi thay đổi có hiệu lực ngay.": "Open <b>System &gt; Outgoing email</b>. Every change takes effect at once.",
+"<b>Email gửi khách hàng:</b> xác nhận đơn hàng bật sẵn. Email nhận thanh toán, huỷ đơn, giao hàng và hoàn tiền tắt sẵn, bật loại bạn cần.": "<b>Emails to customers:</b> the order confirmation is on. Emails about payments, canceled orders, parcels and refunds are off: turn on the ones you need.",
+"<b>Số email mỗi phút:</b> đặt theo giới hạn của dịch vụ gửi thư.": "<b>Emails per minute:</b> follow the limit of your mail service.",
+"<b>Gửi qua hàng đợi:</b> cửa hàng mới nên chọn hết. Cửa hàng đang chạy nên thêm từng loại, xem nhật ký rồi thêm loại tiếp theo. Loại chưa chọn được gửi thẳng, hỏng thì không tự gửi lại.": "<b>Sent through the queue:</b> in a new store, pick them all. In a running store, add one kind, watch the log, then add the next. A kind that is not picked is sent directly and is not tried again when it fails.",
+"Đọc nhật ký email": "Reading the email log",
+"Mở <b>Hệ thống &gt; Nhật ký email</b>. Người không phải quản trị viên cần quyền <b>Xem nhật ký email</b>; muốn thử lại, huỷ hoặc gửi lại thì cần thêm <b>Thử lại, huỷ và gửi lại email</b>. Địa chỉ người nhận được che bớt và nội dung không hiện ở đây.": "Open <b>System &gt; Email log</b>. Staff who are not administrators need the permission <b>View the email log</b>, and <b>Retry, cancel and resend emails</b> to act on them. Recipient addresses are partly hidden and the content is not shown.",
+"Trạng thái": "Status",
+"Cần làm gì": "What to do",
+"Đang chờ gửi, Sẽ thử lại": "Waiting to be sent, Will be retried",
+"Không cần làm gì. Email được thử tối đa 6 lần. Có thể huỷ nếu không muốn gửi nữa": "Nothing. An email is tried up to 6 times. You can cancel it if it should not go out",
+"Máy chủ thư đã nhận": "Taken by the mail server",
+"Xong. Khách báo không thấy thì nhờ xem hộp thư rác, rồi mới bấm <b>Gửi lại</b>: khách sẽ nhận thêm một bản": "Done. If the customer cannot find it, ask them to look in their spam folder before you click <b>Send again</b>: they get a second copy",
+"Không gửi được": "Not sent",
+"Đọc lý do. Sửa xong thì bấm <b>Thử thêm một lần</b>": "Read the reason, fix it, then click <b>Try once more</b>",
+"Chưa rõ kết quả": "Result unknown",
+"Mất kết nối đúng lúc đang gửi nên không biết email đã đi chưa, và hệ thống không tự gửi lại để tránh gửi trùng. Tìm mã thư trong nhật ký của dịch vụ gửi thư, rồi bấm <b>Xác nhận kết quả</b>": "The connection was lost while sending, so nobody knows whether the email left, and it is not sent again by itself to avoid duplicates. Look up the message id in the log of your mail service, then click <b>Settle</b>",
+"Không còn cần gửi": "No longer needed",
+"Ví dụ đã quá hạn hoặc tài khoản đã khoá. Không cần làm gì": "For example it was too late or the account is locked. Nothing to do",
+"Lời mời và email đặt lại mật khẩu không gửi lại được từ nhật ký: gửi email mới từ trang tài khoản. Chuông báo khi máy chủ thư từ chối đăng nhập, khi có email chưa rõ kết quả, hoặc khi email đặt lại mật khẩu phải chờ hơn 5 phút.": "Invitations and password resets cannot be sent again from the log: send a new one from the account. The bell tells you when the mail server refuses the sign-in, when a result is unknown, or when a password reset waits for more than 5 minutes.",
+"Dừng khẩn cấp và quay lại cách gửi cũ": "Emergency stop and going back",
+"<b>Dừng gửi ngay:</b> tắt <b>Gửi email</b>. Email mới vẫn được giữ lại và sẽ gửi khi bật lại.": "<b>Stop sending at once:</b> turn off <b>Send emails</b>. New emails are kept and go out when you turn it on again.",
+"<b>Đưa một loại về gửi thẳng:</b> bỏ chọn loại đó ở <b>Gửi qua hàng đợi</b>, để hàng đợi gửi hết email đã có rồi xử lý các email chưa rõ kết quả.": "<b>Send a kind directly again:</b> untick it under <b>Sent through the queue</b>, let the queue finish the emails it already has, then settle the unknown ones.",
+"<b>Không xoá các bảng <code>t_vibecommerce_core_email_…</code></b>: email chưa gửi nằm trong đó.": "<b>Never drop the tables <code>t_vibecommerce_core_email_…</code></b>: unsent emails are in them.",
+"Thử email trên máy dev": "Trying emails on a dev machine",
+"Dùng một máy chủ thư giả để không gửi nhầm cho người thật. Email nhận được hiện ở <code>http://localhost:8025</code>.": "Use a fake mail server so that nothing reaches real people. What it receives shows at <code>http://localhost:8025</code>.",
+"Ở <b>Email gửi đi</b>: máy chủ <code>127.0.0.1</code>, cổng <code>1025</code>, để trống tên đăng nhập, điền địa chỉ người gửi bất kỳ, bật <b>Cho phép kết nối không an toàn</b>.": "Under <b>Outgoing email</b>: server <code>127.0.0.1</code>, port <code>1025</code>, no user name, any sender address, and turn on <b>Allow an insecure connection</b>.",
+"Chỉ BackOfficeApi gửi email trong hàng đợi. Không chạy host này thì email chỉ nằm chờ.": "Only BackOfficeApi sends the queue. Without that host, emails just wait.",
+"Thử lỗi: tắt container rồi đặt hàng. Email chuyển sang <b>Sẽ thử lại</b>, và tự đi khi bật container lại.": "Try a failure: stop the container and place an order. The email becomes <b>Will be retried</b> and leaves by itself once the container runs again.",
+"Nhịp làm việc và số lần thử: mục <code>EmailQueue</code> trong <code>appsettings.json</code> của BackOfficeApi.": "Pace and number of attempts: section <code>EmailQueue</code> in the <code>appsettings.json</code> of BackOfficeApi.",
+"-- 10 chờ, 20 thử lại, 40 đang gửi, 50 máy chủ thư đã nhận, 60 không gửi được, 70 chưa rõ kết quả": "-- 10 waiting, 20 to be retried, 40 sending, 50 taken by the mail server, 60 not sent, 70 result unknown",
 "Dữ liệu có sẵn": "Built-in data",
 "Địa chỉ": "Address",
 "Dữ liệu địa chỉ": "Address data",
@@ -1456,7 +1539,7 @@ const EN = {
 "<b>VPS</b> Linux x64, đăng nhập SSH bằng user có quyền <code>sudo</code>.": "<b>A VPS</b> with Linux x64 and an SSH user that can run <code>sudo</code>.",
 "<b>DNS:</b> trỏ bản ghi A của các tên miền sẽ dùng về IP của VPS. Caddy chỉ lấy được chứng chỉ HTTPS khi DNS đã trỏ đúng và cổng 80, 443 đã mở.": "<b>DNS:</b> point the A records of your domains to the IP address of the VPS. Caddy can only get HTTPS certificates once DNS is right and ports 80 and 443 are open.",
 "<b>Máy build</b> (máy dev hoặc CI): mã nguồn, Node.js 22 và .NET SDK 11.0.100 trở lên trong nhánh 11.0. VPS không cần SDK.": "<b>A build machine</b> (your computer or CI): the source code, Node.js 22 and the .NET SDK 11.0.100 or a later 11.0 version. The VPS does not need the SDK.",
-"<b>Hộp thư SMTP</b> dùng cổng 587 hoặc 465, tên đăng nhập là địa chỉ email.": "<b>An SMTP mailbox</b> on port 587 or 465 whose user name is an email address.",
+"<b>Hộp thư SMTP</b> dùng cổng 587 hoặc 465.": "<b>An SMTP mailbox</b> on port 587 or 465.",
 "Các phần chạy trên server": "What runs on the server",
 "Phần": "Part",
 "Tên miền ví dụ": "Example domain",
@@ -1475,7 +1558,7 @@ const EN = {
 "Không": "No",
 "Ảnh đã tải lên": "Uploaded images",
 "<b>Có</b>": "<b>Yes</b>",
-"Khoá mã hoá phiên đăng nhập": "Keys that encrypt sign-in sessions",
+"Khoá mã hoá phiên đăng nhập và khoá của link đặt mật khẩu (<code>keys/shared</code>, dùng chung cho mọi service)": "Keys that encrypt sign-in sessions, and the keys of password links (<code>keys/shared</code>, used by every service)",
 "Cấu hình và mật khẩu, không commit": "Settings and passwords; never commit it",
 "Cài lần đầu": "First installation",
 "Thay <code>user@IP_VPS</code> và các tên miền <code>example.vn</code> bằng của bạn.": "Replace <code>user@IP_VPS</code> and the <code>example.vn</code> domains with your own.",
@@ -1520,8 +1603,8 @@ const EN = {
 "Xoá dòng <code>Admin__InitialPassword</code> khỏi <code>/etc/vibecommerce/vibecommerce.env</code>. Mật khẩu bạn đã đặt không bị đổi.": "Delete the <code>Admin__InitialPassword</code> line from <code>/etc/vibecommerce/vibecommerce.env</code>. The password you set stays the same.",
 "Tạo tài khoản riêng cho từng người ở <b>Hệ thống &gt; Nhân sự</b>.": "Create a separate account for each person in <b>System &gt; Staff</b>.",
 "Gửi email": "Outgoing email",
-"Vào <b>Hệ thống &gt; Cài đặt &gt; Email gửi đi</b>, điền máy chủ SMTP, lưu, rồi bấm <b>Gửi thử</b>. Có hiệu lực ngay, không cần khởi động lại.": "Go to <b>System &gt; Settings &gt; Outgoing email</b>, fill in the SMTP server, save, then click <b>Send a test</b>. It takes effect at once, without a restart.",
-"Tên đăng nhập cũng là địa chỉ người gửi, nên phải là một email.": "The user name is also the sender's address, so it must be an email address.",
+"Vào <b>Hệ thống &gt; Email gửi đi</b>, điền máy chủ SMTP, lưu, rồi bấm <b>Gửi thử</b>. Có hiệu lực ngay, không cần khởi động lại.": "Go to <b>System &gt; Outgoing email</b>, fill in the SMTP server, save, then click <b>Send a test</b>. It takes effect at once, without a restart.",
+"Tên đăng nhập không phải địa chỉ email thì điền thêm <b>Địa chỉ người gửi</b>.": "If the user name is not an email address, also fill in <b>Sender address</b>.",
 "Gmail: máy chủ <code>smtp.gmail.com</code>, cổng 587, dùng mật khẩu ứng dụng.": "Gmail: server <code>smtp.gmail.com</code>, port 587, with an app password.",
 "Khi dùng Next.js hoặc Nuxt làm cửa hàng chính: <code>false</code>, để Google không lập chỉ mục trùng cửa hàng có sẵn": "With Next.js or Nuxt as the main shop: <code>false</code>, so Google does not index the built-in shop as a duplicate",
 "Kết nối được mã hoá và chứng chỉ của máy chủ được kiểm tra. Chỉ bật <b>Cho phép kết nối không an toàn</b> cho máy chủ mail riêng chưa có chứng chỉ hợp lệ.": "The connection is encrypted and the server's certificate is checked. Only turn on <b>Allow an insecure connection</b> for a mail server of your own without a valid certificate.",
@@ -1599,7 +1682,7 @@ const EN = {
 "Ảnh tải lên ở trang quản trị không hiện ở cửa hàng": "Images uploaded in the back office do not appear in the store",
 "Các service phải dùng chung <code>Storage__LocalPath</code>, và user <code>vibecommerce</code> phải ghi được vào đó": "All services must use the same <code>Storage__LocalPath</code>, and the user <code>vibecommerce</code> must be able to write to it",
 "Không gửi được email": "Emails are not sent",
-"Kiểm tra <a href=\"#server-after-install\">cấu hình email</a> và cổng SMTP ra ngoài có bị nhà cung cấp VPS chặn không. Email mời nhân sự còn cần <code>BackOffice__BaseUrl</code>": "Check the <a href=\"#server-after-install\">email settings</a> and whether your VPS provider blocks outgoing SMTP ports. Staff invitations also need <code>BackOffice__BaseUrl</code>",
+"Kiểm tra <a href=\"#server-after-install\">cấu hình email</a> và cổng SMTP ra ngoài có bị nhà cung cấp VPS chặn không. Email mời nhân sự còn cần <code>BackOffice__BaseUrl</code>. Lý do của từng email nằm ở <a href=\"#emails\">Nhật ký email</a>": "Check the <a href=\"#server-after-install\">email settings</a> and whether your VPS provider blocks outgoing SMTP ports. Staff invitations also need <code>BackOffice__BaseUrl</code>. The reason for each email is in the <a href=\"#emails\">Email log</a>",
 "In PDF lỗi <code>Failed to launch browser</code> hoặc <code>Pdf:ChromiumPath does not exist</code>": "Printing a PDF fails with <code>Failed to launch browser</code> or <code>Pdf:ChromiumPath does not exist</code>",
 "Kiểm tra đường dẫn Chromium trong file cấu hình": "Check the Chromium path in the settings file",
 "Chữ tiếng Việt trong PDF thành ô vuông": "Vietnamese text in PDFs appears as squares",

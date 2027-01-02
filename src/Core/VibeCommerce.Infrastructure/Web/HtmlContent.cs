@@ -72,4 +72,30 @@ public static class HtmlContent
         text = WebUtility.HtmlDecode(text).Replace('\u00a0', ' ');
         return Regex.Replace(text, @"\s+", " ").Trim();
     }
+
+    /// <summary>
+    /// The plain text part of an email: paragraphs and table rows on lines of their own, links followed by their address.
+    /// </summary>
+    public static string ToTextEmail(string html)
+    {
+        if (string.IsNullOrEmpty(html))
+        {
+            return string.Empty;
+        }
+
+        // The layout of the source means nothing in HTML.
+        var text = Regex.Replace(html, @"\s+", " ");
+        text = Regex.Replace(text, @"<a\b[^>]*?\bhref=""([^""]*)""[^>]*>(.*?)</a>", x =>
+        {
+            var (address, label) = (x.Groups[1].Value, Regex.Replace(x.Groups[2].Value, "<[^>]+>", "").Trim());
+            return label.Length == 0 || label == address ? address : $"{label}: {address}";
+        }, RegexOptions.IgnoreCase);
+        text = Regex.Replace(text, @"</t[dh]>\s*(?=<t[dh]\b)", "  ", RegexOptions.IgnoreCase);
+        text = Regex.Replace(text, @"<li\b[^>]*>", "- ", RegexOptions.IgnoreCase);
+        text = Regex.Replace(text, @"</(p|h[1-6]|table|ul|ol|blockquote)>", "\n\n", RegexOptions.IgnoreCase);
+        text = Regex.Replace(text, @"</(div|tr|li)>|<br\s*/?>", "\n", RegexOptions.IgnoreCase);
+        text = WebUtility.HtmlDecode(Regex.Replace(text, "<[^>]+>", string.Empty)).Replace('\u00a0', ' ');
+        text = Regex.Replace(text, @" *\n *", "\n");
+        return Regex.Replace(text, @"\n{3,}", "\n\n").Trim();
+    }
 }

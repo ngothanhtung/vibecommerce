@@ -1,4 +1,4 @@
-@* Affiliate program email (IAffiliateEmailService): application decided, payout paid or refused. Rendered by ITemplateRenderer. *@
+@* A short email: a title, a few sentences, some figures and one button. Every value is encoded. Rendered by ITemplateRenderer. *@
 <div style="border:1px solid #ebebeb;max-width:620px;padding:16px 24px;margin:0 auto;font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#333333">
     <h1 style="font-size:20px">@Title</h1>
     @if (!string.IsNullOrEmpty(Greeting))
@@ -28,13 +28,18 @@
     {
         <p style="margin-top:16px"><a href="@LinkUrl" style="display:inline-block;padding:10px 18px;background:#18181b;color:#ffffff;text-decoration:none;border-radius:6px">@LinkText</a></p>
     }
+    @foreach (var line in Footer)
+    {
+        <p style="font-size:12px;color:#71717a">@line</p>
+    }
 </div>
 
 @code {
     [Parameter, EditorRequired] public string Title { get; set; }
     [Parameter] public string Greeting { get; set; }
-    [Parameter] public IList<string> Paragraphs { get; set; } = [];
-    [Parameter] public IList<(string Label, string Value)> Rows { get; set; } = [];
+    [Parameter] public IReadOnlyList<string> Paragraphs { get; set; } = [];
+    [Parameter] public IReadOnlyList<(string Label, string Value)> Rows { get; set; } = [];
     [Parameter] public string LinkUrl { get; set; }
     [Parameter] public string LinkText { get; set; }
+    [Parameter] public IReadOnlyList<string> Footer { get; set; } = [];
 }

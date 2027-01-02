@@ -11,6 +11,7 @@ using VibeCommerce.Infrastructure.Data;
 using VibeCommerce.Module.Core.BackOffice.Services;
 using VibeCommerce.Module.Orders.BackOffice.Services;
 using VibeCommerce.Module.Orders.BackOffice.ViewModels;
+using VibeCommerce.Module.Orders.Emails;
 using VibeCommerce.Module.Orders.Models;
 using VibeCommerce.Module.Orders.Services;
 using VibeCommerce.Module.Core.Services;
@@ -48,6 +49,7 @@ public class RefundAdminService(
     IBackOfficeContext backOffice,
     IWebhookPublisher webhooks,
     IOrderWebhookData orderData,
+    IOrderEmails orderEmails,
     IConfiguration configuration,
     ILogger<RefundAdminService> logger) : IRefundAdminService
 {
@@ -62,6 +64,7 @@ public class RefundAdminService(
     private readonly IBackOfficeContext _backOffice = backOffice;
     private readonly IWebhookPublisher _webhooks = webhooks;
     private readonly IOrderWebhookData _orderData = orderData;
+    private readonly IOrderEmails _orderEmails = orderEmails;
     private readonly IConfiguration _configuration = configuration;
     private readonly ILogger<RefundAdminService> _logger = logger;
 
@@ -161,6 +164,11 @@ public class RefundAdminService(
             };
             _refundRepository.Add(refund);
             await _refundRepository.SaveChangesAsync();
+            if (refund.Status == RefundStatus.Succeeded)
+            {
+                await _orderEmails.RefundSucceeded(orderId, refund.Id, refund.Amount);
+            }
+
             transaction.Commit();
         }
 
@@ -245,6 +253,8 @@ public class RefundAdminService(
             _ => RefundStatus.Pending
         };
         DateTimeOffset? completedOn = status == RefundStatus.Pending ? null : DateTimeOffset.UtcNow;
+        // With its email: if that cannot be saved the refund stays pending, its amount stays reserved and it can be checked again.
+        using var transaction = _refundRepository.BeginTransaction();
         var saved = await _refundRepository.Query()
             .Where(x => x.Id == refund.Id && x.Status == RefundStatus.Pending)
             .ExecuteUpdateAsync(s => s
@@ -252,7 +262,14 @@ public class RefundAdminService(
                 .SetProperty(x => x.Message, answer.Message)
                 .SetProperty(x => x.GatewayRefundId, x => answer.RefundId ?? x.GatewayRefundId)
                 .SetProperty(x => x.CompletedOn, completedOn));
-        return saved == 1 && status == RefundStatus.Succeeded ? await Done(refund.Id) : Result.Ok(await Item(refund.Id));
+        var succeeded = saved == 1 && status == RefundStatus.Succeeded;
+        if (succeeded)
+        {
+            await _orderEmails.RefundSucceeded(refund.OrderId, refund.Id, refund.Amount);
+        }
+
+        transaction.Commit();
+        return succeeded ? await Done(refund.Id) : Result.Ok(await Item(refund.Id));
     }
 
     /// <summary>

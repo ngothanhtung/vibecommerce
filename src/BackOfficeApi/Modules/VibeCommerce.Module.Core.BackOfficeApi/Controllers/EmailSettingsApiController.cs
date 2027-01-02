@@ -28,6 +28,17 @@ public class EmailSettingsApiController(IEmailSettingsAdminService emailSettings
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> Put([FromBody] EmailSettingsForm model) => this.ToActionResult(await _emailSettingsService.Save(model), NoContent);
 
+    /// <summary>Gets how the store sends: which emails customers get, how fast, and which go through the queue.</summary>
+    [HttpGet("sending")]
+    [ProducesResponseType<EmailSendingVm>(StatusCodes.Status200OK)]
+    public IActionResult GetSending() => Json(_emailSettingsService.GetSending());
+
+    /// <summary>Saves which emails are sent, how fast, and which go through the queue.</summary>
+    [RequirePermission(Permissions.SystemSettingsManage)]
+    [HttpPut("sending")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    public async Task<IActionResult> PutSending([FromBody] EmailSendingForm model) => this.ToActionResult(await _emailSettingsService.SaveSending(model), NoContent);
+
     /// <summary>Sends a test email with the settings in the form.</summary>
     [RequirePermission(Permissions.SystemSettingsManage)]
     [HttpPost("test")]

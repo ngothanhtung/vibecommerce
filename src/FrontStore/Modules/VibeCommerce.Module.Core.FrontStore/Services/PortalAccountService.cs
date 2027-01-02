@@ -1,11 +1,10 @@
 using System;
-using System.Net;
+using System.Globalization;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging;
+using VibeCommerce.Module.Core.Emails;
 using VibeCommerce.Module.Core.Models;
-using VibeCommerce.Module.Core.Services;
 
 namespace VibeCommerce.Module.Core.FrontStore.Services;
 
@@ -15,8 +14,11 @@ namespace VibeCommerce.Module.Core.FrontStore.Services;
 /// </summary>
 public interface IPortalAccountService
 {
-    /// <summary>Emails a reset link to an active account of <paramref name="type"/>; does nothing (silently) otherwise.</summary>
-    Task SendPasswordReset(AccountType type, string email, Func<string, string, string> resetLink);
+    /// <summary>
+    /// Emails a link to <paramref name="page"/> (an address from the configuration) to an active account of
+    /// <paramref name="type"/>; does nothing (silently) otherwise.
+    /// </summary>
+    Task SendPasswordReset(AccountType type, string email, string page);
 
     Task<IdentityResult> ResetPassword(AccountType type, string email, string code, string newPassword);
 
@@ -26,18 +28,16 @@ public interface IPortalAccountService
 
 public class PortalAccountService(
     UserManager<User> userManager,
-    IEmailSender emailSender,
-    IStringLocalizerFactory stringLocalizerFactory,
+    IAccountEmails accountEmails,
     ILogger<PortalAccountService> logger) : IPortalAccountService
 {
     private readonly UserManager<User> _userManager = userManager;
-    private readonly IEmailSender _emailSender = emailSender;
-    private readonly IStringLocalizer _localizer = stringLocalizerFactory.Create(null);
+    private readonly IAccountEmails _accountEmails = accountEmails;
     private readonly ILogger<PortalAccountService> _logger = logger;
 
     public static bool IsPortal(AccountType type) => type is AccountType.Vendor or AccountType.Shipper;
 
-    public async Task SendPasswordReset(AccountType type, string email, Func<string, string, string> resetLink)
+    public async Task SendPasswordReset(AccountType type, string email, string page)
     {
         var user = await Find(type, email);
         if (user == null)
@@ -45,18 +45,14 @@ public class PortalAccountService(
             return;
         }
 
-        var code = await _userManager.GeneratePasswordResetTokenAsync(user);
-        var link = WebUtility.HtmlEncode(resetLink(user.Email, code));
-        try
+        if (page == null)
         {
-            await _emailSender.SendEmailAsync(user.Email, _localizer["Reset password"],
-                _localizer["Please reset your password by clicking this link: {0}", $"<a href=\"{link}\">{link}</a>"], true);
+            _logger.LogError("No password reset email was sent: the address of the store (FrontStore:BaseUrl) is not configured");
+            return;
         }
-        catch (Exception ex)
-        {
-            // Callers answer the same either way (a failure must not reveal that the account exists).
-            _logger.LogError(ex, "Could not send the password reset email to portal user {UserId}", user.Id);
-        }
+
+        // Callers answer the same either way (a failure must not reveal that the account exists).
+        await _accountEmails.SendPasswordReset(user, page, CultureInfo.CurrentUICulture.Name);
     }
 
     public async Task<IdentityResult> ResetPassword(AccountType type, string email, string code, string newPassword)

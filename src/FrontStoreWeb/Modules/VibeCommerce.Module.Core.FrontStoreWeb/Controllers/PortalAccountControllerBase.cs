@@ -3,11 +3,13 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Localization;
 using VibeCommerce.Infrastructure.Security;
 using VibeCommerce.Module.Core.Extensions;
 using VibeCommerce.Module.Core.FrontStore.Services;
 using VibeCommerce.Module.Core.FrontStoreWeb.ViewModels;
+using VibeCommerce.Module.Core.Emails;
 using VibeCommerce.Module.Core.Models;
 using VibeCommerce.Module.Core.Services;
 
@@ -25,7 +27,8 @@ public abstract class PortalAccountControllerBase(
     UserManager<User> userManager,
     SignInAudience signInAudience,
     IPortalAccountService portalAccounts,
-    IStringLocalizerFactory localizerFactory) : Controller
+    IStringLocalizerFactory localizerFactory,
+    IConfiguration configuration) : Controller
 {
     public const string LoginView = "~/Areas/Core/Views/Portal/Login.cshtml";
 
@@ -34,6 +37,7 @@ public abstract class PortalAccountControllerBase(
     private readonly SignInAudience _signInAudience = signInAudience;
     private readonly IPortalAccountService _portalAccounts = portalAccounts;
     private readonly IStringLocalizer _localizer = localizerFactory.Create(null);
+    private readonly IConfiguration _configuration = configuration;
 
     /// <summary>The account type the portal signs in.</summary>
     protected abstract AccountType AccountType { get; }
@@ -108,8 +112,8 @@ public abstract class PortalAccountControllerBase(
         }
 
         // Same answer whether or not the email has an account of this portal.
-        await _portalAccounts.SendPasswordReset(AccountType, model.Email,
-            (email, token) => $"{Request.Scheme}://{Request.Host}{Url.Content($"~{Portal.HomePath}/reset-password")}?email={System.Uri.EscapeDataString(email)}&code={PasswordResetCode.Encode(token)}");
+        var site = SiteAddress.Shop(_configuration);
+        await _portalAccounts.SendPasswordReset(AccountType, model.Email, site == null ? null : site + Url.Content($"~{Portal.HomePath}/reset-password"));
         ViewData["Sent"] = true;
         return View("~/Areas/Core/Views/Portal/ForgotPassword.cshtml", model);
     }

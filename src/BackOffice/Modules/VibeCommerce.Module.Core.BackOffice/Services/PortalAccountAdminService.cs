@@ -8,6 +8,7 @@ using VibeCommerce.Infrastructure;
 using VibeCommerce.Infrastructure.Data;
 using VibeCommerce.Infrastructure.Web.SmartTable;
 using VibeCommerce.Module.Core.BackOffice.ViewModels;
+using VibeCommerce.Module.Core.Emails;
 using VibeCommerce.Module.Core.Models;
 
 namespace VibeCommerce.Module.Core.BackOffice.Services;
@@ -39,11 +40,11 @@ public interface IPortalAccountAdminService
     Task<Result> SignOutEverywhere(AccountType type, long id);
 
     /// <summary>Emails a link to the portal's reset page (the invitation again when no password was ever set).</summary>
-    Task<Result> SendPasswordReset(AccountType type, long id);
+    Task<Result<AccountEmailSent>> SendPasswordReset(AccountType type, long id);
 }
 
 public class PortalAccountAdminService(IRepository<User> userRepository, IRepository<Vendor> vendorRepository, UserManager<User> userManager,
-    IPortalAccountEmailService accountEmails) : IPortalAccountAdminService
+    IPortalAccountEmailService accountEmails, IEmailQueue emailQueue) : IPortalAccountAdminService
 {
     /// <summary>Seeded roles of the portal accounts (<c>CoreSeedData</c>).</summary>
     public const long VendorRoleId = 4;
@@ -56,6 +57,7 @@ public class PortalAccountAdminService(IRepository<User> userRepository, IReposi
     private readonly IRepository<Vendor> _vendorRepository = vendorRepository;
     private readonly UserManager<User> _userManager = userManager;
     private readonly IPortalAccountEmailService _accountEmails = accountEmails;
+    private readonly IEmailQueue _emailQueue = emailQueue;
 
     public static bool IsPortalType(AccountType type) => type is AccountType.Vendor or AccountType.Shipper;
 
@@ -157,20 +159,25 @@ public class PortalAccountAdminService(IRepository<User> userRepository, IReposi
         };
         user.Roles.Add(new UserRole { RoleId = type == AccountType.Vendor ? VendorRoleId : ShipperRoleId, User = user });
 
+        using var transaction = _userRepository.BeginTransaction();
         var result = string.IsNullOrEmpty(model.Password) ? await _userManager.CreateAsync(user) : await _userManager.CreateAsync(user, model.Password);
         if (!result.Succeeded)
         {
             return Result.Fail<StaffCreated>(result.Describe());
         }
 
-        string warning = null;
-        if (model.SendInvite)
+        Result<EmailDelivery> invite = null;
+        if (model.SendInvite && string.IsNullOrEmpty(model.Password))
         {
-            var sent = await _accountEmails.SendInvite(user);
-            warning = sent.Success ? null : "The account was created but the invitation could not be sent: " + sent.Error;
+            await _emailQueue.CommitWith(transaction, EmailTypes.AccountInvitation, async () => invite = await _accountEmails.SendInvite(user));
+        }
+        else
+        {
+            await transaction.CommitAsync();
         }
 
-        return Result.Ok(new StaffCreated(user.Id, warning));
+        var warning = invite?.Success == false ? "The account was created but the invitation could not be sent: " + invite.Error : null;
+        return Result.Ok(new StaffCreated(user.Id, warning, invite?.Value?.JobId));
     }
 
     public async Task<Result> Update(AccountType type, long id, PortalAccountForm model)
@@ -251,20 +258,21 @@ public class PortalAccountAdminService(IRepository<User> userRepository, IReposi
         return result.Succeeded ? Result.Ok() : Result.Fail(result.Describe());
     }
 
-    public async Task<Result> SendPasswordReset(AccountType type, long id)
+    public async Task<Result<AccountEmailSent>> SendPasswordReset(AccountType type, long id)
     {
         var user = IsPortalType(type) ? await Accounts(type).FirstOrDefaultAsync(x => x.Id == id) : null;
         if (user == null)
         {
-            return Result.Fail(ResultErrors.NotFound);
+            return Result.Fail<AccountEmailSent>(ResultErrors.NotFound);
         }
 
         if (!user.IsActive)
         {
-            return Result.Fail("The account is disabled; enable it before sending the email.");
+            return Result.Fail<AccountEmailSent>("The account is disabled; enable it before sending the email.");
         }
 
-        return user.PasswordHash == null ? await _accountEmails.SendInvite(user) : await _accountEmails.SendPasswordReset(user);
+        var sent = user.PasswordHash == null ? await _accountEmails.SendInvite(user) : await _accountEmails.SendPasswordReset(user);
+        return sent.Success ? Result.Ok(new AccountEmailSent(sent.Value.JobId)) : Result.Fail<AccountEmailSent>(sent.Error);
     }
 
     private async Task<string> CheckVendor(long? vendorId) =>

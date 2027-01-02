@@ -22,6 +22,9 @@ public static class StaffNotificationKinds
     /// <summary>Money came in for an order that was canceled before.</summary>
     public const string LatePayment = "late-payment";
 
+    /// <summary>Emails are not going out, or nobody knows whether they did; the entity is the cause (<see cref="Emails.EmailProblem"/>).</summary>
+    public const string EmailProblem = "email-problem";
+
     /// <summary>Kind → permission (names of the back office's Permissions class).</summary>
     public static readonly IReadOnlyDictionary<string, string> Permissions = new Dictionary<string, string>
     {
@@ -30,7 +33,8 @@ public static class StaffNotificationKinds
         [ShipmentProblem] = "shipments.view",
         [LowStock] = "inventory.view",
         [WebhookFailed] = "integrations.manage",
-        [LatePayment] = "orders.view"
+        [LatePayment] = "orders.view",
+        [EmailProblem] = "mail.view"
     };
 }
 

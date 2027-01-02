@@ -75,6 +75,6 @@ public class VendorAccountApiController(IPortalAccountAdminService accounts) : C
     /// <summary>Emails the account a link to set a new password.</summary>
     [RequirePermission(Permissions.VendorsManage)]
     [HttpPost("api/vendor-accounts/{id}/password-reset")]
-    [ProducesResponseType(StatusCodes.Status202Accepted)]
-    public async Task<IActionResult> PasswordReset(long id) => this.ToActionResult(await _accounts.SendPasswordReset(AccountType.Vendor, id), Accepted);
+    [ProducesResponseType<AccountEmailSent>(StatusCodes.Status202Accepted)]
+    public async Task<IActionResult> PasswordReset(long id) => this.ToActionResult(await _accounts.SendPasswordReset(AccountType.Vendor, id), sent => Accepted(sent));
 }

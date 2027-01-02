@@ -73,8 +73,8 @@ public class StaffApiController(IStaffAdminService staffService) : Controller
     /// <summary>Emails a link to set a new password (the invitation again while the account has none).</summary>
     [RequirePermission(Permissions.StaffManage)]
     [HttpPost("{id}/password-reset")]
-    [ProducesResponseType(StatusCodes.Status204NoContent)]
-    public async Task<IActionResult> SendPasswordReset(long id) => this.ToActionResult(await _staffService.SendPasswordReset(id), NoContent);
+    [ProducesResponseType<AccountEmailSent>(StatusCodes.Status202Accepted)]
+    public async Task<IActionResult> SendPasswordReset(long id) => this.ToActionResult(await _staffService.SendPasswordReset(id), sent => Accepted(sent));
 
     /// <summary>Turns two-step sign-in off (lost phone).</summary>
     [RequirePermission(Permissions.StaffManage)]

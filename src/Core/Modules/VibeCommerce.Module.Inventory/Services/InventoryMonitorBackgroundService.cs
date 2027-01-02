@@ -1,17 +1,15 @@
 using System;
-using System.Globalization;
-using System.Linq;
-using System.Net;
-using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
-using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging;
 using VibeCommerce.Infrastructure;
-using VibeCommerce.Module.Core.Services;
+using VibeCommerce.Module.Core.Data;
+using VibeCommerce.Module.Core.Emails;
+using VibeCommerce.Module.Core.Models;
 
 namespace VibeCommerce.Module.Inventory.Services;
 
@@ -49,7 +47,7 @@ public class InventoryMonitorBackgroundService(IServiceScopeFactory scopeFactory
                 if (!string.IsNullOrWhiteSpace(settings.AlertEmail) && now.Hour >= 7 && _lastDigest != now.Date)
                 {
                     _lastDigest = now.Date;
-                    await SendDigest(scope.ServiceProvider, monitor, settings.AlertEmail);
+                    await SendDigest(scope.ServiceProvider, monitor, settings.AlertEmail, now.Date);
                 }
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
@@ -61,8 +59,15 @@ public class InventoryMonitorBackgroundService(IServiceScopeFactory scopeFactory
         }
     }
 
-    private static async Task SendDigest(IServiceProvider services, IInventoryMonitor monitor, string email)
+    private static async Task SendDigest(IServiceProvider services, IInventoryMonitor monitor, string email, DateTime day)
     {
+        var key = $"stock-alert:{day:yyyy-MM-dd}:store";
+        // Restarted after today's email was queued: the figures may differ by now, one email a day is enough.
+        if (await services.GetRequiredService<VibeDbContext>().Set<EmailJob>().AnyAsync(x => x.IdempotencyKey == key))
+        {
+            return;
+        }
+
         var lowStock = await monitor.GetLowStock();
         var issues = await monitor.Check();
         if (lowStock.Count == 0 && issues.Count == 0)
@@ -70,36 +75,14 @@ public class InventoryMonitorBackgroundService(IServiceScopeFactory scopeFactory
             return;
         }
 
-        // A background job has no request: write in the store's default language.
-        CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(GlobalConfiguration.DefaultCulture);
-        var localizer = services.GetRequiredService<IStringLocalizerFactory>().Create(null);
-        string L(string key, params object[] args) => WebUtility.HtmlEncode(localizer[key, args].Value);
-
-        var html = new StringBuilder("<div style=\"font-family:Arial,sans-serif;font-size:14px\">");
-        if (lowStock.Count > 0)
+        await services.GetRequiredService<IEmailQueue>().Send(new EmailRequest
         {
-            html.Append($"<h3>{localizer["Low stock"]} ({lowStock.Count})</h3><table cellpadding=\"4\" style=\"border-collapse:collapse\"><tr><th align=\"left\">{localizer["Product"]}</th><th align=\"left\">{localizer["Warehouse"]}</th><th>{localizer["Available"]}</th><th>{localizer["Reorder level"]}</th></tr>");
-            foreach (var item in lowStock.Take(200))
-            {
-                html.Append($"<tr><td>{WebUtility.HtmlEncode(item.ProductName)} {WebUtility.HtmlEncode(item.Sku)}</td><td>{WebUtility.HtmlEncode(item.WarehouseName)}</td><td align=\"right\">{item.Available}</td><td align=\"right\">{item.MinQuantity}</td></tr>");
-            }
-
-            html.Append("</table>");
-        }
-
-        if (issues.Count > 0)
-        {
-            html.Append($"<h3>{localizer["To check"]} ({issues.Count})</h3><ul>");
-            foreach (var issue in issues.Take(200))
-            {
-                var subject = issue.OrderId is { } orderId ? localizer["Order #{0}", orderId].Value : $"{issue.ProductName} {(issue.WarehouseName != null ? "– " + issue.WarehouseName : "")}";
-                html.Append($"<li><b>{WebUtility.HtmlEncode(subject)}</b>: {L(issue.MessageFormat, issue.MessageArgs)}</li>");
-            }
-
-            html.Append("</ul>");
-        }
-
-        html.Append($"<p>{WebUtility.HtmlEncode(localizer["Details are in the back office: Inventory > Stock monitor."])}</p></div>");
-        await services.GetRequiredService<IEmailSender>().SendEmailAsync(email, localizer["Stock alert: {0} low in stock, {1} to check", lowStock.Count, issues.Count], html.ToString(), true);
+            Key = key,
+            Type = EmailTypes.StockAlert,
+            RecipientEmail = email,
+            Locale = GlobalConfiguration.DefaultCulture,
+            BusinessType = "inventory",
+            Data = StockAlertEmailData.From(lowStock, issues)
+        });
     }
 }

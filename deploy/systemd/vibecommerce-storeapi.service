@@ -17,6 +17,8 @@ Environment=ASPNETCORE_ENVIRONMENT=Production
 Environment=ASPNETCORE_FORWARDEDHEADERS_ENABLED=true
 # Shopper bearer tokens are protected with these keys: keep them across restarts and deploys.
 Environment=DataProtection__KeysPath=/var/lib/vibecommerce/keys/storeapi
+# The same folder in every host: invitation and password reset links made by one host are used on another.
+Environment=DataProtection__SharedKeysPath=/var/lib/vibecommerce/keys/shared
 EnvironmentFile=/etc/vibecommerce/vibecommerce.env
 
 [Install]

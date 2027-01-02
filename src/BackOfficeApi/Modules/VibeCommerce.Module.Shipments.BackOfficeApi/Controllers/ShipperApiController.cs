@@ -76,6 +76,6 @@ public class ShipperApiController(IShipperAdminService shippers) : Controller
     /// <summary>Emails the shipper a link to set a new password.</summary>
     [RequirePermission(Permissions.ShippersManage)]
     [HttpPost("{id}/password-reset")]
-    [ProducesResponseType(StatusCodes.Status202Accepted)]
-    public async Task<IActionResult> PasswordReset(long id) => this.ToActionResult(await _shippers.SendPasswordReset(id), Accepted);
+    [ProducesResponseType<AccountEmailSent>(StatusCodes.Status202Accepted)]
+    public async Task<IActionResult> PasswordReset(long id) => this.ToActionResult(await _shippers.SendPasswordReset(id), sent => Accepted(sent));
 }

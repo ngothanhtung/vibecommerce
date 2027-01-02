@@ -19,6 +19,7 @@ import { FieldError } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { DialogForm, DialogLoading, DialogView, useRouteDialog } from "@/components/form-dialog"
 import { NumberInput } from "@/components/number-input"
+import { useAccountEmailToast } from "@/lib/emails"
 import { staffPasswordProblem } from "@/lib/password"
 import { usePageSize } from "@/lib/ui-store"
 import { t, translateMessage } from "@/lib/i18n"
@@ -254,6 +255,7 @@ export function StaffFormPage() {
   const isNew = !id || id === "new"
   const { close } = useRouteDialog()
   const queryClient = useQueryClient()
+  const emailToast = useAccountEmailToast()
   const canManage = useCan()("staff.manage")
   const roles = useAssignableRoles()
   const detail = useQuery({ queryKey: ["staff-member", id], queryFn: () => api<StaffForm>(`/api/staff/${id}`), enabled: !isNew })
@@ -274,11 +276,11 @@ export function StaffFormPage() {
   const save = useMutation({
     mutationFn: () =>
       isNew
-        ? api<{ id: number; warning: string | null }>("/api/staff", { method: "POST", json: { ...form, password: form.sendInvite ? null : form.password } })
-        : api<{ id: number; warning: string | null } | undefined>(`/api/staff/${form.id}`, { method: "PUT", json: form }),
+        ? api<{ id: number; warning: string | null; emailJobId: number | null }>("/api/staff", { method: "POST", json: { ...form, password: form.sendInvite ? null : form.password } })
+        : api<{ id: number; warning: string | null; emailJobId: number | null } | undefined>(`/api/staff/${form.id}`, { method: "PUT", json: form }),
     onSuccess: (created) => {
       if (isNew && created?.warning) toast.warning(translateMessage(created.warning))
-      else if (isNew && form.sendInvite) toast.success(t("Account created and invitation sent to {0}", [form.email]))
+      else if (isNew && form.sendInvite) emailToast(created?.emailJobId, { queued: t("Account created; the invitation to {0} is queued", [form.email]), sent: t("Account created and invitation sent to {0}", [form.email]) })
       else toast.success(isNew ? t("Created the account {0}", [form.email]) : t("Saved the account {0}", [form.email]))
       refresh()
       close()
@@ -295,8 +297,14 @@ export function StaffFormPage() {
   })
 
   const sendReset = useMutation({
-    mutationFn: () => api(`/api/staff/${form.id}/password-reset`, { method: "POST" }),
-    onSuccess: () => toast.success(form.isPendingInvite ? t("Invitation sent again to {0}", [form.email]) : t("Password reset email sent to {0}", [form.email])),
+    mutationFn: () => api<{ emailJobId: number | null }>(`/api/staff/${form.id}/password-reset`, { method: "POST" }),
+    onSuccess: ({ emailJobId }) =>
+      emailToast(
+        emailJobId,
+        form.isPendingInvite
+          ? { queued: t("The invitation to {0} is queued again", [form.email]), sent: t("Invitation sent again to {0}", [form.email]) }
+          : { queued: t("The password reset email to {0} is queued", [form.email]), sent: t("Password reset email sent to {0}", [form.email]) },
+      ),
     onError: showError,
   })
 

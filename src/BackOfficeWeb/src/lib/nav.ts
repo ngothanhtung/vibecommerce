@@ -32,6 +32,7 @@ import {
   LayoutTemplateIcon,
   ListTreeIcon,
   MailIcon,
+  MailsIcon,
   MapPinIcon,
   MenuIcon,
   MessageCircleQuestionIcon,
@@ -242,7 +243,8 @@ export const SETTINGS: NavGroup[] = [
     label: t("Store"),
     icon: StoreIcon,
     items: [
-      { to: "/settings", label: t("Settings"), icon: SettingsIcon, permission: "settings.system.manage" },
+      { to: "/settings", label: t("Settings"), icon: SettingsIcon, permission: "settings.system.manage", end: true },
+      { to: "/settings/email", label: t("Outgoing email"), icon: MailIcon, permission: "settings.system.manage" },
       { to: "/themes", label: t("Store theme"), icon: PaletteIcon, permission: "settings.store.manage" },
       { to: "/payments", label: t("Payment"), icon: CreditCardIcon, permission: "settings.store.manage" },
       { to: "/shipping", label: t("Shipping"), icon: TruckIcon, permission: "settings.store.manage" },
@@ -338,6 +340,7 @@ export const SETTINGS: NavGroup[] = [
     items: [
       { to: "/api-keys", label: t("API keys"), icon: KeyRoundIcon, permission: "integrations.manage" },
       { to: "/webhooks", label: "Webhook", icon: WebhookIcon, permission: "integrations.manage" },
+      { to: "/email-jobs", label: t("Email log"), icon: MailsIcon, permission: "mail.view" },
       { to: "/sample-data", label: t("Sample data"), icon: DatabaseIcon, permission: "settings.sample-data" },
       { to: "/setup", label: t("Run setup again"), icon: WandSparklesIcon, adminOnly: true },
     ],
@@ -380,7 +383,8 @@ export function visibleItems<T extends NavEntry>(entries: T[], can: (permission:
 /** Group, folder and page of the current URL, for the header breadcrumb. */
 export function locate(pathname: string): { group?: NavGroup; folder?: NavFolder; label: string } {
   if (pathname === "/") return { label: DASHBOARD.label }
-  const root = "/" + pathname.split("/")[1]
+  // An entry may be a page below another one (/settings/email); every other address belongs to its first segment.
+  const root = navLinks([...NAV, SYSTEM].flatMap((group) => group.items)).some((item) => item.to === pathname) ? pathname : "/" + pathname.split("/")[1]
   for (const group of [...NAV, SYSTEM]) {
     for (const entry of group.items) {
       if (!isFolder(entry)) {

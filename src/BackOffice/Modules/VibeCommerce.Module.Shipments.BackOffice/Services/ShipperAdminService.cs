@@ -37,7 +37,7 @@ public interface IShipperAdminService
 
     Task<Result> SignOutEverywhere(long id);
 
-    Task<Result> SendPasswordReset(long id);
+    Task<Result<AccountEmailSent>> SendPasswordReset(long id);
 }
 
 public class ShipperAdminService(IRepository<User> userRepository, IRepository<Shipment> shipmentRepository, IPortalAccountAdminService accounts)
@@ -112,7 +112,7 @@ public class ShipperAdminService(IRepository<User> userRepository, IRepository<S
 
     public Task<Result> SignOutEverywhere(long id) => _accounts.SignOutEverywhere(AccountType.Shipper, id);
 
-    public Task<Result> SendPasswordReset(long id) => _accounts.SendPasswordReset(AccountType.Shipper, id);
+    public Task<Result<AccountEmailSent>> SendPasswordReset(long id) => _accounts.SendPasswordReset(AccountType.Shipper, id);
 
     private Task<bool> HasOpen(long shipperId) =>
         _shipmentRepository.Query().AnyAsync(x => x.ShipperId == shipperId && !FinalStatuses.Contains(x.Status));

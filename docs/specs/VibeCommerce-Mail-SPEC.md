@@ -1,14 +1,14 @@
 # VibeCommerce · SPEC triển khai Email Queue và Email Center
 
-Phiên bản 1.1 (chờ duyệt) · 03/01/2027 · Claude Code · ASP.NET Core 11, PostgreSQL, EF Core/Npgsql
+Phiên bản 1.1 (đã duyệt 03/01/2027) · Claude Code · ASP.NET Core 11, PostgreSQL, EF Core/Npgsql
 
-Bản 1.1 đã đối soát với source ở commit `642ffa0` cùng các thay đổi chưa commit. Nội dung từ mục 01 trở đi viết theo phương án đề xuất ở mục 00. Nếu anh/chị chọn khác, mục liên quan sẽ được sửa trước khi viết code.
+Bản 1.1 đã đối soát với source ở commit `642ffa0` cùng các thay đổi chưa commit. Mọi đề xuất ở mục 00 đã được duyệt; nội dung từ mục 01 trở đi viết theo các quyết định đó.
 
 ## 00. Đối soát với hệ thống hiện tại
 
-### Cần duyệt
+### Quyết định đã duyệt
 
-| # | Câu hỏi | Đề xuất trong bản này |
+| # | Câu hỏi | Quyết định |
 |---|---|---|
 | D1 | Thư xác nhận đơn hàng hiện **không được gửi**: dòng đăng ký `AfterOrderCreatedSendEmailHanlder` trong `Module.Orders/ModuleInitializer.cs` bị comment từ commit đầu tiên. Có bật lại không? | Có. Gửi qua queue, mặc định bật, có công tắc tắt |
 | D2 | Chưa có thư thanh toán thành công, hủy đơn, giao hàng, hoàn tiền. Sự kiện nghiệp vụ thì đã có. Có làm trong P0 không? | Có, nhưng mặc định tắt để cửa hàng tự bật |
@@ -238,7 +238,7 @@ Phân loại kết quả với MailKit:
 
 ### Cấu hình
 
-Trong DB, sửa ở "Hệ thống > Cài đặt > Email gửi đi", có hiệu lực ở cả bốn host ngay khi lưu:
+Trong DB, sửa ở "Hệ thống > Email gửi đi", có hiệu lực ở cả bốn host ngay khi lưu:
 
 | Khóa | Mặc định | Ý nghĩa |
 |---|---|---|

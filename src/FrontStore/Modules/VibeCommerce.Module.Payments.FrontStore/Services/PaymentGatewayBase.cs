@@ -13,6 +13,7 @@ using VibeCommerce.Module.Checkouts.Models;
 using VibeCommerce.Module.Checkouts.Services;
 using VibeCommerce.Module.Checkouts.ViewModels;
 using VibeCommerce.Module.Core.Services;
+using VibeCommerce.Module.Orders.Emails;
 using VibeCommerce.Module.Orders.Events;
 using VibeCommerce.Module.Orders.Models;
 using VibeCommerce.Module.Orders.Services;
@@ -29,7 +30,8 @@ public class PaymentGatewayServices(
     IRepository<Order> orders,
     IRepository<Payment> payments,
     IDomainEventPublisher events,
-    IStaffNotifier notifier)
+    IStaffNotifier notifier,
+    IOrderEmails orderEmails)
 {
     public IRepositoryWithTypedId<PaymentProvider, string> Providers { get; } = providers;
 
@@ -46,6 +48,8 @@ public class PaymentGatewayServices(
     public IDomainEventPublisher Events { get; } = events;
 
     public IStaffNotifier Notifier { get; } = notifier;
+
+    public IOrderEmails OrderEmails { get; } = orderEmails;
 }
 
 /// <summary>Checks and bookkeeping shared by the gateways.</summary>
@@ -171,7 +175,7 @@ public abstract class PaymentGatewayBase(PaymentGatewayServices services) : IPay
                 : oldStatus;
             await Services.Orders.Query().Where(x => x.Id == order.Id)
                 .ExecuteUpdateAsync(s => s.SetProperty(x => x.OrderStatus, status).SetProperty(x => x.LatestUpdatedOn, now));
-            Services.Payments.Add(new Payment
+            var payment = new Payment
             {
                 OrderId = order.Id,
                 Amount = order.OrderTotal,
@@ -181,7 +185,8 @@ public abstract class PaymentGatewayBase(PaymentGatewayServices services) : IPay
                 Status = succeeded ? PaymentStatus.Succeeded : PaymentStatus.Failed,
                 FailureMessage = succeeded ? null : failureMessage,
                 CreatedOn = now
-            });
+            };
+            Services.Payments.Add(payment);
             // Keep the tracked instance in line with the row (callers return it).
             order.OrderStatus = status;
             order.LatestUpdatedOn = now;
@@ -189,6 +194,10 @@ public abstract class PaymentGatewayBase(PaymentGatewayServices services) : IPay
             if (succeeded && IsLost(status))
             {
                 await Services.Notifier.Notify(StaffNotificationKinds.LatePayment, order.Id, new { Total = order.OrderTotal, Method = PaymentMethodName });
+            }
+            else if (succeeded)
+            {
+                await Services.OrderEmails.PaymentSucceeded(order.Id, payment.Id, payment.Amount);
             }
 
             transaction.Commit();

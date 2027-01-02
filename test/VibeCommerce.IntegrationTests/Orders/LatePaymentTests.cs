@@ -12,6 +12,7 @@ using VibeCommerce.IntegrationTests.BackOffice;
 using VibeCommerce.Module.Checkouts.Services;
 using VibeCommerce.Module.Checkouts.ViewModels;
 using VibeCommerce.Module.Core.Data;
+using VibeCommerce.Module.Core.Emails;
 using VibeCommerce.Module.Core.Models;
 using VibeCommerce.Module.Core.Services;
 using VibeCommerce.Module.Inventory.Models;
@@ -158,5 +159,46 @@ public class LatePaymentTests(PosApiFactory factory)
             var state = await State(orderId, productId);
             Assert.Contains(state, new[] { (OrderStatus.PaymentReceived, 1, 0, 3), (OrderStatus.Canceled, 1, 1, 5) });
         }
+    }
+
+    /// <summary>M04: the customer is told about a payment once, however many messages bring it.</summary>
+    [Fact]
+    public async Task The_return_page_and_the_notification_together_write_one_email_about_the_payment()
+    {
+        const string Setting = "Emails.Enabled.PAYMENT_SUCCEEDED";
+        await Enable("true");
+        try
+        {
+            for (var round = 0; round < 5; round++)
+            {
+                var (orderId, productId) = await Unpaid(minutes: 0);
+                await Task.WhenAll(Task.Run(() => Notify(orderId, "T1")), Task.Run(() => Confirm(orderId, "T1")), Task.Run(() => Notify(orderId, "T1")));
+                Assert.Equal((OrderStatus.PaymentReceived, 1, 0, 3), await State(orderId, productId));
+                await factory.InScope(async services =>
+                {
+                    var db = services.GetRequiredService<VibeDbContext>();
+                    var payment = await db.Set<Payment>().SingleAsync(x => x.OrderId == orderId && x.Status == PaymentStatus.Succeeded);
+                    var job = await db.Set<EmailJob>().SingleAsync(x => x.Type == EmailTypes.PaymentSucceeded && x.BusinessId == orderId);
+                    Assert.Equal($"payment:{payment.Id}:succeeded:customer", job.IdempotencyKey);
+                });
+            }
+        }
+        finally
+        {
+            await Enable(null);
+        }
+
+        Task Enable(string value) => factory.InScope(async services =>
+        {
+            var db = services.GetRequiredService<VibeDbContext>();
+            await db.Set<AppSetting>().Where(x => x.Id == Setting).ExecuteDeleteAsync();
+            if (value != null)
+            {
+                db.Add(new AppSetting(Setting) { Module = "Core", Value = value });
+                await db.SaveChangesAsync();
+            }
+
+            ((IConfigurationRoot)services.GetRequiredService<IConfiguration>()).Reload();
+        });
     }
 }

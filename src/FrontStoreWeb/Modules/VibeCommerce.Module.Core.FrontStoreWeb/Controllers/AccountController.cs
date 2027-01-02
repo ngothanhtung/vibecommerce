@@ -5,11 +5,13 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging;
 using VibeCommerce.Infrastructure.Web;
 using VibeCommerce.Module.Core.FrontStore.Services;
 using VibeCommerce.Module.Core.FrontStoreWeb.ViewModels;
+using VibeCommerce.Module.Core.Emails;
 using VibeCommerce.Module.Core.Models;
 using VibeCommerce.Module.Core.Services;
 using VibeCommerce.Infrastructure.Security;
@@ -26,13 +28,15 @@ public class AccountController(
     IEmailSender emailSender,
     ISmsSender smsSender,
     ILoggerFactory loggerFactory,
-    ICustomerAccountService customerAccountService) : Controller
+    ICustomerAccountService customerAccountService,
+    IConfiguration configuration) : Controller
 {
     private readonly UserManager<User> _userManager = userManager;
     private readonly SignInManager<User> _signInManager = signInManager;
     private readonly IStringLocalizer _localizer = stringLocalizerFactory.Create(null);
     private readonly IEmailSender _emailSender = emailSender;
     private readonly ICustomerAccountService _customerAccountService = customerAccountService;
+    private readonly IConfiguration _configuration = configuration;
     private readonly ISmsSender _smsSender = smsSender;
     private readonly ILogger _logger = loggerFactory.CreateLogger<AccountController>();
 
@@ -261,8 +265,8 @@ public class AccountController(
         {
             // Emails are not confirmed at registration, so any registered account may reset. Unknown emails
             // get the same answer (no account enumeration).
-            await _customerAccountService.SendPasswordReset(model.Email,
-                (email, code) => Url.Action("ResetPassword", "Account", new { email, code }, protocol: HttpContext.Request.Scheme));
+            var site = SiteAddress.Shop(_configuration);
+            await _customerAccountService.SendPasswordReset(model.Email, site == null ? null : site + Url.Action("ResetPassword", "Account"));
             return View("ForgotPasswordConfirmation");
         }
 

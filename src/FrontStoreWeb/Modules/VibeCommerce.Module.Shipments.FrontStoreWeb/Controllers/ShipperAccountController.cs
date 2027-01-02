@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Localization;
 using VibeCommerce.Infrastructure.Security;
 using VibeCommerce.Module.Core.Extensions;
@@ -19,7 +20,8 @@ public class ShipperAccountController(
     UserManager<User> userManager,
     SignInAudience signInAudience,
     IPortalAccountService portalAccounts,
-    IStringLocalizerFactory localizerFactory) : PortalAccountControllerBase(signInManager, userManager, signInAudience, portalAccounts, localizerFactory)
+    IStringLocalizerFactory localizerFactory,
+    IConfiguration configuration) : PortalAccountControllerBase(signInManager, userManager, signInAudience, portalAccounts, localizerFactory, configuration)
 {
     protected override AccountType AccountType => AccountType.Shipper;
 

@@ -8,6 +8,7 @@ using VibeCommerce.Infrastructure;
 using VibeCommerce.Infrastructure.Data;
 using VibeCommerce.Infrastructure.Web.SmartTable;
 using VibeCommerce.Module.Core.BackOffice.ViewModels;
+using VibeCommerce.Module.Core.Emails;
 using VibeCommerce.Module.Core.Models;
 using VibeCommerce.Module.Core.Security;
 
@@ -34,14 +35,15 @@ public interface IStaffAdminService
     Task<Result> SignOutEverywhere(long id);
 
     /// <summary>Emails a link to set a new password (the invitation again when no password was ever set).</summary>
-    Task<Result> SendPasswordReset(long id);
+    Task<Result<AccountEmailSent>> SendPasswordReset(long id);
 
     /// <summary>Turns two-step sign-in off (lost phone): the staff member signs in with the password and may set it up again.</summary>
     Task<Result> ResetTwoFactor(long id);
 }
 
 public class StaffAdminService(IRepository<User> userRepository, IRepository<Role> roleRepository, UserManager<User> userManager,
-    IBackOfficeContext backOfficeContext, IPermissionService permissions, IStaffAccountEmailService accountEmails) : IStaffAdminService
+    IBackOfficeContext backOfficeContext, IPermissionService permissions, IStaffAccountEmailService accountEmails,
+    IEmailQueue emailQueue) : IStaffAdminService
 {
     /// <summary>Seeded admin role (full access).</summary>
     public const long AdminRoleId = 1;
@@ -58,6 +60,7 @@ public class StaffAdminService(IRepository<User> userRepository, IRepository<Rol
     private readonly IBackOfficeContext _backOfficeContext = backOfficeContext;
     private readonly IPermissionService _permissions = permissions;
     private readonly IStaffAccountEmailService _accountEmails = accountEmails;
+    private readonly IEmailQueue _emailQueue = emailQueue;
 
     private IQueryable<User> Staff() => _userRepository.Query().Where(x => x.AccountType == AccountType.Staff && !x.IsDeleted);
 
@@ -139,20 +142,25 @@ public class StaffAdminService(IRepository<User> userRepository, IRepository<Rol
             user.Roles.Add(new UserRole { RoleId = roleId, User = user });
         }
 
+        using var transaction = _userRepository.BeginTransaction();
         var result = string.IsNullOrEmpty(model.Password) ? await _userManager.CreateAsync(user) : await _userManager.CreateAsync(user, model.Password);
         if (!result.Succeeded)
         {
             return Result.Fail<StaffCreated>(result.Describe());
         }
 
-        string warning = null;
-        if (model.SendInvite)
+        Result<EmailDelivery> invite = null;
+        if (model.SendInvite && string.IsNullOrEmpty(model.Password))
         {
-            var sent = await _accountEmails.SendInvite(user);
-            warning = sent.Success ? null : "The account was created but the invitation could not be sent: " + sent.Error;
+            await _emailQueue.CommitWith(transaction, EmailTypes.AccountInvitation, async () => invite = await _accountEmails.SendInvite(user));
+        }
+        else
+        {
+            await transaction.CommitAsync();
         }
 
-        return Result.Ok(new StaffCreated(user.Id, warning));
+        var warning = invite?.Success == false ? "The account was created but the invitation could not be sent: " + invite.Error : null;
+        return Result.Ok(new StaffCreated(user.Id, warning, invite?.Value?.JobId));
     }
 
     public async Task<Result> Update(long id, StaffForm model)
@@ -266,21 +274,22 @@ public class StaffAdminService(IRepository<User> userRepository, IRepository<Rol
         return result.Succeeded ? Result.Ok() : Result.Fail(result.Describe());
     }
 
-    public async Task<Result> SendPasswordReset(long id)
+    public async Task<Result<AccountEmailSent>> SendPasswordReset(long id)
     {
         var found = await FindManageable(id);
         if (!found.Success)
         {
-            return found;
+            return Result.Fail<AccountEmailSent>(found.Error);
         }
 
         var user = found.Value;
         if (!user.IsActive)
         {
-            return Result.Fail("The account is disabled; enable it before sending the email.");
+            return Result.Fail<AccountEmailSent>("The account is disabled; enable it before sending the email.");
         }
 
-        return user.PasswordHash == null ? await _accountEmails.SendInvite(user) : await _accountEmails.SendPasswordReset(user);
+        var sent = user.PasswordHash == null ? await _accountEmails.SendInvite(user) : await _accountEmails.SendPasswordReset(user);
+        return sent.Success ? Result.Ok(new AccountEmailSent(sent.Value.JobId)) : Result.Fail<AccountEmailSent>(sent.Error);
     }
 
     public async Task<Result> ResetTwoFactor(long id)

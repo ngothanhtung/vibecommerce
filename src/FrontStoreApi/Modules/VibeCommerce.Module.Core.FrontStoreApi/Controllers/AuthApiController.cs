@@ -11,6 +11,7 @@ using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Options;
 using VibeCommerce.Module.Core.FrontStore.Services;
+using VibeCommerce.Module.Core.Emails;
 using VibeCommerce.Module.Core.Models;
 using VibeCommerce.Module.Core.Services;
 
@@ -150,12 +151,10 @@ public class AuthApiController(
         var page = _configuration["FrontStoreApi:PasswordResetUrl"];
         if (string.IsNullOrWhiteSpace(page))
         {
-            var storefront = _configuration["FrontStore:BaseUrl"];
-            page = (string.IsNullOrWhiteSpace(storefront) ? $"{Request.Scheme}://{Request.Host}" : storefront).TrimEnd('/') + "/Core/Account/ResetPassword";
+            page = SiteAddress.Shop(_configuration) is { } site ? site + "/Core/Account/ResetPassword" : null;
         }
 
-        await _customerAccountService.SendPasswordReset(request.Email,
-            (email, code) => $"{page}{(page.Contains('?') ? "&" : "?")}email={Uri.EscapeDataString(email)}&code={Uri.EscapeDataString(code)}");
+        await _customerAccountService.SendPasswordReset(request.Email, page);
         return Accepted();
     }
 

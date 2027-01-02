@@ -34,6 +34,7 @@ public class ModuleInitializer : IModuleInitializer
                 && context.GetEndpoint()?.Metadata.GetMetadata<IAllowAnonymous>() == null ? ApiKeys.Scheme : null);
         services.AddTransient<IApiKeyAdminService, ApiKeyAdminService>();
         services.AddTransient<IWebhookAdminService, WebhookAdminService>();
+        services.AddTransient<IEmailJobAdminService, EmailJobAdminService>();
         services.AddTransient<IMediaUploadService, MediaUploadService>();
         services.AddTransient<IMediaLibraryAdminService, MediaLibraryAdminService>();
         services.AddTransient<ITranslationAdminService, TranslationAdminService>();

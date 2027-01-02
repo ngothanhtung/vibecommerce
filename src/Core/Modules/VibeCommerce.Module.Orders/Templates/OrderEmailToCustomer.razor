@@ -1,7 +1,4 @@
-@* Email sent to the customer when an order is placed. Rendered by ITemplateRenderer (no MVC needed). *@
-@inject IRepository<StateOrProvince> StateOrProvinceRepository
-@inject IRepository<District> DistrictRepository
-@inject ICurrencyService CurrencyService
+@* Sent to the customer when an order is placed (OrderPlacedEmailTemplate). Rendered by ITemplateRenderer (no MVC needed). *@
 @inject IStringLocalizer<OrderEmailToCustomer> Localizer
 
 <table border="0" cellpadding="0" cellspacing="0" style="background:#ffffff;width:100%">
@@ -13,14 +10,18 @@
                         <tr>
                             <td align="left" style="font-family:Arial,Helvetica,sans-serif;font-size:13px;color:#333333;background:#fff" valign="top">
                                 <h1 style="font-size:20px">@Localizer["Your order has been received"]</h1>
-                                <p>@Localizer["Dear"] <strong>@Order.CreatedBy?.FullName</strong>,</p>
+                                <p>@Localizer["Dear"] <strong>@Order.CustomerName</strong>,</p>
                                 <p>@Localizer["Thank you for your order. Here are the details:"]</p>
+                                @if (Order.AwaitingPayment)
+                                {
+                                    <p><strong>@Localizer["We are waiting for your payment. The order is prepared once it arrives."]</strong></p>
+                                }
                                 <div style="background:#eff0f4;border:1px solid #e2e2e2;margin-top:10px;width:100%">
                                     <table bgcolor="#FFFFFF" border="0" cellpadding="0" cellspacing="0" style="width:100%">
                                         <tbody>
                                             <tr>
                                                 <td style="padding:7px 8px 2px 15px">@Localizer["Order No."]:</td>
-                                                <td style="padding:7px 8px 2px 15px"><strong>@Order.Id</strong></td>
+                                                <td style="padding:7px 8px 2px 15px"><strong>@Order.OrderId</strong></td>
                                             </tr>
                                             <tr>
                                                 <td style="padding:2px 8px 0 15px">@Localizer["Order Date"]:</td>
@@ -29,15 +30,11 @@
                                             <tr>
                                                 <td style="padding:2px 8px 0 15px" valign="top">@Localizer["Shipping Address"]:</td>
                                                 <td style="padding:2px 8px 0 15px">
-                                                    <strong>@Order.ShippingAddress.ContactName</strong><br />
-                                                    @Order.ShippingAddress.AddressLine1<br />
-                                                    @_districtName @_stateOrProvinceName<br />
-                                                    @Localizer["Phone"]: @Order.ShippingAddress.Phone
+                                                    <strong>@Order.ContactName</strong><br />
+                                                    @Order.AddressLine<br />
+                                                    @Order.Area<br />
+                                                    @Localizer["Phone"]: @Order.Phone
                                                 </td>
-                                            </tr>
-                                            <tr>
-                                                <td style="padding:2px 8px 7px 15px">@Localizer["Order Status"]:</td>
-                                                <td style="padding:2px 8px 7px 15px;color:green">@Order.OrderStatus</td>
                                             </tr>
                                         </tbody>
                                     </table>
@@ -51,22 +48,34 @@
                                                 <th scope="col" style="padding:5px">@Localizer["Quantity"]</th>
                                                 <th scope="col" style="padding:5px">@Localizer["Total"]</th>
                                             </tr>
-                                            @foreach (var item in Order.OrderItems)
+                                            @foreach (var item in Order.Lines)
                                             {
                                                 <tr>
-                                                    <td style="padding:5px 0 5px 15px">@item.Product?.Name</td>
-                                                    <td style="padding:5px 0;text-align:right">@CurrencyService.FormatCurrency(item.ProductPrice)</td>
+                                                    <td style="padding:5px 0 5px 15px">@item.Name</td>
+                                                    <td style="padding:5px 0;text-align:right">@Order.Currency.Format(item.Price)</td>
                                                     <td style="padding:5px 0;text-align:center">@item.Quantity</td>
-                                                    <td style="padding:5px 15px 5px 0;text-align:right">@CurrencyService.FormatCurrency(item.ProductPrice * item.Quantity)</td>
+                                                    <td style="padding:5px 15px 5px 0;text-align:right">@Order.Currency.Format(item.Price * item.Quantity)</td>
                                                 </tr>
                                             }
-                                            @SummaryRow(Localizer["Discount"], Order.DiscountAmount)
-                                            @SummaryRow(Localizer["Payment fee"], Order.PaymentFeeAmount)
-                                            @SummaryRow(Localizer["Shipping fee"], Order.ShippingFeeAmount)
-                                            @SummaryRow(Localizer["Tax"], Order.TaxAmount)
+                                            @SummaryRow(Localizer["Discount"], Order.Discount)
+                                            @SummaryRow(Localizer["Payment fee"], Order.PaymentFee)
+                                            @SummaryRow(Localizer["Shipping fee"], Order.ShippingFee)
+                                            @if (Order.ServiceCharge != 0)
+                                            {
+                                                @SummaryRow(Localizer["Service charge"], Order.ServiceCharge)
+                                            }
+                                            @SummaryRow(Localizer["Tax"], Order.Tax)
+                                            @if (Order.RewardPoints != 0)
+                                            {
+                                                @SummaryRow(Localizer["Reward points"], -Order.RewardPoints)
+                                            }
+                                            @if (Order.GiftCards != 0)
+                                            {
+                                                @SummaryRow(Localizer["Gift cards"], -Order.GiftCards)
+                                            }
                                             <tr>
                                                 <td align="right" colspan="3" style="padding:5px"><strong>@Localizer["Order Total"]</strong></td>
-                                                <td align="right" style="padding:5px 16px 5px 5px"><strong>@CurrencyService.FormatCurrency(Order.OrderTotal)</strong></td>
+                                                <td align="right" style="padding:5px 16px 5px 5px"><strong>@Order.Currency.Format(Order.Total)</strong></td>
                                             </tr>
                                         </tbody>
                                     </table>
@@ -82,24 +91,11 @@
 </table>
 
 @code {
-    [Parameter, EditorRequired] public Order Order { get; set; }
-
-    private string _stateOrProvinceName;
-    private string _districtName;
-
-    protected override void OnInitialized()
-    {
-        _stateOrProvinceName = StateOrProvinceRepository.Query().Where(x => x.Id == Order.ShippingAddress.StateOrProvinceId).Select(x => x.Name).FirstOrDefault();
-        if (Order.ShippingAddress.DistrictId.HasValue)
-        {
-            var district = DistrictRepository.Query().Where(x => x.Id == Order.ShippingAddress.DistrictId.Value).Select(x => x.Name).FirstOrDefault();
-            _districtName = district == null ? null : district + ",";
-        }
-    }
+    [Parameter, EditorRequired] public OrderPlacedData Order { get; set; }
 
     private RenderFragment SummaryRow(string label, decimal amount) =>
         @<tr>
             <td align="right" colspan="3" style="border-bottom:1px solid #eff0f4;padding:5px">@label</td>
-            <td align="right" style="border-bottom:1px solid #eff0f4;padding:5px 16px 5px 5px">@CurrencyService.FormatCurrency(amount)</td>
+            <td align="right" style="border-bottom:1px solid #eff0f4;padding:5px 16px 5px 5px">@Order.Currency.Format(amount)</td>
         </tr>;
 }

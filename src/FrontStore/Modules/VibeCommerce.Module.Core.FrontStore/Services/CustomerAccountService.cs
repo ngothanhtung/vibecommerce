@@ -1,15 +1,15 @@
 using System;
 using System.ComponentModel.DataAnnotations;
+using System.Globalization;
 using System.Linq;
-using System.Net;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging;
 using VibeCommerce.Infrastructure;
 using VibeCommerce.Infrastructure.Data;
 using VibeCommerce.Infrastructure.Events;
+using VibeCommerce.Module.Core.Emails;
 using VibeCommerce.Module.Core.Events;
 using VibeCommerce.Module.Core.Models;
 using VibeCommerce.Module.Core.Services;
@@ -58,10 +58,10 @@ public interface ICustomerAccountService
     Task<(IdentityResult Result, User User)> RegisterExternal(string email, string fullName);
 
     /// <summary>
-    /// Emails a password reset link built by <paramref name="resetLink"/> (email, code). Says nothing when the
+    /// Emails a password reset link to <paramref name="page"/> (an address from the configuration). Says nothing when the
     /// email is unknown or belongs to a guest account, so callers must not reveal it either.
     /// </summary>
-    Task SendPasswordReset(string email, Func<string, string, string> resetLink);
+    Task SendPasswordReset(string email, string page);
 
     /// <summary>Sets a new password with a reset code; failed (InvalidToken) for unknown emails too.</summary>
     Task<IdentityResult> ResetPassword(string email, string code, string newPassword);
@@ -83,16 +83,14 @@ public interface ICustomerAccountService
 
 public class CustomerAccountService(
     UserManager<User> userManager,
-    IEmailSender emailSender,
-    IStringLocalizerFactory stringLocalizerFactory,
+    IAccountEmails accountEmails,
     IRepository<UserAddress> userAddressRepository,
     ILocationValidator locations,
     IDomainEventPublisher events,
     ILogger<CustomerAccountService> logger) : ICustomerAccountService
 {
     private readonly UserManager<User> _userManager = userManager;
-    private readonly IEmailSender _emailSender = emailSender;
-    private readonly IStringLocalizer _localizer = stringLocalizerFactory.Create(null);
+    private readonly IAccountEmails _accountEmails = accountEmails;
     private readonly IRepository<UserAddress> _userAddressRepository = userAddressRepository;
     private readonly ILocationValidator _locations = locations;
     private readonly IDomainEventPublisher _events = events;
@@ -132,7 +130,7 @@ public class CustomerAccountService(
         return (result, user);
     }
 
-    public async Task SendPasswordReset(string email, Func<string, string, string> resetLink)
+    public async Task SendPasswordReset(string email, string page)
     {
         var user = await FindCustomer(email);
         if (user == null)
@@ -140,18 +138,14 @@ public class CustomerAccountService(
             return;
         }
 
-        var code = await _userManager.GeneratePasswordResetTokenAsync(user);
-        var link = WebUtility.HtmlEncode(resetLink(user.Email, code));
-        try
+        if (page == null)
         {
-            await _emailSender.SendEmailAsync(user.Email, _localizer["Reset password"],
-                _localizer["Please reset your password by clicking this link: {0}", $"<a href=\"{link}\">{link}</a>"], true);
+            _logger.LogError("No password reset email was sent: the address of the store (FrontStore:BaseUrl) is not configured");
+            return;
         }
-        catch (Exception ex)
-        {
-            // Callers answer the same either way (a failure must not reveal that the account exists).
-            _logger.LogError(ex, "Could not send the password reset email to user {UserId}", user.Id);
-        }
+
+        // Callers answer the same either way (a failure must not reveal that the account exists).
+        await _accountEmails.SendPasswordReset(user, page, CultureInfo.CurrentUICulture.Name);
     }
 
     public async Task<IdentityResult> ResetPassword(string email, string code, string newPassword)

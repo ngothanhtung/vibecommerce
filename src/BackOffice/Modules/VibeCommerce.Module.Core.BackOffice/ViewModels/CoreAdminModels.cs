@@ -67,8 +67,14 @@ public record CustomerListItem(long Id, string Email, string FullName, string Ph
 public record StaffListItem(long Id, string Email, string FullName, DateTimeOffset CreatedOn, IEnumerable<string> Roles, bool IsActive, bool IsCurrentUser,
     DateTimeOffset? LastSignedInOn, bool TwoFactorEnabled, bool IsPendingInvite, bool CanEdit);
 
-/// <summary>Answer of POST api/staff: the new account, and a warning when the invitation email could not be sent.</summary>
-public record StaffCreated(long Id, string Warning);
+/// <summary>
+/// Answer of POST api/staff: the new account, and a warning when the invitation email could not be sent.
+/// <paramref name="EmailJobId"/>: the invitation waits in the email queue under this id (null when it was sent at once).
+/// </summary>
+public record StaffCreated(long Id, string Warning, long? EmailJobId = null);
+
+/// <summary>An email to an account left. <paramref name="EmailJobId"/>: its job in the email queue, null when it was sent at once.</summary>
+public record AccountEmailSent(long? EmailJobId);
 
 /// <summary>Filter values of the name-searchable grids (countries, states/provinces).</summary>
 public sealed class NameGridSearch

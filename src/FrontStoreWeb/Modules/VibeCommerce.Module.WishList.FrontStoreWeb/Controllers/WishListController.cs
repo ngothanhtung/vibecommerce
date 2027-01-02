@@ -4,8 +4,12 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Localization;
+using VibeCommerce.Infrastructure;
 using VibeCommerce.Infrastructure.Data;
 using VibeCommerce.Module.Catalog.Models;
+using VibeCommerce.Module.Core.Emails;
 using VibeCommerce.Module.Core.Extensions;
 using VibeCommerce.Module.Core.FrontStoreWeb.Extensions;
 using VibeCommerce.Module.Core.Services;
@@ -23,7 +27,8 @@ public class WishListController(
     IRepository<Product> productRepository,
     IWishListService wishListService,
     IMediaService mediaService,
-    IEmailSender emailSender,
+    IConfiguration configuration,
+    IStringLocalizerFactory localizerFactory,
     IWorkContext workContext,
     IContentLocalizationService contentLocalization) : Controller
 {
@@ -35,51 +40,41 @@ public class WishListController(
     private readonly IRepository<Product> _productRepository = productRepository;
     private readonly IWishListService _wishListService = wishListService;
     private readonly IMediaService _mediaService = mediaService;
-    private readonly IEmailSender _emailSender = emailSender;
+    private readonly IConfiguration _configuration = configuration;
+    private readonly IStringLocalizer _localizer = localizerFactory.Create(null);
     private readonly IWorkContext _workContext = workContext;
 
+    [Authorize]
     public IActionResult Share()
     {
         var model = new ShareWishListForm();
 
         return View(model);
     }
-    
+
+    [Authorize]
     [HttpPost]
+    [ValidateAntiForgeryToken]
     public async Task<IActionResult> Share(ShareWishListForm model)
     {
-        if (ModelState.IsValid)
+        if (!ModelState.IsValid)
         {
-            var user = await _workContext.GetCurrentUser();
+            return View(model);
+        }
 
-            var wishList = await _wishListRepository
-                .Query()
-                .SingleOrDefaultAsync(x => x.UserId == user.Id);
-
-            string sharingCode = String.Empty;
-
-            if (wishList.SharingCode == null)
-            {
-                sharingCode = _wishListService.GenerateSharingCode(wishList.Id);
-                wishList.SharingCode = sharingCode;
-                await _wishListRepository.SaveChangesAsync();
-            }
-            else
-            {
-                sharingCode = wishList.SharingCode;
-            }
-
-            var wishListUrl = Url.Action("PublicList", "WishList", new { id = sharingCode }, protocol: HttpContext.Request.Scheme);
-            string emailBody = $"{user.Email} would like to share their wish list with you: {wishListUrl}"
-                + Environment.NewLine
-                + Environment.NewLine
-                + model.Message;
-
-            await _emailSender.SendEmailAsync(model.EmailAddress, "Wish List Sharing", emailBody);
-
+        // The link stays on the configured address of the store: a forged Host header must not get into an email.
+        var site = SiteAddress.Shop(_configuration);
+        var result = site == null
+            ? Result.Fail(IWishListService.ShareFailed)
+            : await _wishListService.Share(await _workContext.GetCurrentUser(), model.EmailAddress, model.Message, $"{site}{Url.Content("~/wishlist/list/")}");
+        if (result.Success)
+        {
             return RedirectToAction("PrivateList");
         }
 
+        ModelState.AddModelError(string.Empty, result.Error == IWishListService.TooManyShares
+            ? _localizer["You can share your wish list {0} times a day. Please try again tomorrow.", IWishListService.MaxSharesPerDay]
+            : _localizer["The email could not be sent. Please check the address."]);
         return View(model);
     }
 

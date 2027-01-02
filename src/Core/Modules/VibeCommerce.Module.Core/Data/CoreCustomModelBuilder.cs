@@ -110,6 +110,36 @@ public class CoreCustomModelBuilder : ICustomModelBuilder
             d.HasIndex(x => new { x.WebhookId, x.CreatedOn });
         });
 
+        modelBuilder.Entity<EmailJob>(j =>
+        {
+            j.ToTable(t =>
+            {
+                t.HasCheckConstraint("CK_email_jobs_attempts", "\"AttemptCount\" >= 0 AND \"MaxAttempts\" >= 1 AND \"AttemptCount\" <= \"MaxAttempts\"");
+                t.HasCheckConstraint("CK_email_jobs_lease", "(\"LeaseToken\" IS NULL) = (\"LeaseUntil\" IS NULL) AND (\"LeaseToken\" IS NULL) = (\"WorkerId\" IS NULL)");
+            });
+            j.HasIndex(x => x.IdempotencyKey).IsUnique();
+            j.HasOne<EmailJob>().WithMany().HasForeignKey(x => x.ParentId).OnDelete(DeleteBehavior.SetNull);
+            // What the worker looks for: due jobs of a lane, and leases that ended.
+            j.HasIndex(x => new { x.Lane, x.Priority, x.AvailableOn, x.Id }).IsDescending(false, true, false, false).HasFilter("\"Status\" IN (10, 20)");
+            j.HasIndex(x => x.LeaseUntil).HasFilter("\"Status\" IN (30, 40)");
+            j.HasIndex(x => new { x.CreatedOn, x.Id }).IsDescending();
+            // No foreign keys to orders or users: loading sample data and deleting records must not be stopped by old emails.
+            j.HasIndex(x => new { x.BusinessType, x.BusinessId });
+        });
+
+        modelBuilder.Entity<EmailAttempt>(a =>
+        {
+            a.HasOne(x => x.Job).WithMany(x => x.Attempts).HasForeignKey(x => x.JobId).OnDelete(DeleteBehavior.Cascade);
+            a.HasIndex(x => new { x.JobId, x.AttemptNo }).IsUnique();
+            a.ToTable(t => t.HasCheckConstraint("CK_email_attempts_counters", "\"AttemptNo\" >= 1 AND (\"DurationMs\" IS NULL OR \"DurationMs\" >= 0)"));
+        });
+
+        modelBuilder.Entity<EmailJobAction>(a =>
+        {
+            a.HasOne(x => x.Job).WithMany().HasForeignKey(x => x.JobId).OnDelete(DeleteBehavior.Cascade);
+            a.HasIndex(x => new { x.ActorId, x.RequestId }).IsUnique();
+        });
+
         modelBuilder.Entity<StaffNotification>(n =>
         {
             n.HasIndex(x => x.CreatedOn);

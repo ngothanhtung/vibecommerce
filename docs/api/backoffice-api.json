@@ -12120,6 +12120,726 @@
         ]
       }
     },
+    "/api/email-jobs/grid": {
+      "post": {
+        "tags": [
+          "Email Job"
+        ],
+        "summary": "Lists the emails",
+        "description": "Permission: `mail.view`.",
+        "operationId": "EmailJob_Grid",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SmartTableParam"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SmartTableParam"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/SmartTableParam"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/SmartTableResultOfEmailJobItem"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SmartTableResultOfEmailJobItem"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SmartTableResultOfEmailJobItem"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the session has ended.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The account does not hold the permission.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Session": []
+          },
+          {
+            "ApiKey": []
+          }
+        ]
+      }
+    },
+    "/api/email-jobs/summary": {
+      "get": {
+        "tags": [
+          "Email Job"
+        ],
+        "summary": "How many emails wait, and whether the sending worker runs",
+        "description": "Permission: `mail.view`.",
+        "operationId": "EmailJob_Summary",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmailQueueSummary"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmailQueueSummary"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmailQueueSummary"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the session has ended.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The account does not hold the permission.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Session": []
+          },
+          {
+            "ApiKey": []
+          }
+        ]
+      }
+    },
+    "/api/email-jobs/{id}": {
+      "get": {
+        "tags": [
+          "Email Job"
+        ],
+        "summary": "Gets an email with its attempts and what staff did with it",
+        "description": "Permission: `mail.view`.",
+        "operationId": "EmailJob_Get",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmailJobDetail"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmailJobDetail"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmailJobDetail"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the session has ended.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The account does not hold the permission.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Session": []
+          },
+          {
+            "ApiKey": []
+          }
+        ]
+      }
+    },
+    "/api/email-jobs/{id}/retry": {
+      "post": {
+        "tags": [
+          "Email Job"
+        ],
+        "summary": "Gives a failed email one more attempt",
+        "description": "Not for invitations and password resets.\n\nNeeds a reason and a request id; the same request id with the same content gets the same answer, with other content 409.\n\nPermission: `mail.view`, and `mail.manage`.",
+        "operationId": "EmailJob_Retry",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmailJobActionForm"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmailJobActionForm"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmailJobActionForm"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmailJobActionResult"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmailJobActionResult"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmailJobActionResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the session has ended.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The account does not hold the permission.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Session": []
+          },
+          {
+            "ApiKey": []
+          }
+        ]
+      }
+    },
+    "/api/email-jobs/{id}/cancel": {
+      "post": {
+        "tags": [
+          "Email Job"
+        ],
+        "summary": "Cancels an email that still waits",
+        "description": "409 when it is being sent or is finished already.\n\nPermission: `mail.view`, and `mail.manage`.",
+        "operationId": "EmailJob_Cancel",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmailJobActionForm"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmailJobActionForm"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmailJobActionForm"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmailJobActionResult"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmailJobActionResult"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmailJobActionResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the session has ended.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The account does not hold the permission.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Session": []
+          },
+          {
+            "ApiKey": []
+          }
+        ]
+      }
+    },
+    "/api/email-jobs/{id}/reconcile": {
+      "post": {
+        "tags": [
+          "Email Job"
+        ],
+        "summary": "Settles an email whose result is unknown",
+        "description": "the mail server took it, or it did not.\n\nNeeds the evidence, for example what the mail server's own log says. Marked as failed, it can be retried.\n\nPermission: `mail.view`, and `mail.manage`.",
+        "operationId": "EmailJob_Reconcile",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmailJobReconcileForm"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmailJobReconcileForm"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmailJobReconcileForm"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmailJobActionResult"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmailJobActionResult"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmailJobActionResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the session has ended.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The account does not hold the permission.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Session": []
+          },
+          {
+            "ApiKey": []
+          }
+        ]
+      }
+    },
+    "/api/email-jobs/{id}/resend": {
+      "post": {
+        "tags": [
+          "Email Job"
+        ],
+        "summary": "Sends an email the mail server already took once more",
+        "description": "The answer holds the id of the new email.\n\nNot for invitations and password resets; refused while an earlier copy still waits.\n\nPermission: `mail.view`, and `mail.manage`.",
+        "operationId": "EmailJob_Resend",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmailJobActionForm"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmailJobActionForm"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmailJobActionForm"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmailJobActionResult"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmailJobActionResult"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmailJobActionResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the session has ended.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The account does not hold the permission.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Session": []
+          },
+          {
+            "ApiKey": []
+          }
+        ]
+      }
+    },
     "/api/email-settings": {
       "get": {
         "tags": [
@@ -12201,6 +12921,137 @@
             "application/*+json": {
               "schema": {
                 "$ref": "#/components/schemas/EmailSettingsForm"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "The request is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the session has ended.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The account does not hold the permission.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Session": []
+          },
+          {
+            "ApiKey": []
+          }
+        ]
+      }
+    },
+    "/api/email-settings/sending": {
+      "get": {
+        "tags": [
+          "Email Settings"
+        ],
+        "summary": "Gets how the store sends",
+        "description": "Gets how the store sends: which emails customers get, how fast, and which go through the queue.\n\nPermission: `settings.system.manage`.",
+        "operationId": "EmailSettings_GetSending",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmailSendingVm"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmailSendingVm"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmailSendingVm"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the session has ended.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The account does not hold the permission.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Session": []
+          },
+          {
+            "ApiKey": []
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "Email Settings"
+        ],
+        "summary": "Saves which emails are sent, how fast, and which go through the queue",
+        "description": "Permission: `settings.system.manage`.",
+        "operationId": "EmailSettings_PutSending",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmailSendingForm"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmailSendingForm"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmailSendingForm"
               }
             }
           },
@@ -14376,8 +15227,25 @@
           }
         ],
         "responses": {
-          "204": {
-            "description": "No Content"
+          "202": {
+            "description": "Accepted",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountEmailSent"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountEmailSent"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountEmailSent"
+                }
+              }
+            }
           },
           "401": {
             "description": "Not signed in, or the session has ended.",
@@ -36317,7 +37185,24 @@
         ],
         "responses": {
           "202": {
-            "description": "Accepted"
+            "description": "Accepted",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountEmailSent"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountEmailSent"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountEmailSent"
+                }
+              }
+            }
           },
           "401": {
             "description": "Not signed in, or the session has ended.",
@@ -38949,7 +39834,24 @@
         ],
         "responses": {
           "202": {
-            "description": "Accepted"
+            "description": "Accepted",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountEmailSent"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountEmailSent"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountEmailSent"
+                }
+              }
+            }
           },
           "401": {
             "description": "Not signed in, or the session has ended.",
@@ -39422,6 +40324,24 @@
   },
   "components": {
     "schemas": {
+      "AccountEmailSent": {
+        "required": [
+          "emailJobId"
+        ],
+        "type": "object",
+        "properties": {
+          "emailJobId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          }
+        },
+        "description": "An email to an account left. EmailJobId: its job in the email queue, null when it was sent at once."
+      },
       "AccountSecurity": {
         "type": "object",
         "properties": {
@@ -44867,6 +45787,561 @@
           }
         }
       },
+      "EmailAttemptItem": {
+        "required": [
+          "attemptNo",
+          "startedOn",
+          "finishedOn",
+          "outcome",
+          "provider",
+          "providerMessageId",
+          "errorCode",
+          "detail",
+          "durationMs"
+        ],
+        "type": "object",
+        "properties": {
+          "attemptNo": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "startedOn": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "finishedOn": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "outcome": {
+            "$ref": "#/components/schemas/EmailAttemptOutcome"
+          },
+          "provider": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "providerMessageId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "errorCode": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Null while it went well."
+          },
+          "detail": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The mail server's answer, addresses masked."
+          },
+          "durationMs": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        }
+      },
+      "EmailAttemptOutcome": {
+        "type": "integer"
+      },
+      "EmailJobActionForm": {
+        "type": "object",
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "description": "Made once per opened form: the same form sent twice acts once.",
+            "format": "uuid"
+          },
+          "reason": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "EmailJobActionItem": {
+        "required": [
+          "action",
+          "actor",
+          "reason",
+          "evidence",
+          "newJobId",
+          "createdOn"
+        ],
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "\"retry\", \"cancel\", \"accepted\", \"failed\" or \"resend\"."
+          },
+          "actor": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Name of the staff member."
+          },
+          "reason": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "evidence": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "newJobId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "description": "The email made by \"resend\".",
+            "format": "int64"
+          },
+          "createdOn": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "EmailJobActionResult": {
+        "required": [
+          "jobId"
+        ],
+        "type": "object",
+        "properties": {
+          "jobId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "The email to look at: the new one after \"resend\", else the same.",
+            "format": "int64"
+          }
+        }
+      },
+      "EmailJobDetail": {
+        "required": [
+          "job",
+          "parentId",
+          "traceId",
+          "attempts",
+          "actions",
+          "canRetry",
+          "canCancel",
+          "canReconcile",
+          "canResend"
+        ],
+        "type": "object",
+        "properties": {
+          "job": {
+            "$ref": "#/components/schemas/EmailJobItem"
+          },
+          "parentId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "description": "The email this one is a copy of.",
+            "format": "int64"
+          },
+          "traceId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Of the request that wrote it, as in the logs."
+          },
+          "attempts": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/EmailAttemptItem"
+            }
+          },
+          "actions": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/EmailJobActionItem"
+            }
+          },
+          "canRetry": {
+            "type": "boolean"
+          },
+          "canCancel": {
+            "type": "boolean"
+          },
+          "canReconcile": {
+            "type": "boolean"
+          },
+          "canResend": {
+            "type": "boolean"
+          }
+        }
+      },
+      "EmailJobItem": {
+        "required": [
+          "id",
+          "type",
+          "lane",
+          "status",
+          "recipient",
+          "locale",
+          "businessType",
+          "businessId",
+          "attemptCount",
+          "maxAttempts",
+          "createdOn",
+          "nextAttemptOn",
+          "expiresOn",
+          "acceptedOn",
+          "errorCode"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "type": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "lane": {
+            "$ref": "#/components/schemas/EmailLane"
+          },
+          "status": {
+            "$ref": "#/components/schemas/EmailJobStatus"
+          },
+          "recipient": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Masked address."
+          },
+          "locale": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "businessType": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "What it is about: \"order\", \"shipment\", \"user\", \"gift-card\", \"product\", \"affiliate\", \"inventory\" or null."
+          },
+          "businessId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "attemptCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "maxAttempts": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "createdOn": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "nextAttemptOn": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Null when it is not waiting.",
+            "format": "date-time"
+          },
+          "expiresOn": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "acceptedOn": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "errorCode": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "EmailJobReconcileForm": {
+        "type": "object",
+        "properties": {
+          "accepted": {
+            "type": "boolean",
+            "description": "True = the mail server took it, false = it did not."
+          },
+          "evidence": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "How that was found out."
+          },
+          "requestId": {
+            "type": "string",
+            "description": "Made once per opened form: the same form sent twice acts once.",
+            "format": "uuid"
+          },
+          "reason": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "EmailJobStatus": {
+        "type": "integer"
+      },
+      "EmailLane": {
+        "type": "integer",
+        "description": "Emails somebody is waiting for in front of a screen have their own workers."
+      },
+      "EmailQueueSummary": {
+        "required": [
+          "waiting",
+          "due",
+          "oldestDueOn",
+          "unknown",
+          "workerEnabled",
+          "isConfigured",
+          "lastRunOn",
+          "pausedUntil"
+        ],
+        "type": "object",
+        "properties": {
+          "waiting": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Emails not sent yet, also those planned for later.",
+            "format": "int32"
+          },
+          "due": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Of them, the ones that could be sent right now.",
+            "format": "int32"
+          },
+          "oldestDueOn": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Since when the email waiting longest could have been sent.",
+            "format": "date-time"
+          },
+          "unknown": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Emails somebody has to settle.",
+            "format": "int32"
+          },
+          "workerEnabled": {
+            "type": "boolean",
+            "description": "The store's switch for sending."
+          },
+          "isConfigured": {
+            "type": "boolean",
+            "description": "A mail server is set up."
+          },
+          "lastRunOn": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "When the worker last looked for emails; null = not since the back office started.",
+            "format": "date-time"
+          },
+          "pausedUntil": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The mail server refused the sign-in: nothing is sent until then.",
+            "format": "date-time"
+          }
+        }
+      },
+      "EmailSendingForm": {
+        "type": "object",
+        "properties": {
+          "workerEnabled": {
+            "type": "boolean",
+            "description": "Off = emails are written and wait."
+          },
+          "maxPerMinute": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "enabledTypes": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "description": "The emails to customers that are on, of IList&lt;string&gt; EmailSendingVm.OptionalTypes."
+          },
+          "queuedTypes": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "description": "The emails that moved to the queue, of IList&lt;string&gt; EmailSendingVm.MovableTypes."
+          }
+        },
+        "description": "How the store sends: which emails customers get, how fast, and which go through the queue."
+      },
+      "EmailSendingVm": {
+        "required": [
+          "workerEnabled",
+          "maxPerMinute",
+          "enabledTypes",
+          "queuedTypes",
+          "optionalTypes",
+          "movableTypes"
+        ],
+        "type": "object",
+        "properties": {
+          "workerEnabled": {
+            "type": "boolean"
+          },
+          "maxPerMinute": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "enabledTypes": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "queuedTypes": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "optionalTypes": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "description": "Emails to customers that can be turned off."
+          },
+          "movableTypes": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "description": "Emails that were sent directly before the queue existed."
+          }
+        }
+      },
       "EmailSettingsForm": {
         "type": "object",
         "properties": {
@@ -44888,7 +46363,8 @@
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "description": "Empty = the server asks for no sign-in."
           },
           "smtpPassword": {
             "type": [
@@ -44900,6 +46376,25 @@
           "smtpAllowInsecure": {
             "type": "boolean",
             "description": "Also send without TLS or to a server whose certificate cannot be trusted."
+          },
+          "smtpFromAddress": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Needed when the user name is not an email address."
+          },
+          "smtpFromName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "smtpReplyTo": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -44909,7 +46404,11 @@
           "smtpPort",
           "smtpUsername",
           "hasPassword",
-          "smtpAllowInsecure"
+          "smtpAllowInsecure",
+          "smtpFromAddress",
+          "smtpFromName",
+          "smtpReplyTo",
+          "isComplete"
         ],
         "type": "object",
         "properties": {
@@ -44938,6 +46437,31 @@
           },
           "smtpAllowInsecure": {
             "type": "boolean"
+          },
+          "smtpFromAddress": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Sender address; empty = the user name."
+          },
+          "smtpFromName": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Sender name; empty = the address."
+          },
+          "smtpReplyTo": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Where answers go; empty = the sender address."
+          },
+          "isComplete": {
+            "type": "boolean",
+            "description": "The saved settings are enough to send."
           }
         }
       },
@@ -58214,6 +59738,36 @@
           }
         }
       },
+      "SmartTableResultOfEmailJobItem": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/EmailJobItem"
+            }
+          },
+          "totalRecord": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "numberOfPages": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        }
+      },
       "SmartTableResultOfGiftCardGridItem": {
         "type": "object",
         "properties": {
@@ -59068,9 +60622,18 @@
               "null",
               "string"
             ]
+          },
+          "emailJobId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int64"
           }
         },
-        "description": "Answer of POST api/staff: the new account, and a warning when the invitation email could not be sent."
+        "description": "Answer of POST api/staff: the new account, and a warning when the invitation email could not be sent.\nEmailJobId: the invitation waits in the email queue under this id (null when it was sent at once)."
       },
       "StaffForm": {
         "required": [
@@ -62776,6 +64339,9 @@
       "name": "District"
     },
     {
+      "name": "Email Job"
+    },
+    {
       "name": "Email Settings"
     },
     {
@@ -63081,6 +64647,7 @@
         "Customer",
         "Customer Group",
         "District",
+        "Email Job",
         "Email Settings",
         "Entity",
         "Entity Type",

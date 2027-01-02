@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { BanknoteXIcon, BellIcon, PackageXIcon, ShoppingBagIcon, TruckIcon, Undo2Icon, WebhookIcon, type LucideIcon } from "lucide-react"
+import { BanknoteXIcon, BellIcon, MailWarningIcon, PackageXIcon, ShoppingBagIcon, TruckIcon, Undo2Icon, WebhookIcon, type LucideIcon } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
 import { Link, useNavigate } from "react-router"
 import { toast } from "sonner"
@@ -28,6 +28,8 @@ type Data = {
   name?: string
   event?: string
   responseStatus?: number | null
+  problem?: string
+  count?: number
 }
 type Notification = { id: number; kind: string; entityId: number; data: Data | null; createdOn: string; isNew: boolean }
 type NotificationList = { items: Notification[]; unseenCount: number }
@@ -36,6 +38,14 @@ const QUERY_KEY = ["notifications"]
 const POLL_MS = 30_000
 /** Longer than "saved" messages: nobody was waiting for this one. */
 const TOAST_MS = 10_000
+
+/** EmailProblem on the server. */
+const EMAIL_PROBLEM: Record<string, string> = {
+  UnknownResult: t("Emails whose result is unknown have to be settled"),
+  NotConfigured: t("Emails are waiting: no mail server is set up"),
+  NotAuthenticated: t("Emails are waiting: the mail server refused the user name or password"),
+  CriticalLate: t("Password resets or invitations have been waiting for more than 5 minutes"),
+}
 
 type Line = { icon: LucideIcon; title: string; detail: string; to: string }
 
@@ -60,6 +70,13 @@ function describe(n: Notification, money: (value: number) => string): Line | nul
       return { icon: WebhookIcon, title: t("Webhook could not be delivered: {0}", [d.name]), detail: join(d.event, d.responseStatus ? `HTTP ${d.responseStatus}` : t("No answer")), to: `/webhooks/${n.entityId}` }
     case "late-payment":
       return { icon: BanknoteXIcon, title: t("Paid after it was canceled: order #{0}", [n.entityId]), detail: join(d.total === undefined ? null : money(d.total), t("Reopen the order or refund the payment")), to: `/orders/${n.entityId}` }
+    case "email-problem":
+      return {
+        icon: MailWarningIcon,
+        title: EMAIL_PROBLEM[d.problem ?? ""] ?? t("Problem with outgoing email"),
+        detail: d.count ? t("{0} emails", [d.count]) : t("Email log"),
+        to: d.problem === "UnknownResult" ? "/email-jobs?status=70" : "/email-jobs",
+      }
     default:
       return null
   }

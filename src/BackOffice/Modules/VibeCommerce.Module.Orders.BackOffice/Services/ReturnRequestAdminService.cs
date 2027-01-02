@@ -9,6 +9,7 @@ using VibeCommerce.Infrastructure.Web;
 using VibeCommerce.Infrastructure.Web.SmartTable;
 using VibeCommerce.Module.Catalog.Models;
 using VibeCommerce.Module.Core.BackOffice.Services;
+using VibeCommerce.Module.Core.Emails;
 using VibeCommerce.Module.Core.Services;
 using VibeCommerce.Module.Orders.BackOffice.ViewModels;
 using VibeCommerce.Module.Orders.Models;
@@ -67,9 +68,11 @@ public class ReturnRequestAdminService(
     IMediaService mediaService,
     IAffiliateCommissionService affiliateCommissions,
     IOrderStockService orderStock,
+    IEmailQueue emailQueue,
     IBackOfficeContext backOffice) : IReturnRequestAdminService
 {
     private readonly IOrderStockService _orderStock = orderStock;
+    private readonly IEmailQueue _emailQueue = emailQueue;
     private readonly IBackOfficeContext _backOffice = backOffice;
     private readonly IAffiliateCommissionService _affiliateCommissions = affiliateCommissions;
     private readonly IRepository<ReturnRequest> _returnRequestRepository = returnRequestRepository;
@@ -196,6 +199,7 @@ public class ReturnRequestAdminService(
         request.RequestedAction = Clean(form.RequestedAction);
         request.StaffNotes = HtmlContent.SanitizeOrNull(form.StaffNotes);
         request.LatestUpdatedOn = DateTimeOffset.UtcNow;
+        using var transaction = _returnRequestRepository.BeginTransaction();
         if (returned > 0)
         {
             // Units received back go into a warehouse (stock ledger: customer return), saved with the request.
@@ -208,12 +212,8 @@ public class ReturnRequestAdminService(
 
         await _returnRequestRepository.SaveChangesAsync();
         await _affiliateCommissions.SyncOrder(request.OrderId);
-
-        if (statusChanged && form.NotifyCustomer)
-        {
-            await _returnRequestService.NotifyStatusChanged(request);
-        }
-
+        await _emailQueue.CommitWith(transaction, EmailTypes.ReturnRequest,
+            () => statusChanged && form.NotifyCustomer ? _returnRequestService.NotifyStatusChanged(request) : Task.CompletedTask);
         return Result.Ok();
     }
 

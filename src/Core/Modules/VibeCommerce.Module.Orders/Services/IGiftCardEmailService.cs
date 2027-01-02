@@ -1,14 +1,9 @@
 using System;
-using System.Collections.Generic;
 using System.Threading.Tasks;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.Localization;
-using Microsoft.Extensions.Logging;
 using VibeCommerce.Infrastructure.Data;
-using VibeCommerce.Infrastructure.Templates;
-using VibeCommerce.Module.Core.Services;
-using VibeCommerce.Module.Orders.Templates;
+using VibeCommerce.Module.Core.Emails;
+using VibeCommerce.Module.Orders.Emails;
 using VibeCommerce.Module.Pricing.Models;
 
 namespace VibeCommerce.Module.Orders.Services;
@@ -16,26 +11,15 @@ namespace VibeCommerce.Module.Orders.Services;
 /// <summary>The gift card email to the recipient (code, value, message from the sender).</summary>
 public interface IGiftCardEmailService
 {
-    /// <summary>Sends the email and marks the card notified; false (logged) when it has no code/recipient email or sending failed.</summary>
+    /// <summary>Sends or queues the email and marks the card notified; false when it has no code/recipient email or sending failed (logged).</summary>
     Task<bool> NotifyRecipient(GiftCard card);
 }
 
-public class GiftCardEmailService(
-    IEmailSender emailSender,
-    ITemplateRenderer templateRenderer,
-    ICurrencyService currencyService,
-    IRepository<GiftCard> giftCardRepository,
-    IStringLocalizerFactory localizerFactory,
-    IConfiguration configuration,
-    ILogger<GiftCardEmailService> logger) : IGiftCardEmailService
+public class GiftCardEmailService(IEmailQueue queue, IRepository<GiftCard> giftCardRepository, IConfiguration configuration) : IGiftCardEmailService
 {
-    private readonly IEmailSender _emailSender = emailSender;
-    private readonly ITemplateRenderer _templateRenderer = templateRenderer;
-    private readonly ICurrencyService _currencyService = currencyService;
+    private readonly IEmailQueue _queue = queue;
     private readonly IRepository<GiftCard> _giftCardRepository = giftCardRepository;
-    private readonly IStringLocalizer _localizer = localizerFactory.Create(null);
     private readonly IConfiguration _configuration = configuration;
-    private readonly ILogger<GiftCardEmailService> _logger = logger;
 
     public async Task<bool> NotifyRecipient(GiftCard card)
     {
@@ -44,28 +28,26 @@ public class GiftCardEmailService(
             return false;
         }
 
-        var subject = string.IsNullOrEmpty(card.SenderName)
-            ? _localizer["You received a gift card"].Value
-            : _localizer["{0} sent you a gift card", card.SenderName].Value;
-        try
+        using var transaction = _giftCardRepository.BeginTransaction();
+        var sent = await _queue.Send(new EmailRequest
         {
-            var body = await _templateRenderer.RenderAsync<GiftCardEmail>(new Dictionary<string, object>
-            {
-                [nameof(GiftCardEmail.Card)] = card,
-                [nameof(GiftCardEmail.AmountText)] = _currencyService.FormatCurrency(card.RemainingAmount),
-                [nameof(GiftCardEmail.StoreUrl)] = _configuration["FrontStore:BaseUrl"]
-            });
-            await _emailSender.SendEmailAsync(card.RecipientEmail, subject, body, true);
-        }
-        catch (Exception ex)
+            Key = $"gift-card:{card.Id}:{Guid.NewGuid():N}:recipient",
+            Type = EmailTypes.GiftCard,
+            RecipientEmail = card.RecipientEmail,
+            BusinessType = "gift-card",
+            BusinessId = card.Id,
+            // Not the code: whoever reads the queue could spend the card.
+            Data = new GiftCardEmailData(card.Id, EmailCurrency.Read(_configuration))
+        });
+        if (!sent.Success)
         {
-            _logger.LogWarning(ex, "Could not send the gift card email to {Email}", card.RecipientEmail);
             return false;
         }
 
         card.IsRecipientNotified = true;
         card.LatestUpdatedOn = DateTimeOffset.UtcNow;
         await _giftCardRepository.SaveChangesAsync();
+        await transaction.CommitAsync();
         return true;
     }
 }

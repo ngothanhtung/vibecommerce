@@ -9,6 +9,7 @@ using Moq;
 using VibeCommerce.Infrastructure.Data;
 using VibeCommerce.Infrastructure.Models;
 using VibeCommerce.Module.Catalog.Models;
+using VibeCommerce.Module.Core.Emails;
 using VibeCommerce.Module.Core.Models;
 using VibeCommerce.Module.Orders.Models;
 using VibeCommerce.Module.Orders.Services;
@@ -65,6 +66,7 @@ public class AffiliateCommissionServiceTests
             Repository(_categories).Object, Repository(_brands).Object),
         _tiers.Object,
         _emails.Object,
+        Mock.Of<IEmailQueue>(),
         new ConfigurationBuilder().AddInMemoryCollection(_settings!).Build());
 
     private Affiliate AddAffiliate(long id, decimal? rate = null, long? userId = null)
@@ -440,7 +442,7 @@ public class AffiliateCommissionServiceTests
         _commissions.Add(new AffiliateCommission { AffiliateId = 1, OrderId = 10, Order = order, BaseAmount = 600000, Status = AffiliateCommissionStatus.Approved });
         _commissions.Add(new AffiliateCommission { AffiliateId = 1, OrderId = 11, Order = order, BaseAmount = 900000, Status = AffiliateCommissionStatus.Pending });
         var tiers = new AffiliateTierService(Repository(tierList).Object, Repository(_affiliates).Object, Repository(_commissions).Object, _emails.Object,
-            new ConfigurationBuilder().AddInMemoryCollection(_settings!).Build());
+            Mock.Of<IEmailQueue>(), new ConfigurationBuilder().AddInMemoryCollection(_settings!).Build());
 
         Assert.True(await tiers.Refresh(1));
         Assert.Equal(1, affiliate.TierId);

@@ -4,6 +4,8 @@ using Microsoft.Extensions.DependencyInjection;
 using VibeCommerce.Infrastructure;
 using VibeCommerce.Infrastructure.Modules;
 using VibeCommerce.Module.Catalog.Services;
+using VibeCommerce.Module.Core.Emails;
+using VibeCommerce.Module.Orders.Emails;
 using VibeCommerce.Module.Orders.Events;
 using VibeCommerce.Module.Orders.Services;
 
@@ -18,7 +20,19 @@ public class ModuleInitializer : IModuleInitializer
         services.AddTransient<IOrderStockService, OrderStockService>();
         services.AddTransient<VibeCommerce.Module.Inventory.Services.IInventoryCheckProvider, OrderStockCheckProvider>();
         services.AddTransient<IBestSellingProducts, BestSellingProducts>();
-        services.AddTransient<IOrderEmailService, OrderEmailService>();
+        services.AddScoped<IOrderEmails, OrderEmails>();
+        services.AddTransient<IEmailTemplate, OrderPlacedEmailTemplate>();
+        services.AddTransient<IEmailTemplate, PaymentSucceededEmailTemplate>();
+        services.AddTransient<IEmailTemplate, OrderCanceledEmailTemplate>();
+        services.AddTransient<IEmailTemplate, RefundSucceededEmailTemplate>();
+        services.AddTransient<IEmailTemplate, ShipmentDispatchedEmailTemplate>();
+        services.AddTransient<IEmailTemplate, GiftCardEmailTemplate>();
+        services.AddTransient<IEmailTemplate, ReturnRequestEmailTemplate>();
+        foreach (var type in AffiliateEmailTemplate.Types)
+        {
+            services.AddTransient<IEmailTemplate>(x => ActivatorUtilities.CreateInstance<AffiliateEmailTemplate>(x, type));
+        }
+
         services.AddTransient<IReturnRequestService, ReturnRequestService>();
         services.AddTransient<IGiftCardEmailService, GiftCardEmailService>();
         services.AddTransient<IAffiliateEmailService, AffiliateEmailService>();
@@ -46,7 +60,9 @@ public class ModuleInitializer : IModuleInitializer
         services.AddTransient<IOrderWebhookData, OrderWebhookData>();
         services.AddTransient<IDomainEventHandler<OrderCreated>, OrderWebhookHandler>();
         services.AddTransient<IDomainEventHandler<OrderChanged>, OrderWebhookHandler>();
-        //services.AddTransient<IDomainEventHandler<AfterOrderCreated>, AfterOrderCreatedSendEmailHanlder>();
+        // After the order history: a canceled order's line there identifies the email.
+        services.AddTransient<IDomainEventHandler<OrderCreated>, OrderEmailHandler>();
+        services.AddTransient<IDomainEventHandler<OrderChanged>, OrderEmailHandler>();
     }
 
     public void Configure(IApplicationBuilder app, Microsoft.AspNetCore.Hosting.IWebHostEnvironment env)

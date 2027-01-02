@@ -59,9 +59,45 @@ public class EmailSettingsAdminServiceTests
     }
 
     [Fact]
-    public async Task The_user_name_must_be_an_email_address()
+    public async Task A_user_name_that_is_no_address_needs_a_sender_address()
     {
-        Assert.False((await Service().Save(Form(username: "apikey", password: "x"))).Success);
+        var form = Form(username: "apikey", password: "x");
+        Assert.False((await Service().Save(form)).Success);
+        form.SmtpFromAddress = "not an address";
+        Assert.False((await Service().Save(form)).Success);
+        form.SmtpFromAddress = "shop@example.com";
+        form.SmtpReplyTo = "nobody";
+        Assert.False((await Service().Save(form)).Success);
+        form.SmtpReplyTo = "help@example.com";
+        form.SmtpFromName = "Shop\r\nBcc: a@example.com";
+        Assert.False((await Service().Save(form)).Success);
+        form.SmtpFromName = "Cửa hàng";
+        Assert.True((await Service().Save(form)).Success);
+        _added.Single(x => x.Id == "SmtpFromAddress" && x.Value == "shop@example.com");
+    }
+
+    [Fact]
+    public async Task A_server_without_sign_in_needs_no_password_and_forgets_the_old_one()
+    {
+        var form = Form(username: "");
+        form.SmtpFromAddress = "shop@example.com";
+        Assert.True((await Service().Save(form)).Success);
+        Assert.Equal("", Saved("SmtpPassword"));
+        _rows.AddRange(_added);
+        Assert.True(Service().Get().IsComplete);
+    }
+
+    [Fact]
+    public async Task Only_known_kinds_of_email_can_be_switched()
+    {
+        EmailSendingForm Sending(string enabled, string queued, int perMinute = 30) => new() { WorkerEnabled = true, MaxPerMinute = perMinute, EnabledTypes = [enabled], QueuedTypes = [queued] };
+        Assert.False((await Service().SaveSending(Sending("NO_SUCH", "GIFT_CARD"))).Success);
+        Assert.False((await Service().SaveSending(Sending("ORDER_CANCELED", "ORDER_PLACED"))).Success);
+        Assert.False((await Service().SaveSending(Sending("ORDER_CANCELED", "GIFT_CARD", 0))).Success);
+        Assert.Empty(_added);
+        Assert.True((await Service().SaveSending(Sending("ORDER_CANCELED", "GIFT_CARD"))).Success);
+        Assert.Equal(("GIFT_CARD", "true", "false"),
+            (_added.Single(x => x.Id == "Emails.QueuedTypes").Value, _added.Single(x => x.Id == "Emails.Enabled.ORDER_CANCELED").Value, _added.Single(x => x.Id == "Emails.Enabled.ORDER_PLACED").Value));
     }
 
     [Fact]
