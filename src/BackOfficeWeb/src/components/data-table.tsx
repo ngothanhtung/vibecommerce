@@ -87,6 +87,7 @@ export function DataTable<T extends RowData>({
   onSortChange,
   caption,
   rowHref,
+  onRowClick,
 }: {
   columns: Column<T>[]
   rows: T[] | undefined
@@ -108,6 +109,8 @@ export function DataTable<T extends RowData>({
    * inside the row keep their own behaviour; Ctrl/⌘-click opens a new tab. Keep a link in the row for keyboards.
    */
   rowHref?: (row: T) => string | undefined
+  /** Pickers: the whole row picks it. Keep a button in the row for keyboards. */
+  onRowClick?: (row: T) => void
 }) {
   const navigate = useNavigate()
   const storePageSize = useUiStore((state) => state.pageSize)
@@ -240,12 +243,13 @@ export function DataTable<T extends RowData>({
                   return (
                   <TableRow
                     key={row.id}
-                    className={href ? "cursor-pointer" : undefined}
+                    className={href || onRowClick ? "cursor-pointer" : undefined}
                     onClick={
-                      href
+                      href || onRowClick
                         ? (event) => {
                             if ((event.target as HTMLElement).closest("a, button, input, label, select, textarea, [role=checkbox], [role=menuitem]")) return
-                            if (event.metaKey || event.ctrlKey) window.open(href, "_blank")
+                            if (!href) onRowClick?.(row.original)
+                            else if (event.metaKey || event.ctrlKey) window.open(href, "_blank")
                             else navigate(href)
                           }
                         : undefined

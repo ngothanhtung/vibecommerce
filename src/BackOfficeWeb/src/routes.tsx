@@ -1,5 +1,6 @@
 import { lazy, Suspense, useState, type ComponentType, type ReactNode } from "react"
 import { Route, Routes, useLocation, useOutlet, useResolvedPath, type RouteObject } from "react-router"
+import { AppError, PageError } from "@/components/app-error"
 import { AppLayout } from "@/components/layout"
 import { RequireSession } from "@/lib/session"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -96,24 +97,17 @@ function Splash() {
   )
 }
 
-export const routes: RouteObject[] = [
-  { path: "login", element: page(() => import("@/pages/login")) },
-  { path: "forgot-password", element: page(() => import("@/pages/forgot-password")) },
-  { path: "reset-password", element: page(() => import("@/pages/reset-password")) },
-  // First-run setup wizard, without the app shell (RequireSession sends administrators of a new store here).
-  { path: "setup", element: <RequireSession fallback={<Splash />}>{page(() => import("@/pages/setup"))}</RequireSession> },
+const pages: RouteObject[] = [
   {
-    element: (
-      <RequireSession fallback={<Splash />}>
-        <AppLayout />
-      </RequireSession>
-    ),
+    // Errors of a page show in its place, beside the menu.
+    errorElement: <PageError />,
     children: [
       { index: true, element: page(() => import("@/pages/dashboard")) },
       {
         path: "products",
         ...withDialogs(page(() => import("@/pages/products/list")), [
           dialog("new", page(() => import("@/pages/products/form")), { size: "full" }),
+          dialog("import", page(() => import("@/pages/products/import")), { size: "xl" }),
           // Product detail (read-only sections, Medusa style); each section's edit dialog is nested on top of it.
           dialog(":id", page(() => import("@/pages/products/detail")), {
             size: "full",
@@ -151,7 +145,13 @@ export const routes: RouteObject[] = [
           // Order detail is a dialog; creating a shipment opens a nested dialog on top of it.
           dialog(":id", named(() => import("@/pages/orders"), "OrderDetailPage"), {
             size: "full",
-            children: [dialog("ship", named(shipments, "ShipmentCreatePage"), { size: "full" }), dialog("status", named(() => import("@/pages/orders"), "OrderStatusPage"))],
+            children: [
+              dialog("ship", named(shipments, "ShipmentCreatePage"), { size: "full" }),
+              dialog("status", named(() => import("@/pages/orders"), "OrderStatusPage")),
+              dialog("address", named(() => import("@/pages/order-address"), "OrderAddressPage")),
+              dialog("refund", named(() => import("@/pages/order-refunds"), "OrderRefundPage")),
+              dialog("refunds/:refundId", named(() => import("@/pages/order-refunds"), "OrderRefundResolvePage"), { up: 2 }),
+            ],
           }),
         ]),
       },
@@ -345,3 +345,21 @@ export const routes: RouteObject[] = [
     ],
   },
 ]
+
+const appRoutes: RouteObject[] = [
+  { path: "login", element: page(() => import("@/pages/login")) },
+  { path: "forgot-password", element: page(() => import("@/pages/forgot-password")) },
+  { path: "reset-password", element: page(() => import("@/pages/reset-password")) },
+  // First-run setup wizard, without the app shell (RequireSession sends administrators of a new store here).
+  { path: "setup", element: <RequireSession fallback={<Splash />}>{page(() => import("@/pages/setup"))}</RequireSession> },
+  {
+    element: (
+      <RequireSession fallback={<Splash />}>
+        <AppLayout />
+      </RequireSession>
+    ),
+    children: pages,
+  },
+]
+
+export const routes: RouteObject[] = [{ errorElement: <AppError />, children: appRoutes }]

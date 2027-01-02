@@ -32,6 +32,22 @@ export function loginUrl() {
   return `/login?returnUrl=${encodeURIComponent(location.pathname + location.search)}`
 }
 
+const UNREACHABLE = "server-unreachable"
+
+const unreachable = (status: number) => new ApiError(t("Chưa kết nối được máy chủ. Hãy thử lại sau ít phút."), status, {}, UNREACHABLE)
+
+/** The API did not answer at all: it is starting, stopped, or the network is down. */
+export const isUnreachable = (error: unknown) => error instanceof ApiError && error.code === UNREACHABLE
+
+/** fetch() whose network failures are ApiErrors with a readable message (cancelled requests stay as they are). */
+async function send(path: string, init: RequestInit): Promise<Response> {
+  try {
+    return await fetch(path, init)
+  } catch (error) {
+    throw error instanceof TypeError ? unreachable(0) : error
+  }
+}
+
 type RequestOptions = {
   method?: "GET" | "POST" | "PUT" | "DELETE"
   json?: unknown
@@ -49,6 +65,9 @@ async function parseError(res: Response): Promise<ApiError> {
   } catch {
     body = text
   }
+
+  // Answered by the proxy in front of the API (Vite, Caddy), not by the API, whose own errors are JSON.
+  if ([502, 503, 504].includes(res.status) && !(body && typeof body === "object")) return unreachable(res.status)
 
   const code = body && typeof body === "object" ? ((body as Record<string, unknown>).code as string | undefined) : undefined
   if (res.status === 403) {
@@ -68,7 +87,9 @@ async function parseError(res: Response): Promise<ApiError> {
     }
     const single = (record.error ?? record.Error ?? record.message) as string | undefined
     const firstField = Object.values(fieldErrors)[0]?.[0]
-    const message = single ?? firstField ?? (record.title as string | undefined) ?? t("Yêu cầu thất bại ({0}).", [res.status])
+    // The server writes its messages in Vietnamese, the keys of the admin's translations.
+    const own = single ?? firstField
+    const message = (own ? t(own) : undefined) ?? (record.title as string | undefined) ?? t("Yêu cầu thất bại ({0}).", [res.status])
     return new ApiError(message, res.status, fieldErrors, code)
   }
 
@@ -88,7 +109,7 @@ export async function api<T = unknown>(path: string, options: RequestOptions = {
     body = JSON.stringify(options.json)
   }
 
-  const res = await fetch(path.startsWith("/") ? path : `/${path}`, {
+  const res = await send(path.startsWith("/") ? path : `/${path}`, {
     method: options.method ?? (body ? "POST" : "GET"),
     headers,
     body,
@@ -171,7 +192,7 @@ export function fetchGrid<T>(path: string, q: GridQuery) {
 /** POSTs JSON and saves the response (CSV exports) as a file download. */
 export async function download(path: string, json: unknown, fallbackName: string) {
   const token = readCookie("XSRF-TOKEN")
-  const res = await fetch(path, {
+  const res = await send(path, {
     method: "POST",
     credentials: "same-origin",
     headers: { "Content-Type": "application/json", ...(token ? { "X-XSRF-Token": token } : {}) },

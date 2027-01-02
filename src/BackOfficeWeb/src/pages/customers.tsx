@@ -118,7 +118,7 @@ export function CustomerListPage() {
             onValueChange={(value) => update({ role: value, page: 1 })}
             options={[{ value: "all", label: t("Tất cả khách hàng") }, ...(roles.data ?? []).map((r) => ({ value: r.id, label: ROLE_LABEL[r.name] ?? r.name }))]}
           />
-          <SearchInput label={t("Tìm theo họ tên hoặc email")} placeholder={t("Họ tên hoặc email…")} value={q} onChange={(value) => update({ q: value, page: 1 })} />
+          <SearchInput label={t("Tìm theo họ tên, email hoặc số điện thoại")} placeholder={t("Họ tên, email, SĐT…")} value={q} onChange={(value) => update({ q: value, page: 1 })} />
         </FilterBar>
       </div>
       {query.error ? (

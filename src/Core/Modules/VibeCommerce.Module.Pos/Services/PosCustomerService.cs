@@ -43,7 +43,7 @@ public class PosCustomerService(
     public const long CustomerRoleId = 2;
 
     /// <summary>User name of a customer created without an email: never deliverable, never a sign-in name anyone types.</summary>
-    public const string NoEmailDomain = "@pos.invalid";
+    public const string NoEmailDomain = WalkInCustomer.NoEmailDomain;
 
     private readonly IRepository<User> _userRepository = userRepository;
     private readonly IRepository<UserAddress> _userAddressRepository = userAddressRepository;

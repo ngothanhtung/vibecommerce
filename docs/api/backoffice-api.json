@@ -1935,6 +1935,250 @@
         ]
       }
     },
+    "/api/products/export": {
+      "post": {
+        "tags": [
+          "Product"
+        ],
+        "summary": "The filtered products and their variants as a CSV file",
+        "description": "The file can be edited in a spreadsheet and imported again.",
+        "operationId": "Product_Export",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SmartTableParam"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SmartTableParam"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/SmartTableParam"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "$ref": "#/components/schemas/FileContentResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the session has ended.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Session": []
+          }
+        ]
+      }
+    },
+    "/api/products/import/preview": {
+      "post": {
+        "tags": [
+          "Product"
+        ],
+        "summary": "What importing a product CSV file would change",
+        "description": "Saves nothing. Rows are matched by `Id`, else by `Sku`; a row with an unknown SKU makes a new simple product. Only the\ncolumns present in the file change. Stock is never imported and variants cannot be made this way.\n\nPermission: `catalog.products.manage`.",
+        "operationId": "Product_PreviewImport",
+        "requestBody": {
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "$ref": "#/components/schemas/IFormFile"
+                  }
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductImportPreview"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductImportPreview"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductImportPreview"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the session has ended.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The account does not hold the permission.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Session": []
+          }
+        ]
+      }
+    },
+    "/api/products/import": {
+      "post": {
+        "tags": [
+          "Product"
+        ],
+        "summary": "Imports a product CSV file, all rows or none",
+        "description": "Send the `fingerprint` of the preview: the import is refused when its outcome would be another one now.\n\nPermission: `catalog.products.manage`.",
+        "operationId": "Product_Import",
+        "requestBody": {
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "allOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "file": {
+                        "$ref": "#/components/schemas/IFormFile"
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "fingerprint": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductImportResult"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductImportResult"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductImportResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the session has ended.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The account does not hold the permission.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Session": []
+          }
+        ]
+      }
+    },
     "/api/products": {
       "post": {
         "tags": [
@@ -9941,6 +10185,14 @@
         "operationId": "Customer_QuickSearch",
         "parameters": [
           {
+            "name": "Search",
+            "in": "query",
+            "description": "Part of the name or email, or a phone number.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
             "name": "Name",
             "in": "query",
             "schema": {
@@ -10339,6 +10591,93 @@
         "responses": {
           "201": {
             "description": "Created"
+          },
+          "400": {
+            "description": "The request is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the session has ended.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The account does not hold the permission.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Session": []
+          }
+        ]
+      }
+    },
+    "/api/customers/quick": {
+      "post": {
+        "tags": [
+          "Customer"
+        ],
+        "summary": "Creates a customer from a name and a phone number, without a password",
+        "description": "Also open to staff creating orders.\n\nPermission: `customers.view` or `orders.manage`, and `customers.manage` or `orders.manage`.",
+        "operationId": "Customer_QuickCreate",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QuickCustomerForm"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QuickCustomerForm"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/QuickCustomerForm"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserQuickSearchItem"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserQuickSearchItem"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserQuickSearchItem"
+                }
+              }
+            }
           },
           "400": {
             "description": "The request is not valid.",
@@ -23348,6 +23687,161 @@
         ]
       }
     },
+    "/api/orders/{id}/addresses": {
+      "get": {
+        "tags": [
+          "Order"
+        ],
+        "summary": "Delivery and billing addresses of an order, for editing",
+        "description": "Permission: `orders.view`.",
+        "operationId": "Order_GetAddresses",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderAddresses"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderAddresses"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderAddresses"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the session has ended.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The account does not hold the permission.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Session": []
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "Order"
+        ],
+        "summary": "Changes the addresses of an order that has not been shipped",
+        "description": "The shipping fee and tax are not calculated again.\n\nPermission: `orders.view`, and `orders.manage`.",
+        "operationId": "Order_UpdateAddresses",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrderAddressesForm"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrderAddressesForm"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrderAddressesForm"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted"
+          },
+          "400": {
+            "description": "The request is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the session has ended.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The account does not hold the permission.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Session": []
+          }
+        ]
+      }
+    },
     "/api/orders/order-status": {
       "get": {
         "tags": [
@@ -25508,6 +26002,378 @@
                   "items": {
                     "$ref": "#/components/schemas/OrderPaymentItem"
                   }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the session has ended.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The account does not hold the permission.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Session": []
+          }
+        ]
+      }
+    },
+    "/api/orders/{orderId}/refunds": {
+      "get": {
+        "tags": [
+          "Payment"
+        ],
+        "summary": "Refunds of an order and what can still be refunded",
+        "description": "Permission: `orders.view`.",
+        "operationId": "Payment_GetRefunds",
+        "parameters": [
+          {
+            "name": "orderId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderRefunds"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderRefunds"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderRefunds"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the session has ended.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The account does not hold the permission.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Session": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Payment"
+        ],
+        "summary": "Refunds all or part of a payment",
+        "description": "Stripe, PayPal and MoMo payments are refunded through the gateway; others (or `isManual`) are only recorded as paid back\noutside. Look at `status` in the answer: 20 = the money is back, 10 = pending (the gateway has not confirmed it; check it,\ndo not send a new refund), 30 = refused, no money moved. Sending the same `requestKey` again answers with the same refund.\n\nPermission: `orders.view`, and `orders.refund`.",
+        "operationId": "Payment_Refund",
+        "parameters": [
+          {
+            "name": "orderId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefundForm"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefundForm"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefundForm"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefundItem"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefundItem"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefundItem"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the session has ended.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The account does not hold the permission.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Session": []
+          }
+        ]
+      }
+    },
+    "/api/orders/{orderId}/refunds/{refundId}/check": {
+      "post": {
+        "tags": [
+          "Payment"
+        ],
+        "summary": "Asks the gateway what became of a pending refund",
+        "description": "Permission: `orders.view`, and `orders.refund`.",
+        "operationId": "Payment_CheckRefund",
+        "parameters": [
+          {
+            "name": "orderId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int64"
+            }
+          },
+          {
+            "name": "refundId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefundItem"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefundItem"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefundItem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the session has ended.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The account does not hold the permission.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Session": []
+          }
+        ]
+      }
+    },
+    "/api/orders/{orderId}/refunds/{refundId}": {
+      "put": {
+        "tags": [
+          "Payment"
+        ],
+        "summary": "Settles a pending refund by hand",
+        "description": "Permission: `orders.view`, and `orders.refund`.",
+        "operationId": "Payment_ResolveRefund",
+        "parameters": [
+          {
+            "name": "orderId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int64"
+            }
+          },
+          {
+            "name": "refundId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefundResolveForm"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefundResolveForm"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefundResolveForm"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefundItem"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefundItem"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefundItem"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
                 }
               }
             }
@@ -39044,6 +39910,7 @@
           "id",
           "email",
           "fullName",
+          "phoneNumber",
           "createdOn",
           "roles",
           "customerGroups"
@@ -39065,6 +39932,12 @@
             ]
           },
           "fullName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "phoneNumber": {
             "type": [
               "null",
               "string"
@@ -41496,6 +42369,128 @@
         },
         "description": "An id/name pair for pickers."
       },
+      "OrderAddresses": {
+        "required": [
+          "shipping",
+          "billing",
+          "problem"
+        ],
+        "type": "object",
+        "properties": {
+          "shipping": {
+            "$ref": "#/components/schemas/OrderAddressForm"
+          },
+          "billing": {
+            "description": "Null = the same as the delivery address.",
+            "$ref": "#/components/schemas/OrderAddressForm"
+          },
+          "problem": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Why they cannot be changed (already shipped, sold at the counter…), or null."
+          }
+        },
+        "description": "Both addresses with the ids the form needs, and whether they can still be changed."
+      },
+      "OrderAddressesForm": {
+        "required": [
+          "shipping"
+        ],
+        "type": "object",
+        "properties": {
+          "shipping": {
+            "$ref": "#/components/schemas/OrderAddressForm"
+          },
+          "billing": {
+            "description": "Null = the same as the delivery address.",
+            "$ref": "#/components/schemas/OrderAddressForm"
+          }
+        }
+      },
+      "OrderAddressForm": {
+        "required": [
+          "contactName",
+          "addressLine1",
+          "countryId"
+        ],
+        "type": "object",
+        "properties": {
+          "contactName": {
+            "maxLength": 450,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "phone": {
+            "maxLength": 450,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "addressLine1": {
+            "maxLength": 450,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "addressLine2": {
+            "maxLength": 450,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "city": {
+            "maxLength": 450,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "zipCode": {
+            "maxLength": 450,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "districtId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "stateOrProvinceId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "countryId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "description": "An order's delivery or billing address as the admin edits it."
+      },
       "OrderDetailVm": {
         "type": "object",
         "properties": {
@@ -41962,6 +42957,15 @@
             ],
             "format": "double"
           },
+          "refundedAmount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "description": "Given back so far (pending refunds excluded).",
+            "format": "double"
+          },
           "orderedQuantity": {
             "pattern": "^-?(?:0|[1-9]\\d*)$",
             "type": [
@@ -42348,6 +43352,78 @@
           }
         },
         "description": "A gift card an order bought."
+      },
+      "OrderRefunds": {
+        "required": [
+          "paidAmount",
+          "refundedAmount",
+          "pendingAmount",
+          "refundableAmount",
+          "problem",
+          "sources",
+          "refunds"
+        ],
+        "type": "object",
+        "properties": {
+          "paidAmount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "refundedAmount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "pendingAmount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "refundableAmount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "problem": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Why nothing can be refunded here at all (an order of a seller is refunded on its main order), or null."
+          },
+          "sources": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/RefundSource"
+            }
+          },
+          "refunds": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/RefundItem"
+            }
+          }
+        },
+        "description": "What can still be given back for an order, and every refund so far (newest first)."
       },
       "OrderStatusForm": {
         "type": "object",
@@ -46047,6 +47123,253 @@
         },
         "description": "One product of the list: counts and what every shopper gets now on one unit."
       },
+      "ProductImportChange": {
+        "required": [
+          "column",
+          "from",
+          "to"
+        ],
+        "type": "object",
+        "properties": {
+          "column": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "from": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "to": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "description": "A cell that changes (null = empty)."
+      },
+      "ProductImportError": {
+        "required": [
+          "column",
+          "value",
+          "message"
+        ],
+        "type": "object",
+        "properties": {
+          "column": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "value": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "message": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "ProductImportPreview": {
+        "required": [
+          "problem",
+          "fingerprint",
+          "total",
+          "creates",
+          "updates",
+          "unchanged",
+          "errors",
+          "ignoredColumns",
+          "stockIgnored",
+          "rows"
+        ],
+        "type": "object",
+        "properties": {
+          "problem": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Why the file cannot be read at all (then there are no rows), or null."
+          },
+          "fingerprint": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Sent back with the import: it is refused when the products changed since this preview."
+          },
+          "total": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "creates": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "updates": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "unchanged": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "errors": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "ignoredColumns": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "description": "Columns of the file that are not imported (unknown ones)."
+          },
+          "stockIgnored": {
+            "type": "boolean",
+            "description": "The file has stock numbers that differ from the store's: stock only changes through the inventory."
+          },
+          "rows": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/ProductImportRow"
+            },
+            "description": "Rows with errors first, then new and changed products; unchanged rows are only counted. At most 500."
+          }
+        },
+        "description": "What importing a product CSV file would do. Nothing is saved by a preview."
+      },
+      "ProductImportResult": {
+        "required": [
+          "created",
+          "updated"
+        ],
+        "type": "object",
+        "properties": {
+          "created": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "updated": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        }
+      },
+      "ProductImportRow": {
+        "required": [
+          "line",
+          "action",
+          "id",
+          "name",
+          "sku",
+          "changes",
+          "errors"
+        ],
+        "type": "object",
+        "properties": {
+          "line": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Line of the file (1 = the header).",
+            "format": "int32"
+          },
+          "action": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "create, update, unchanged or error."
+          },
+          "id": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "name": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "sku": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "changes": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/ProductImportChange"
+            }
+          },
+          "errors": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/ProductImportError"
+            }
+          }
+        }
+      },
       "ProductLinkItemVm": {
         "type": "object",
         "properties": {
@@ -47140,6 +48463,31 @@
           }
         }
       },
+      "QuickCustomerForm": {
+        "type": "object",
+        "properties": {
+          "fullName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "phoneNumber": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "email": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Optional; with one the customer can sign in later through \"forgot password\"."
+          }
+        },
+        "description": "A new customer typed in while creating an order: a name and a phone number are enough."
+      },
       "RecentComment": {
         "required": [
           "id",
@@ -47320,6 +48668,289 @@
             "format": "date-time"
           }
         }
+      },
+      "RefundForm": {
+        "required": [
+          "reason",
+          "requestKey"
+        ],
+        "type": "object",
+        "properties": {
+          "paymentId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "description": "The payment to give back; null = cash collected on delivery.",
+            "format": "int64"
+          },
+          "amount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "reason": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "customer-request, returned, out-of-stock, damaged, duplicate or other (which needs a note)."
+          },
+          "note": {
+            "maxLength": 1000,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "isManual": {
+            "type": "boolean",
+            "description": "The money was given back outside the app: only record it."
+          },
+          "setOrderRefunded": {
+            "type": "boolean",
+            "description": "Move the order to \"Refunded\" once the money is back (only when nothing is left to refund)."
+          },
+          "requestKey": {
+            "maxLength": 50,
+            "minLength": 8,
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "A new id per opened form (letters, digits, dashes): the same id again answers with the refund already made."
+          }
+        }
+      },
+      "RefundItem": {
+        "required": [
+          "id",
+          "paymentId",
+          "paymentMethod",
+          "amount",
+          "reason",
+          "note",
+          "status",
+          "isManual",
+          "gatewayAmount",
+          "gatewayCurrency",
+          "gatewayRefundId",
+          "message",
+          "createdOn",
+          "createdByName",
+          "completedOn"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "paymentId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "paymentMethod": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "amount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "reason": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "note": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "status": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "RefundStatus: 10 pending, 20 succeeded, 30 failed.",
+            "format": "int32"
+          },
+          "isManual": {
+            "type": "boolean"
+          },
+          "gatewayAmount": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "gatewayCurrency": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "gatewayRefundId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "message": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "createdOn": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "createdByName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "completedOn": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "warning": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The refund went through but something after it did not (only in the answer of a write)."
+          }
+        }
+      },
+      "RefundResolveForm": {
+        "type": "object",
+        "properties": {
+          "succeeded": {
+            "type": "boolean",
+            "description": "The gateway did give the money back (false = it did not)."
+          },
+          "note": {
+            "maxLength": 1000,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "description": "Settles a pending refund by hand after looking it up at the gateway."
+      },
+      "RefundSource": {
+        "required": [
+          "paymentId",
+          "paymentMethod",
+          "gatewayTransactionId",
+          "paidAmount",
+          "refundedAmount",
+          "pendingAmount",
+          "refundableAmount",
+          "automatic",
+          "paidOn"
+        ],
+        "type": "object",
+        "properties": {
+          "paymentId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "paymentMethod": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "gatewayTransactionId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "paidAmount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "refundedAmount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "pendingAmount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "refundableAmount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "automatic": {
+            "type": "boolean",
+            "description": "The gateway gives the money back itself; otherwise the refund is made outside and recorded."
+          },
+          "paidOn": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          }
+        },
+        "description": "A payment (or the cash collected on delivery: `PaymentId` null) that money can be given back from."
       },
       "ReplyListItem": {
         "required": [

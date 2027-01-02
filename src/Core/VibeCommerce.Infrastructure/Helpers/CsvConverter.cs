@@ -75,12 +75,8 @@ public static class CsvConverter
             {
                 if (val.Value != null)
                 {
-                    var escapeVal = val.Value.ToString();
-                    // Check if the value contans a comma and place it in quotes if so
-                    if (escapeVal.Contains(",", StringComparison.OrdinalIgnoreCase))
-                    {
-                        escapeVal = string.Concat("\"", escapeVal, "\"");
-                    }
+                    // Names and notes typed by shoppers must not run as formulas in a spreadsheet.
+                    var escapeVal = val.Value is string text ? Csv.Safe(text) : val.Value.ToString();
 
                     // Replace any \r or \n special characters from a new line with a space
                     if (escapeVal.Contains("\r", StringComparison.OrdinalIgnoreCase))
@@ -93,7 +89,7 @@ public static class CsvConverter
                         escapeVal = escapeVal.Replace("\n", " ", StringComparison.OrdinalIgnoreCase);
                     }
 
-                    line = string.Concat(line, escapeVal, csvDelimiter);
+                    line = string.Concat(line, Csv.Quote(escapeVal, csvDelimiter[0]), csvDelimiter);
                 }
                 else
                 {

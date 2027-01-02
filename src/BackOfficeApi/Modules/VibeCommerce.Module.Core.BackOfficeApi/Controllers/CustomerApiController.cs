@@ -50,6 +50,13 @@ public class CustomerApiController(ICustomerAdminService customerService) : Cont
         return this.ToActionResult(await _customerService.Create(model), id => CreatedAtAction(nameof(Get), new { id }, null));
     }
 
+    /// <summary>Creates a customer from a name and a phone number, without a password. Also open to staff creating orders.</summary>
+    [RequirePermission(Permissions.CustomersManage, Permissions.OrdersManage)]
+    [HttpPost("quick")]
+    [ProducesResponseType<UserQuickSearchItem>(StatusCodes.Status200OK)]
+    public async Task<IActionResult> QuickCreate([FromBody] QuickCustomerForm model) =>
+        this.ToActionResult(await _customerService.QuickCreate(model), Ok);
+
     /// <summary>Updates a customer.</summary>
     [RequirePermission(Permissions.CustomersManage)]
     [HttpPut("{id}")]

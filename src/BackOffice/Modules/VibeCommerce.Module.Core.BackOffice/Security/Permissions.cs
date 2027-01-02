@@ -15,6 +15,9 @@ public static class Permissions
     public const string OrdersView = "orders.view";
     public const string OrdersManage = "orders.manage";
 
+    /// <summary>Give money back for an order, through the payment gateway or recorded by hand.</summary>
+    public const string OrdersRefund = "orders.refund";
+
     public const string ShipmentsView = "shipments.view";
     public const string ShipmentsManage = "shipments.manage";
 
@@ -87,6 +90,7 @@ public class StandardPermissionProvider : IPermissionProvider
 
         new(Security.Permissions.OrdersView, "Đơn hàng", "Xem đơn hàng, hoá đơn và xuất danh sách"),
         new(Security.Permissions.OrdersManage, "Đơn hàng", "Tạo đơn, đổi trạng thái, sửa đơn hàng"),
+        new(Security.Permissions.OrdersRefund, "Đơn hàng", "Hoàn tiền cho đơn hàng"),
         new(Security.Permissions.ShipmentsView, "Đơn hàng", "Xem vận đơn"),
         new(Security.Permissions.ShipmentsManage, "Đơn hàng", "Tạo và cập nhật vận đơn"),
         new(Security.Permissions.ShippersView, "Đơn hàng", "Xem người giao hàng"),

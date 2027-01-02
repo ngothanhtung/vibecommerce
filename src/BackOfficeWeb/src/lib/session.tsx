@@ -2,7 +2,8 @@ import { useQuery } from "@tanstack/react-query"
 import { useEffect, type ReactNode } from "react"
 import { Navigate, useLocation } from "react-router"
 import { create } from "zustand"
-import { api, ApiError } from "./api"
+import { ServerUnreachable } from "@/components/app-error"
+import { api, ApiError, isUnreachable } from "./api"
 
 export type Session = {
   id: number
@@ -44,7 +45,14 @@ export function fetchSession() {
 export function RequireSession({ children, fallback }: { children: ReactNode; fallback: ReactNode }) {
   const location = useLocation()
   const setSession = useSessionStore((s) => s.setSession)
-  const { data, error } = useQuery({ queryKey: sessionQueryKey, queryFn: fetchSession, staleTime: Infinity, retry: false })
+  // While the API does not answer, keep asking: the app opens by itself once it does.
+  const { data, error, failureReason } = useQuery({
+    queryKey: sessionQueryKey,
+    queryFn: fetchSession,
+    staleTime: Infinity,
+    retry: (_, reason) => isUnreachable(reason),
+    retryDelay: 2000,
+  })
 
   useEffect(() => {
     if (data) setSession(data)
@@ -55,7 +63,7 @@ export function RequireSession({ children, fallback }: { children: ReactNode; fa
     return <Navigate to={`/login?returnUrl=${encodeURIComponent(returnUrl)}`} replace />
   }
   if (error) throw error
-  if (!data) return <>{fallback}</>
+  if (!data) return isUnreachable(failureReason) ? <ServerUnreachable /> : <>{fallback}</>
   // The API refuses everything else until two-step sign-in is on: open the page that turns it on.
   if (data.twoFactorRequired && !data.twoFactorEnabled && location.pathname !== "/account/security") {
     return <Navigate to="/account/security?required=1" replace />

@@ -27,10 +27,13 @@ namespace VibeCommerce.Module.Catalog.BackOffice.Services;
 /// </summary>
 public interface IProductAdminService
 {
-    /// <summary>Up to 5 orderable simple products matching a name (order and cart-rule pickers).</summary>
+    /// <summary>Up to 5 orderable simple products matching a name, SKU or barcode (order and cart-rule pickers).</summary>
     Task<IList<Option<long>>> QuickSearch(string name);
 
     Task<SmartTableResult<ProductListItem>> GetGrid(SmartTableParam param);
+
+    /// <summary>Ids of every product matching the grid filter, variants left out (CSV export).</summary>
+    Task<List<long>> GetIds(SmartTableParam param);
 
     Task<Result<ProductVm>> Get(long id);
 
@@ -89,7 +92,7 @@ public class ProductAdminService(
         var query = _productRepository.Query().Where(x => !x.IsDeleted && !x.HasOptions && x.IsAllowToOrder);
         if (!string.IsNullOrWhiteSpace(name))
         {
-            query = query.WhereContainsText(x => x.Name, name);
+            query = query.WhereContainsTextInAny(name, x => x.Name, x => x.Sku, x => x.Gtin);
         }
 
         return await query.Take(5).Select(x => new Option<long>(x.Id, x.Name)).ToListAsync();
@@ -124,6 +127,20 @@ public class ProductAdminService(
                 VariantCount = x.ProductLinks.Count(l => l.LinkType == ProductLinkType.Super && !l.LinkedProduct.IsDeleted)
             });
 
+        // A variant without a photo of its own shows the one of the product it belongs to.
+        var variantIds = gridData.Items.Where(x => x.ThumbnailImageUrl == null && !x.IsVisibleIndividually).Select(x => x.Id).ToList();
+        if (variantIds.Count > 0)
+        {
+            var parentPhotos = await _productLinkRepository.Query()
+                .Where(x => x.LinkType == ProductLinkType.Super && variantIds.Contains(x.LinkedProductId) && !x.Product.IsDeleted && x.Product.ThumbnailImage != null)
+                .Select(x => new { x.LinkedProductId, x.Product.ThumbnailImage.FileName })
+                .ToListAsync();
+            foreach (var item in gridData.Items.Where(x => x.ThumbnailImageUrl == null))
+            {
+                item.ThumbnailImageUrl = parentPhotos.FirstOrDefault(x => x.LinkedProductId == item.Id)?.FileName;
+            }
+        }
+
         foreach (var item in gridData.Items)
         {
             item.ThumbnailImageUrl = item.ThumbnailImageUrl == null ? null : _mediaService.GetMediaUrl(item.ThumbnailImageUrl);
@@ -140,6 +157,12 @@ public class ProductAdminService(
         }
 
         return gridData;
+    }
+
+    public async Task<List<long>> GetIds(SmartTableParam param)
+    {
+        var query = _productRepository.Query().Where(x => !x.IsDeleted && x.IsVisibleIndividually);
+        return await (await ApplyFilter(query, param.ReadFilter<ProductGridFilter>())).OrderBy(x => x.Id).Select(x => x.Id).ToListAsync();
     }
 
     public async Task<Result<ProductVm>> Get(long id)
@@ -598,6 +621,15 @@ public class ProductAdminService(
 
     private async Task<IQueryable<Product>> ApplyFilter(IQueryable<Product> query, ProductGridFilter filter)
     {
+        if (!string.IsNullOrWhiteSpace(filter.Search))
+        {
+            var matches = _productRepository.Query()
+                .Where(x => !x.IsDeleted)
+                .WhereContainsTextInAny(filter.Search, x => x.Name, x => x.Sku, x => x.Gtin)
+                .Select(x => x.Id);
+            query = query.Where(x => matches.Contains(x.Id) || x.ProductLinks.Any(l => l.LinkType == ProductLinkType.Super && matches.Contains(l.LinkedProductId)));
+        }
+
         if (!string.IsNullOrWhiteSpace(filter.Name))
         {
             query = query.WhereContainsText(x => x.Name, filter.Name);

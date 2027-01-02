@@ -282,7 +282,7 @@ function ComponentPicker({ open, onOpenChange, exclude, onConfirm }: { open: boo
   const query = useQuery({
     queryKey: ["component-picker", search, page, pageSize],
     // Simple products and variants (products with variants are picked through their variants).
-    queryFn: () => fetchGrid<PickRow>("/api/products/grid", { page, pageSize, sort: { predicate: "Name", reverse: false }, search: { Name: search || undefined, HasOptions: false } }),
+    queryFn: () => fetchGrid<PickRow>("/api/products/grid", { page, pageSize, sort: { predicate: "Name", reverse: false }, search: { Search: search || undefined, HasOptions: false } }),
     enabled: open,
     placeholderData: keepPreviousData,
   })
@@ -296,7 +296,7 @@ function ComponentPicker({ open, onOpenChange, exclude, onConfirm }: { open: boo
         </DialogHeader>
         <div className={`${dialogBody} grid content-start gap-3`}>
           <InputGroup>
-            <InputGroupInput autoFocus aria-label={t("Tìm theo tên sản phẩm")} placeholder={t("Tìm theo tên sản phẩm…")} value={term} onChange={(e) => setTerm(e.target.value)} />
+            <InputGroupInput autoFocus aria-label={t("Tìm theo tên, SKU hoặc mã vạch")} placeholder={t("Tên, SKU, mã vạch…")} value={term} onChange={(e) => setTerm(e.target.value)} />
             <InputGroupAddon>
               <SearchIcon />
             </InputGroupAddon>

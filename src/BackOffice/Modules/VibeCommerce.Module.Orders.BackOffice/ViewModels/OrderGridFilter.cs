@@ -13,6 +13,12 @@ public class OrderGridFilter
     /// <summary>Any of these statuses (filter chip).</summary>
     public List<int> Statuses { get; set; } = [];
 
+    /// <summary>
+    /// The search box: order number ("1023" or "#1023"), customer name or email, phone number, name of the person receiving
+    /// the goods, or a tracking number.
+    /// </summary>
+    public string Search { get; set; }
+
     public string CustomerName { get; set; }
 
     /// <summary>Store-local day range: "today", "7d", "30d", "90d", "12m" or "yyyy-MM-dd..yyyy-MM-dd".</summary>

@@ -3,6 +3,7 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using VibeCommerce.Infrastructure;
 using VibeCommerce.Infrastructure.Web;
 using VibeCommerce.Infrastructure.Web.SmartTable;
 using VibeCommerce.Module.Catalog.BackOffice.Services;
@@ -16,9 +17,12 @@ namespace VibeCommerce.Module.Catalog.BackOfficeApi.Controllers;
 [Area("Catalog")]
 [Authorize]
 [Route("api/products")]
-public class ProductApiController(IProductAdminService productService) : Controller
+public class ProductApiController(IProductAdminService productService, IProductCsvService csvService) : Controller
 {
+    private const int MaxImportBytes = 6 * 1024 * 1024;
+
     private readonly IProductAdminService _productService = productService;
+    private readonly IProductCsvService _csvService = csvService;
 
     /// <summary>The first products that can be sold and whose name contains the text, for pickers (parents with variants excluded).</summary>
     [HttpGet("quick-search")]
@@ -34,6 +38,50 @@ public class ProductApiController(IProductAdminService productService) : Control
     [HttpPost("grid")]
     [ProducesResponseType<SmartTableResult<ProductListItem>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> List([FromBody] SmartTableParam param) => Json(await _productService.GetGrid(param));
+
+    /// <summary>The filtered products and their variants as a CSV file.</summary>
+    /// <remarks>The file can be edited in a spreadsheet and imported again.</remarks>
+    [HttpPost("export")]
+    [ProducesResponseType<FileContentResult>(StatusCodes.Status200OK, "text/csv")]
+    public async Task<IActionResult> Export([FromBody] SmartTableParam param) =>
+        File(await _csvService.Export(param), "text/csv", $"products-{StoreTime.Today:yyyy-MM-dd}.csv");
+
+    /// <summary>What importing a product CSV file would change.</summary>
+    /// <remarks>
+    /// Saves nothing. Rows are matched by `Id`, else by `Sku`; a row with an unknown SKU makes a new simple product. Only the
+    /// columns present in the file change. Stock is never imported and variants cannot be made this way.
+    /// </remarks>
+    [RequirePermission(Permissions.ProductsManage)]
+    [HttpPost("import/preview")]
+    [RequestSizeLimit(MaxImportBytes)]
+    [ProducesResponseType<ProductImportPreview>(StatusCodes.Status200OK)]
+    public async Task<IActionResult> PreviewImport(IFormFile file)
+    {
+        if (file == null)
+        {
+            return BadRequest(new { error = "Chọn file CSV." });
+        }
+
+        using var stream = file.OpenReadStream();
+        return Ok(await _csvService.Preview(stream));
+    }
+
+    /// <summary>Imports a product CSV file, all rows or none.</summary>
+    /// <remarks>Send the `fingerprint` of the preview: the import is refused when its outcome would be another one now.</remarks>
+    [RequirePermission(Permissions.ProductsManage)]
+    [HttpPost("import")]
+    [RequestSizeLimit(MaxImportBytes)]
+    [ProducesResponseType<ProductImportResult>(StatusCodes.Status200OK)]
+    public async Task<IActionResult> Import(IFormFile file, [FromForm] string fingerprint)
+    {
+        if (file == null)
+        {
+            return BadRequest(new { error = "Chọn file CSV." });
+        }
+
+        using var stream = file.OpenReadStream();
+        return this.ToActionResult(await _csvService.Import(stream, fingerprint), Ok);
+    }
 
     /// <summary>Creates a product (multipart form: the product and its files).</summary>
     [RequirePermission(Permissions.ProductsManage)]

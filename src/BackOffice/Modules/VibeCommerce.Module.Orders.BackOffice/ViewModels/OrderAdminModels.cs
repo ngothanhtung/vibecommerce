@@ -17,6 +17,9 @@ public record OrderGridItem
     public string OrderStatus { get; init; }
     public string PaymentMethod { get; init; }
     public decimal PaidAmount { get; init; }
+
+    /// <summary>Given back so far (pending refunds excluded).</summary>
+    public decimal RefundedAmount { get; init; }
     public int OrderedQuantity { get; init; }
     public int ShippedQuantity { get; init; }
     public string ShipTo { get; init; }

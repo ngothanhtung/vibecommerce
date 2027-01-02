@@ -50,6 +50,19 @@ public class OrderApiController(IOrderAdminService orderService) : Controller
     public async Task<IActionResult> ChangeStatus(long id, [FromBody] OrderStatusForm model) =>
         this.ToActionResult(await _orderService.ChangeStatus(id, model), Accepted);
 
+    /// <summary>Delivery and billing addresses of an order, for editing.</summary>
+    [HttpGet("{id}/addresses")]
+    [ProducesResponseType<OrderAddresses>(StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetAddresses(long id) => this.ToActionResult(await _orderService.GetAddresses(id), model => Json(model));
+
+    /// <summary>Changes the addresses of an order that has not been shipped.</summary>
+    /// <remarks>The shipping fee and tax are not calculated again.</remarks>
+    [RequirePermission(Permissions.OrdersManage)]
+    [HttpPut("{id}/addresses")]
+    [ProducesResponseType(StatusCodes.Status202Accepted)]
+    public async Task<IActionResult> UpdateAddresses(long id, [FromBody] OrderAddressesForm model) =>
+        ModelState.IsValid ? this.ToActionResult(await _orderService.UpdateAddresses(id, model), Accepted) : BadRequest(ModelState);
+
     /// <summary>Order statuses, for pickers.</summary>
     [HttpGet("order-status")]
     [ProducesResponseType<System.Collections.Generic.IList<OrderStatusOption>>(StatusCodes.Status200OK)]

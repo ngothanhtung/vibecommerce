@@ -20,6 +20,7 @@ DELETE FROM "t_vibecommerce_checkouts_checkout_items";
 DELETE FROM "t_vibecommerce_checkouts_checkouts";
 DELETE FROM "t_vibecommerce_wish_list_wish_list_items";
 DELETE FROM "t_vibecommerce_wish_list_wish_lists";
+DELETE FROM "t_vibecommerce_payments_payment_refunds";
 DELETE FROM "t_vibecommerce_payments_payments";
 DELETE FROM "t_vibecommerce_shipments_shipment_items";
 DELETE FROM "t_vibecommerce_shipments_shipments";

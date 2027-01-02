@@ -1,5 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { ArrowLeftIcon, MinusIcon, PlusIcon, SearchIcon, UserRoundIcon } from "lucide-react"
+import { ArrowLeftIcon, ListPlusIcon, MinusIcon, PlusIcon, Trash2Icon, UserRoundIcon } from "lucide-react"
 import { useEffect, useMemo, useState } from "react"
 import { Link, useNavigate } from "react-router"
 import { toast } from "sonner"
@@ -7,13 +7,14 @@ import { api, ApiError, fetchGrid } from "@/lib/api"
 import { formatDateTime, useMoney } from "@/lib/format"
 import { DataTable, useUrlSort } from "@/components/data-table"
 import { EmptyState, ErrorState, Field, PageHeader, Section, SelectInput } from "@/components/common"
-import { ProductPicker, type ProductLink } from "@/pages/products/parts"
+import { CustomerPickerDialog, type PickedCustomer } from "@/pages/customer-picker"
+import { ProductPickerDialog, ProductThumb } from "@/pages/products/linked-products"
+import type { ProductLink } from "@/pages/products/parts"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
-import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group"
 import { Field as UiField, FieldContent, FieldDescription, FieldLabel, FieldTitle } from "@/components/ui/field"
-import { Item, ItemContent, ItemDescription, ItemGroup, ItemMedia, ItemTitle, ItemActions } from "@/components/ui/item"
+import { Item, ItemContent, ItemDescription, ItemMedia, ItemTitle } from "@/components/ui/item"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { DialogForm } from "@/components/form-dialog"
 import { usePageSize } from "@/lib/ui-store"
@@ -25,8 +26,7 @@ type Named = { id: number; name: string }
  * Create order on behalf of a customer
  * ===================================================================== */
 
-type Customer = { id: number; fullName: string; email: string; phoneNumber: string | null }
-type Line = { productId: number; name: string; quantity: number }
+type Line = { productId: number; product: ProductLink; quantity: number }
 type CheckoutItem = { id: number; productId: number; productName: string; productPrice: number; quantity: number }
 type Checkout = {
   id: string
@@ -44,56 +44,14 @@ type NewAddress = { contactName: string; phone: string; addressLine1: string; co
 
 const EMPTY_ADDRESS: NewAddress = { contactName: "", phone: "", addressLine1: "", countryId: "VN", stateOrProvinceId: null, districtId: null, city: "", zipCode: "" }
 
-function CustomerSearch({ onPick }: { onPick: (c: Customer) => void }) {
-  const [term, setTerm] = useState("")
-  const [debounced, setDebounced] = useState("")
-  useEffect(() => {
-    const timer = setTimeout(() => setDebounced(term.trim()), 250)
-    return () => clearTimeout(timer)
-  }, [term])
-  const results = useQuery({
-    queryKey: ["user-quick-search", debounced],
-    queryFn: () => api<Customer[]>(`/api/customers/quick-search/?name=${encodeURIComponent(debounced)}`),
-    enabled: debounced.length > 1,
-  })
-  return (
-    <div className="grid gap-2">
-      <InputGroup>
-        <InputGroupInput aria-label={t("Tìm khách hàng")} placeholder={t("Tên, email hoặc số điện thoại…")} value={term} onChange={(e) => setTerm(e.target.value)} />
-        <InputGroupAddon>
-          <SearchIcon />
-        </InputGroupAddon>
-      </InputGroup>
-      {debounced.length > 1 ? (
-        <ItemGroup aria-label={t("Kết quả tìm khách hàng")}>
-          {results.isLoading ? <p className="text-sm text-muted-foreground">{t("Đang tìm…")}</p> : null}
-          {results.data?.length === 0 ? <p className="text-sm text-muted-foreground">{t("Không tìm thấy khách hàng.")}</p> : null}
-          {results.data?.map((c) => (
-            <Item key={c.id} variant="outline" size="sm" render={<button type="button" onClick={() => onPick(c)} />}>
-              <ItemMedia variant="icon">
-                <UserRoundIcon />
-              </ItemMedia>
-              <ItemContent>
-                <ItemTitle>{c.fullName}</ItemTitle>
-                <ItemDescription>
-                  {c.email}
-                  {c.phoneNumber ? `, ${c.phoneNumber}` : ""}
-                </ItemDescription>
-              </ItemContent>
-            </Item>
-          ))}
-        </ItemGroup>
-      ) : null}
-    </div>
-  )
-}
-
 export function OrderCreatePage() {
   const money = useMoney()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
-  const [customer, setCustomer] = useState<Customer | null>(null)
+  const [customer, setCustomer] = useState<PickedCustomer | null>(null)
+  const [pickingCustomer, setPickingCustomer] = useState(false)
   const [lines, setLines] = useState<Line[]>([])
+  const [picking, setPicking] = useState(false)
   const [coupon, setCoupon] = useState("")
   const [checkout, setCheckout] = useState<Checkout | null>(null)
   const [addressId, setAddressId] = useState<string>("0")
@@ -184,7 +142,7 @@ export function OrderCreatePage() {
     meta: { silent: true },
   })
 
-  const productLinks: ProductLink[] = useMemo(() => lines.map((l) => ({ id: l.productId, name: l.name, isPublished: true })), [lines])
+  const productLinks: ProductLink[] = useMemo(() => lines.map((l) => l.product), [lines])
   const setAddr = (patch: Partial<NewAddress>) => setAddress((a) => ({ ...a, ...patch }))
 
   return (
@@ -201,52 +159,91 @@ export function OrderCreatePage() {
     >
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_24rem]">
         <div className="grid min-w-0 content-start gap-6">
-          <Section title={t("1. Khách hàng")}>
+          <Section
+            title={t("1. Khách hàng")}
+            actions={
+              <Button type="button" variant="outline" size="sm" onClick={() => setPickingCustomer(true)}>
+                <UserRoundIcon aria-hidden /> {customer ? t("Đổi khách") : t("Chọn khách hàng")}
+              </Button>
+            }
+          >
+            <CustomerPickerDialog
+              open={pickingCustomer}
+              onOpenChange={setPickingCustomer}
+              onPick={(picked) => {
+                setPickingCustomer(false)
+                if (picked.id === customer?.id) return
+                setCustomer(picked)
+                // The customer usually receives the order; the address itself never carries over to someone else.
+                setAddressId("0")
+                setAddress({ ...EMPTY_ADDRESS, contactName: picked.fullName, phone: picked.phoneNumber ?? "" })
+              }}
+            />
             {customer ? (
               <Item variant="outline">
+                <ItemMedia variant="icon">
+                  <UserRoundIcon />
+                </ItemMedia>
                 <ItemContent>
                   <ItemTitle>{customer.fullName}</ItemTitle>
-                  <ItemDescription>{customer.email}</ItemDescription>
+                  <ItemDescription>{[customer.phoneNumber, customer.email].filter(Boolean).join(" · ")}</ItemDescription>
                 </ItemContent>
-                <ItemActions>
-                  <Button variant="outline" size="sm" onClick={() => setCustomer(null)}>
-                    {t("Đổi khách")}
-                  </Button>
-                </ItemActions>
               </Item>
             ) : (
-              <CustomerSearch onPick={setCustomer} />
+              <p className="text-sm text-muted-foreground">{t("Chưa chọn khách. Bấm “Chọn khách hàng” để tìm hoặc tạo khách mới.")}</p>
             )}
           </Section>
 
-          <Section title={t("2. Sản phẩm")}>
-            <ProductPicker
-              label={t("Thêm sản phẩm vào đơn")}
+          <Section
+            title={t("2. Sản phẩm")}
+            actions={
+              <Button type="button" variant="outline" size="sm" onClick={() => setPicking(true)}>
+                <ListPlusIcon aria-hidden /> {t("Chọn sản phẩm")}
+              </Button>
+            }
+          >
+            <ProductPickerDialog
+              open={picking}
+              onOpenChange={setPicking}
+              title={t("Chọn sản phẩm")}
+              description={t("Các sản phẩm đang bán. Sản phẩm có nhiều lựa chọn hiện riêng từng biến thể.")}
+              orderable
               value={productLinks}
-              onChange={(next) => {
-                const added = next.filter((p) => !lines.some((l) => l.productId === p.id))
-                const kept = lines.filter((l) => next.some((p) => p.id === l.productId))
-                setLines([...kept, ...added.map((p) => ({ productId: p.id, name: p.name, quantity: 1 }))])
+              onConfirm={(next) => {
+                // Lines already in the order keep their quantity.
+                setLines(next.map((p) => lines.find((l) => l.productId === p.id) ?? { productId: p.id, product: p, quantity: 1 }))
+                setPicking(false)
               }}
             />
             {lines.length ? (
               <ul className="divide-y rounded-lg border">
                 {lines.map((l) => (
-                  <li key={l.productId} className="flex items-center justify-between gap-3 px-3 py-2 text-sm">
-                    <span className="font-medium">{l.name}</span>
+                  <li key={l.productId} className="flex flex-wrap items-center gap-3 px-3 py-2 text-sm">
+                    <ProductThumb url={l.product.thumbnailImageUrl} />
+                    <span className="min-w-0 flex-1 basis-40">
+                      <span className="block font-medium">{l.product.name}</span>
+                      <span className="block text-muted-foreground tabular-nums">
+                        {[l.product.sku, l.product.price !== undefined ? money(l.product.price) : null].filter(Boolean).join(" · ")}
+                      </span>
+                    </span>
                     <span className="flex items-center gap-1">
-                      <Button variant="outline" size="icon-xs" aria-label={t("Bớt {0}", [l.name])} disabled={l.quantity <= 1} onClick={() => setLines(lines.map((x) => (x.productId === l.productId ? { ...x, quantity: x.quantity - 1 } : x)))}>
+                      <Button type="button" variant="outline" size="icon-xs" aria-label={t("Bớt {0}", [l.product.name])} disabled={l.quantity <= 1} onClick={() => setLines(lines.map((x) => (x.productId === l.productId ? { ...x, quantity: x.quantity - 1 } : x)))}>
                         <MinusIcon />
                       </Button>
                       <span className="w-8 text-center tabular-nums">{l.quantity}</span>
-                      <Button variant="outline" size="icon-xs" aria-label={t("Thêm {0}", [l.name])} onClick={() => setLines(lines.map((x) => (x.productId === l.productId ? { ...x, quantity: x.quantity + 1 } : x)))}>
+                      <Button type="button" variant="outline" size="icon-xs" aria-label={t("Thêm {0}", [l.product.name])} onClick={() => setLines(lines.map((x) => (x.productId === l.productId ? { ...x, quantity: x.quantity + 1 } : x)))}>
                         <PlusIcon />
+                      </Button>
+                      <Button type="button" variant="ghost" size="icon-xs" className="ml-2" aria-label={t("Bỏ {0}", [l.product.name])} onClick={() => setLines(lines.filter((x) => x.productId !== l.productId))}>
+                        <Trash2Icon />
                       </Button>
                     </span>
                   </li>
                 ))}
               </ul>
-            ) : null}
+            ) : (
+              <p className="text-sm text-muted-foreground">{t("Chưa có sản phẩm nào. Bấm “Chọn sản phẩm” để tìm và thêm.")}</p>
+            )}
             <Field label={t("Mã giảm giá")} htmlFor="coupon">
               <Input id="coupon" className="max-w-xs" value={coupon} onChange={(e) => setCoupon(e.target.value)} placeholder={t("Không bắt buộc")} />
             </Field>

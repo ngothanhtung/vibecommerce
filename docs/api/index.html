@@ -39,13 +39,25 @@
 <div id="app"></div>
 <script>
 (() => {
+  // Same choice of language as the overview page (index.html at the root).
+  const EN = { "VibeCommerce, về trang tổng quan": "VibeCommerce, back to the overview", "Chọn API": "Choose an API", "Cửa hàng": "Store", "Quản trị": "Back office", "Bán tại quầy": "Point of sale",
+    "Tải OpenAPI (JSON)": "Download OpenAPI (JSON)", "Đang tải tài liệu…": "Loading the reference…", "Tài liệu API VibeCommerce": "VibeCommerce API reference", "Không tải được tài liệu. Hãy tải lại trang.": "The reference could not be loaded. Please reload the page." };
+  let lang = new URLSearchParams(location.search).get("lang");
+  if (lang !== "vi" && lang !== "en") lang = null;
+  try { if (lang) localStorage.setItem("vibe-docs-lang", lang); else lang = localStorage.getItem("vibe-docs-lang"); } catch {}
+  if (!lang) lang = (navigator.language || "").toLowerCase().startsWith("vi") ? "vi" : "en";
+  const t = (vi) => lang === "en" ? EN[vi] : vi;
+  document.documentElement.lang = lang;
+  document.querySelectorAll(".tabs a, .get, #state").forEach((e) => { e.textContent = t(e.textContent); });
+  document.querySelectorAll(".bar [aria-label]").forEach((e) => e.setAttribute("aria-label", t(e.getAttribute("aria-label"))));
+
   const names = ["store-api", "backoffice-api", "pos-api"];
   const asked = new URLSearchParams(location.search).get("api");
   const name = names.includes(asked) ? asked : names[0];
   const tab = document.querySelector(`.tabs a[href="?api=${name}"]`);
   const state = document.getElementById("state");
   tab.setAttribute("aria-current", "page");
-  document.title = `${tab.textContent} · Tài liệu API VibeCommerce`;
+  document.title = `${tab.textContent} · ${t("Tài liệu API VibeCommerce")}`;
   document.querySelector(".get").href = `${name}.json`;
 
   const load = (src) => new Promise((resolve, reject) => {
@@ -69,7 +81,7 @@
       forceDarkModeState: "light",
       customCss: ":root{--scalar-custom-header-height:var(--bar);--scalar-font:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;--scalar-font-code:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}.light-mode{--scalar-color-accent:#08694d}"
     });
-  }, () => { state.textContent = "Không tải được tài liệu. Hãy tải lại trang."; });
+  }, () => { state.textContent = t("Không tải được tài liệu. Hãy tải lại trang."); });
 })();
 </script>
 </body>

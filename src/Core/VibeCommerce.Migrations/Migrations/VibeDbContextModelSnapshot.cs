@@ -16,13 +16,13 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261230204518_OrderViewedCurrency";
+    public override string LastMigrationId => "20270102100140_PaymentRefunds";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
 #pragma warning disable 612, 618
         modelBuilder
-            .HasAnnotation("ProductVersion", "11.0.0")
+            .HasAnnotation("ProductVersion", "11.0.1")
             .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
         NpgsqlModelBuilderExtensions.HasPostgresExtension(modelBuilder, "unaccent");
@@ -4629,6 +4629,87 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                     });
             });
 
+        modelBuilder.Entity("VibeCommerce.Module.Payments.Models.PaymentRefund", b =>
+            {
+                var id = b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<decimal>("Amount")
+                    .HasColumnType("numeric");
+
+                b.Property<DateTimeOffset?>("CompletedOn")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<long>("CreatedById")
+                    .HasColumnType("bigint");
+
+                b.Property<DateTimeOffset>("CreatedOn")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("GatewayAmount")
+                    .HasMaxLength(50)
+                    .HasColumnType("character varying(50)");
+
+                b.Property<string>("GatewayCurrency")
+                    .HasMaxLength(3)
+                    .HasColumnType("character varying(3)");
+
+                b.Property<string>("GatewayRefundId")
+                    .HasMaxLength(450)
+                    .HasColumnType("character varying(450)");
+
+                b.Property<bool>("IsManual")
+                    .HasColumnType("boolean");
+
+                b.Property<string>("Message")
+                    .HasColumnType("text");
+
+                b.Property<string>("Note")
+                    .HasMaxLength(1000)
+                    .HasColumnType("character varying(1000)");
+
+                b.Property<long>("OrderId")
+                    .HasColumnType("bigint");
+
+                b.Property<long?>("PaymentId")
+                    .HasColumnType("bigint");
+
+                b.Property<string>("PaymentMethod")
+                    .HasMaxLength(450)
+                    .HasColumnType("character varying(450)");
+
+                b.Property<string>("Reason")
+                    .HasMaxLength(50)
+                    .HasColumnType("character varying(50)");
+
+                b.Property<string>("RequestKey")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .HasColumnType("character varying(64)");
+
+                b.Property<bool>("SetsOrderRefunded")
+                    .HasColumnType("boolean");
+
+                b.Property<int>("Status")
+                    .HasColumnType("integer");
+
+                b.HasKey("Id");
+
+                b.HasIndex("CreatedById");
+
+                b.HasIndex("OrderId");
+
+                b.HasIndex("PaymentId");
+
+                b.HasIndex("RequestKey")
+                    .IsUnique();
+
+                b.ToTable("t_vibecommerce_payments_payment_refunds");
+            });
+
         modelBuilder.Entity("VibeCommerce.Module.Pos.Models.PosCashMovement", b =>
             {
                 var id = b.Property<long>("Id")
@@ -7639,6 +7720,32 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                     .IsRequired();
 
                 b.Navigation("Order");
+            });
+
+        modelBuilder.Entity("VibeCommerce.Module.Payments.Models.PaymentRefund", b =>
+            {
+                b.HasOne("VibeCommerce.Module.Core.Models.User", "CreatedBy")
+                    .WithMany()
+                    .HasForeignKey("CreatedById")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.HasOne("VibeCommerce.Module.Orders.Models.Order", "Order")
+                    .WithMany()
+                    .HasForeignKey("OrderId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.HasOne("VibeCommerce.Module.Payments.Models.Payment", "Payment")
+                    .WithMany()
+                    .HasForeignKey("PaymentId")
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                b.Navigation("CreatedBy");
+
+                b.Navigation("Order");
+
+                b.Navigation("Payment");
             });
 
         modelBuilder.Entity("VibeCommerce.Module.Pos.Models.PosCashMovement", b =>

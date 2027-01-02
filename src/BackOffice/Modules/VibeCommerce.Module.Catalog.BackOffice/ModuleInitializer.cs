@@ -13,6 +13,7 @@ public class ModuleInitializer : IModuleInitializer
     public void ConfigureServices(IServiceCollection services)
     {
         services.AddTransient<IProductAdminService, ProductAdminService>();
+        services.AddTransient<IProductCsvService, ProductCsvService>();
         services.AddTransient<IProductPriceAdminService, ProductPriceAdminService>();
         services.AddTransient<IProductAttributeAdminService, ProductAttributeAdminService>();
         services.AddTransient<ICategoryAdminService, CategoryAdminService>();

@@ -5,6 +5,7 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import { OrderStockSection } from "@/pages/stock/order-stock"
+import { OrderRefundList, useOrderRefunds } from "@/pages/order-refunds"
 import {
   CopyIcon,
   DownloadIcon,
@@ -12,6 +13,9 @@ import {
   PlusIcon,
   PrinterIcon,
   RefreshCwIcon,
+  Undo2Icon,
+  MapPinIcon,
+  TriangleAlertIcon,
   TruckIcon,
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
@@ -31,6 +35,7 @@ import {
 } from "@/components/common";
 import { FilterBar, SearchInput } from "@/components/data-filter";
 import { useUrlFilters, type FilterDef } from "@/lib/filters";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -56,7 +61,7 @@ import { usePageSize } from "@/lib/ui-store";
 import { OrderReturnRequests } from "@/pages/returns";
 import { OrderGiftCards, type OrderPurchasedGiftCard } from "@/pages/gift-cards";
 import { locale, t } from "@/lib/i18n";
-import { Can } from "@/lib/session"
+import { Can, useCan } from "@/lib/session"
 
 type OrderRow = {
   id: number;
@@ -66,6 +71,7 @@ type OrderRow = {
   orderStatus: string;
   paymentMethod: string | null;
   paidAmount: number;
+  refundedAmount: number;
   orderedQuantity: number;
   shippedQuantity: number;
   shipTo: string | null;
@@ -81,9 +87,15 @@ export function paymentState(o: {
   paymentMethod: string | null;
   paid: number;
   total: number;
+  refunded?: number;
 }): [StatusTone, string] {
   if (["Canceled", "Refunded", "Closed"].includes(o.orderStatus))
     return ["grey", ORDER_STATUS[o.orderStatus]?.label ?? o.orderStatus];
+  // Cash collected on delivery has no payment row: the order's total is what was paid.
+  if (o.refunded)
+    return o.refunded >= (o.paid || o.total)
+      ? ["grey", t("Đã hoàn tiền")]
+      : ["amber", t("Hoàn một phần")];
   if (o.paid >= o.total && o.total > 0) return ["green", t("Đã thanh toán")];
   if (o.orderStatus === "PaymentFailed") return ["red", t("Thanh toán lỗi")];
   if (o.orderStatus === "OnHold") return ["amber", ORDER_STATUS.OnHold.label];
@@ -176,7 +188,7 @@ export function OrderListPage() {
   });
   const filterDefs = useMemo(() => orderFilters(money), [money]);
   const filters = useUrlFilters(filterDefs);
-  const search = { CustomerName: customer || undefined, ...filters.search };
+  const search = { Search: customer || undefined, ...filters.search };
 
   const pageSize = usePageSize();
 
@@ -261,8 +273,8 @@ export function OrderListPage() {
       <div className="mb-4">
         <FilterBar defs={filterDefs} filters={filters}>
           <SearchInput
-            label={t("Tìm theo tên khách hàng")}
-            placeholder={t("Tên khách hàng…")}
+            label={t("Tìm theo mã đơn, tên, điện thoại, email hoặc mã vận đơn")}
+            placeholder={t("Mã đơn, tên, SĐT, email…")}
             value={customer}
             onChange={(q) => update({ q, page: 1 })}
           />
@@ -355,6 +367,7 @@ export function OrderListPage() {
                   paymentMethod: o.paymentMethod,
                   paid: o.paidAmount,
                   total: o.orderTotal,
+                  refunded: o.refundedAmount,
                 });
                 return <StatusDot tone={tone}>{label}</StatusDot>;
               },
@@ -577,6 +590,9 @@ export function OrderDetailPage() {
   const navigate = useNavigate();
   const money = useMoney();
   const { order, history, payments, shipments } = useOrderData(id);
+  const refunds = useOrderRefunds(id);
+  const canRefund = useCan()("orders.refund") && !!refunds.data?.refundableAmount;
+  const canManage = useCan()("orders.manage");
 
   if (!order.data)
     return <DialogLoading title={t("Đơn hàng")} error={order.error} />;
@@ -585,6 +601,7 @@ export function OrderDetailPage() {
   const paid = (payments.data ?? [])
     .filter((p) => p.status === "Succeeded")
     .reduce((sum, p) => sum + p.amount, 0);
+  const refunded = refunds.data?.refundedAmount ?? 0;
   const outstanding = Math.max(o.orderTotal - paid, 0);
   const canceled = ["Canceled", "Refunded", "Closed"].includes(
     o.orderStatusString,
@@ -595,6 +612,7 @@ export function OrderDetailPage() {
     paymentMethod: o.paymentMethod,
     paid,
     total: o.orderTotal,
+    refunded,
   });
 
   const ordered = o.orderItems.reduce((sum, i) => sum + i.quantity, 0);
@@ -610,7 +628,10 @@ export function OrderDetailPage() {
     { at: o.createdOn, title: t("Đặt đơn hàng"), detail: money(o.orderTotal) },
     ...(history.data ?? []).map((h) => ({
       at: h.createdOn,
-      title: h.oldStatus
+      // The same status twice = something else of the order changed; the note says what.
+      title: h.oldStatus && h.oldStatus === h.newStatus
+        ? t("Sửa địa chỉ")
+        : h.oldStatus
         ? t("{0} → {1}", [
             ORDER_STATUS[h.oldStatus]?.label ?? h.oldStatus,
             ORDER_STATUS[h.newStatus]?.label ?? h.newStatus,
@@ -629,6 +650,16 @@ export function OrderDetailPage() {
             ? t("Thanh toán thất bại")
             : t("Thanh toán đang xử lý"),
       detail: money(p.amount),
+    })),
+    ...(refunds.data?.refunds ?? []).map((r) => ({
+      at: r.completedOn ?? r.createdOn,
+      title:
+        r.status === 20
+          ? t("Đã hoàn tiền")
+          : r.status === 30
+            ? t("Hoàn tiền không thành công")
+            : t("Đang chờ kết quả hoàn tiền"),
+      detail: [money(r.amount), r.createdByName].filter(Boolean).join(" · "),
     })),
     ...(shipments.data ?? []).map((s) => ({
       at: s.createdOn,
@@ -702,6 +733,11 @@ export function OrderDetailPage() {
           >
             <PrinterIcon aria-hidden /> {t("In hoá đơn")}
           </Button>
+          {canRefund ? (
+            <Button variant="outline" onClick={() => navigate("refund")}>
+              <Undo2Icon aria-hidden /> {t("Hoàn tiền")}
+            </Button>
+          ) : null}
           <Button variant="outline" onClick={() => navigate("status")}>
             <RefreshCwIcon aria-hidden /> {t("Cập nhật trạng thái")}
           </Button>
@@ -747,6 +783,11 @@ export function OrderDetailPage() {
                 <DropdownMenuItem onClick={() => navigate("ship")}>
                   <TruckIcon aria-hidden /> {t("Tạo vận đơn")}
                 </DropdownMenuItem>
+                {canRefund ? (
+                  <DropdownMenuItem onClick={() => navigate("refund")}>
+                    <Undo2Icon aria-hidden /> {t("Hoàn tiền")}
+                  </DropdownMenuItem>
+                ) : null}
                 <DropdownMenuSeparator />
                 <DropdownMenuItem
                   render={
@@ -859,6 +900,12 @@ export function OrderDetailPage() {
                 <dt className="text-muted-foreground">{t("Đã thanh toán")}</dt>
                 <dd className="tabular-nums">{money(paid)}</dd>
               </div>
+              {refunded > 0 ? (
+                <div className="flex justify-between gap-4">
+                  <dt className="text-muted-foreground">{t("Đã hoàn tiền")}</dt>
+                  <dd className="tabular-nums">−{money(refunded)}</dd>
+                </div>
+              ) : null}
               <div className="flex justify-between gap-4 font-medium">
                 <dt>{t("Còn phải thu")}</dt>
                 <dd className="tabular-nums">
@@ -943,7 +990,7 @@ export function OrderDetailPage() {
                           {formatDateTime(p.createdOn)}
                         </span>
                       </TableCell>
-                      <TableCell>
+                      <TableCell className="sm:w-40">
                         <StatusChip
                           tone={
                             p.status === "Succeeded"
@@ -956,7 +1003,7 @@ export function OrderDetailPage() {
                           {PAYMENT_STATUS[p.status] ?? p.status}
                         </StatusChip>
                       </TableCell>
-                      <TableCell className="pr-4 text-right tabular-nums">
+                      <TableCell className="pr-4 text-right tabular-nums sm:w-32">
                         {money(p.amount)}
                       </TableCell>
                     </TableRow>
@@ -974,6 +1021,7 @@ export function OrderDetailPage() {
                 </p>
               </DetailBody>
             )}
+            <OrderRefundList orderId={id!} refunds={refunds.data?.refunds ?? []} />
           </DetailSection>
 
           <DetailSection
@@ -1069,7 +1117,16 @@ export function OrderDetailPage() {
         </div>
 
         <div className="grid content-start gap-4">
-          <DetailSection title={t("Khách hàng")}>
+          <DetailSection
+            title={t("Khách hàng")}
+            menu={
+              canManage && !o.isPos ? (
+                <DropdownMenuItem onClick={() => navigate("address")}>
+                  <MapPinIcon aria-hidden /> {t("Sửa địa chỉ")}
+                </DropdownMenuItem>
+              ) : undefined
+            }
+          >
             <DetailList>
               <DetailRow label={t("Khách hàng")}>
                 <Link
@@ -1238,6 +1295,7 @@ export function OrderStatusPage() {
     queryFn: () => api<OrderDetail>(`/api/orders/${id}`),
   });
   const [statusId, setStatusId] = useState<number>();
+  const refundedStatus = statuses.data?.find((s) => s.name === "Refunded");
   const [note, setNote] = useState("");
 
   useEffect(() => {
@@ -1293,6 +1351,14 @@ export function OrderStatusPage() {
             }))}
           />
         </Field>
+        {refundedStatus && statusId === refundedStatus.id && statusId !== order.data.orderStatus ? (
+          <Alert>
+            <TriangleAlertIcon aria-hidden />
+            <AlertDescription>
+              {t("Đổi trạng thái không trả tiền cho khách. Để trả tiền, hãy dùng nút Hoàn tiền của đơn.")}
+            </AlertDescription>
+          </Alert>
+        ) : null}
         <Field
           label={t("Ghi chú")}
           htmlFor="note"

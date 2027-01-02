@@ -25,11 +25,13 @@ dotnet dev-certs https --trust
 
 ## 3. Chạy
 
+### Chạy tất cả
+
 ```bash
 ./scripts/dev.sh --migrate
 ```
 
-Lệnh này tạo hoặc cập nhật database rồi bật tất cả. Nhấn **Ctrl+C** để tắt. Những lần sau chỉ cần `./scripts/dev.sh`; thêm `--migrate` khi vừa lấy code mới về.
+Lệnh này tạo hoặc cập nhật database rồi bật tất cả (trừ app máy bán hàng). Nhấn **Ctrl+C** để tắt. Những lần sau chỉ cần `./scripts/dev.sh`; thêm `--migrate` khi vừa lấy code mới về.
 
 | Trang | Địa chỉ |
 |---|---|
@@ -43,15 +45,56 @@ Lệnh này tạo hoặc cập nhật database rồi bật tất cả. Nhấn **
 
 Đăng nhập trang quản trị: **`admin@vibecommerce.com`** / **`1qazZAQ!`** (mật khẩu này chỉ dùng được trên máy dev).
 
-Chỉ chạy một phần:
+### Chỉ chạy một phần
+
+API mà phần đó cần sẽ tự bật theo.
+
+**Cửa hàng** (https://localhost:7100)
+
+```bash
+./scripts/dev.sh store
+```
+
+**Trang quản trị** (http://localhost:5173)
+
+```bash
+./scripts/dev.sh admin
+```
+
+**Cửa hàng Next.js** (http://localhost:3000)
+
+```bash
+./scripts/dev.sh next
+```
+
+**Cửa hàng Nuxt** (http://localhost:3001)
+
+```bash
+./scripts/dev.sh nuxt
+```
+
+**App máy bán hàng** (mở cửa sổ riêng, cần cài [Rust](https://rustup.rs))
+
+```bash
+./scripts/dev.sh pos
+```
+
+**Chỉ 3 API** (quản trị, cửa hàng, máy bán hàng)
+
+```bash
+./scripts/dev.sh api
+```
+
+**Nhiều phần cùng lúc:** ghi các tên cạnh nhau. `all` là tất cả, trừ app máy bán hàng.
 
 ```bash
 ./scripts/dev.sh store admin     # cửa hàng + trang quản trị
-./scripts/dev.sh api             # chỉ 3 API: quản trị, cửa hàng, máy bán hàng
-./scripts/dev.sh all pos         # thêm app máy bán hàng (cần Rust)
+./scripts/dev.sh all pos         # tất cả + app máy bán hàng
 ```
 
-**Windows:** chạy script trong Git Bash hoặc WSL, hoặc mở mỗi lệnh sau trong một terminal:
+### Windows
+
+Chạy script trong Git Bash hoặc WSL, hoặc mở mỗi lệnh sau trong một terminal:
 
 ```bash
 dotnet run --project src/Core/VibeCommerce.Migrations                   # chạy xong rồi mới chạy các lệnh dưới

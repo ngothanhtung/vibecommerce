@@ -60,7 +60,7 @@ public record EntityLookupItem(long Id, string Name, string Slug, string EntityT
 
 public record UserQuickSearchItem(long Id, string FullName, string Email, string PhoneNumber);
 
-public record CustomerListItem(long Id, string Email, string FullName, DateTimeOffset CreatedOn, IEnumerable<string> Roles, IEnumerable<string> CustomerGroups);
+public record CustomerListItem(long Id, string Email, string FullName, string PhoneNumber, DateTimeOffset CreatedOn, IEnumerable<string> Roles, IEnumerable<string> CustomerGroups);
 
 /// <summary>A row of the staff list. <c>CanEdit</c> false = holds permissions the signed-in user lacks (read only for them);
 /// <c>IsPendingInvite</c> = invited, has not set a password yet.</summary>

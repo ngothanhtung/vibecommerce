@@ -67,6 +67,32 @@ public static class TextSearch
         return Expression.Lambda<Func<T, bool>>(body, property.Parameters);
     }
 
+    /// <summary>
+    /// The digits to look for when <paramref name="term"/> is typed like a phone number ("0909 123 456", "+84 909-123-456"),
+    /// without the trunk 0 or the country code 84 so every way of writing a Vietnamese number matches; null when it is not one.
+    /// Compare them with a stored number without spaces, dots and dashes.
+    /// </summary>
+    public static string PhoneDigits(string term)
+    {
+        if (string.IsNullOrWhiteSpace(term) || term.Any(c => !char.IsAsciiDigit(c) && c is not (' ' or '.' or '-' or '+' or '(' or ')')))
+        {
+            return null;
+        }
+
+        var digits = string.Concat(term.Where(char.IsAsciiDigit));
+        if (digits.Length < 4)
+        {
+            return null;
+        }
+
+        if (term.TrimStart().StartsWith("+84", StringComparison.Ordinal) || (digits.Length == 11 && digits.StartsWith("84", StringComparison.Ordinal)))
+        {
+            return digits[2..].TrimStart('0') is { Length: >= 4 } national ? national : digits;
+        }
+
+        return digits.Length >= 9 && digits[0] == '0' ? digits[1..] : digits;
+    }
+
     /// <summary>Lower-case, without Vietnamese/Latin diacritics (đ becomes d), like PostgreSQL unaccent + ILIKE.</summary>
     public static string Normalize(string value)
     {

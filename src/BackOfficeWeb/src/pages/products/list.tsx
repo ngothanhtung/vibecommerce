@@ -1,10 +1,10 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { StatusDot, type StatusTone } from "@/components/status"
-import { EyeIcon, EyeOffIcon, ImageIcon, PencilIcon, PlusIcon, Trash2Icon } from "lucide-react"
+import { DownloadIcon, EyeIcon, EyeOffIcon, ImageIcon, PencilIcon, PlusIcon, Trash2Icon, UploadIcon } from "lucide-react"
 import { useState } from "react"
 import { Link, useNavigate, useSearchParams } from "react-router"
 import { toast } from "sonner"
-import { api, fetchGrid } from "@/lib/api"
+import { api, download, fetchGrid } from "@/lib/api"
 import { useMoney } from "@/lib/format"
 import { ConfirmAction } from "@/components/confirm"
 import { DataTable, formatSort, parseSort } from "@/components/data-table"
@@ -118,7 +118,7 @@ export default function ProductListPage() {
   const filters = useUrlFilters(filterDefs)
   const filtered = name !== "" || Object.keys(filters.values).length > 0
 
-  const search = { Name: name || undefined, IsVisibleIndividually: true, ...filters.search }
+  const search = { Search: name || undefined, IsVisibleIndividually: true, ...filters.search }
   const pageSize = usePageSize()
 
   const query = useQuery({
@@ -140,6 +140,13 @@ export default function ProductListPage() {
 
   const [deleting, setDeleting] = useState<ProductRow | null>(null)
   const navigate = useNavigate()
+
+  // Same filters as the list.
+  const exportCsv = useMutation({
+    mutationFn: () =>
+      download("/api/products/export", { pagination: { start: 0, number: 0 }, search: { predicateObject: JSON.parse(JSON.stringify(search)) }, sort }, "products.csv"),
+    onSuccess: () => toast.success(t("Đã tải file CSV")),
+  })
 
   const toggle = useMutation({
     mutationFn: (product: ProductRow) => api(`/api/products/change-status/${product.id}`, { method: "POST" }),
@@ -163,15 +170,25 @@ export default function ProductListPage() {
         title={t("Sản phẩm")}
         description={t("Quản lý sản phẩm, giá và trạng thái hiển thị trên cửa hàng.")}
         actions={
-          <Can permission="catalog.products.manage"><Button render={<Link to="/products/new" />}>
-            <PlusIcon aria-hidden /> {t("Thêm sản phẩm")}
-          </Button></Can>
+          <>
+            <Button variant="outline" disabled={exportCsv.isPending} onClick={() => exportCsv.mutate()}>
+              <DownloadIcon aria-hidden /> {t("Xuất CSV")}
+            </Button>
+            <Can permission="catalog.products.manage">
+              <Button variant="outline" render={<Link to="/products/import" />}>
+                <UploadIcon aria-hidden /> {t("Nhập CSV")}
+              </Button>
+              <Button render={<Link to="/products/new" />}>
+                <PlusIcon aria-hidden /> {t("Thêm sản phẩm")}
+              </Button>
+            </Can>
+          </>
         }
       />
 
       <div className="mb-4">
         <FilterBar defs={filterDefs} filters={filters}>
-          <SearchInput label={t("Tìm theo tên sản phẩm")} placeholder={t("Tìm theo tên…")} value={name} onChange={(q) => update({ q, page: 1 })} />
+          <SearchInput label={t("Tìm theo tên, SKU hoặc mã vạch")} placeholder={t("Tên, SKU, mã vạch…")} value={name} onChange={(q) => update({ q, page: 1 })} />
         </FilterBar>
       </div>
 

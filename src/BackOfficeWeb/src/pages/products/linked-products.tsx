@@ -90,7 +90,7 @@ export function LinkedProductsTable({ items, caption, onRemove }: { items: Produ
 type Row = { id: number; name: string; sku: string | null; price?: number; isPublished: boolean; thumbnailImageUrl: string | null }
 
 /**
- * Search dialog for picking products: a search box, the matching products (not variants) in a paged
+ * Search dialog for picking products: a search box, the matching products (not variants, unless `orderable`) in a paged
  * table with a checkbox per row, and the number picked. Saving returns the whole selection.
  */
 export function ProductPickerDialog({
@@ -100,6 +100,7 @@ export function ProductPickerDialog({
   description,
   value,
   excludeId,
+  orderable,
   saving,
   onConfirm,
 }: {
@@ -110,6 +111,8 @@ export function ProductPickerDialog({
   value: ProductLink[]
   /** The product being edited: shown but not selectable. */
   excludeId?: number
+  /** For an order: what can be bought now, so each variant on its own instead of the product it belongs to. */
+  orderable?: boolean
   saving?: boolean
   onConfirm: (next: ProductLink[]) => void
 }) {
@@ -141,13 +144,13 @@ export function ProductPickerDialog({
   }, [term])
 
   const query = useQuery({
-    queryKey: ["product-picker", search, page, pageSize],
+    queryKey: ["product-picker", orderable, search, page, pageSize],
     queryFn: () =>
       fetchGrid<Row>("/api/products/grid", {
         page,
         pageSize,
         sort: { predicate: "Name", reverse: false },
-        search: { Name: search || undefined, IsVisibleIndividually: true },
+        search: { Search: search || undefined, ...(orderable ? { HasOptions: false, Status: ["published"] } : { IsVisibleIndividually: true }) },
       }),
     enabled: open,
     placeholderData: keepPreviousData,
@@ -199,9 +202,9 @@ export function ProductPickerDialog({
           <DialogTitle>{title}</DialogTitle>
           {description ? <DialogDescription>{description}</DialogDescription> : null}
         </DialogHeader>
-        <div className={`${dialogBody} grid content-start gap-3`}>
+        <div className={`${dialogBody} grid grid-cols-1 content-start gap-3`}>
           <InputGroup>
-            <InputGroupInput autoFocus aria-label={t("Tìm theo tên sản phẩm")} placeholder={t("Tìm theo tên sản phẩm…")} value={term} onChange={(e) => setTerm(e.target.value)} />
+            <InputGroupInput autoFocus aria-label={t("Tìm theo tên, SKU hoặc mã vạch")} placeholder={t("Tên, SKU, mã vạch…")} value={term} onChange={(e) => setTerm(e.target.value)} />
             <InputGroupAddon>
               <SearchIcon />
             </InputGroupAddon>

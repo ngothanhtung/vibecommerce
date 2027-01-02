@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Identity;
@@ -28,6 +29,9 @@ public interface ICustomerAdminService
     /// <summary>Creates a registered customer (role "customer"; Identity validates email and password) and returns its id.</summary>
     Task<Result<long>> Create(CustomerForm model);
 
+    /// <summary>Creates a registered customer without a password from a name, a phone number and maybe an email (order form).</summary>
+    Task<Result<UserQuickSearchItem>> QuickCreate(QuickCustomerForm model);
+
     /// <summary>Saves the profile, groups and referring affiliate; sets a new password when one is given.</summary>
     Task<Result> Update(long id, CustomerForm model);
 
@@ -48,9 +52,23 @@ public class CustomerAdminService(IRepository<User> userRepository, UserManager<
     private IQueryable<User> Customers() => _userRepository.Query()
         .Where(x => x.AccountType == AccountType.Customer && !x.IsDeleted && x.NormalizedUserName != WalkInCustomer.NormalizedUserName);
 
+    /// <summary>Customers whose name or email contains the term, or whose phone number does when it is typed like one.</summary>
+    private static IQueryable<User> Search(IQueryable<User> query, string term)
+    {
+        if (string.IsNullOrWhiteSpace(term))
+        {
+            return query;
+        }
+
+        var byText = query.WhereContainsTextInAny(term, x => x.FullName, x => x.Email).Select(x => x.Id);
+        var phone = TextSearch.PhoneDigits(term);
+        return query.Where(x => byText.Contains(x.Id)
+            || (phone != null && x.PhoneNumber.Replace(" ", "").Replace(".", "").Replace("-", "").Contains(phone)));
+    }
+
     public async Task<IList<UserQuickSearchItem>> QuickSearch(UserSearchOption option)
     {
-        var query = Customers();
+        var query = Search(Customers(), option.Search);
         if (!string.IsNullOrWhiteSpace(option.Name))
         {
             query = query.WhereContainsText(x => x.FullName, option.Name);
@@ -61,7 +79,7 @@ public class CustomerAdminService(IRepository<User> userRepository, UserManager<
             query = query.WhereContainsText(x => x.Email, option.Email);
         }
 
-        return await query.Take(5).Select(x => new UserQuickSearchItem(x.Id, x.FullName, x.Email, x.PhoneNumber)).ToListAsync();
+        return await query.OrderBy(x => x.FullName).ThenBy(x => x.Id).Take(5).Select(x => new UserQuickSearchItem(x.Id, x.FullName, x.Email, x.PhoneNumber)).ToListAsync();
     }
 
     public SmartTableResult<CustomerListItem> GetGrid(SmartTableParam param)
@@ -82,12 +100,7 @@ public class CustomerAdminService(IRepository<User> userRepository, UserManager<
             query = query.WhereContainsText(x => x.FullName, filter.FullName);
         }
 
-        if (!string.IsNullOrWhiteSpace(filter.Search))
-        {
-            var byName = query.WhereContainsText(x => x.FullName, filter.Search).Select(x => x.Id);
-            var byEmail = query.WhereContainsText(x => x.Email, filter.Search).Select(x => x.Id);
-            query = query.Where(x => byName.Contains(x.Id) || byEmail.Contains(x.Id));
-        }
+        query = Search(query, filter.Search);
 
         if (filter.RoleId.HasValue)
         {
@@ -107,7 +120,7 @@ public class CustomerAdminService(IRepository<User> userRepository, UserManager<
         query = query.WhereInDateRange(x => x.CreatedOn, filter.Created);
 
         return query.ToSmartTableResultNoProjection(param,
-            user => new CustomerListItem(user.Id, user.Email, user.FullName, user.CreatedOn,
+            user => new CustomerListItem(user.Id, user.Email, user.FullName, user.PhoneNumber, user.CreatedOn,
                 user.Roles.Select(x => x.Role.Name), user.CustomerGroups.Select(x => x.CustomerGroup.Name)));
     }
 
@@ -155,6 +168,52 @@ public class CustomerAdminService(IRepository<User> userRepository, UserManager<
 
         var result = await _userManager.CreateAsync(user, model.Password);
         return result.Succeeded ? Result.Ok(user.Id) : Result.Fail<long>(result.Describe());
+    }
+
+    public async Task<Result<UserQuickSearchItem>> QuickCreate(QuickCustomerForm model)
+    {
+        var name = model.FullName?.Trim();
+        if (string.IsNullOrEmpty(name))
+        {
+            return Result.Fail<UserQuickSearchItem>("Nhập họ tên khách hàng.");
+        }
+
+        var phone = model.PhoneNumber?.Trim();
+        if (TextSearch.PhoneDigits(phone) is not { Length: >= 6 })
+        {
+            return Result.Fail<UserQuickSearchItem>("Số điện thoại không hợp lệ.");
+        }
+
+        var email = string.IsNullOrWhiteSpace(model.Email) ? null : model.Email.Trim();
+        if (email != null)
+        {
+            if (!new EmailAddressAttribute().IsValid(email) || email.EndsWith(WalkInCustomer.NoEmailDomain, StringComparison.OrdinalIgnoreCase))
+            {
+                return Result.Fail<UserQuickSearchItem>("Email không hợp lệ.");
+            }
+
+            // Emails are the user names of every account type: customers, staff and portal accounts.
+            var normalized = _userManager.NormalizeEmail(email);
+            if (await _userRepository.Query().AnyAsync(x => x.NormalizedEmail == normalized || x.NormalizedUserName == normalized))
+            {
+                return Result.Fail<UserQuickSearchItem>("Email này đã có tài khoản khác dùng.");
+            }
+        }
+
+        var user = new User
+        {
+            AccountType = AccountType.Customer,
+            UserName = email ?? $"order-{Guid.NewGuid():N}{WalkInCustomer.NoEmailDomain}",
+            Email = email,
+            FullName = name,
+            PhoneNumber = phone
+        };
+        user.Roles.Add(new UserRole { RoleId = CustomerRoleId, User = user });
+
+        var result = await _userManager.CreateAsync(user);
+        return result.Succeeded
+            ? Result.Ok(new UserQuickSearchItem(user.Id, user.FullName, user.Email, user.PhoneNumber))
+            : Result.Fail<UserQuickSearchItem>(result.Describe());
     }
 
     public async Task<Result> Update(long id, CustomerForm model)

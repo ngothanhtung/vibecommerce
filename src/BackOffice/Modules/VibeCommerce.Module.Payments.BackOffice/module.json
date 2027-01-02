@@ -6,6 +6,9 @@
   "kind": "BackOffice",
   "dependsOn": [
     "VibeCommerce.Module.Payments",
+    "VibeCommerce.Module.PaymentMomo",
+    "VibeCommerce.Module.PaymentPaypalExpress",
+    "VibeCommerce.Module.PaymentStripe",
     "VibeCommerce.Module.Catalog.BackOffice",
     "VibeCommerce.Module.Core.BackOffice",
     "VibeCommerce.Module.Orders.BackOffice",

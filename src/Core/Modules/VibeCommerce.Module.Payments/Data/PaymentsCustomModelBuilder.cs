@@ -9,5 +9,11 @@ public class PaymentsCustomModelBuilder : ICustomModelBuilder
     public void Build(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<PaymentProvider>().ToTable("payments_payment_providers");
+
+        modelBuilder.Entity<PaymentRefund>(refund =>
+        {
+            refund.Ignore(x => x.GatewayKey);
+            refund.HasIndex(x => x.RequestKey).IsUnique();
+        });
     }
 }

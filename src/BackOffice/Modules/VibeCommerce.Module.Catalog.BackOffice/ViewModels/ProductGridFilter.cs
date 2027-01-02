@@ -5,6 +5,9 @@ namespace VibeCommerce.Module.Catalog.BackOffice.ViewModels;
 /// <summary>Search object of POST api/products/grid (the product list's filter chips and search box).</summary>
 public class ProductGridFilter
 {
+    /// <summary>The search box: name, SKU or barcode (GTIN) of the product or of one of its variants.</summary>
+    public string Search { get; set; }
+
     public string Name { get; set; }
 
     public bool? HasOptions { get; set; }

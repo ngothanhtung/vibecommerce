@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Text;
 using System.Threading;
@@ -47,6 +48,15 @@ public interface IOrderAdminService
     /// <summary>Changes the status and publishes <see cref="OrderChanged"/> (order history, emails, stock…).</summary>
     Task<Result> ChangeStatus(long id, OrderStatusForm model);
 
+    /// <summary>The delivery and billing addresses for editing.</summary>
+    Task<Result<OrderAddresses>> GetAddresses(long id);
+
+    /// <summary>
+    /// Changes the addresses while nothing is on its way yet and notes it in the order history. Shipping fee and tax stay
+    /// what the customer agreed to pay.
+    /// </summary>
+    Task<Result> UpdateAddresses(long id, OrderAddressesForm model);
+
     IList<OrderStatusOption> GetStatuses();
 
     Task<IList<OrderHistoryItem>> GetHistory(long orderId);
@@ -69,7 +79,9 @@ public class OrderAdminService(
     IRepository<OrderItem> orderItemRepository,
     IRepository<OrderHistory> orderHistoryRepository,
     IRepository<Payment> paymentRepository,
+    IRepository<PaymentRefund> refundRepository,
     IRepository<ShipmentItem> shipmentItemRepository,
+    ILocationValidator locations,
     IBackOfficeContext backOffice,
     IDomainEventPublisher events,
     ICurrencyService currencyService,
@@ -87,7 +99,9 @@ public class OrderAdminService(
     private readonly IRepository<OrderItem> _orderItemRepository = orderItemRepository;
     private readonly IRepository<OrderHistory> _orderHistoryRepository = orderHistoryRepository;
     private readonly IRepository<Payment> _paymentRepository = paymentRepository;
+    private readonly IRepository<PaymentRefund> _refundRepository = refundRepository;
     private readonly IRepository<ShipmentItem> _shipmentItemRepository = shipmentItemRepository;
+    private readonly ILocationValidator _locations = locations;
     private readonly IBackOfficeContext _backOffice = backOffice;
     private readonly IDomainEventPublisher _events = events;
     private readonly ICurrencyService _currencyService = currencyService;
@@ -125,6 +139,7 @@ public class OrderAdminService(
         // Paid amount and shipped quantity are subqueries of the same SQL statement (Medusa-style
         // payment / fulfillment columns without one query per row).
         var payments = _paymentRepository.Query();
+        var refunds = _refundRepository.Query();
         var shipmentItems = _shipmentItemRepository.Query()
             .Where(s => s.Shipment.Status != ShipmentStatus.Cancelled && s.Shipment.Status != ShipmentStatus.Returned);
         var result = query.ToSmartTableResult(
@@ -138,6 +153,7 @@ public class OrderAdminService(
                 OrderStatus = order.OrderStatus.ToString(),
                 PaymentMethod = order.PaymentMethod,
                 PaidAmount = payments.Where(p => p.OrderId == order.Id && p.Status == PaymentStatus.Succeeded).Sum(p => (decimal?)p.Amount) ?? 0,
+                RefundedAmount = refunds.Where(r => r.OrderId == order.Id && r.Status == RefundStatus.Succeeded).Sum(r => (decimal?)r.Amount) ?? 0,
                 OrderedQuantity = order.OrderItems.Sum(i => i.Quantity),
                 ShippedQuantity = shipmentItems.Where(s => s.Shipment.OrderId == order.Id).Sum(s => (int?)s.Quantity) ?? 0,
                 ShipTo = order.ShippingAddress.StateOrProvince.Name,
@@ -282,6 +298,139 @@ public class OrderAdminService(
             Note = model.Note
         });
         return Result.Ok();
+    }
+
+    public async Task<Result<OrderAddresses>> GetAddresses(long id)
+    {
+        var order = await WithAddresses().AsNoTracking().FirstOrDefaultAsync(x => x.Id == id);
+        return order == null
+            ? Result.Fail<OrderAddresses>(ResultErrors.NotFound)
+            : Result.Ok(new OrderAddresses(ToForm(order.ShippingAddress), SameAddress(order) ? null : ToForm(order.BillingAddress), await AddressProblem(order)));
+    }
+
+    public async Task<Result> UpdateAddresses(long id, OrderAddressesForm model)
+    {
+        var order = await WithAddresses().FirstOrDefaultAsync(x => x.Id == id);
+        if (order == null)
+        {
+            return Result.Fail(ResultErrors.NotFound);
+        }
+
+        if (await AddressProblem(order) is { } problem)
+        {
+            return Result.Fail(problem);
+        }
+
+        foreach (var (form, shipping) in new[] { (model.Shipping, true), (model.Billing, false) })
+        {
+            if (form != null && await _locations.Check(form.CountryId, form.StateOrProvinceId, form.DistrictId, shipping) is { } error)
+            {
+                return Result.Fail(AddressError(error));
+            }
+        }
+
+        // Older orders may use one row for both addresses; it must not be changed twice with different texts.
+        if (model.Billing != null && order.BillingAddressId == order.ShippingAddressId)
+        {
+            return Result.Fail("Đơn này dùng chung một địa chỉ cho giao hàng và thanh toán.");
+        }
+
+        var before = AddressText(order.ShippingAddress);
+        Apply(model.Shipping, order.ShippingAddress);
+        if (order.BillingAddressId != order.ShippingAddressId)
+        {
+            Apply(model.Billing ?? model.Shipping, order.BillingAddress);
+        }
+
+        var now = DateTimeOffset.UtcNow;
+        var userId = (await _backOffice.GetUser()).Id;
+        order.LatestUpdatedOn = now;
+        order.LatestUpdatedById = userId;
+        // The status stays: no OrderChanged, or stock, points and emails would react to a change that did not happen.
+        _orderHistoryRepository.Add(new OrderHistory
+        {
+            OrderId = order.Id,
+            OldStatus = order.OrderStatus,
+            NewStatus = order.OrderStatus,
+            CreatedById = userId,
+            CreatedOn = now,
+            Note = HistoryNote(before, AddressText(order.ShippingAddress))
+        });
+        await _orderHistoryRepository.SaveChangesAsync();
+        return Result.Ok();
+    }
+
+    private IQueryable<Order> WithAddresses() => _orderRepository.Query().Include(x => x.ShippingAddress).Include(x => x.BillingAddress);
+
+    private async Task<string> AddressProblem(Order order)
+    {
+        if (order.SalesChannel == SalesChannel.Pos)
+        {
+            return "Đơn bán tại quầy không có địa chỉ giao hàng để sửa.";
+        }
+
+        if (order.OrderStatus is OrderStatus.Shipping or OrderStatus.Shipped or OrderStatus.Complete or OrderStatus.Canceled or OrderStatus.Refunded or OrderStatus.Closed)
+        {
+            return "Đơn đã giao hoặc đã kết thúc nên không sửa được địa chỉ.";
+        }
+
+        // The sellers' parts of an order share its addresses: a parcel of any of them counts.
+        var mainId = order.ParentId ?? order.Id;
+        return await _shipmentItemRepository.Query().AnyAsync(x => (x.Shipment.OrderId == mainId || x.Shipment.Order.ParentId == mainId)
+                && x.Shipment.Status != ShipmentStatus.Cancelled && x.Shipment.Status != ShipmentStatus.Returned)
+            ? "Đơn đã có vận đơn. Hãy huỷ vận đơn trước khi sửa địa chỉ."
+            : null;
+    }
+
+    private static string AddressError(string code) => code switch
+    {
+        LocationErrors.CountryNotShippable => "Cửa hàng không giao hàng tới quốc gia này.",
+        LocationErrors.CountryNotFound => "Chọn quốc gia.",
+        LocationErrors.StateNotInCountry => "Chọn tỉnh / thành thuộc quốc gia đã chọn.",
+        LocationErrors.DistrictNotInState => "Chọn phường / xã thuộc tỉnh / thành đã chọn.",
+        _ => code
+    };
+
+    private static OrderAddressForm ToForm(OrderAddress address) => new()
+    {
+        ContactName = address.ContactName,
+        Phone = address.Phone,
+        AddressLine1 = address.AddressLine1,
+        AddressLine2 = address.AddressLine2,
+        City = address.City,
+        ZipCode = address.ZipCode,
+        DistrictId = address.DistrictId,
+        StateOrProvinceId = address.StateOrProvinceId,
+        CountryId = address.CountryId
+    };
+
+    private static void Apply(OrderAddressForm form, OrderAddress address)
+    {
+        address.ContactName = form.ContactName.Trim();
+        address.Phone = form.Phone?.Trim();
+        address.AddressLine1 = form.AddressLine1.Trim();
+        address.AddressLine2 = form.AddressLine2?.Trim();
+        address.City = form.City?.Trim();
+        address.ZipCode = form.ZipCode?.Trim();
+        address.DistrictId = form.DistrictId;
+        address.StateOrProvinceId = form.StateOrProvinceId;
+        address.CountryId = form.CountryId;
+    }
+
+    private static bool SameAddress(Order order)
+    {
+        static object Key(OrderAddress a) => (a.ContactName, a.Phone, a.AddressLine1, a.AddressLine2, a.City, a.ZipCode, a.DistrictId, a.StateOrProvinceId, a.CountryId);
+        return order.BillingAddressId == order.ShippingAddressId || Key(order.BillingAddress).Equals(Key(order.ShippingAddress));
+    }
+
+    private static string AddressText(OrderAddress address) =>
+        string.Join(", ", new[] { address.ContactName, address.Phone, address.AddressLine1, address.AddressLine2, address.City }.Where(x => !string.IsNullOrWhiteSpace(x)));
+
+    /// <summary>"old → new", cut to what the history column holds.</summary>
+    private static string HistoryNote(string before, string after)
+    {
+        var note = $"{before} → {after}";
+        return note.Length <= 1000 ? note : note[..999] + "…";
     }
 
     public IList<OrderStatusOption> GetStatuses() =>
@@ -512,7 +661,7 @@ public class OrderAdminService(
     private static Task<Result> CheckAccess(Order order) =>
         Task.FromResult(order == null ? Result.Fail(ResultErrors.NotFound) : Result.Ok());
 
-    private static IQueryable<Order> ApplyFilter(IQueryable<Order> query, OrderGridFilter filter)
+    private IQueryable<Order> ApplyFilter(IQueryable<Order> query, OrderGridFilter filter)
     {
         if (filter.Id.HasValue)
         {
@@ -530,6 +679,8 @@ public class OrderAdminService(
             var statuses = filter.Statuses.Select(x => (OrderStatus)x).ToList();
             query = query.Where(x => statuses.Contains(x.OrderStatus));
         }
+
+        query = Search(query, filter.Search);
 
         if (!string.IsNullOrWhiteSpace(filter.CustomerName))
         {
@@ -555,6 +706,36 @@ public class OrderAdminService(
         query = query.WhereInDateRange(x => x.CreatedOn, filter.Created);
         query = query.WhereInNumberRange(x => x.OrderTotal, filter.Total);
         return query;
+    }
+
+    private IQueryable<Order> Search(IQueryable<Order> query, string term)
+    {
+        term = term?.Trim();
+        if (string.IsNullOrEmpty(term))
+        {
+            return query;
+        }
+
+        var isNumber = long.TryParse(term.TrimStart('#'), NumberStyles.None, CultureInfo.InvariantCulture, out var number);
+        if (term[0] == '#' && isNumber)
+        {
+            return query.Where(x => x.Id == number);
+        }
+
+        var byText = query
+            .WhereContainsTextInAny(term, x => x.Customer.FullName, x => x.Customer.Email, x => x.ShippingAddress.ContactName, x => x.BillingAddress.ContactName)
+            .Select(x => x.Id);
+        var byTracking = _shipmentItemRepository.Query()
+            .WhereContainsText(x => x.Shipment.TrackingNumber, term)
+            .Select(x => x.Shipment.OrderId);
+        var phone = TextSearch.PhoneDigits(term);
+        return query.Where(x => (isNumber && x.Id == number)
+            || byText.Contains(x.Id)
+            || byTracking.Contains(x.Id)
+            || (phone != null
+                && (x.Customer.PhoneNumber.Replace(" ", "").Replace(".", "").Replace("-", "").Contains(phone)
+                    || x.ShippingAddress.Phone.Replace(" ", "").Replace(".", "").Replace("-", "").Contains(phone)
+                    || x.BillingAddress.Phone.Replace(" ", "").Replace(".", "").Replace("-", "").Contains(phone))));
     }
 
     private static ShippingAddressVm ToAddressVm(OrderAddress address) => address == null ? null : new ShippingAddressVm

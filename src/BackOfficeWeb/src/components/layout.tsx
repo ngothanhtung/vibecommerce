@@ -1,5 +1,6 @@
 import { ExternalLinkIcon } from "lucide-react"
 import { Link, Outlet, useLocation } from "react-router"
+import { CommandMenu } from "@/components/command-menu"
 import { AppSidebar } from "@/components/app-sidebar"
 import { LanguageSwitcher } from "@/components/language-switcher"
 import { ThemeSwitcher } from "@/components/theme-switcher"
@@ -63,6 +64,7 @@ export function AppLayout() {
             </Breadcrumb>
           </div>
           <div className="flex items-center gap-1 px-4">
+            <CommandMenu />
             <LanguageSwitcher />
             <ThemeSwitcher />
             <a
@@ -71,7 +73,7 @@ export function AppLayout() {
               rel="noreferrer"
               className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-sm text-muted-foreground hover:bg-muted hover:text-foreground"
             >
-              {t("Xem cửa hàng")}{" "}<ExternalLinkIcon className="size-3.5" aria-hidden />
+              <span className="max-sm:sr-only">{t("Xem cửa hàng")}</span> <ExternalLinkIcon className="size-3.5" aria-hidden />
             </a>
           </div>
         </header>

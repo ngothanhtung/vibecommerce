@@ -28,3 +28,14 @@ public class CustomerForm
 
     public IList<long> CustomerGroupIds { get; set; } = [];
 }
+
+/// <summary>A new customer typed in while creating an order: a name and a phone number are enough.</summary>
+public class QuickCustomerForm
+{
+    public string FullName { get; set; }
+
+    public string PhoneNumber { get; set; }
+
+    /// <summary>Optional; with one the customer can sign in later through "forgot password".</summary>
+    public string Email { get; set; }
+}

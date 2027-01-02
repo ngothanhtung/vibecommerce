@@ -21,5 +21,7 @@
     <!-- Aliased: the migrator and the host both have a top-level Program. -->
     <ProjectReference Include="..\..\src\Core\VibeCommerce.Migrations\VibeCommerce.Migrations.csproj" Aliases="migrator" />
     <ProjectReference Include="..\..\src\FrontStorePosApi\VibeCommerce.FrontStorePosApi\VibeCommerce.FrontStorePosApi.csproj" />
+    <!-- Back-office services are built by hand on this host's database (BackOfficeServices). -->
+    <ProjectReference Include="..\..\src\BackOffice\Modules\VibeCommerce.Module.Payments.BackOffice\VibeCommerce.Module.Payments.BackOffice.csproj" />
   </ItemGroup>
 </Project>

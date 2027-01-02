@@ -5,6 +5,8 @@ Phần tra cứu thêm cho `RUN.md` (chạy trên máy dev) và `DEPLOMENT.md` (
 - [Cấu trúc mã nguồn](#cấu-trúc-mã-nguồn)
 - [Đăng nhập và API cửa hàng](#đăng-nhập-và-api-cửa-hàng)
 - [Dữ liệu có sẵn và theme](#dữ-liệu-có-sẵn-và-theme)
+- [Nhập và xuất sản phẩm bằng CSV](#nhập-và-xuất-sản-phẩm-bằng-csv)
+- [Hoàn tiền](#hoàn-tiền)
 - [Sửa trang quản trị hoặc CSS theme](#sửa-trang-quản-trị-hoặc-css-theme)
 - [Máy bán hàng (POS)](#máy-bán-hàng-pos)
 - [Phát hành app máy bán hàng](#phát-hành-app-máy-bán-hàng)
@@ -51,6 +53,26 @@ Khi cửa hàng bật từ hai ngôn ngữ, form tạo và sửa sản phẩm c�
 - Danh sách sản phẩm có cột **Bản dịch** và bộ lọc theo ngôn ngữ còn thiếu bản dịch.
 
 Danh mục, trang nội dung, menu và các nội dung khác vẫn dịch ở trang dịch riêng.
+
+## Nhập và xuất sản phẩm bằng CSV
+
+Ở **Sản phẩm**, bấm **Xuất CSV** để tải các sản phẩm đang lọc, sửa trong Excel hoặc Google Sheets rồi bấm **Nhập CSV**. Trang quản trị cho xem trước từng thay đổi và từng dòng lỗi; chưa có gì được lưu cho tới khi bấm nhập. Còn một dòng lỗi thì không dòng nào được nhập.
+
+- Dòng có `Id` (hoặc `Sku`) đã có sẽ cập nhật sản phẩm đó. SKU mới sẽ thêm sản phẩm ở trạng thái ẩn, cần có tên và giá.
+- Chỉ các cột có trong file bị đổi, nên có thể nhập file chỉ gồm `Sku` và `Price`.
+- Giá viết liền, không có dấu phân cách hàng nghìn: `125000` hoặc `12.50`.
+- Danh mục viết `Rau củ >> Rau lá`, nhiều danh mục cách nhau bằng ` | `. Danh mục và thương hiệu phải có sẵn.
+- Biến thể chỉ đổi được SKU, mã vạch, giá và giá gốc. Tồn kho không nhập bằng CSV: dùng phiếu kho hoặc kiểm kê.
+- Trong Excel hãy lưu dạng **CSV UTF-8** và để cột mã vạch ở định dạng Text. Mỗi file tối đa 5.000 dòng.
+
+## Hoàn tiền
+
+Mở đơn hàng, bấm **Hoàn tiền**, chọn số tiền (một phần hoặc toàn bộ) và lý do. Mặc định chỉ quản trị viên làm được; muốn giao cho vai trò khác thì bật quyền **Hoàn tiền cho đơn hàng** ở **Nhân sự > Vai trò và quyền**.
+
+- Stripe, PayPal, MoMo: hệ thống gọi cổng thanh toán để trả tiền.
+- Tiền mặt, COD, VietQR, Ngân Lượng, Braintree, Cashfree: trả tiền cho khách trước, rồi ghi nhận lại trên đơn.
+- **Chờ kết quả** nghĩa là cổng thanh toán chưa trả lời rõ ràng. Đừng hoàn lại lần nữa: bấm **Kiểm tra lại**, hoặc xem giao dịch trên trang của cổng rồi bấm **Xác nhận kết quả**.
+- Đổi trạng thái đơn sang "Đã hoàn tiền" không tự trả tiền cho khách.
 
 ## Nhiều tiền tệ
 

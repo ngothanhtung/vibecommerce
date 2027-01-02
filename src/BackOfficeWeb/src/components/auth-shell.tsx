@@ -1,8 +1,11 @@
-import { BadgePercentIcon, PackageIcon, ShoppingBagIcon } from "lucide-react"
+import { BadgePercentIcon, PackageIcon, ServerOffIcon, ShoppingBagIcon } from "lucide-react"
 import type { ReactNode } from "react"
 import { BrandMark } from "@/components/brand-mark"
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
+import { isUnreachable } from "@/lib/api"
+import { useAntiforgery } from "@/lib/auth"
 import { ADMIN_LANGUAGES, language, setLanguage, t } from "@/lib/i18n"
 
 const HIGHLIGHTS = [
@@ -16,9 +19,17 @@ const HIGHLIGHTS = [
  * the form card with a side panel, and the admin language buttons below.
  */
 export function AuthShell({ children }: { children: ReactNode }) {
+  const { failureReason } = useAntiforgery()
   return (
     <main className="flex min-h-svh flex-col items-center justify-center bg-muted p-6 md:p-10">
       <div className="flex w-full max-w-sm flex-col gap-6 md:max-w-4xl">
+        {isUnreachable(failureReason) ? (
+          <Alert role="status">
+            <ServerOffIcon />
+            <AlertTitle>{t("Chưa kết nối được máy chủ")}</AlertTitle>
+            <AlertDescription>{t("Máy chủ quản trị đang khởi động hoặc tạm ngừng. Trang sẽ tự dùng được khi kết nối lại.")}</AlertDescription>
+          </Alert>
+        ) : null}
         <Card className="overflow-hidden p-0">
           <CardContent className="grid p-0 md:grid-cols-2">
             <div className="p-6 md:p-10">{children}</div>

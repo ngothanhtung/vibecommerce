@@ -7,6 +7,9 @@ namespace VibeCommerce.Module.Core.Models;
 /// </summary>
 public static class WalkInCustomer
 {
+    /// <summary>Ending of the user name of a customer created by staff without an email: never deliverable, never typed to sign in.</summary>
+    public const string NoEmailDomain = "@pos.invalid";
+
     public const string UserName = "walk-in@pos.invalid";
 
     public const string NormalizedUserName = "WALK-IN@POS.INVALID";
