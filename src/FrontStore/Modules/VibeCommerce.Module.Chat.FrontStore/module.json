@@ -1,0 +1,13 @@
+{
+  "id": "VibeCommerce.Module.Chat.FrontStore",
+  "name": "Live chat FrontStore",
+  "isBundledWithHost": true,
+  "version": "1.0.0",
+  "kind": "FrontStore",
+  "dependsOn": [
+    "VibeCommerce.Module.Chat",
+    "VibeCommerce.Module.Catalog",
+    "VibeCommerce.Module.Orders",
+    "VibeCommerce.Module.Core"
+  ]
+}

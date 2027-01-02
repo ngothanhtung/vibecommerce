@@ -6,8 +6,10 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using VibeCommerce.Infrastructure;
 using VibeCommerce.Infrastructure.Data;
+using VibeCommerce.Infrastructure.Events;
 using VibeCommerce.Infrastructure.Web.SmartTable;
 using VibeCommerce.Module.Core.BackOffice.ViewModels;
+using VibeCommerce.Module.Core.Events;
 using VibeCommerce.Module.Core.Models;
 using VibeCommerce.Module.Core.Services;
 
@@ -24,12 +26,13 @@ public interface ISecurityAdminService
 }
 
 public class SecurityAdminService(IRepositoryWithTypedId<AppSetting, string> appSettingRepository, IRepository<AuditLog> auditLogRepository,
-    IConfiguration configuration, IBackOfficeContext backOfficeContext) : ISecurityAdminService
+    IConfiguration configuration, IBackOfficeContext backOfficeContext, IDomainEventPublisher events) : ISecurityAdminService
 {
     private readonly IRepositoryWithTypedId<AppSetting, string> _appSettingRepository = appSettingRepository;
     private readonly IRepository<AuditLog> _auditLogRepository = auditLogRepository;
     private readonly IConfiguration _configuration = configuration;
     private readonly IBackOfficeContext _backOfficeContext = backOfficeContext;
+    private readonly IDomainEventPublisher _events = events;
 
     public SecuritySettings GetSettings() => SecuritySettings.Read(_configuration);
 
@@ -46,7 +49,8 @@ public class SecurityAdminService(IRepositoryWithTypedId<AppSetting, string> app
         }
 
         // Otherwise the requirement would lock the person turning it on out of this very page.
-        if (settings.RequireStaffTwoFactor && !GetSettings().RequireStaffTwoFactor && !(await _backOfficeContext.GetUser()).TwoFactorEnabled)
+        var startsRequiring = settings.RequireStaffTwoFactor && !GetSettings().RequireStaffTwoFactor;
+        if (startsRequiring && !(await _backOfficeContext.GetUser()).TwoFactorEnabled)
         {
             return Result.Fail("Turn on two-step sign-in for your own account before requiring it for all staff.");
         }
@@ -66,6 +70,11 @@ public class SecurityAdminService(IRepositoryWithTypedId<AppSetting, string> app
 
         await _appSettingRepository.SaveChangesAsync();
         ((IConfigurationRoot)_configuration).Reload();
+        if (startsRequiring)
+        {
+            await _events.Publish(new StaffAccessChanged());
+        }
+
         return Result.Ok();
     }
 

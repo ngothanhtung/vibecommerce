@@ -63,6 +63,50 @@ jobs:
           path: TestResults/*.trx
           if-no-files-found: ignore
 
+  end-to-end:
+    name: End-to-end (storefront and back office in a browser)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup .NET (from global.json)
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Setup Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: src/BackOfficeWeb/package-lock.json
+
+      - name: Build the admin app
+        working-directory: src/BackOfficeWeb
+        run: |
+          npm ci
+          npm run build
+
+      - run: dotnet build test/VibeCommerce.EndToEndTests
+
+      - name: Install the browser
+        shell: pwsh
+        run: test/VibeCommerce.EndToEndTests/bin/Debug/net11.0/playwright.ps1 install --with-deps chromium
+
+      # Starts its own PostgreSQL (Testcontainers) and hosts.
+      - run: dotnet test test/VibeCommerce.EndToEndTests --no-build --logger trx --results-directory TestResults
+
+      - name: Upload results and screenshots
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: end-to-end
+          path: |
+            TestResults/*.trx
+            test/VibeCommerce.EndToEndTests/bin/Debug/net11.0/TestResults/screens/*.png
+          if-no-files-found: ignore
+
   backoffice-web:
     name: Back office app (type-check + build)
     runs-on: ubuntu-latest

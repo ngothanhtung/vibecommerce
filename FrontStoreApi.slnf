@@ -72,7 +72,9 @@
       "src\\FrontStoreApi\\Modules\\VibeCommerce.Module.ShoppingCart.FrontStoreApi\\VibeCommerce.Module.ShoppingCart.FrontStoreApi.csproj",
       "src\\FrontStoreApi\\Modules\\VibeCommerce.Module.Vendors.FrontStoreApi\\VibeCommerce.Module.Vendors.FrontStoreApi.csproj",
       "src\\FrontStoreApi\\Modules\\VibeCommerce.Module.WishList.FrontStoreApi\\VibeCommerce.Module.WishList.FrontStoreApi.csproj",
-      "src\\FrontStoreApi\\VibeCommerce.FrontStoreApi\\VibeCommerce.FrontStoreApi.csproj"
+      "src\\FrontStoreApi\\VibeCommerce.FrontStoreApi\\VibeCommerce.FrontStoreApi.csproj",
+      "src\\Core\\Modules\\VibeCommerce.Module.Chat\\VibeCommerce.Module.Chat.csproj",
+      "src\\FrontStore\\Modules\\VibeCommerce.Module.Chat.FrontStore\\VibeCommerce.Module.Chat.FrontStore.csproj"
     ]
   }
 }

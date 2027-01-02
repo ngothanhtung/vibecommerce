@@ -6,9 +6,11 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using VibeCommerce.Infrastructure;
 using VibeCommerce.Infrastructure.Data;
+using VibeCommerce.Infrastructure.Events;
 using VibeCommerce.Infrastructure.Web.SmartTable;
 using VibeCommerce.Module.Core.BackOffice.ViewModels;
 using VibeCommerce.Module.Core.Emails;
+using VibeCommerce.Module.Core.Events;
 using VibeCommerce.Module.Core.Models;
 using VibeCommerce.Module.Core.Security;
 
@@ -43,7 +45,7 @@ public interface IStaffAdminService
 
 public class StaffAdminService(IRepository<User> userRepository, IRepository<Role> roleRepository, UserManager<User> userManager,
     IBackOfficeContext backOfficeContext, IPermissionService permissions, IStaffAccountEmailService accountEmails,
-    IEmailQueue emailQueue) : IStaffAdminService
+    IEmailQueue emailQueue, IDomainEventPublisher events) : IStaffAdminService
 {
     /// <summary>Seeded admin role (full access).</summary>
     public const long AdminRoleId = 1;
@@ -61,6 +63,7 @@ public class StaffAdminService(IRepository<User> userRepository, IRepository<Rol
     private readonly IPermissionService _permissions = permissions;
     private readonly IStaffAccountEmailService _accountEmails = accountEmails;
     private readonly IEmailQueue _emailQueue = emailQueue;
+    private readonly IDomainEventPublisher _events = events;
 
     private IQueryable<User> Staff() => _userRepository.Query().Where(x => x.AccountType == AccountType.Staff && !x.IsDeleted);
 
@@ -220,12 +223,15 @@ public class StaffAdminService(IRepository<User> userRepository, IRepository<Rol
         if (!string.IsNullOrEmpty(model.Password))
         {
             // Also renews the security stamp.
-            return await _userManager.SetPassword(user, model.Password);
+            var password = await _userManager.SetPassword(user, model.Password);
+            await AccessChanged(user);
+            return password;
         }
 
         if (rolesChanged || disabled)
         {
             await _userManager.UpdateSecurityStampAsync(user);
+            await AccessChanged(user);
         }
 
         return Result.Ok();
@@ -258,8 +264,7 @@ public class StaffAdminService(IRepository<User> userRepository, IRepository<Rol
         user.IsActive = false;
         user.LockoutEnabled = true;
         user.LockoutEnd = DateTimeOffset.UtcNow.AddYears(200);
-        var result = await _userManager.UpdateSecurityStampAsync(user);
-        return result.Succeeded ? Result.Ok() : Result.Fail(result.Describe());
+        return await EndSessions(user);
     }
 
     public async Task<Result> SignOutEverywhere(long id)
@@ -270,8 +275,7 @@ public class StaffAdminService(IRepository<User> userRepository, IRepository<Rol
             return found;
         }
 
-        var result = await _userManager.UpdateSecurityStampAsync(found.Value);
-        return result.Succeeded ? Result.Ok() : Result.Fail(result.Describe());
+        return await EndSessions(found.Value);
     }
 
     public async Task<Result<AccountEmailSent>> SendPasswordReset(long id)
@@ -304,9 +308,23 @@ public class StaffAdminService(IRepository<User> userRepository, IRepository<Rol
         await _userManager.SetTwoFactorEnabledAsync(user, false);
         await _userManager.ResetAuthenticatorKeyAsync(user);
         // Also renews the security stamp: the account signs in again with the password only.
-        var result = await _userManager.UpdateSecurityStampAsync(user);
-        return result.Succeeded ? Result.Ok() : Result.Fail(result.Describe());
+        return await EndSessions(user);
     }
+
+    /// <summary>A new security stamp (and whatever else was changed on the account).</summary>
+    private async Task<Result> EndSessions(User user)
+    {
+        var result = await _userManager.UpdateSecurityStampAsync(user);
+        if (!result.Succeeded)
+        {
+            return Result.Fail(result.Describe());
+        }
+
+        await AccessChanged(user);
+        return Result.Ok();
+    }
+
+    private Task AccessChanged(User user) => _events.Publish(new StaffAccessChanged { UserId = user.Id });
 
     /// <summary>A staff account the signed-in user may change (it holds no permission they lack).</summary>
     private async Task<Result<User>> FindManageable(long id)

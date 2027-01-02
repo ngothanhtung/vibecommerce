@@ -21,11 +21,13 @@
     <!-- Aliased: the migrator and the host both have a top-level Program. -->
     <ProjectReference Include="..\..\src\Core\VibeCommerce.Migrations\VibeCommerce.Migrations.csproj" Aliases="migrator" />
     <ProjectReference Include="..\..\src\FrontStore\Modules\VibeCommerce.Module.Catalog.FrontStore\VibeCommerce.Module.Catalog.FrontStore.csproj" />
+    <ProjectReference Include="..\..\src\FrontStore\Modules\VibeCommerce.Module.Chat.FrontStore\VibeCommerce.Module.Chat.FrontStore.csproj" />
     <ProjectReference Include="..\..\src\FrontStore\Modules\VibeCommerce.Module.Core.FrontStore\VibeCommerce.Module.Core.FrontStore.csproj" />
     <ProjectReference Include="..\..\src\FrontStore\Modules\VibeCommerce.Module.WishList.FrontStore\VibeCommerce.Module.WishList.FrontStore.csproj" />
     <ProjectReference Include="..\..\src\FrontStore\Modules\VibeCommerce.Module.PaymentMomo.FrontStore\VibeCommerce.Module.PaymentMomo.FrontStore.csproj" />
     <ProjectReference Include="..\..\src\FrontStorePosApi\VibeCommerce.FrontStorePosApi\VibeCommerce.FrontStorePosApi.csproj" />
     <!-- Back-office services are built by hand on this host's database (BackOfficeServices). -->
+    <ProjectReference Include="..\..\src\BackOffice\Modules\VibeCommerce.Module.Chat.BackOffice\VibeCommerce.Module.Chat.BackOffice.csproj" />
     <ProjectReference Include="..\..\src\BackOffice\Modules\VibeCommerce.Module.Payments.BackOffice\VibeCommerce.Module.Payments.BackOffice.csproj" />
   </ItemGroup>
 </Project>

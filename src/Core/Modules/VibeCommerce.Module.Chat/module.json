@@ -1,0 +1,10 @@
+{
+  "id": "VibeCommerce.Module.Chat",
+  "name": "Live chat",
+  "isBundledWithHost": true,
+  "version": "1.0.0",
+  "kind": "Core",
+  "dependsOn": [
+    "VibeCommerce.Module.Core"
+  ]
+}

@@ -19,7 +19,7 @@ public class WorkContext(UserManager<User> userManager,
     /// <summary>Guests have an account without a real address; nothing is ever sent there.</summary>
     public const string GuestEmailDomain = "@guest.vibecommerce.com";
 
-    private const string UserGuidCookiesName = "VibeUserGuid";
+    public const string UserGuidCookiesName = "VibeUserGuid";
 
     /// <summary>
     /// Guest identity for headless clients (FrontStoreApi): sent by the client on every request and returned
@@ -116,7 +116,8 @@ public class WorkContext(UserManager<User> userManager,
             Expires = DateTime.UtcNow.AddYears(5),
             HttpOnly = true,
             IsEssential = true,
-            SameSite = SameSiteMode.Strict
+            SameSite = SameSiteMode.Strict,
+            Secure = _httpContext.Request.IsHttps
         });
     }
 }

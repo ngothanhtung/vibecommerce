@@ -169,6 +169,8 @@
             <partial name="_VibeAddToCart" model="(Model.Id, Model.IsAllowToOrder && !outOfStock && !Model.IsCallForPricing)" />
         }
 
+        @await Component.InvokeAsync("ChatAsk", new { type = "product", id = Model.Id, title = Model.Name, imageUrl = Model.Images.FirstOrDefault()?.ThumbnailUrl, cssClass = "tw:mt-6" })
+
         @if (Model.Categories.Any())
         {
             <p class="tw:mt-8 tw:mb-0 tw:text-sm tw:text-muted">

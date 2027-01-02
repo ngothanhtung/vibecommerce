@@ -168,6 +168,7 @@
     <script vibe-append-version="true" src="~/_content/VibeCommerce.Module.ShoppingCart.FrontStoreWeb/add-to-cart.js"></script>
     <script vibe-append-version="true" src="~/_content/VibeCommerce.Module.ProductComparison.FrontStoreWeb/product-comparison.js"></script>
     <script vibe-append-version="true" src="~/_content/VibeCommerce.Module.WishList.FrontStoreWeb/wishlist.js"></script>
+    @await Component.InvokeAsync("ChatWidget")
     @RenderSection("scripts", required: false)
 
     <partial name="_AnalyticsScript" />

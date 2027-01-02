@@ -17,6 +17,7 @@
     <ProjectReference Include="..\VibeCommerce.Hosting\VibeCommerce.Hosting.csproj" />
     <ProjectReference Include="..\Modules\VibeCommerce.Module.ActivityLog\VibeCommerce.Module.ActivityLog.csproj" />
     <ProjectReference Include="..\Modules\VibeCommerce.Module.Catalog\VibeCommerce.Module.Catalog.csproj" />
+    <ProjectReference Include="..\Modules\VibeCommerce.Module.Chat\VibeCommerce.Module.Chat.csproj" />
     <ProjectReference Include="..\Modules\VibeCommerce.Module.Checkouts\VibeCommerce.Module.Checkouts.csproj" />
     <ProjectReference Include="..\Modules\VibeCommerce.Module.Cms\VibeCommerce.Module.Cms.csproj" />
     <ProjectReference Include="..\Modules\VibeCommerce.Module.Comments\VibeCommerce.Module.Comments.csproj" />

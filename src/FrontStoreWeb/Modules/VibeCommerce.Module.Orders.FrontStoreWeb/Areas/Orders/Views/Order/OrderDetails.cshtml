@@ -34,6 +34,7 @@
                 <span class="tw:text-sm tw:text-ink-soft">@Localizer["Something wrong with your order? Ask to return or exchange it."]</span>
             </div>
         }
+        @await Component.InvokeAsync("ChatAsk", new { type = "order", id = Model.Id, title = $"#{Model.Id}", cssClass = "tw:mt-4" })
         <div class="tw:flex tw:flex-wrap tw:-mx-3 tw:mt-6">
             <div class="tw:w-full tw:px-3 tw:md:w-4/12"><strong>@Localizer["Shipping address"]</strong></div>
             <div class="tw:w-full tw:px-3 tw:md:w-4/12"><strong>@Localizer["Shipping method"]</strong></div>

@@ -1,0 +1,254 @@
+/*
+  Live chat (Chat.FrontStoreWeb, view component ChatWidget), part of ui.css: a round button in the corner and a panel above it,
+  the whole screen on phones. Colours and corners are the theme's semantic tokens, like every ui-* component.
+*/
+.ui-chat-launcher {
+  position: fixed;
+  inset-block-end: 1.25rem;
+  inset-inline-end: 1.25rem;
+  z-index: 35;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: var(--tw-color-action);
+  color: #fff;
+  box-shadow: 0 8px 24px -6px rgb(0 0 0 / 0.4);
+  transition: background-color 0.15s ease, opacity 0.15s ease, transform 0.15s ease;
+}
+
+.ui-chat-launcher:hover { background: var(--tw-color-action-hover); }
+.ui-chat-launcher:focus-visible { outline: 3px solid var(--tw-color-accent); outline-offset: 3px; }
+
+/* A button to buy with lies under it. */
+.ui-chat-launcher.is-aside:not(:focus-visible) {
+  opacity: 0;
+  transform: translateY(0.5rem);
+  pointer-events: none;
+}
+
+/* Above the cookie banner, which fills the bottom of the page. */
+body:has(#cookieConsent:not([hidden])) .ui-chat-launcher { inset-block-end: 9rem; }
+
+.ui-chat-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.25rem;
+  height: 1.25rem;
+  padding: 0 0.35rem;
+  border-radius: 999px;
+  background: var(--tw-color-danger);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.ui-chat-launcher .ui-chat-count {
+  position: absolute;
+  inset-block-start: -0.125rem;
+  inset-inline-end: -0.125rem;
+  outline: 2px solid #fff;
+}
+
+.ui-chat-panel {
+  position: fixed;
+  inset-block-end: 1.25rem;
+  inset-inline-end: 1.25rem;
+  z-index: 55;
+  display: flex;
+  flex-direction: column;
+  width: 24rem;
+  height: min(38rem, calc(100dvh - 2.5rem));
+  overflow: hidden;
+  border: 1px solid var(--tw-color-line);
+  border-radius: var(--tw-radius-box);
+  background: #fff;
+  color: var(--tw-color-ink);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  box-shadow: 0 24px 60px -12px rgb(0 0 0 / 0.35);
+}
+
+@media (max-width: 639px) {
+  .ui-chat-panel {
+    inset: 0;
+    width: auto;
+    height: 100dvh;
+    border: 0;
+    border-radius: 0;
+  }
+
+  body:has(.ui-chat-panel:not([style*="display: none"])) { overflow: hidden; }
+}
+
+.ui-chat-header {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-height: 3.75rem;
+  padding: 0.5rem 0.5rem 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--tw-color-line);
+}
+
+.ui-chat-header svg { width: 1.25rem; height: 1.25rem; }
+.ui-chat-heading { flex: 1; min-width: 0; padding-inline-start: 0.25rem; }
+.ui-chat-heading h2 { margin: 0; font-size: 1.0625rem; font-weight: 600; line-height: 1.3; }
+.ui-chat-heading p { margin: 0; color: var(--tw-color-ink-soft); font-size: 0.8125rem; line-height: 1.35; }
+
+.ui-chat-notice {
+  padding: 0.5rem 1rem;
+  background: #fff8e1;
+  color: #5c4400;
+  font-size: 0.8125rem;
+}
+
+.ui-chat-body { position: relative; display: flex; flex: 1; min-height: 0; }
+
+.ui-chat-log {
+  flex: 1;
+  padding: 1rem;
+  overflow-y: auto;
+  /* Older messages are put above by chat.js, which keeps the place itself. */
+  overflow-anchor: none;
+  overscroll-behavior: contain;
+  background: var(--tw-color-page);
+}
+
+.ui-chat-log:focus-visible { outline: 2px solid var(--tw-color-accent); outline-offset: -2px; }
+.ui-chat-empty { margin: 1rem 0; color: var(--tw-color-ink-soft); text-align: center; }
+.ui-chat-row { display: flex; flex-direction: column; align-items: flex-start; margin-bottom: 0.5rem; }
+.ui-chat-row.is-mine { align-items: flex-end; }
+.ui-chat-day { align-self: center; margin: 0.5rem 0 0.75rem; color: var(--tw-color-ink-soft); font-size: 0.75rem; }
+.ui-chat-sender { margin: 0.25rem 0 0.2rem; color: var(--tw-color-ink-soft); font-size: 0.8125rem; font-weight: 600; }
+
+.ui-chat-bubble {
+  max-width: 85%;
+  padding: 0.5rem 0.8rem;
+  border: 1px solid var(--tw-color-line);
+  border-radius: 1rem;
+  border-end-start-radius: 0.25rem;
+  background: #fff;
+}
+
+.is-mine .ui-chat-bubble {
+  border-color: var(--tw-color-action);
+  border-end-start-radius: 1rem;
+  border-end-end-radius: 0.25rem;
+  background: var(--tw-color-action);
+  color: #fff;
+}
+
+.is-failed .ui-chat-bubble { border-color: var(--tw-color-danger); background: #fff; color: var(--tw-color-ink); }
+.ui-chat-text { overflow-wrap: anywhere; white-space: pre-wrap; }
+
+.ui-chat-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.5rem;
+  margin: 0.15rem 0 0;
+  color: var(--tw-color-ink-soft);
+  font-size: 0.75rem;
+}
+
+.ui-chat-meta .ui-btn-link { font-size: inherit; }
+.is-mine .ui-chat-meta { justify-content: flex-end; }
+.is-failed .ui-chat-meta { color: var(--tw-color-danger); }
+
+.ui-chat-card {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0.1rem 0 0.4rem;
+  padding: 0.4rem;
+  border: 1px solid var(--tw-color-line);
+  border-radius: var(--tw-radius-field);
+  background: #fff;
+  color: var(--tw-color-ink);
+  text-decoration: none;
+}
+
+.ui-chat-card img { width: 2.75rem; height: 2.75rem; flex: none; border-radius: calc(var(--tw-radius-field) / 2); object-fit: cover; }
+.ui-chat-card > span { flex: 1; min-width: 0; padding-inline: 0.25rem; }
+.ui-chat-card strong { display: block; overflow: hidden; font-size: 0.875rem; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.ui-chat-card small { color: var(--tw-color-ink-soft); }
+
+.ui-chat-typing > span:first-child {
+  display: inline-flex;
+  gap: 0.25rem;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid var(--tw-color-line);
+  border-radius: 1rem;
+  background: #fff;
+}
+
+.ui-chat-typing { margin: 0; }
+.ui-chat-typing i { width: 0.4rem; height: 0.4rem; border-radius: 999px; background: var(--tw-color-ink-soft); animation: ui-chat-dot 1.2s infinite; }
+.ui-chat-typing i:nth-child(2) { animation-delay: 0.2s; }
+.ui-chat-typing i:nth-child(3) { animation-delay: 0.4s; }
+@keyframes ui-chat-dot { 0%, 60%, 100% { opacity: 0.3; } 30% { opacity: 1; } }
+
+.ui-chat-newer {
+  position: absolute;
+  inset-block-end: 0.75rem;
+  inset-inline-start: 50%;
+  background: #fff;
+  box-shadow: 0 6px 18px -6px rgb(0 0 0 / 0.35);
+  transform: translateX(-50%);
+}
+
+.ui-chat-newer svg { width: 1rem; height: 1rem; }
+
+/* Said again because a theme may give .ui-btn a ground of its own. */
+.ui-chat .ui-btn-primary { border-color: var(--tw-color-action); background: var(--tw-color-action); color: #fff; }
+.ui-chat .ui-btn-primary:hover { border-color: var(--tw-color-action-hover); background: var(--tw-color-action-hover); }
+
+.ui-chat-composer,
+.ui-chat-footer {
+  padding: 0.75rem;
+  padding-block-end: max(0.75rem, env(safe-area-inset-bottom));
+  border-top: 1px solid var(--tw-color-line);
+  background: #fff;
+}
+
+.ui-chat-composer { margin: 0; }
+.ui-chat-composer .ui-chat-card { margin: 0 0 0.5rem; }
+.ui-chat-write { display: flex; align-items: flex-end; gap: 0.5rem; }
+/* 16px: phones zoom into smaller fields. */
+.ui-chat-write .ui-input { min-height: 2.75rem; max-width: none; font-size: 1rem; resize: none; }
+.ui-chat-write .ui-btn { flex: none; width: 2.75rem; min-height: 2.75rem; padding: 0; }
+.ui-chat-write svg { width: 1.125rem; height: 1.125rem; }
+.ui-chat-footer { text-align: center; }
+.ui-chat-footer p { margin: 0 0 0.5rem; color: var(--tw-color-ink-soft); }
+
+.ui-chat-list { flex: 1; overflow-y: auto; text-align: center; }
+
+.ui-chat-item {
+  display: block;
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border: 0;
+  border-bottom: 1px solid var(--tw-color-line);
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  text-align: start;
+}
+
+.ui-chat-item:hover { background: var(--tw-color-tint); }
+.ui-chat-item:focus-visible { outline: 2px solid var(--tw-color-accent); outline-offset: -2px; }
+.ui-chat-item-top { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
+.ui-chat-item-top strong { font-weight: 600; }
+.ui-chat-item time,
+.ui-chat-item small { color: var(--tw-color-ink-soft); font-size: 0.8125rem; }
+.ui-chat-item-preview { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-chat-launcher { transition: none; }
+  .ui-chat-typing i { animation: none; opacity: 0.6; }
+}

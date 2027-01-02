@@ -9,6 +9,8 @@
     --radius-control (buttons), --radius-field (inputs), --radius-box (cards, dialogs)
   Behaviour (dialogs, collapse, dropdowns, star ratings) lives in Core.FrontStore wwwroot/ui.js.
 */
+@import "./chat.css";
+
 
 /* ---------- Layout ---------- */
 .ui-container {

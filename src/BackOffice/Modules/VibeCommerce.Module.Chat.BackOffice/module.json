@@ -1,0 +1,11 @@
+{
+  "id": "VibeCommerce.Module.Chat.BackOffice",
+  "name": "Live chat BackOffice",
+  "isBundledWithHost": true,
+  "version": "1.0.0",
+  "kind": "BackOffice",
+  "dependsOn": [
+    "VibeCommerce.Module.Chat",
+    "VibeCommerce.Module.Core.BackOffice"
+  ]
+}

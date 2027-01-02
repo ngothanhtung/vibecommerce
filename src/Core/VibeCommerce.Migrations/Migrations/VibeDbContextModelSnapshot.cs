@@ -17,7 +17,7 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20270102180934_EmailQueue";
+    public override string LastMigrationId => "20270102192508_LiveChat";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -840,6 +840,226 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("t_vibecommerce_catalog_product_template_product_attributes");
             });
 
+        modelBuilder.Entity("VibeCommerce.Module.Chat.Models.Conversation", b =>
+            {
+                var id = b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<long?>("AssignedAgentId")
+                    .HasColumnType("bigint");
+
+                b.Property<Guid>("ClientRequestId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset?>("ClosedOn")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<DateTimeOffset>("CreatedOn")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<long>("CustomerId")
+                    .HasColumnType("bigint");
+
+                b.Property<DateTimeOffset?>("FirstResponseOn")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<DateTimeOffset>("LastMessageOn")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<long>("LastSeq")
+                    .HasColumnType("bigint");
+
+                b.Property<DateTimeOffset>("LatestUpdatedOn")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("RequestHash")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .HasColumnType("character varying(64)");
+
+                b.Property<int>("Status")
+                    .HasColumnType("integer");
+
+                b.Property<long>("Version")
+                    .HasColumnType("bigint");
+
+                b.HasKey("Id");
+
+                b.HasIndex("CustomerId", "ClientRequestId")
+                    .IsUnique();
+
+                b.HasIndex("CustomerId", "LastMessageOn")
+                    .IsDescending(false, true);
+
+                b.HasIndex("AssignedAgentId", "Status", "LastMessageOn")
+                    .IsDescending(false, false, true);
+
+                b.HasIndex("Status", "LastMessageOn", "Id")
+                    .IsDescending(false, true, false);
+
+                b.ToTable("t_vibecommerce_chat_conversations");
+            });
+
+        modelBuilder.Entity("VibeCommerce.Module.Chat.Models.ConversationAssignment", b =>
+            {
+                var id = b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<long?>("ChangedById")
+                    .HasColumnType("bigint");
+
+                b.Property<long>("ConversationId")
+                    .HasColumnType("bigint");
+
+                b.Property<DateTimeOffset>("CreatedOn")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<long?>("FromAgentId")
+                    .HasColumnType("bigint");
+
+                b.Property<string>("Reason")
+                    .HasMaxLength(500)
+                    .HasColumnType("character varying(500)");
+
+                b.Property<long?>("ToAgentId")
+                    .HasColumnType("bigint");
+
+                b.HasKey("Id");
+
+                b.HasIndex("ChangedById");
+
+                b.HasIndex("ConversationId");
+
+                b.HasIndex("FromAgentId");
+
+                b.HasIndex("ToAgentId");
+
+                b.ToTable("t_vibecommerce_chat_assignments");
+            });
+
+        modelBuilder.Entity("VibeCommerce.Module.Chat.Models.ConversationMessage", b =>
+            {
+                var id = b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<Guid>("ClientMessageId")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("Context")
+                    .HasColumnType("text");
+
+                b.Property<long>("ConversationId")
+                    .HasColumnType("bigint");
+
+                b.Property<DateTimeOffset>("CreatedOn")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<long>("SenderId")
+                    .HasColumnType("bigint");
+
+                b.Property<int>("SenderKind")
+                    .HasColumnType("integer");
+
+                b.Property<long>("Seq")
+                    .HasColumnType("bigint");
+
+                b.Property<string>("Text")
+                    .IsRequired()
+                    .HasMaxLength(4000)
+                    .HasColumnType("character varying(4000)");
+
+                b.Property<int>("Type")
+                    .HasColumnType("integer");
+
+                b.HasKey("Id");
+
+                b.HasIndex("SenderId");
+
+                b.HasIndex("ConversationId", "Seq")
+                    .IsUnique();
+
+                b.HasIndex("ConversationId", "SenderId", "ClientMessageId")
+                    .IsUnique();
+
+                b.ToTable("t_vibecommerce_chat_messages");
+            });
+
+        modelBuilder.Entity("VibeCommerce.Module.Chat.Models.ConversationNote", b =>
+            {
+                var id = b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<long>("AuthorId")
+                    .HasColumnType("bigint");
+
+                b.Property<long>("ConversationId")
+                    .HasColumnType("bigint");
+
+                b.Property<DateTimeOffset>("CreatedOn")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Text")
+                    .IsRequired()
+                    .HasMaxLength(4000)
+                    .HasColumnType("character varying(4000)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("AuthorId");
+
+                b.HasIndex("ConversationId");
+
+                b.ToTable("t_vibecommerce_chat_internal_notes");
+            });
+
+        modelBuilder.Entity("VibeCommerce.Module.Chat.Models.ConversationParticipant", b =>
+            {
+                var id = b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<long>("ConversationId")
+                    .HasColumnType("bigint");
+
+                b.Property<DateTimeOffset>("JoinedOn")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<int>("Kind")
+                    .HasColumnType("integer");
+
+                b.Property<long>("LastReadSeq")
+                    .HasColumnType("bigint");
+
+                b.Property<DateTimeOffset?>("LeftOn")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<long>("UserId")
+                    .HasColumnType("bigint");
+
+                b.HasKey("Id");
+
+                b.HasIndex("UserId");
+
+                b.HasIndex("ConversationId", "UserId")
+                    .IsUnique();
+
+                b.ToTable("t_vibecommerce_chat_participants");
+            });
+
         modelBuilder.Entity("VibeCommerce.Module.Checkouts.Models.Checkout", b =>
             {
                 b.Property<Guid>("Id")
@@ -1635,6 +1855,34 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                         Id = "Catalog.MinimumProductQuantityForHighlighting",
                         IsVisibleInCommonSettingPage = true,
                         Module = "Catalog",
+                        Value = "5"
+                    },
+                    new
+                    {
+                        Id = "Chat.Enabled",
+                        IsVisibleInCommonSettingPage = true,
+                        Module = "Chat",
+                        Value = "false"
+                    },
+                    new
+                    {
+                        Id = "Chat.GuestHistoryHours",
+                        IsVisibleInCommonSettingPage = true,
+                        Module = "Chat",
+                        Value = "24"
+                    },
+                    new
+                    {
+                        Id = "Chat.MessagesPerMinute",
+                        IsVisibleInCommonSettingPage = true,
+                        Module = "Chat",
+                        Value = "30"
+                    },
+                    new
+                    {
+                        Id = "Chat.NewConversationsPerMinute",
+                        IsVisibleInCommonSettingPage = true,
+                        Module = "Chat",
                         Value = "5"
                     },
                     new
@@ -7472,6 +7720,114 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("ProductTemplate");
             });
 
+        modelBuilder.Entity("VibeCommerce.Module.Chat.Models.Conversation", b =>
+            {
+                b.HasOne("VibeCommerce.Module.Core.Models.User", "AssignedAgent")
+                    .WithMany()
+                    .HasForeignKey("AssignedAgentId")
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                b.HasOne("VibeCommerce.Module.Core.Models.User", "Customer")
+                    .WithMany()
+                    .HasForeignKey("CustomerId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired()
+                    .HasConstraintName("FK_t_vibecommerce_chat_conversations_t_vibecommerce_core_user~1");
+
+                b.Navigation("AssignedAgent");
+
+                b.Navigation("Customer");
+            });
+
+        modelBuilder.Entity("VibeCommerce.Module.Chat.Models.ConversationAssignment", b =>
+            {
+                b.HasOne("VibeCommerce.Module.Core.Models.User", "ChangedBy")
+                    .WithMany()
+                    .HasForeignKey("ChangedById")
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                b.HasOne("VibeCommerce.Module.Chat.Models.Conversation", "Conversation")
+                    .WithMany()
+                    .HasForeignKey("ConversationId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("VibeCommerce.Module.Core.Models.User", "FromAgent")
+                    .WithMany()
+                    .HasForeignKey("FromAgentId")
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                b.HasOne("VibeCommerce.Module.Core.Models.User", "ToAgent")
+                    .WithMany()
+                    .HasForeignKey("ToAgentId")
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                b.Navigation("ChangedBy");
+
+                b.Navigation("Conversation");
+
+                b.Navigation("FromAgent");
+
+                b.Navigation("ToAgent");
+            });
+
+        modelBuilder.Entity("VibeCommerce.Module.Chat.Models.ConversationMessage", b =>
+            {
+                b.HasOne("VibeCommerce.Module.Chat.Models.Conversation", "Conversation")
+                    .WithMany()
+                    .HasForeignKey("ConversationId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("VibeCommerce.Module.Core.Models.User", "Sender")
+                    .WithMany()
+                    .HasForeignKey("SenderId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.Navigation("Conversation");
+
+                b.Navigation("Sender");
+            });
+
+        modelBuilder.Entity("VibeCommerce.Module.Chat.Models.ConversationNote", b =>
+            {
+                b.HasOne("VibeCommerce.Module.Core.Models.User", "Author")
+                    .WithMany()
+                    .HasForeignKey("AuthorId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.HasOne("VibeCommerce.Module.Chat.Models.Conversation", "Conversation")
+                    .WithMany()
+                    .HasForeignKey("ConversationId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Author");
+
+                b.Navigation("Conversation");
+            });
+
+        modelBuilder.Entity("VibeCommerce.Module.Chat.Models.ConversationParticipant", b =>
+            {
+                b.HasOne("VibeCommerce.Module.Chat.Models.Conversation", "Conversation")
+                    .WithMany("Participants")
+                    .HasForeignKey("ConversationId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("VibeCommerce.Module.Core.Models.User", "User")
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.Navigation("Conversation");
+
+                b.Navigation("User");
+            });
+
         modelBuilder.Entity("VibeCommerce.Module.Checkouts.Models.Checkout", b =>
             {
                 b.HasOne("VibeCommerce.Module.Core.Models.User", "CreatedBy")
@@ -9369,6 +9725,11 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
         modelBuilder.Entity("VibeCommerce.Module.Catalog.Models.ProductTemplate", b =>
             {
                 b.Navigation("ProductAttributes");
+            });
+
+        modelBuilder.Entity("VibeCommerce.Module.Chat.Models.Conversation", b =>
+            {
+                b.Navigation("Participants");
             });
 
         modelBuilder.Entity("VibeCommerce.Module.Checkouts.Models.Checkout", b =>

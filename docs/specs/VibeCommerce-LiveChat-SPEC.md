@@ -1,14 +1,14 @@
 # VibeCommerce · SPEC triển khai Live Chat CSKH
 
-Phiên bản 1.1 (chờ duyệt) · 03/01/2027 · Claude Code · ASP.NET Core 11, PostgreSQL, SignalR
+Phiên bản 1.1 (đã duyệt 03/01/2027) · Claude Code · ASP.NET Core 11, PostgreSQL, SignalR
 
-Bản 1.1 đã đối soát với source ở commit `642ffa0` cùng các thay đổi chưa commit. Nội dung từ mục 01 trở đi viết theo phương án đề xuất ở mục 00. Nếu anh/chị chọn khác, mục liên quan sẽ được sửa trước khi viết code.
+Bản 1.1 đã đối soát với source ở commit `642ffa0` cùng các thay đổi chưa commit. Mọi đề xuất ở mục 00 đã được duyệt; nội dung từ mục 01 trở đi viết theo các quyết định đó.
 
 ## 00. Đối soát với hệ thống hiện tại
 
-### Cần duyệt
+### Quyết định đã duyệt
 
-| # | Câu hỏi | Đề xuất trong bản này |
+| # | Câu hỏi | Quyết định |
 |---|---|---|
 | C1 | SPEC gốc cần một Hub chung cho khách và nhân viên. Hiện hai loại tài khoản đăng nhập ở hai host khác nhau, tên miền, cookie và bộ khóa riêng, không host nào nhận cả hai. Chọn cách nào? | Mỗi host một Hub, nối với nhau bằng PostgreSQL LISTEN/NOTIFY. Repo đã dùng cơ chế này để đồng bộ giữa các host. Không cần CORS, không cần token xuyên host |
 | C2 | "FrontStore" gồm shop Razor (bốn theme) và hai shop headless Next.js, Nuxt. P0 làm giao diện nào? | Shop Razor với cả bốn theme. Store API, Next.js và Nuxt ở P1, dùng lại logic của P0 |

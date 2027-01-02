@@ -98,7 +98,10 @@
       "test\\VibeCommerce.Module.Inventory.Tests\\VibeCommerce.Module.Inventory.Tests.csproj",
       "test\\VibeCommerce.Module.Pricing.Tests\\VibeCommerce.Module.Pricing.Tests.csproj",
       "test\\VibeCommerce.Module.ProductComparison.Tests\\VibeCommerce.Module.ProductComparison.Tests.csproj",
-      "test\\VibeCommerce.Module.ShippingFree.Tests\\VibeCommerce.Module.ShippingFree.Tests.csproj"
+      "test\\VibeCommerce.Module.ShippingFree.Tests\\VibeCommerce.Module.ShippingFree.Tests.csproj",
+      "src\\Core\\Modules\\VibeCommerce.Module.Chat\\VibeCommerce.Module.Chat.csproj",
+      "src\\FrontStore\\Modules\\VibeCommerce.Module.Chat.FrontStore\\VibeCommerce.Module.Chat.FrontStore.csproj",
+      "src\\FrontStoreWeb\\Modules\\VibeCommerce.Module.Chat.FrontStoreWeb\\VibeCommerce.Module.Chat.FrontStoreWeb.csproj"
     ]
   }
 }

@@ -5,9 +5,11 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using VibeCommerce.Infrastructure;
+using VibeCommerce.Infrastructure.Events;
 using VibeCommerce.Infrastructure.Security;
 using VibeCommerce.Module.Core.BackOffice.ViewModels;
 using VibeCommerce.Module.Core.Data;
+using VibeCommerce.Module.Core.Events;
 using VibeCommerce.Module.Core.Models;
 using VibeCommerce.Module.Core.Security;
 
@@ -38,7 +40,7 @@ public interface IRoleAdminService
 }
 
 public class RoleAdminService(VibeDbContext dbContext, RoleManager<Role> roleManager, IPermissionService permissions,
-    IBackOfficeContext backOfficeContext) : IRoleAdminService
+    IBackOfficeContext backOfficeContext, IDomainEventPublisher events) : IRoleAdminService
 {
     public const string Escalation = "You can only grant permissions that you have yourself.";
     public const string NotEditable = "This role has permissions you do not have, so you cannot change it.";
@@ -50,6 +52,7 @@ public class RoleAdminService(VibeDbContext dbContext, RoleManager<Role> roleMan
     private readonly RoleManager<Role> _roleManager = roleManager;
     private readonly IPermissionService _permissions = permissions;
     private readonly IBackOfficeContext _backOfficeContext = backOfficeContext;
+    private readonly IDomainEventPublisher _events = events;
 
     private IQueryable<Role> StaffRoles() => _dbContext.Set<Role>().Where(x => x.Scope == AccountType.Staff);
 
@@ -179,6 +182,7 @@ public class RoleAdminService(VibeDbContext dbContext, RoleManager<Role> roleMan
         }
 
         await SyncPermissions(role.Id, model.Permissions);
+        await _events.Publish(new StaffAccessChanged());
         return Result.Ok();
     }
 

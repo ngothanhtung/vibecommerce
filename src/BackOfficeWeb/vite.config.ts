@@ -17,7 +17,7 @@ export default defineConfig({
   server: {
     proxy: {
       // Not "/api": that prefix would also take the page /api-keys.
-      "^/api/": { target: backend, changeOrigin: true, secure: false },
+      "^/api/": { target: backend, changeOrigin: true, secure: false, ws: true },
       "/user-content": { target: backend, changeOrigin: true, secure: false },
     },
   },

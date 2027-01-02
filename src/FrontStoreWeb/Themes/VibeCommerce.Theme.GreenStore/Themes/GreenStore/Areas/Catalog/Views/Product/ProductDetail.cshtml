@@ -158,6 +158,8 @@
             </div>
         }
 
+        @await Component.InvokeAsync("ChatAsk", new { type = "product", id = Model.Id, title = Model.Name, imageUrl = Model.Images.FirstOrDefault()?.ThumbnailUrl, cssClass = "tw:mt-6" })
+
         <ul class="tw:mt-8 tw:list-none tw:space-y-2 tw:border-t tw:border-line tw:p-0 tw:pt-6 tw:text-sm tw:text-ink-soft">
             <li class="tw:flex tw:items-center tw:gap-2"><i data-lucide="truck" class="tw:text-leaf" aria-hidden="true"></i>@Localizer["Order before 10 am for same-day delivery"]</li>
             <li class="tw:flex tw:items-center tw:gap-2"><i data-lucide="refresh-ccw" class="tw:text-leaf" aria-hidden="true"></i>@Localizer["Free replacement if produce arrives bruised"]</li>

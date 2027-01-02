@@ -67,6 +67,8 @@
     <ProjectReference Include="..\..\Core\Modules\VibeCommerce.Module.WishList\VibeCommerce.Module.WishList.csproj" />
     <ProjectReference Include="..\Modules\VibeCommerce.Module.Core.FrontStoreApi\VibeCommerce.Module.Core.FrontStoreApi.csproj" />
     <ProjectReference Include="..\Modules\VibeCommerce.Module.Catalog.FrontStoreApi\VibeCommerce.Module.Catalog.FrontStoreApi.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\VibeCommerce.Module.Chat\VibeCommerce.Module.Chat.csproj" />
+    <ProjectReference Include="..\..\FrontStore\Modules\VibeCommerce.Module.Chat.FrontStore\VibeCommerce.Module.Chat.FrontStore.csproj" />
     <ProjectReference Include="..\Modules\VibeCommerce.Module.Cms.FrontStoreApi\VibeCommerce.Module.Cms.FrontStoreApi.csproj" />
     <ProjectReference Include="..\Modules\VibeCommerce.Module.News.FrontStoreApi\VibeCommerce.Module.News.FrontStoreApi.csproj" />
     <ProjectReference Include="..\Modules\VibeCommerce.Module.ShoppingCart.FrontStoreApi\VibeCommerce.Module.ShoppingCart.FrontStoreApi.csproj" />

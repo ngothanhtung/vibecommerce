@@ -31,13 +31,17 @@ const KNOWN: Record<string, { label: string; hint?: string; type?: "bool" | "num
   "Orders.ReturnRequestsEnabled": { label: t("Customers can request returns"), type: "bool" },
   "Orders.ReturnRequestDays": { label: t("Days to request a return"), hint: t("Counted from the order date; 0 = no limit. Only shipped or completed orders can be returned."), type: "number" },
   "Orders.ReturnRequestNumberMask": { label: t("Return request number format"), hint: t("For example RMA-{YYYY}{MM}-{ID}. You can use {ID}, {YYYY}, {YY}, {MM}, {DD}.") },
+  "Chat.Enabled": { label: t("Live chat with customers"), hint: t("Shows the chat button in the store. Staff answer in \"Customer support\"; a role needs the permission to do so."), type: "bool" },
+  "Chat.GuestHistoryHours": { label: t("Hours a guest can see a conversation"), hint: t("Counted from its last message. Customers with an account always see theirs."), type: "number" },
+  "Chat.MessagesPerMinute": { label: t("Messages a minute per person"), type: "number" },
+  "Chat.NewConversationsPerMinute": { label: t("New conversations a minute per address"), type: "number" },
   "Orders.ReturnRequestNotifyEmail": { label: t("Return request notification email"), hint: t("The store gets an email for each new request; leave empty to turn it off.") },
 }
 
 /** Languages offered next to the saved one (each named in its own language). */
 const CULTURE_LABEL: Record<string, string> = { "en-US": "English (en-US)", "ja-JP": "日本語 (ja-JP)", "ko-KR": "한국어 (ko-KR)" }
 
-const GROUP_LABEL: Record<string, string> = { Global: t("General"), Catalog: t("Products"), Tax: t("Tax"), ShippingTableRate: t("Shipping"), News: t("News"), Localization: t("Language"), Orders: t("Orders & returns") }
+const GROUP_LABEL: Record<string, string> = { Global: t("General"), Catalog: t("Products"), Tax: t("Tax"), ShippingTableRate: t("Shipping"), News: t("News"), Localization: t("Language"), Orders: t("Orders & returns"), Chat: t("Live chat") }
 
 export default function SettingsPage() {
   const session = useSession()

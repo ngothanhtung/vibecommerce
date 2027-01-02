@@ -23,10 +23,6 @@ public static class BackOfficeRateLimits
     public const string Auth = "backoffice-auth";
 }
 
-/// <summary>The controller writes its own audit log entries (sign-in, passwords): <see cref="AuditLogFilter"/> skips it.</summary>
-[AttributeUsage(AttributeTargets.Class | AttributeTargets.Method)]
-public sealed class SkipAuditLogAttribute : Attribute;
-
 /// <summary>Reachable before the staff member turned on two-step sign-in when the store requires it (session, account security).</summary>
 [AttributeUsage(AttributeTargets.Class | AttributeTargets.Method)]
 public sealed class AllowWithoutTwoFactorAttribute : Attribute;

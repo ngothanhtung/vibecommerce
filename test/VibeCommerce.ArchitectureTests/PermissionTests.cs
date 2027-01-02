@@ -118,7 +118,7 @@ public partial class PermissionTests
     [Fact]
     public void Api_keys_stay_out_of_accounts_and_security()
     {
-        string[] people = ["Account", "ApiKey", "Notification", "Role", "Security", "Setup", "Staff", "Webhook"];
+        string[] people = ["Account", "ApiKey", "Chat", "Notification", "Role", "Security", "Setup", "Staff", "Webhook"];
         var closed = Controllers().Where(c => c.IsDefined(typeof(NoApiKeysAttribute))).Select(c => c.Name).Order();
         Assert.Equal(people.Select(x => x + "ApiController").Order(), closed);
 

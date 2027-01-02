@@ -83,6 +83,9 @@
     <ProjectReference Include="..\..\BackOffice\Modules\VibeCommerce.Module.Vendors.BackOffice\VibeCommerce.Module.Vendors.BackOffice.csproj" />
     <ProjectReference Include="..\Modules\VibeCommerce.Module.ActivityLog.BackOfficeApi\VibeCommerce.Module.ActivityLog.BackOfficeApi.csproj" />
     <ProjectReference Include="..\Modules\VibeCommerce.Module.Catalog.BackOfficeApi\VibeCommerce.Module.Catalog.BackOfficeApi.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\VibeCommerce.Module.Chat\VibeCommerce.Module.Chat.csproj" />
+    <ProjectReference Include="..\..\BackOffice\Modules\VibeCommerce.Module.Chat.BackOffice\VibeCommerce.Module.Chat.BackOffice.csproj" />
+    <ProjectReference Include="..\Modules\VibeCommerce.Module.Chat.BackOfficeApi\VibeCommerce.Module.Chat.BackOfficeApi.csproj" />
     <ProjectReference Include="..\Modules\VibeCommerce.Module.Cms.BackOfficeApi\VibeCommerce.Module.Cms.BackOfficeApi.csproj" />
     <ProjectReference Include="..\Modules\VibeCommerce.Module.Comments.BackOfficeApi\VibeCommerce.Module.Comments.BackOfficeApi.csproj" />
     <ProjectReference Include="..\Modules\VibeCommerce.Module.Contacts.BackOfficeApi\VibeCommerce.Module.Contacts.BackOfficeApi.csproj" />

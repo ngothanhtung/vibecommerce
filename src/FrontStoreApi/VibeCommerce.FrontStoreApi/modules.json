@@ -15,6 +15,16 @@
     "version": "1.0.0"
   },
   {
+    "id": "VibeCommerce.Module.Chat",
+    "isBundledWithHost": true,
+    "version": "1.0.0"
+  },
+  {
+    "id": "VibeCommerce.Module.Chat.FrontStore",
+    "isBundledWithHost": true,
+    "version": "1.0.0"
+  },
+  {
     "id": "VibeCommerce.Module.Checkouts",
     "isBundledWithHost": true,
     "version": "1.0.0"

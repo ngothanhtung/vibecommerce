@@ -26,6 +26,7 @@ import {
   GlobeIcon,
   GiftIcon,
   HandshakeIcon,
+  HeadsetIcon,
   HistoryIcon,
   LanguagesIcon,
   LayoutDashboardIcon,
@@ -78,7 +79,7 @@ import { t } from "@/lib/i18n"
 /* Back-office navigation: the sidebar (sidebar-07 block) and the header breadcrumb read it. A group holds links and
    folders (one more level, e.g. Kho > Phiếu kho > Chuyển kho); a folder's first link is its main page. */
 
-export type NavItem = { to: string; label: string; icon: LucideIcon; end?: boolean; /** Hidden without this permission. */ permission?: string; /** Administrators only. */ adminOnly?: boolean }
+export type NavItem = { to: string; label: string; icon: LucideIcon; end?: boolean; /** Hidden without this permission (one of them). */ permission?: string | string[]; /** Administrators only. */ adminOnly?: boolean }
 export type NavFolder = { label: string; icon: LucideIcon; items: NavItem[] }
 export type NavEntry = NavItem | NavFolder
 export type NavGroup = { label: string; icon: LucideIcon; items: NavEntry[] }
@@ -206,6 +207,11 @@ export const NAV: NavGroup[] = [
       { to: "/media", label: t("Image gallery"), icon: ImagesIcon },
       { to: "/widgets", label: "Widget", icon: BlocksIcon, permission: "cms.widgets.manage" },
     ],
+  },
+  {
+    label: t("Customer support"),
+    icon: HeadsetIcon,
+    items: [{ to: "/conversations", label: t("Conversations"), icon: MessagesSquareIcon, permission: ["support.view", "support.handle"] }],
   },
   {
     label: t("Content"),
@@ -371,7 +377,7 @@ export function isActiveRoute(pathname: string, item: NavItem) {
 
 /** Entries the user may open (by permission, or as an administrator); a folder left with one link becomes that link. */
 export function visibleItems<T extends NavEntry>(entries: T[], can: (permission: string) => boolean, isAdmin: boolean): T[] {
-  const allowed = (item: NavItem) => (!item.permission || can(item.permission)) && (!item.adminOnly || isAdmin)
+  const allowed = (item: NavItem) => (!item.permission || [item.permission].flat().some(can)) && (!item.adminOnly || isAdmin)
   return entries.flatMap((entry) => {
     if (!isFolder(entry)) return allowed(entry) ? [entry] : []
     const items = entry.items.filter(allowed)

@@ -16,6 +16,7 @@ const files = [
   ["aspnet-client-validation", "dist/aspnet-validation.min.js", "aspnet-validation.min.js"],
   ["nouislider", "dist/nouislider.min.js", "nouislider.min.js"],
   ["leaflet", "dist/leaflet.js", "leaflet.min.js"],
+  ["@microsoft/signalr", "dist/browser/signalr.min.js", "signalr.min.js"],
 ];
 
 for (const [pkg, from, to] of files) {

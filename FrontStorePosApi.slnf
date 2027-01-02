@@ -49,7 +49,8 @@
       "src\\Core\\VibeCommerce.Migrations\\VibeCommerce.Migrations.csproj",
       "src\\FrontStorePosApi\\Modules\\VibeCommerce.Module.Core.FrontStorePosApi\\VibeCommerce.Module.Core.FrontStorePosApi.csproj",
       "src\\FrontStorePosApi\\Modules\\VibeCommerce.Module.Pos.FrontStorePosApi\\VibeCommerce.Module.Pos.FrontStorePosApi.csproj",
-      "src\\FrontStorePosApi\\VibeCommerce.FrontStorePosApi\\VibeCommerce.FrontStorePosApi.csproj"
+      "src\\FrontStorePosApi\\VibeCommerce.FrontStorePosApi\\VibeCommerce.FrontStorePosApi.csproj",
+      "src\\Core\\Modules\\VibeCommerce.Module.Chat\\VibeCommerce.Module.Chat.csproj"
     ]
   }
 }

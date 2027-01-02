@@ -1,0 +1,171 @@
+@using System.Text.Json
+@using VibeCommerce.Infrastructure.Json
+@using VibeCommerce.Module.Chat.Models
+@using VibeCommerce.Module.Chat.Services
+@using VibeCommerce.Module.Orders.Models
+@model ChatWidgetModel
+@inject Microsoft.AspNetCore.Mvc.ViewFeatures.IFileVersionProvider Versions
+@{
+    string Text(string key) => Localizer[key].Value;
+    var data = new
+    {
+        isKnown = Model.IsKnown,
+        // With the language of the page, so that messages come in it.
+        api = Url.Content("~/api/chat"),
+        home = Url.Content("~/"),
+        hub = VibeCommerce.Module.Chat.Realtime.ChatHubEndpoint.Path,
+        library = Versions.AddFileVersionToPath(default, "/_content/VibeCommerce.Module.Core.FrontStoreWeb/vendor/signalr.min.js"),
+        status = new Dictionary<int, string>
+        {
+            [(int)ConversationStatus.Waiting] = Text("Waiting for an answer"),
+            [(int)ConversationStatus.Active] = Text("In progress"),
+            [(int)ConversationStatus.Pending] = Text("Waiting for your reply"),
+            [(int)ConversationStatus.Resolved] = Text("Solved"),
+            [(int)ConversationStatus.Closed] = Text("Closed")
+        },
+        orderStatus = Enum.GetValues<OrderStatus>().ToDictionary(x => (int)x, x => Localizer[x.ToString()].Value),
+        // The live connection only knows the codes.
+        errors = new[] { ChatErrors.NotFound, ChatErrors.Forbidden, ChatErrors.InvalidMessage, ChatErrors.InvalidRequest, ChatErrors.CardUnavailable, ChatErrors.IdempotencyConflict, ChatErrors.Closed, ChatErrors.RateLimited, ChatErrors.Disabled }
+            .ToDictionary(x => x, x => Text(ChatErrors.MessageOf(x))),
+        text = new
+        {
+            waiting = Text("We have your message and will answer as soon as we can."),
+            agent = Text("{0} is helping you."),
+            pending = Text("We are waiting for your reply."),
+            resolved = Text("This question is marked as solved. Write again if you need anything else."),
+            closed = Text("This conversation is closed."),
+            welcome = Text("Ask us anything about our products or your order."),
+            newConversation = Text("New conversation"),
+            unread = Text("Open chat, {0} unread messages"),
+            open = Text("Open chat"),
+            shop = Text("Store"),
+            sending = Text("Sending…"),
+            sent = Text("Sent"),
+            seen = Text("Seen"),
+            failed = Text("Not sent."),
+            loadFailed = Text("The messages could not be loaded."),
+            offline = Text("The connection was lost. Messages arrive a little later than usual."),
+            today = Text("Today"),
+            newMessages = Text("New messages")
+        }
+    };
+}
+
+@if (Model.IsSignedIn)
+{
+    @* vibeUi.request sends it along. *@
+    @Html.AntiForgeryToken()
+}
+<script type="application/json" id="chat-data">@Html.Raw(JsonSerializer.Serialize(data, VibeJson.Web).Replace("<", "\\u003c"))</script>
+<div class="ui-chat" x-data="chatWidget" x-cloak x-show="!off">
+    <button type="button" class="ui-chat-launcher" x-ref="launcher" x-show="!open" x-on:click="openPanel()" x-bind:class="{ 'is-aside': aside }"
+            x-bind:aria-label="unread ? text.unread.replace('{0}', unread) : text.open" aria-haspopup="dialog">
+        <i data-lucide="message-circle" aria-hidden="true"></i>
+        <span class="ui-chat-count" x-show="unread > 0" x-text="unread > 99 ? '99+' : unread" aria-hidden="true"></span>
+    </button>
+
+    <section class="ui-chat-panel" role="dialog" aria-labelledby="chat-title" x-ref="panel" x-show="open" x-on:keydown="onKey($event)">
+        <header class="ui-chat-header">
+            <button type="button" class="ui-close" x-show="view === 'chat' && known" x-on:click="showList()" aria-label="@Localizer["Your conversations"]" title="@Localizer["Your conversations"]">
+                <i data-lucide="history" aria-hidden="true"></i>
+            </button>
+            <button type="button" class="ui-close" x-show="view === 'list'" x-on:click="id ? openConversation(id) : startNew()" aria-label="@Localizer["Back"]" title="@Localizer["Back"]">
+                <i data-lucide="arrow-left" aria-hidden="true"></i>
+            </button>
+            <div class="ui-chat-heading">
+                <h2 id="chat-title"><span x-show="view === 'chat'">@Localizer["Chat with us"]</span><span x-show="view === 'list'">@Localizer["Your conversations"]</span></h2>
+                <p x-show="view === 'chat' && subtitle" x-text="subtitle"></p>
+            </div>
+            <button type="button" class="ui-close" x-on:click="close()" aria-label="@Localizer["Close"]" title="@Localizer["Close"]">
+                <i data-lucide="x" aria-hidden="true"></i>
+            </button>
+        </header>
+
+        <div class="ui-chat-notice" role="status" x-show="offline" x-text="text.offline"></div>
+
+        @* ---------- Conversations of this shopper ---------- *@
+        <div class="ui-chat-list" x-show="view === 'list'" x-bind:aria-busy="listLoading">
+            <template x-for="item in list" x-bind:key="item.id">
+                <button type="button" class="ui-chat-item" x-on:click="openConversation(item.id)">
+                    <span class="ui-chat-item-top">
+                        <strong x-text="item.agentName || text.shop"></strong>
+                        <time x-bind:datetime="item.lastMessageOn" x-text="when(item.lastMessageOn)"></time>
+                    </span>
+                    <span class="ui-chat-item-preview" x-text="item.preview"></span>
+                    <span class="ui-chat-item-top">
+                        <small x-text="status[item.status]"></small>
+                        <span class="ui-chat-count" x-show="item.unreadCount > 0" x-text="item.unreadCount"></span>
+                    </span>
+                </button>
+            </template>
+            <p class="ui-chat-empty" x-show="!listLoading && !listFailed && !list.length">@Localizer["You have no conversations yet."]</p>
+            <p class="ui-chat-empty" x-show="listLoading">@Localizer["Loading…"]</p>
+            <p class="ui-chat-empty" x-show="listFailed">
+                <span x-text="text.loadFailed"></span>
+                <button type="button" class="ui-btn ui-btn-link" x-on:click="showList()">@Localizer["Try again"]</button>
+            </p>
+            <button type="button" class="ui-btn ui-btn-sm" x-show="listCursor && !listLoading" x-on:click="loadList(true)">@Localizer["Show more"]</button>
+        </div>
+        <footer class="ui-chat-footer" x-show="view === 'list'">
+            <button type="button" class="ui-btn ui-btn-primary" x-on:click="startNew()">@Localizer["New conversation"]</button>
+        </footer>
+
+        @* ---------- One conversation ---------- *@
+        <div class="ui-chat-body" x-show="view === 'chat'">
+            <div class="ui-chat-log" role="log" aria-live="polite" aria-relevant="additions" tabindex="0" aria-label="@Localizer["Messages"]" x-ref="log" x-on:scroll.passive="onScroll()" x-bind:aria-busy="loading">
+                <p class="ui-chat-empty" x-show="!id && !outbox.length" x-text="text.welcome"></p>
+                <p class="ui-chat-empty" x-show="loading || loadingOlder">@Localizer["Loading…"]</p>
+                <p class="ui-chat-empty" x-show="loadFailed">
+                    <span x-text="text.loadFailed"></span>
+                    <button type="button" class="ui-btn ui-btn-link" x-on:click="openConversation(id)">@Localizer["Try again"]</button>
+                </p>
+                <template x-for="row in rows" x-bind:key="row.key">
+                    <div class="ui-chat-row" x-bind:class="{ 'is-mine': row.isMine, 'is-failed': row.state === 'failed' }" x-bind:data-seq="row.seq">
+                        <p class="ui-chat-day" x-show="row.day" x-text="row.day"></p>
+                        <p class="ui-chat-sender" x-show="row.sender" x-text="row.sender"></p>
+                        <div class="ui-chat-bubble">
+                            <template x-if="row.card">
+                                <a class="ui-chat-card" x-bind:href="row.card.href">
+                                    <template x-if="row.card.imageUrl"><img x-bind:src="row.card.imageUrl" alt="" /></template>
+                                    <span><strong x-text="row.card.title"></strong><small x-text="row.card.note"></small></span>
+                                </a>
+                            </template>
+                            <span class="ui-chat-text" x-text="row.text"></span>
+                        </div>
+                        <p class="ui-chat-meta">
+                            <time x-show="row.time" x-bind:datetime="row.createdOn" x-text="row.time"></time>
+                            <span x-show="row.note" x-text="row.note"></span>
+                            <button type="button" class="ui-btn ui-btn-link" x-show="row.state === 'failed'" x-on:click="retry(row.key)">@Localizer["Send again"]</button>
+                            <button type="button" class="ui-btn ui-btn-link" x-show="row.state === 'failed'" x-on:click="discard(row.key)">@Localizer["Delete"]</button>
+                        </p>
+                    </div>
+                </template>
+                <p class="ui-chat-typing" x-show="typing"><span aria-hidden="true"><i></i><i></i><i></i></span><span class="tw:sr-only">@Localizer["The store is typing"]</span></p>
+            </div>
+            <button type="button" class="ui-btn ui-btn-sm ui-chat-newer" x-show="newBelow" x-on:click="toBottom()">
+                <i data-lucide="arrow-down" aria-hidden="true"></i> <span x-text="text.newMessages"></span>
+            </button>
+        </div>
+        <footer class="ui-chat-footer" x-show="view === 'chat' && closed">
+            <p x-text="text.closed"></p>
+            <button type="button" class="ui-btn ui-btn-primary" x-on:click="startNew()">@Localizer["New conversation"]</button>
+        </footer>
+        <form class="ui-chat-composer" x-show="view === 'chat' && !closed" x-on:submit.prevent="send()">
+            <template x-if="card">
+                <div class="ui-chat-card">
+                    <template x-if="card.imageUrl"><img x-bind:src="card.imageUrl" alt="" /></template>
+                    <span><strong x-text="card.title"></strong></span>
+                    <button type="button" class="ui-close" x-on:click="card = null" aria-label="@Localizer["Remove"]" title="@Localizer["Remove"]"><span aria-hidden="true">&times;</span></button>
+                </div>
+            </template>
+            <div class="ui-chat-write">
+                <textarea class="ui-input" rows="1" maxlength="4000" x-ref="input" x-model="draft" x-on:input="onInput()" x-on:blur="stopTyping()" x-on:keydown.enter="onEnter($event)"
+                          aria-label="@Localizer["Your message"]" placeholder="@Localizer["Write a message…"]" enterkeyhint="send"></textarea>
+                <button type="submit" class="ui-btn ui-btn-primary" x-bind:disabled="!draft.trim() || starting" aria-label="@Localizer["Send"]" title="@Localizer["Send"]">
+                    <i data-lucide="send" aria-hidden="true"></i>
+                </button>
+            </div>
+        </form>
+    </section>
+</div>
+<script vibe-append-version="true" src="~/_content/VibeCommerce.Module.Chat.FrontStoreWeb/chat.js"></script>

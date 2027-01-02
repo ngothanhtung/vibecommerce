@@ -147,6 +147,7 @@
     <a href="#orders">Đơn nháp và sửa đơn</a>
     <a href="#refunds">Hoàn tiền</a>
     <a href="#emails">Email và nhật ký email</a>
+    <a href="#live-chat">Chat trực tiếp</a>
     <a href="#built-in-data">Dữ liệu có sẵn</a></div>
   <div><h2>Giao hàng và đối tác</h2>
     <a href="#carriers">GHN, GrabExpress và bản đồ</a>
@@ -158,6 +159,7 @@
     <a href="#source-code">Cấu trúc mã nguồn</a>
     <a href="#api">Đăng nhập và Store API</a>
     <a href="#integrations">Khoá API và webhook</a>
+    <a href="#live-chat-dev">Chat trực tiếp cho lập trình</a>
     <a href="#edit-frontends">Sửa trang quản trị và theme</a>
     <a href="#pos-dev">Chạy app máy bán hàng</a>
     <a href="#pos-release">Phát hành app máy bán hàng</a></div>
@@ -823,6 +825,39 @@ journalctl -u caddy -n 100 --no-pager</code></pre></div>
 <i>-- 10 chờ, 20 thử lại, 40 đang gửi, 50 máy chủ thư đã nhận, 60 không gửi được, 70 chưa rõ kết quả</i></code></pre></div>
 </section>
 
+<section id="live-chat">
+  <h2>Chat trực tiếp</h2>
+  <p>Khách hỏi ngay trên cửa hàng, nhân viên trả lời trong trang quản trị. Khách không cần đăng nhập. Tính năng tắt sẵn và hiện có ở cửa hàng theo theme, chưa có ở cửa hàng Next.js và Nuxt.</p>
+  <h3>Bật chat</h3>
+  <ol>
+    <li>Mở <b>Hệ thống &gt; Nhân sự &gt; Vai trò và quyền</b>, cấp quyền cho vai trò trả lời khách (bảng dưới).</li>
+    <li>Mở <b>Hệ thống &gt; Cài đặt</b>, bật <b>Chat trực tiếp với khách</b>. Nút chat hiện ngay ở cửa hàng, không cần khởi động lại.</li>
+  </ol>
+  <div class="table"><table>
+    <thead><tr><th>Quyền</th><th>Làm được gì</th></tr></thead>
+    <tbody>
+      <tr><td>Xem số khách đang chờ trong chat</td><td>Thấy có khách đang chờ và chờ bao lâu, không thấy tên hay nội dung</td></tr>
+      <tr><td>Nhận chat và trả lời khách</td><td>Nhận khách đang chờ, trả lời, ghi chú và chuyển hội thoại của mình</td></tr>
+      <tr><td>Xem mọi cuộc chat, phân công, chuyển và mở lại</td><td>Dành cho trưởng nhóm. Muốn tự trả lời khách thì cần thêm quyền nhận chat</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Trả lời khách</h3>
+  <p>Mở <b>CSKH &gt; Hội thoại</b>, chọn khách ở mục <b>Đang chờ</b>, bấm <b>Nhận hội thoại</b>. Từ lúc đó chỉ bạn và người có quyền xem mọi cuộc chat đọc được. Chuông báo khi có khách mới.</p>
+  <ul>
+    <li><b>Ghi chú nội bộ</b> chỉ nhân viên thấy, không bao giờ hiện cho khách.</li>
+    <li><b>Chuyển người khác:</b> đồng nghiệp thấy toàn bộ tin nhắn và ghi chú, bạn không còn đọc được nữa.</li>
+    <li><b>Giải quyết xong:</b> khách nhắn thêm thì hội thoại mở lại. <b>Đóng hội thoại:</b> khách không nhắn tiếp được và phải tạo cuộc mới; chỉ người có quyền xem mọi cuộc chat mới mở lại được.</li>
+    <li>Nhân viên bị khoá tài khoản hoặc mất quyền thì hội thoại đang mở của họ quay về mục <b>Đang chờ</b>.</li>
+  </ul>
+  <h3>Khách thấy gì</h3>
+  <ul>
+    <li>Trang sản phẩm và trang chi tiết đơn hàng có nút hỏi, gửi kèm sẵn sản phẩm hoặc đơn đó.</li>
+    <li>Khách đã đăng nhập xem lại được mọi hội thoại. Khách vãng lai xem được trong 24 giờ kể từ tin cuối, trên cùng trình duyệt; đổi số giờ trong <b>Cài đặt</b>.</li>
+    <li>Khách vãng lai đăng nhập thì các hội thoại trước đó không chuyển sang tài khoản.</li>
+  </ul>
+  <p class="note">Muốn ngừng chat, tắt lại trong <b>Cài đặt</b>: nút chat biến mất và các kết nối đóng ngay, lịch sử vẫn còn. Không xoá các bảng <code>t_vibecommerce_chat_…</code>.</p>
+</section>
+
 <section id="built-in-data">
   <h2>Dữ liệu có sẵn</h2>
   <h3>Dữ liệu địa chỉ</h3>
@@ -1047,6 +1082,43 @@ function isFromStore(header, body, secret) {
   <p class="note warn">Dữ liệu đơn hàng, vận đơn và khách hàng có tên, số điện thoại và địa chỉ. Chỉ gửi tới phần mềm bạn tin tưởng, và dùng <code>https</code>.</p>
 </section>
 
+<section id="live-chat-dev">
+  <h2>Chat trực tiếp: kết nối và kiểm thử</h2>
+  <p>FrontStoreWeb phục vụ khách, BackOfficeApi phục vụ nhân viên. Cả hai có REST ở <code>/api/chat</code> và SignalR ở <code>/api/chat/hub</code> (chỉ WebSocket). Hai host báo tin cho nhau qua PostgreSQL <code>NOTIFY vibe_chat</code>, chỉ gồm mã hội thoại và số thứ tự, không có nội dung.</p>
+  <div class="table"><table>
+    <thead><tr><th>Client gọi hub</th><th>Kết quả</th></tr></thead>
+    <tbody>
+      <tr><td><code>JoinConversation(id)</code></td><td>Theo dõi hội thoại, trả về <code>lastSeq</code> và <code>version</code></td></tr>
+      <tr><td><code>LeaveConversation(id)</code></td><td>Ngừng theo dõi</td></tr>
+      <tr><td><code>SendMessage(id, input)</code></td><td>Tin đã lưu. Gửi lại cùng <code>clientMessageId</code> thì trả về tin cũ</td></tr>
+      <tr><td><code>MarkRead(id, throughSeq)</code></td><td>Đánh dấu đã đọc, chỉ tăng</td></tr>
+      <tr><td><code>Typing(id, isTyping)</code></td><td>Báo đang nhập, tối đa 1 lần mỗi giây</td></tr>
+    </tbody>
+  </table></div>
+  <div class="table"><table>
+    <thead><tr><th>Sự kiện nhận về</th><th>Dữ liệu và ý nghĩa</th></tr></thead>
+    <tbody>
+      <tr><td><code>MessageReceived</code></td><td>Một tin nhắn, kể cả tin của chính mình từ tab khác</td></tr>
+      <tr><td><code>ConversationChanged</code></td><td><code>{conversationId, version}</code>: đọc lại hội thoại hoặc danh sách</td></tr>
+      <tr><td><code>ReadAdvanced</code></td><td><code>{conversationId, readerKind, throughSeq}</code>: một bên đã đọc tới đâu</td></tr>
+      <tr><td><code>TypingChanged</code></td><td><code>{conversationId, isTyping}</code>: tự tắt sau 5 giây</td></tr>
+      <tr><td><code>AccessRevoked</code></td><td><code>{conversationId}</code>: không còn được xem, xoá khỏi màn hình</td></tr>
+      <tr><td><code>ResyncRequested</code></td><td>Có thể đã lỡ sự kiện: tải lại bằng <code>afterSeq</code></td></tr>
+    </tbody>
+  </table></div>
+  <ul>
+    <li>Tin nhắn có số thứ tự <code>seq</code> liên tục trong mỗi hội thoại. Thấy thiếu số thì gọi <code>GET messages?afterSeq=</code>.</li>
+    <li>Lời gọi bị từ chối có dạng <code>mã: câu báo lỗi</code>, ví dụ <code>chat-not-found</code>. Hub kiểm tra Origin: proxy phải giữ nguyên tên miền.</li>
+    <li>Caddy chuyển WebSocket sẵn, không cần cấu hình thêm.</li>
+  </ul>
+  <h3>Chạy test trên trình duyệt thật</h3>
+  <p>Bộ test này mở cửa hàng và trang quản trị thành hai tiến trình riêng, với database tạm trong Docker. Nó không nằm trong <code>dotnet test VibeCommerce.sln</code>.</p>
+  <div class="code"><pre><code>npm --prefix src/BackOfficeWeb ci
+npm --prefix src/BackOfficeWeb run build
+E2E_BROWSER_CHANNEL=chrome dotnet test test/VibeCommerce.EndToEndTests</code></pre></div>
+  <p><code>E2E_BROWSER_CHANNEL=chrome</code> dùng Chrome đã cài trên máy. Bỏ biến này thì cài trình duyệt của Playwright trước: <code>pwsh test/VibeCommerce.EndToEndTests/bin/Debug/net11.0/playwright.ps1 install chromium</code>.</p>
+</section>
+
 <section id="edit-frontends">
   <h2>Sửa trang quản trị và theme</h2>
   <p>Chạy các lệnh từ thư mục gốc của dự án.</p>
@@ -1217,6 +1289,53 @@ const EN = {
 "<b>Chờ kết quả</b> nghĩa là cổng thanh toán chưa trả lời rõ ràng. Đừng hoàn lại lần nữa: bấm <b>Kiểm tra lại</b>, hoặc xem giao dịch trên trang của cổng rồi bấm <b>Xác nhận kết quả</b>.": "<b>Awaiting result</b> means the payment gateway has not given a clear answer. Do not refund again: click <b>Check again</b>, or look up the transaction on the gateway's website and click <b>Confirm result</b>.",
 "Đổi trạng thái đơn sang \"Đã hoàn tiền\" không tự trả tiền cho khách.": "Changing the order status to \"Refunded\" does not pay the customer back.",
 "Mặc định chỉ quản trị viên hoàn tiền được. Muốn giao cho vai trò khác, bật quyền <b>Hoàn tiền cho đơn hàng</b> ở <b>Nhân sự &gt; Vai trò và quyền</b>.": "By default only administrators can refund. To let another role do it, turn on the <b>Refund orders</b> permission in <b>Staff &gt; Roles &amp; permissions</b>.",
+"Chat trực tiếp": "Live chat",
+"Khách hỏi ngay trên cửa hàng, nhân viên trả lời trong trang quản trị. Khách không cần đăng nhập. Tính năng tắt sẵn và hiện có ở cửa hàng theo theme, chưa có ở cửa hàng Next.js và Nuxt.": "Customers ask in the shop and staff answer in the admin. Customers need no account. The feature is off at first, and so far only the theme shop has it, not the Next.js and Nuxt storefronts.",
+"Bật chat": "Turn chat on",
+"Mở <b>Hệ thống &gt; Nhân sự &gt; Vai trò và quyền</b>, cấp quyền cho vai trò trả lời khách (bảng dưới).": "Open <b>System &gt; Staff &gt; Roles &amp; permissions</b> and give the role that answers customers its permissions (table below).",
+"Mở <b>Hệ thống &gt; Cài đặt</b>, bật <b>Chat trực tiếp với khách</b>. Nút chat hiện ngay ở cửa hàng, không cần khởi động lại.": "Open <b>System &gt; Settings</b> and turn on <b>Live chat with customers</b>. The chat button appears in the shop at once, without a restart.",
+"Quyền": "Permission",
+"Xem số khách đang chờ trong chat": "See how many customers are waiting in live chat",
+"Thấy có khách đang chờ và chờ bao lâu, không thấy tên hay nội dung": "See that customers are waiting and for how long, without names or messages",
+"Nhận chat và trả lời khách": "Take live chats and answer customers",
+"Nhận khách đang chờ, trả lời, ghi chú và chuyển hội thoại của mình": "Take waiting customers, answer, write notes and hand over their own conversations",
+"Xem mọi cuộc chat, phân công, chuyển và mở lại": "Read every live chat, assign, transfer and reopen them",
+"Dành cho trưởng nhóm. Muốn tự trả lời khách thì cần thêm quyền nhận chat": "For team leads. To answer customers themselves they also need the permission to take chats",
+"Trả lời khách": "Answer customers",
+"Mở <b>CSKH &gt; Hội thoại</b>, chọn khách ở mục <b>Đang chờ</b>, bấm <b>Nhận hội thoại</b>. Từ lúc đó chỉ bạn và người có quyền xem mọi cuộc chat đọc được. Chuông báo khi có khách mới.": "Open <b>Customer support &gt; Conversations</b>, pick a customer under <b>Waiting</b> and click <b>Take the conversation</b>. From then on only you and those who may read every chat can read it. The bell tells you about new customers.",
+"<b>Ghi chú nội bộ</b> chỉ nhân viên thấy, không bao giờ hiện cho khách.": "<b>Internal notes</b> are for staff only and are never shown to the customer.",
+"<b>Chuyển người khác:</b> đồng nghiệp thấy toàn bộ tin nhắn và ghi chú, bạn không còn đọc được nữa.": "<b>Hand over:</b> your colleague sees every message and note, and you can no longer read them.",
+"<b>Giải quyết xong:</b> khách nhắn thêm thì hội thoại mở lại. <b>Đóng hội thoại:</b> khách không nhắn tiếp được và phải tạo cuộc mới; chỉ người có quyền xem mọi cuộc chat mới mở lại được.": "<b>Resolve:</b> the conversation opens again when the customer writes. <b>Close the conversation:</b> the customer cannot go on and starts a new one; only those who may read every chat can reopen it.",
+"Nhân viên bị khoá tài khoản hoặc mất quyền thì hội thoại đang mở của họ quay về mục <b>Đang chờ</b>.": "When a staff member is locked or loses the permission, their open conversations go back to <b>Waiting</b>.",
+"Khách thấy gì": "What customers see",
+"Trang sản phẩm và trang chi tiết đơn hàng có nút hỏi, gửi kèm sẵn sản phẩm hoặc đơn đó.": "The pages of products and orders have a button to ask, which attaches that product or order.",
+"Khách đã đăng nhập xem lại được mọi hội thoại. Khách vãng lai xem được trong 24 giờ kể từ tin cuối, trên cùng trình duyệt; đổi số giờ trong <b>Cài đặt</b>.": "Signed-in customers can read all their conversations. Guests can for 24 hours after the last message, in the same browser; change the hours in <b>Settings</b>.",
+"Khách vãng lai đăng nhập thì các hội thoại trước đó không chuyển sang tài khoản.": "When a guest signs in, earlier conversations do not move to the account.",
+"Muốn ngừng chat, tắt lại trong <b>Cài đặt</b>: nút chat biến mất và các kết nối đóng ngay, lịch sử vẫn còn. Không xoá các bảng <code>t_vibecommerce_chat_…</code>.": "To stop chat, turn it off again in <b>Settings</b>: the button disappears and connections close at once, and the history stays. Do not delete the tables <code>t_vibecommerce_chat_…</code>.",
+"Chat trực tiếp: kết nối và kiểm thử": "Live chat: connection and tests",
+"FrontStoreWeb phục vụ khách, BackOfficeApi phục vụ nhân viên. Cả hai có REST ở <code>/api/chat</code> và SignalR ở <code>/api/chat/hub</code> (chỉ WebSocket). Hai host báo tin cho nhau qua PostgreSQL <code>NOTIFY vibe_chat</code>, chỉ gồm mã hội thoại và số thứ tự, không có nội dung.": "FrontStoreWeb serves customers and BackOfficeApi serves staff. Both have REST at <code>/api/chat</code> and SignalR at <code>/api/chat/hub</code> (WebSockets only). The hosts tell each other through PostgreSQL <code>NOTIFY vibe_chat</code>, which carries conversation ids and message numbers, never content.",
+"Client gọi hub": "Calls to the hub",
+"Kết quả": "Result",
+"Theo dõi hội thoại, trả về <code>lastSeq</code> và <code>version</code>": "Follows the conversation; returns <code>lastSeq</code> and <code>version</code>",
+"Ngừng theo dõi": "Stops following it",
+"Tin đã lưu. Gửi lại cùng <code>clientMessageId</code> thì trả về tin cũ": "The saved message. Sending the same <code>clientMessageId</code> again returns that message",
+"Đánh dấu đã đọc, chỉ tăng": "Marks as read, only forward",
+"Báo đang nhập, tối đa 1 lần mỗi giây": "Says somebody is typing, at most once a second",
+"Sự kiện nhận về": "Events",
+"Dữ liệu và ý nghĩa": "Data and meaning",
+"Một tin nhắn, kể cả tin của chính mình từ tab khác": "One message, also one's own from another tab",
+"<code>{conversationId, version}</code>: đọc lại hội thoại hoặc danh sách": "<code>{conversationId, version}</code>: load the conversation or the list again",
+"<code>{conversationId, readerKind, throughSeq}</code>: một bên đã đọc tới đâu": "<code>{conversationId, readerKind, throughSeq}</code>: how far one side has read",
+"<code>{conversationId, isTyping}</code>: tự tắt sau 5 giây": "<code>{conversationId, isTyping}</code>: ends by itself after 5 seconds",
+"<code>{conversationId}</code>: không còn được xem, xoá khỏi màn hình": "<code>{conversationId}</code>: no longer allowed to see it, remove it from the screen",
+"Có thể đã lỡ sự kiện: tải lại bằng <code>afterSeq</code>": "Events may have been missed: load again with <code>afterSeq</code>",
+"Tin nhắn có số thứ tự <code>seq</code> liên tục trong mỗi hội thoại. Thấy thiếu số thì gọi <code>GET messages?afterSeq=</code>.": "Messages are numbered without gaps (<code>seq</code>) in each conversation. When a number is missing, call <code>GET messages?afterSeq=</code>.",
+"Lời gọi bị từ chối có dạng <code>mã: câu báo lỗi</code>, ví dụ <code>chat-not-found</code>. Hub kiểm tra Origin: proxy phải giữ nguyên tên miền.": "A refused call fails with <code>code: sentence</code>, for example <code>chat-not-found</code>. The hub checks the Origin: a proxy must keep the host name.",
+"Caddy chuyển WebSocket sẵn, không cần cấu hình thêm.": "Caddy forwards WebSockets by itself, nothing to configure.",
+"Chạy test trên trình duyệt thật": "Run the tests in a real browser",
+"Bộ test này mở cửa hàng và trang quản trị thành hai tiến trình riêng, với database tạm trong Docker. Nó không nằm trong <code>dotnet test VibeCommerce.sln</code>.": "These tests start the shop and the back office as two processes with a temporary database in Docker. They are not part of <code>dotnet test VibeCommerce.sln</code>.",
+"<code>E2E_BROWSER_CHANNEL=chrome</code> dùng Chrome đã cài trên máy. Bỏ biến này thì cài trình duyệt của Playwright trước: <code>pwsh test/VibeCommerce.EndToEndTests/bin/Debug/net11.0/playwright.ps1 install chromium</code>.": "<code>E2E_BROWSER_CHANNEL=chrome</code> uses the Chrome installed on the computer. Without it, install the browser of Playwright first: <code>pwsh test/VibeCommerce.EndToEndTests/bin/Debug/net11.0/playwright.ps1 install chromium</code>.",
+"Chat trực tiếp cho lập trình": "Live chat for developers",
 "Email và nhật ký email": "Emails and the email log",
 "Trong mục <b>Gửi qua hàng đợi</b>, chọn các loại email cần tự gửi lại khi máy chủ thư gặp sự cố: xem <a href=\"#emails\">Email và nhật ký email</a>.": "Under <b>Sent through the queue</b>, pick the kinds of email to try again by themselves when the mail server is down: see <a href=\"#emails\">Emails and the email log</a>.",
 "Bản cài từ trước khi có hàng đợi email: chép lại các file <code>deploy/systemd/*.service</code>, vì các service nay cần <code>DataProtection__SharedKeysPath</code> và không chạy nếu thiếu. Link mời và đặt lại mật khẩu gửi trước lúc cập nhật hết dùng được: gửi lại.": "Installed before the email queue existed: copy the files <code>deploy/systemd/*.service</code> again, because the services now need <code>DataProtection__SharedKeysPath</code> and do not start without it. Invitation and password reset links sent before the update stop working: send them again.",

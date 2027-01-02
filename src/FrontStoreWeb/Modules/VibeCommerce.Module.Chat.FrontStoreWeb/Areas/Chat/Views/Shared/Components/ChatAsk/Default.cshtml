@@ -1,0 +1,6 @@
+@model ChatAskModel
+
+<button type="button" class="ui-btn @Model.CssClass" data-chat-ask="@Model.Type" data-chat-id="@Model.Id" data-chat-title="@Model.Title" data-chat-image="@Model.ImageUrl">
+    <i data-lucide="message-circle" aria-hidden="true"></i>
+    @(Model.Type == "order" ? Localizer["Ask about this order"] : Localizer["Ask about this product"])
+</button>

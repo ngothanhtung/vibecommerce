@@ -72,7 +72,7 @@ async function parseError(res: Response): Promise<ApiError> {
   const code = body && typeof body === "object" ? ((body as Record<string, unknown>).code as string | undefined) : undefined
   if (res.status === 403) {
     if (code === TWO_FACTOR_REQUIRED) return new ApiError(t("The store requires two-step sign-in before you can use the back office."), 403, {}, code)
-    return new ApiError(t("Your account is not allowed to do this."), 403)
+    return new ApiError(t("Your account is not allowed to do this."), 403, {}, code)
   }
 
   if (body && typeof body === "object") {

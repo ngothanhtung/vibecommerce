@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { BanknoteXIcon, BellIcon, MailWarningIcon, PackageXIcon, ShoppingBagIcon, TruckIcon, Undo2Icon, WebhookIcon, type LucideIcon } from "lucide-react"
+import { BanknoteXIcon, BellIcon, MailWarningIcon, MessagesSquareIcon, PackageXIcon, ShoppingBagIcon, TruckIcon, Undo2Icon, WebhookIcon, type LucideIcon } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
 import { Link, useNavigate } from "react-router"
 import { toast } from "sonner"
@@ -77,6 +77,8 @@ function describe(n: Notification, money: (value: number) => string): Line | nul
         detail: d.count ? t("{0} emails", [d.count]) : t("Email log"),
         to: d.problem === "UnknownResult" ? "/email-jobs?status=70" : "/email-jobs",
       }
+    case "new-conversation":
+      return { icon: MessagesSquareIcon, title: t("A customer is waiting"), detail: t("Conversation #{0}", [n.entityId]), to: `/conversations/${n.entityId}?scope=waiting` }
     default:
       return null
   }
