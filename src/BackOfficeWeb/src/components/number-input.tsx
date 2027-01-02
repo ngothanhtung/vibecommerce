@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState, type ComponentProps, type KeyboardEvent } from "react"
 import { Input } from "@/components/ui/input"
 import { InputGroupInput } from "@/components/ui/input-group"
+import { separatorsOf, type Separators } from "@/lib/number-text"
 import { useSession } from "@/lib/session"
 
 /*
@@ -10,25 +11,6 @@ import { useSession } from "@/lib/session"
   separator (thousands separators are inserted by the field), and Backspace/Delete on a thousands separator
   removes the digit beside it. Every admin number field uses it; never a native type="number" input.
 */
-
-type Separators = { group: string; decimal: string }
-
-const separatorsCache = new Map<string, Separators>()
-
-function separatorsOf(culture: string): Separators {
-  let found = separatorsCache.get(culture)
-  if (!found) {
-    let parts: Intl.NumberFormatPart[] = []
-    try {
-      parts = new Intl.NumberFormat(culture).formatToParts(1234567.5)
-    } catch {
-      parts = new Intl.NumberFormat("en-US").formatToParts(1234567.5)
-    }
-    found = { group: parts.find((p) => p.type === "group")?.value ?? ",", decimal: parts.find((p) => p.type === "decimal")?.value ?? "." }
-    separatorsCache.set(culture, found)
-  }
-  return found
-}
 
 const groupDigits = (digits: string, group: string) => (group ? digits.replace(/\B(?=(\d{3})+(?!\d))/g, group) : digits)
 

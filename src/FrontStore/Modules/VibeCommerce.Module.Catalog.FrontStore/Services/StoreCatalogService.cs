@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using VibeCommerce.Infrastructure.Data;
 using VibeCommerce.Infrastructure.Json;
@@ -43,13 +44,14 @@ public class StoreCatalogService(
             return null;
         }
 
+        var prices = _productPricingService.GetShopperPrices([product.Id, .. product.ProductLinks.Select(x => x.LinkedProductId)]);
         var model = new ProductDetail
         {
             Id = product.Id,
             Name = _contentLocalizationService.GetLocalizedProperty(product, nameof(product.Name), product.Name),
             Slug = product.Slug,
             Brand = product.Brand,
-            CalculatedProductPrice = _productPricingService.CalculateProductPrice(product),
+            CalculatedProductPrice = _productPricingService.CalculateProductPrice(product, prices),
             IsCallForPricing = product.IsCallForPricing,
             IsAllowToOrder = product.IsAllowToOrder,
             Sku = product.Sku,
@@ -77,11 +79,33 @@ public class StoreCatalogService(
             })]
         };
 
-        MapVariations(product, model);
-        MapLinkedProducts(product, model);
+        MapVariations(product, model, prices);
+        MapLinkedProducts(product, model, prices);
         MapOptionDisplayValues(product, model);
         model.Images = [.. product.Medias.Where(x => x.Media.MediaType == MediaType.Image).Select(ToMediaViewModel)];
         return model;
+    }
+
+    public async Task<IDictionary<long, CalculatedProductPrice>> GetOwnPrices(IReadOnlyCollection<long> productIds)
+    {
+        var products = await _productRepository.Query().AsNoTracking()
+            .Where(x => productIds.Contains(x.Id) && x.IsPublished && !x.IsDeleted && !x.IsCallForPricing)
+            .ToListAsync();
+        var ids = products.Select(x => x.Id).ToList();
+        var own = _productPricingService.GetShopperPrices(ids);
+        var everyone = await _productPricingService.GetCustomerPrices(null, ids);
+
+        var result = new Dictionary<long, CalculatedProductPrice>();
+        foreach (var product in products)
+        {
+            var price = _productPricingService.CalculateProductPrice(product, own);
+            if (price.Price < _productPricingService.CalculateProductPrice(product, everyone).Price)
+            {
+                result[product.Id] = price;
+            }
+        }
+
+        return result;
     }
 
     public StoreProductPage ListProducts(StoreProductQuery request)
@@ -151,9 +175,10 @@ public class StoreCatalogService(
             .Select(x => ProductThumbnail.FromProduct(x))
             .ToList();
 
+        var prices = _productPricingService.GetShopperPrices(products.Select(x => x.Id));
         foreach (var product in products)
         {
-            Localize(product);
+            Localize(product, prices);
         }
 
         result.Products = products;
@@ -207,11 +232,11 @@ public class StoreCatalogService(
         return filters;
     }
 
-    private void Localize(ProductThumbnail product)
+    private void Localize(ProductThumbnail product, CustomerPrices prices)
     {
         product.Name = _contentLocalizationService.GetLocalizedProperty(nameof(Product), product.Id, nameof(Product.Name), product.Name);
         product.ThumbnailUrl = _mediaService.GetThumbnailUrl(product.ThumbnailImage);
-        product.CalculatedProductPrice = _productPricingService.CalculateProductPrice(product);
+        product.CalculatedProductPrice = _productPricingService.CalculateProductPrice(product, prices);
     }
 
     private MediaViewModel ToMediaViewModel(ProductMedia productMedia) => new()
@@ -235,7 +260,7 @@ public class StoreCatalogService(
         }
     }
 
-    private void MapVariations(Product product, ProductDetail model)
+    private void MapVariations(Product product, ProductDetail model, CustomerPrices prices)
     {
         if (!product.ProductLinks.Any(x => x.LinkType == ProductLinkType.Super))
         {
@@ -262,7 +287,7 @@ public class StoreCatalogService(
                 Gtin = variation.Gtin,
                 StockTrackingIsEnabled = variation.StockTrackingIsEnabled,
                 StockQuantity = variation.StockQuantity,
-                CalculatedProductPrice = _productPricingService.CalculateProductPrice(variation),
+                CalculatedProductPrice = _productPricingService.CalculateProductPrice(variation, prices),
                 Images = [.. variation.Medias.Where(x => x.Media.MediaType == MediaType.Image).Select(ToMediaViewModel)]
             };
 
@@ -280,13 +305,13 @@ public class StoreCatalogService(
         }
     }
 
-    private void MapLinkedProducts(Product product, ProductDetail model)
+    private void MapLinkedProducts(Product product, ProductDetail model, CustomerPrices prices)
     {
         var links = product.ProductLinks.Where(x => x.LinkedProduct.IsPublished && !x.LinkedProduct.IsDeleted && (x.LinkType == ProductLinkType.Related || x.LinkType == ProductLinkType.CrossSell));
         foreach (var link in links)
         {
             var thumbnail = ProductThumbnail.FromProduct(link.LinkedProduct);
-            Localize(thumbnail);
+            Localize(thumbnail, prices);
             if (link.LinkType == ProductLinkType.Related)
             {
                 model.RelatedProducts.Add(thumbnail);

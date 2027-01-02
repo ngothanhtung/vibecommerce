@@ -40,11 +40,12 @@ public class ProductRecentlyViewedViewComponent(IRecentlyViewedProductRepository
         var model = query.Take(itemCount)
             .Select(x => ProductThumbnail.FromProduct(x)).ToList();
 
+        var prices = _productPricingService.GetShopperPrices(model.Select(x => x.Id));
         foreach (var product in model)
         {
             product.Name = _contentLocalizationService.GetLocalizedProperty(nameof(Product), product.Id, nameof(product.Name), product.Name);
             product.ThumbnailUrl = _mediaService.GetThumbnailUrl(product.ThumbnailImage);
-            product.CalculatedProductPrice = _productPricingService.CalculateProductPrice(product);
+            product.CalculatedProductPrice = _productPricingService.CalculateProductPrice(product, prices);
         }
 
         return View(this.GetViewPath(), model);

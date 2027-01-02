@@ -19,6 +19,14 @@ public class PriceDto
     public string OldPriceText { get; set; }
 }
 
+public class OwnPriceDto
+{
+    /// <summary>Id of the product or variation.</summary>
+    public long ProductId { get; set; }
+
+    public PriceDto Price { get; set; }
+}
+
 public class ProductSummaryDto
 {
     public long Id { get; set; }

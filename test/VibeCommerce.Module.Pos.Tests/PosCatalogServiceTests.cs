@@ -7,6 +7,7 @@ using VibeCommerce.Module.Catalog.Services;
 using VibeCommerce.Module.Core.Models;
 using VibeCommerce.Module.Core.Services;
 using VibeCommerce.Module.Inventory.Models;
+using VibeCommerce.Module.Pricing.Models;
 using VibeCommerce.Module.Pos.Services;
 using Xunit;
 
@@ -25,13 +26,14 @@ public class PosCatalogServiceTests
     private readonly TestRepository<Stock> _stocks = new();
     private readonly TestRepository<ProductComponent> _components = new();
     private readonly TestRepository<StockMovement> _movements = new();
+    private readonly TestRepository<PriceListItem> _listPrices = new();
 
     private PosCatalogService Service()
     {
         var media = new Mock<IMediaService>();
         media.Setup(x => x.GetMediaUrl(It.IsAny<string>())).Returns<string>(name => "/user-content/" + name);
-        return new(_products.Object, _links.Object, _stocks.Object, _components.Object, _movements.Object,
-            new ProductPricingService(Mock.Of<ICurrencyService>()), media.Object);
+        return new(_products.Object, _links.Object, _stocks.Object, _components.Object, _movements.Object, _listPrices.Object,
+            new ProductPricingService(Mock.Of<ICurrencyService>(), []), media.Object);
     }
 
     private Product Product(string name, string sku = null, string gtin = null, decimal price = 100_000, Action<Product> configure = null)

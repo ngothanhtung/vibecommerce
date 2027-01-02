@@ -79,6 +79,9 @@ public static class Permissions
     public const string StaffManage = "staff.manage";
 
     public const string AuditLogView = "audit-log.view";
+
+    /// <summary>API keys and webhooks. Webhooks send order and customer data to other software, whatever else the holder may see.</summary>
+    public const string IntegrationsManage = "integrations.manage";
 }
 
 /// <summary>Labels and groups of <see cref="Permissions"/> for the role editor (Vietnamese keys; the admin app translates them).</summary>
@@ -111,8 +114,8 @@ public class StandardPermissionProvider : IPermissionProvider
         new(Security.Permissions.AffiliatesManage, "Cộng tác viên", "Duyệt, sửa cộng tác viên, hạng, quy tắc hoa hồng và cài đặt"),
         new(Security.Permissions.AffiliatesPayouts, "Cộng tác viên", "Tạo và xử lý chi trả hoa hồng"),
 
-        new(Security.Permissions.DiscountsView, "Khuyến mãi", "Xem giảm giá và lượt dùng"),
-        new(Security.Permissions.DiscountsManage, "Khuyến mãi", "Tạo, sửa giảm giá và gán cho sản phẩm"),
+        new(Security.Permissions.DiscountsView, "Khuyến mãi", "Xem giảm giá, bảng giá và lượt dùng"),
+        new(Security.Permissions.DiscountsManage, "Khuyến mãi", "Tạo, sửa giảm giá và bảng giá"),
 
         new(Security.Permissions.ProductsManage, "Hàng hoá", "Thêm, sửa, xoá sản phẩm, giá và bản dịch"),
         new(Security.Permissions.CategoriesManage, "Hàng hoá", "Sửa danh mục và thương hiệu"),
@@ -137,6 +140,7 @@ public class StandardPermissionProvider : IPermissionProvider
         new(Security.Permissions.SampleData, "Hệ thống", "Nạp lại dữ liệu mẫu (xoá dữ liệu bán hàng)"),
         new(Security.Permissions.StaffView, "Hệ thống", "Xem nhân sự và vai trò"),
         new(Security.Permissions.StaffManage, "Hệ thống", "Thêm, sửa nhân sự và phân quyền"),
-        new(Security.Permissions.AuditLogView, "Hệ thống", "Xem nhật ký thao tác")
+        new(Security.Permissions.AuditLogView, "Hệ thống", "Xem nhật ký thao tác"),
+        new(Security.Permissions.IntegrationsManage, "Hệ thống", "Khoá API và webhook (gửi đơn hàng, khách hàng sang phần mềm khác)")
     ];
 }

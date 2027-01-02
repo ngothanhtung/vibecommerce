@@ -12,6 +12,7 @@ using VibeCommerce.Module.Checkouts.ViewModels;
 using VibeCommerce.Module.Core.BackOffice.Services;
 using VibeCommerce.Module.Core.Models;
 using VibeCommerce.Module.Orders.BackOffice.ViewModels;
+using VibeCommerce.Module.Orders.Models;
 using VibeCommerce.Module.Orders.Services;
 
 namespace VibeCommerce.Module.Orders.BackOffice.Services;
@@ -29,8 +30,8 @@ public interface IAdminCheckoutService
 
     Task<Result<CheckoutTaxAndShippingPriceVm>> UpdateTaxAndShippingPrices(Guid checkoutId, TaxAndShippingPriceRequestVm model);
 
-    /// <summary>Saves the delivery information and places the order; returns its id.</summary>
-    Task<Result<long>> PlaceOrder(Guid checkoutId, DeliveryInformationVm delivery);
+    /// <summary>Saves the delivery information and places the order; returns its id. A draft it was made from is closed with it.</summary>
+    Task<Result<long>> PlaceOrder(Guid checkoutId, DeliveryInformationVm delivery, long? draftId = null);
 
     /// <summary>The customer's saved shipping addresses and default one.</summary>
     Task<CustomerAddresses> GetCustomerAddresses(long userId);
@@ -42,6 +43,7 @@ public class AdminCheckoutService(
     IRepositoryWithTypedId<Checkout, Guid> checkoutRepository,
     IRepository<User> userRepository,
     IRepository<UserAddress> userAddressRepository,
+    IRepository<DraftOrder> draftRepository,
     IBackOfficeContext backOffice) : IAdminCheckoutService
 {
     private readonly IOrderService _orderService = orderService;
@@ -49,6 +51,7 @@ public class AdminCheckoutService(
     private readonly IRepositoryWithTypedId<Checkout, Guid> _checkoutRepository = checkoutRepository;
     private readonly IRepository<User> _userRepository = userRepository;
     private readonly IRepository<UserAddress> _userAddressRepository = userAddressRepository;
+    private readonly IRepository<DraftOrder> _draftRepository = draftRepository;
     private readonly IBackOfficeContext _backOffice = backOffice;
 
     public async Task<Result<CheckoutVm>> CreateForCustomer(AdminCheckoutRequest model)
@@ -87,7 +90,7 @@ public class AdminCheckoutService(
             : Result.Fail<CheckoutTaxAndShippingPriceVm>(owned.Error);
     }
 
-    public async Task<Result<long>> PlaceOrder(Guid checkoutId, DeliveryInformationVm delivery)
+    public async Task<Result<long>> PlaceOrder(Guid checkoutId, DeliveryInformationVm delivery, long? draftId = null)
     {
         var owned = await FindOwnCheckout(checkoutId);
         if (!owned.Success)
@@ -100,8 +103,27 @@ public class AdminCheckoutService(
         checkout.OrderNote = delivery.OrderNote;
         await _checkoutRepository.SaveChangesAsync();
 
+        // One transaction with the draft: it becomes one order, however many people press the button.
+        using var transaction = _draftRepository.BeginTransaction();
+        if (draftId != null && await _draftRepository.Query().Where(x => x.Id == draftId && x.CompletedOn == null)
+            .ExecuteUpdateAsync(s => s.SetProperty(x => x.CompletedOn, DateTimeOffset.UtcNow)) == 0)
+        {
+            return Result.Fail<long>("Đơn nháp này đã tạo thành đơn hàng hoặc đã bị xoá.");
+        }
+
         var created = await _orderService.CreateOrder(checkout.Id, "CashOnDelivery", 0);
-        return created.Success ? Result.Ok(created.Value.Id) : Result.Fail<long>(created.Error);
+        if (!created.Success)
+        {
+            return Result.Fail<long>(created.Error);
+        }
+
+        if (draftId != null)
+        {
+            await _draftRepository.Query().Where(x => x.Id == draftId).ExecuteUpdateAsync(s => s.SetProperty(x => x.OrderId, created.Value.Id));
+        }
+
+        transaction.Commit();
+        return Result.Ok(created.Value.Id);
     }
 
     public async Task<CustomerAddresses> GetCustomerAddresses(long userId)

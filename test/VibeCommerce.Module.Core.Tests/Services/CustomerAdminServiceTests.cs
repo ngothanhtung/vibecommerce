@@ -33,7 +33,7 @@ public class CustomerAdminServiceTests
     {
         var repository = new Mock<IRepository<User>>();
         repository.Setup(x => x.Query()).Returns(() => users.BuildMock());
-        return new CustomerAdminService(repository.Object, null, Mock.Of<IRepository<Affiliate>>());
+        return new CustomerAdminService(repository.Object, null, Mock.Of<IRepository<Affiliate>>(), Mock.Of<IRepository<UserAddress>>());
     }
 
     private static List<User> Users() =>

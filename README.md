@@ -49,7 +49,7 @@ Next time, `./scripts/dev.sh` is enough. The default password only works on a de
 
 ## Guides
 
-The system overview and the API reference are in English; the other guides are in Vietnamese.
+The system overview, the detailed guide and the API reference are in English; the other guides are in Vietnamese.
 
 | Guide | What it covers |
 |---|---|
@@ -57,7 +57,7 @@ The system overview and the API reference are in English; the other guides are i
 | [DEPLOMENT.md](DEPLOMENT.md) | Going live on a Linux server (VPS); server files are in [`deploy/`](deploy) |
 | [System overview](https://ngothanhtung.github.io/vibecommerce/?lang=en) | Architecture, business flows, tech stack and how to extend it (English and Vietnamese) |
 | [API reference](https://ngothanhtung.github.io/vibecommerce/docs/api/?lang=en) | OpenAPI reference of the Store, BackOffice and POS APIs |
-| [docs/HUONG-DAN-CHI-TIET.md](docs/HUONG-DAN-CHI-TIET.md) | Details: cash register, seller and shipper portals, delivery carriers, themes |
+| [Detailed guide](https://ngothanhtung.github.io/vibecommerce/docs/huong-dan/?lang=en) | Installing on your computer and on a server, using the store, cash register, seller and shipper portals, delivery carriers, themes |
 
 ## Working with an AI assistant
 
@@ -128,7 +128,7 @@ Những lần sau chỉ cần `./scripts/dev.sh`. Mật khẩu mặc định ch�
 | [DEPLOMENT.md](DEPLOMENT.md) | Đưa lên máy chủ Linux (VPS); file cấu hình máy chủ nằm trong [`deploy/`](deploy) |
 | [Mô tả hệ thống](https://ngothanhtung.github.io/vibecommerce/?lang=vi) | Kiến trúc, luồng nghiệp vụ, công nghệ và cách mở rộng (tiếng Việt và tiếng Anh) |
 | [Tài liệu API](https://ngothanhtung.github.io/vibecommerce/docs/api/?lang=vi) | Tài liệu kiểu OpenAPI của API cửa hàng, quản trị và bán tại quầy |
-| [docs/HUONG-DAN-CHI-TIET.md](docs/HUONG-DAN-CHI-TIET.md) | Chi tiết: máy bán hàng, cổng người bán và người giao hàng, hãng vận chuyển, giao diện |
+| [Hướng dẫn chi tiết](https://ngothanhtung.github.io/vibecommerce/docs/huong-dan/?lang=vi) | Cài trên máy, đưa lên server, cách dùng cửa hàng, máy bán hàng, cổng người bán và người giao hàng, hãng vận chuyển, giao diện |
 
 ### Làm việc cùng trợ lý AI
 

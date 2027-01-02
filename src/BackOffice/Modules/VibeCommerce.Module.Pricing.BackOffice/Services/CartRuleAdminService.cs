@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -95,6 +96,8 @@ public class CartRuleAdminService(
             x.UsePercentage,
             x.DiscountPercentage,
             x.DiscountAmount,
+            x.BuyQuantity,
+            x.GetQuantity,
             x.IsCouponRequired ? x.Coupons.Select(c => c.Code).FirstOrDefault() : null,
             x.StartOn,
             x.EndOn,
@@ -109,6 +112,8 @@ public class CartRuleAdminService(
             .Include(x => x.Products).ThenInclude(p => p.Product).ThenInclude(p => p.ThumbnailImage)
             .Include(x => x.Categories).ThenInclude(c => c.Category)
             .Include(x => x.Brands).ThenInclude(b => b.Brand)
+            .Include(x => x.GetProducts).ThenInclude(p => p.Product).ThenInclude(p => p.ThumbnailImage)
+            .Include(x => x.GetCategories).ThenInclude(c => c.Category)
             .Include(x => x.CustomerGroups)
             .AsSplitQuery()
             .FirstOrDefaultAsync(x => x.Id == id);
@@ -138,16 +143,14 @@ public class CartRuleAdminService(
             MinOrderSubTotal = cartRule.MinOrderSubTotal,
             IsCouponRequired = cartRule.IsCouponRequired,
             CouponCode = cartRule.IsCouponRequired ? cartRule.Coupons.FirstOrDefault()?.Code : null,
-            Products = [.. cartRule.Products.OrderBy(x => x.Product.Name).Select(x => new CartRuleProductVm
-            {
-                Id = x.ProductId,
-                Name = x.Product.Name,
-                IsPublished = x.Product.IsPublished,
-                Sku = x.Product.Sku,
-                Price = x.Product.Price,
-                ThumbnailImageUrl = _mediaService.GetThumbnailUrl(x.Product.ThumbnailImage)
-            })],
-            Categories = [.. cartRule.Categories.Select(x => new CartRuleItemVm { Id = x.CategoryId, Name = x.Category.Name, IsPublished = x.Category.IsPublished })],
+            BuyQuantity = Math.Max(cartRule.BuyQuantity, 1),
+            GetQuantity = Math.Max(cartRule.GetQuantity, 1),
+            MaxUsesPerOrder = cartRule.MaxUsesPerOrder,
+            GetsSameProducts = cartRule.GetsSameProducts,
+            Products = ToProducts(cartRule.Products.Select(x => x.Product)),
+            Categories = ToItems(cartRule.Categories.Select(x => x.Category)),
+            GetProducts = ToProducts(cartRule.GetProducts.Select(x => x.Product)),
+            GetCategories = ToItems(cartRule.GetCategories.Select(x => x.Category)),
             Brands = [.. cartRule.Brands.OrderBy(x => x.Brand.Name).Select(x => new CartRuleItemVm { Id = x.BrandId, Name = x.Brand.Name, IsPublished = x.Brand.IsPublished })],
             CustomerGroupIds = [.. cartRule.CustomerGroups.Select(x => x.CustomerGroupId)],
             UsageCount = await _cartRuleUsageRepository.Query().Where(u => u.CartRuleId == id).Select(u => u.OrderId).Distinct().CountAsync()
@@ -175,6 +178,8 @@ public class CartRuleAdminService(
             .Include(x => x.Products)
             .Include(x => x.Categories)
             .Include(x => x.Brands)
+            .Include(x => x.GetProducts)
+            .Include(x => x.GetCategories)
             .Include(x => x.CustomerGroups)
             .AsSplitQuery()
             .FirstOrDefaultAsync(x => x.Id == id);
@@ -278,6 +283,7 @@ public class CartRuleAdminService(
             DiscountType.AssignedToProducts => model.Products.Count == 0,
             DiscountType.AssignedToCategories => model.Categories.Count == 0,
             DiscountType.AssignedToBrands => model.Brands.Count == 0,
+            DiscountType.BuyXGetY => model.Products.Count + model.Categories.Count == 0,
             _ => false
         };
         if (noTargets)
@@ -286,8 +292,22 @@ public class CartRuleAdminService(
             {
                 DiscountType.AssignedToProducts => "Chọn ít nhất một sản phẩm được giảm giá.",
                 DiscountType.AssignedToCategories => "Chọn ít nhất một danh mục được giảm giá.",
+                DiscountType.BuyXGetY => "Chọn sản phẩm hoặc danh mục khách cần mua.",
                 _ => "Chọn ít nhất một thương hiệu được giảm giá."
             };
+        }
+
+        if (model.DiscountType == DiscountType.BuyXGetY)
+        {
+            if (model.BuyQuantity <= 0 || model.GetQuantity <= 0 || model.MaxUsesPerOrder is <= 0)
+            {
+                return "Số lượng mua, số lượng tặng và số lần áp dụng phải lớn hơn 0.";
+            }
+
+            if (!model.GetsSameProducts && model.GetProducts.Count + model.GetCategories.Count == 0)
+            {
+                return "Chọn sản phẩm hoặc danh mục được tặng.";
+            }
         }
 
         if (model.IsCouponRequired)
@@ -321,8 +341,14 @@ public class CartRuleAdminService(
         cartRule.DiscountAmount = model.UsePercentage ? 0 : model.DiscountAmount;
         cartRule.MaxDiscountAmount = model.UsePercentage ? model.MaxDiscountAmount : null;
         cartRule.MaxDiscountedQuantity = cartRule.IsProductLevel ? model.MaxDiscountedQuantity : null;
-        cartRule.AppliedToSubCategories = model.DiscountType == DiscountType.AssignedToCategories && model.AppliedToSubCategories;
-        cartRule.IsCumulative = model.IsCumulative;
+        cartRule.AppliedToSubCategories = model.DiscountType is DiscountType.AssignedToCategories or DiscountType.BuyXGetY && model.AppliedToSubCategories;
+        // "Buy X get Y" discounts never overlap, so there is nothing to choose between.
+        var buyXGetY = model.DiscountType == DiscountType.BuyXGetY;
+        cartRule.IsCumulative = !buyXGetY && model.IsCumulative;
+        cartRule.BuyQuantity = buyXGetY ? model.BuyQuantity : 0;
+        cartRule.GetQuantity = buyXGetY ? model.GetQuantity : 0;
+        cartRule.MaxUsesPerOrder = buyXGetY ? model.MaxUsesPerOrder : null;
+        cartRule.GetsSameProducts = buyXGetY && model.GetsSameProducts;
         cartRule.DiscountLimitation = model.DiscountLimitation;
         cartRule.LimitationTimes = model.DiscountLimitation == DiscountLimitation.Unlimited ? 0 : model.LimitationTimes;
         cartRule.MinOrderSubTotal = model.MinOrderSubTotal;
@@ -344,17 +370,35 @@ public class CartRuleAdminService(
         }
 
         // Targets of the other types are dropped so a changed type leaves no hidden restriction.
-        Sync(cartRule.Products, model.DiscountType == DiscountType.AssignedToProducts ? model.Products.Select(x => x.Id) : [],
+        Sync(cartRule.Products, model.DiscountType == DiscountType.AssignedToProducts || buyXGetY ? model.Products.Select(x => x.Id) : [],
             x => x.ProductId, id => new CartRuleProduct { CartRule = cartRule, ProductId = id });
-        Sync(cartRule.Categories, model.DiscountType == DiscountType.AssignedToCategories ? model.Categories.Select(x => x.Id) : [],
+        Sync(cartRule.Categories, model.DiscountType == DiscountType.AssignedToCategories || buyXGetY ? model.Categories.Select(x => x.Id) : [],
             x => x.CategoryId, id => new CartRuleCategory { CartRule = cartRule, CategoryId = id });
         Sync(cartRule.Brands, model.DiscountType == DiscountType.AssignedToBrands ? model.Brands.Select(x => x.Id) : [],
             x => x.BrandId, id => new CartRuleBrand { CartRule = cartRule, BrandId = id });
+        var givesOthers = buyXGetY && !model.GetsSameProducts;
+        Sync(cartRule.GetProducts, givesOthers ? model.GetProducts.Select(x => x.Id) : [],
+            x => x.ProductId, id => new CartRuleGetProduct { CartRule = cartRule, ProductId = id });
+        Sync(cartRule.GetCategories, givesOthers ? model.GetCategories.Select(x => x.Id) : [],
+            x => x.CategoryId, id => new CartRuleGetCategory { CartRule = cartRule, CategoryId = id });
         Sync(cartRule.CustomerGroups, model.CustomerGroupIds,
             x => x.CustomerGroupId, id => new CartRuleCustomerGroup { CartRule = cartRule, CustomerGroupId = id });
     }
 
-    private static void Sync<T>(IList<T> current, IEnumerable<long> wanted, System.Func<T, long> key, System.Func<long, T> create)
+    private List<CartRuleProductVm> ToProducts(IEnumerable<Product> products) => [.. products.OrderBy(x => x.Name).Select(x => new CartRuleProductVm
+    {
+        Id = x.Id,
+        Name = x.Name,
+        IsPublished = x.IsPublished,
+        Sku = x.Sku,
+        Price = x.Price,
+        ThumbnailImageUrl = _mediaService.GetThumbnailUrl(x.ThumbnailImage)
+    })];
+
+    private static List<CartRuleItemVm> ToItems(IEnumerable<Category> categories) =>
+        [.. categories.Select(x => new CartRuleItemVm { Id = x.Id, Name = x.Name, IsPublished = x.IsPublished })];
+
+    private static void Sync<T>(IList<T> current, IEnumerable<long> wanted, Func<T, long> key, Func<long, T> create)
     {
         var ids = wanted.ToHashSet();
         foreach (var removed in current.Where(x => !ids.Contains(key(x))).ToList())

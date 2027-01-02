@@ -34,6 +34,7 @@ public class ModuleInitializer : IModuleInitializer
         services.AddTransient<IDomainEventHandler<OrderChanged>, OrderChangedCreateOrderHistoryHandler>();
         services.AddTransient<IDomainEventHandler<OrderCreated>, OrderCreatedCreateOrderHistoryHandler>();
         services.AddTransient<IDomainEventHandler<OrderCreated>, OrderCreatedClearCartHandler>();
+        services.AddTransient<IDomainEventHandler<OrderCreated>, OrderCreatedNotifyStaffHandler>();
         services.AddTransient<IDomainEventHandler<OrderCreated>, OrderRewardPointsHandler>();
         services.AddTransient<IDomainEventHandler<OrderChanged>, OrderRewardPointsHandler>();
         services.AddTransient<IDomainEventHandler<OrderCreated>, OrderGiftCardHandler>();
@@ -41,6 +42,10 @@ public class ModuleInitializer : IModuleInitializer
         services.AddTransient<IDomainEventHandler<OrderCreated>, AffiliateCommissionHandler>();
         services.AddTransient<IDomainEventHandler<OrderChanged>, AffiliateCommissionHandler>();
         services.AddTransient<IDomainEventHandler<OrderChanged>, OrderStockHandler>();
+        // After the others: what is announced includes what they changed.
+        services.AddTransient<IOrderWebhookData, OrderWebhookData>();
+        services.AddTransient<IDomainEventHandler<OrderCreated>, OrderWebhookHandler>();
+        services.AddTransient<IDomainEventHandler<OrderChanged>, OrderWebhookHandler>();
         //services.AddTransient<IDomainEventHandler<AfterOrderCreated>, AfterOrderCreatedSendEmailHanlder>();
     }
 

@@ -23,7 +23,8 @@ public interface IProductPriceAdminService
 {
     Task<SmartTableResult<ProductPriceListItem>> GetGrid(SmartTableParam param);
 
-    Task Update(IList<ProductPriceItemForm> items);
+    /// <summary>Saves every change or, when one of them is not valid, none.</summary>
+    Task<Result> Update(IList<ProductPriceItemForm> items);
 }
 
 public class ProductPriceAdminService(IRepository<Product> productRepository, IBackOfficeContext backOffice) : IProductPriceAdminService
@@ -36,29 +37,31 @@ public class ProductPriceAdminService(IRepository<Product> productRepository, IB
         var query = _productRepository.Query().Where(x => !x.HasOptions && !x.IsDeleted);
 
         var search = param.ReadFilter<ProductPriceGridSearch>();
-        if (!string.IsNullOrWhiteSpace(search.ProductName))
+        if (!string.IsNullOrWhiteSpace(search.Search))
         {
-            query = query.WhereContainsText(x => x.Name, search.ProductName);
-        }
-
-        if (!string.IsNullOrWhiteSpace(search.ProductSku))
-        {
-            query = query.WhereContainsText(x => x.Sku, search.ProductSku);
+            query = query.WhereContainsTextInAny(search.Search.Trim(), x => x.Name, x => x.Sku, x => x.Gtin);
         }
 
         return query.ToSmartTableResult(param,
             x => new ProductPriceListItem(x.Id, x.Name, x.Sku, x.Slug, x.Price, x.OldPrice, x.SpecialPrice, x.SpecialPriceStart, x.SpecialPriceEnd));
     }
 
-    public async Task Update(IList<ProductPriceItemForm> items)
+    public async Task<Result> Update(IList<ProductPriceItemForm> items)
     {
-        var currentUser = await _backOffice.GetUser();
-        foreach (var item in items.Where(x => x.NewOldPrice.HasValue || x.NewPrice.HasValue))
+        if (items.Any(x => x.NewPrice < 0 || x.NewOldPrice < 0))
         {
-            var product = await _productRepository.Query().FirstOrDefaultAsync(x => x.Id == item.Id);
-            if (product == null)
+            return Result.Fail("Giá không được âm.");
+        }
+
+        var changes = items.Where(x => x.NewOldPrice.HasValue || x.NewPrice.HasValue || x.ClearOldPrice).ToList();
+        var ids = changes.Select(x => x.Id).ToList();
+        var products = await _productRepository.Query().Where(x => ids.Contains(x.Id) && !x.HasOptions && !x.IsDeleted).ToDictionaryAsync(x => x.Id);
+        var currentUser = await _backOffice.GetUser();
+        foreach (var item in changes)
+        {
+            if (!products.TryGetValue(item.Id, out var product))
             {
-                continue;
+                return Result.Fail("Có sản phẩm không còn tồn tại. Hãy tải lại trang.");
             }
 
             var history = new ProductPriceHistory
@@ -72,9 +75,9 @@ public class ProductPriceAdminService(IRepository<Product> productRepository, IB
                 SpecialPriceEnd = product.SpecialPriceEnd
             };
 
-            if (item.NewOldPrice.HasValue)
+            if (item.NewOldPrice.HasValue || item.ClearOldPrice)
             {
-                product.OldPrice = history.OldPrice = item.NewOldPrice.Value;
+                product.OldPrice = history.OldPrice = item.NewOldPrice;
             }
 
             if (item.NewPrice.HasValue)
@@ -83,9 +86,11 @@ public class ProductPriceAdminService(IRepository<Product> productRepository, IB
                 history.Price = item.NewPrice.Value;
             }
 
+            product.LatestUpdatedOn = DateTimeOffset.UtcNow;
             product.PriceHistories.Add(history);
         }
 
         await _productRepository.SaveChangesAsync();
+        return Result.Ok();
     }
 }

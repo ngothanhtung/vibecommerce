@@ -15,7 +15,8 @@ public class StoreWidgetCatalogService(
     IMediaService mediaService,
     IProductPricingService productPricingService,
     IContentLocalizationService contentLocalizationService,
-    IEnumerable<IBestSellingProducts> bestSellingProducts) : IStoreWidgetCatalogService
+    IEnumerable<IBestSellingProducts> bestSellingProducts,
+    IEnumerable<ICustomerPriceSource> customerPriceSources) : IStoreWidgetCatalogService
 {
     /// <summary>Products on sale are picked from this many of the newest discounted candidates.</summary>
     private const int DiscountCandidates = 500;
@@ -26,6 +27,7 @@ public class StoreWidgetCatalogService(
     private readonly IProductPricingService _productPricingService = productPricingService;
     private readonly IContentLocalizationService _contentLocalizationService = contentLocalizationService;
     private readonly IBestSellingProducts _bestSellingProducts = bestSellingProducts.FirstOrDefault();
+    private readonly ICustomerPriceSource _customerPrices = customerPriceSources.FirstOrDefault();
 
     public IList<ProductThumbnail> GetWidgetProducts(ProductWidgetSetting setting)
     {
@@ -47,7 +49,10 @@ public class StoreWidgetCatalogService(
             case ProductWidgetOrderBy.Discount:
             {
                 // The sale price depends on dates (special price), so the saving is calculated in memory.
-                var candidates = Load(newest.Where(x => x.OldPrice > x.Price || x.SpecialPrice != null).Take(DiscountCandidates));
+                var onLists = _customerPrices?.ProductsOnPublicLists();
+                var candidates = Load((onLists == null
+                    ? newest.Where(x => x.OldPrice > x.Price || x.SpecialPrice != null)
+                    : newest.Where(x => x.OldPrice > x.Price || x.SpecialPrice != null || onLists.Contains(x.Id))).Take(DiscountCandidates));
                 return [.. candidates
                     .Where(x => x.CalculatedProductPrice.PercentOfSaving > 0)
                     .OrderByDescending(x => x.CalculatedProductPrice.PercentOfSaving)
@@ -116,11 +121,12 @@ public class StoreWidgetCatalogService(
             .Select(x => ProductThumbnail.FromProduct(x))
             .ToList();
         var translate = _contentLocalizationService.GetLocalizationFunction<Product>();
+        var prices = _productPricingService.GetShopperPrices(products.Select(x => x.Id));
         foreach (var product in products)
         {
             product.Name = translate(product.Id, nameof(product.Name), product.Name);
             product.ThumbnailUrl = _mediaService.GetThumbnailUrl(product.ThumbnailImage);
-            product.CalculatedProductPrice = _productPricingService.CalculateProductPrice(product);
+            product.CalculatedProductPrice = _productPricingService.CalculateProductPrice(product, prices);
         }
 
         return products;

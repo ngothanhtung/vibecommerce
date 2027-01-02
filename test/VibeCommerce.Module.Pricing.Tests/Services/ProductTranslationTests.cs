@@ -46,7 +46,7 @@ public sealed class ProductTranslationTests : IDisposable
     private ProductAdminService Service() => new(
         Repo(_products).Object, Mock.Of<IMediaService>(), Mock.Of<IMediaUploadService>(), Mock.Of<IProductService>(), Repo<ProductLink>([]).Object,
         Repo<ProductCategory>([]).Object, Repo<ProductOptionValue>([]).Object, Repo<ProductAttributeValue>([]).Object, Repo<ProductMedia>([]).Object,
-        Repo<Category>([]).Object, Repo<Vendor>([]).Object, Mock.Of<IBackOfficeContext>(), new TranslationAdminService(Repo(_rows).Object));
+        Repo<Category>([]).Object, Repo<Vendor>([]).Object, Repo<Brand>([]).Object, Mock.Of<IBackOfficeContext>(), new TranslationAdminService(Repo(_rows).Object));
 
     private Product Add(long id, string name, string description = null)
     {

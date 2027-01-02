@@ -14,6 +14,7 @@ namespace VibeCommerce.Module.Core.BackOfficeApi.Controllers;
 /// <summary>Roles: the plain list any staff member may read (filters, pickers), and staff roles with their permissions.</summary>
 [Area("Core")]
 [Authorize]
+[NoApiKeys]
 [Route("api/roles")]
 public class RoleApiController(ILookupAdminService lookupService, IRoleAdminService roleService) : Controller
 {

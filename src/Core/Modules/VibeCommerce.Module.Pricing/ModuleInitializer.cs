@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using VibeCommerce.Infrastructure;
 using VibeCommerce.Infrastructure.Events;
 using VibeCommerce.Infrastructure.Modules;
+using VibeCommerce.Module.Catalog.Services;
 using VibeCommerce.Module.Core.Events;
 using VibeCommerce.Module.Pricing.Events;
 using VibeCommerce.Module.Pricing.Services;
@@ -16,6 +17,7 @@ public class ModuleInitializer : IModuleInitializer
     {
         services.AddTransient<ICouponService, CouponService>();
         services.AddTransient<VibeCommerce.Module.Core.Services.IMediaUsageProvider, PricingMediaUsageProvider>();
+        services.AddTransient<ICustomerPriceSource, PriceListPrices>();
         services.AddTransient<IRewardPointsService, RewardPointsService>();
         services.AddTransient<IGiftCardService, GiftCardService>();
         services.AddTransient<IDomainEventHandler<CustomerRegistered>, CustomerRegisteredRewardPointsHandler>();

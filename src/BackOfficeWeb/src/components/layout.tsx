@@ -2,6 +2,7 @@ import { ExternalLinkIcon } from "lucide-react"
 import { Link, Outlet, useLocation } from "react-router"
 import { CommandMenu } from "@/components/command-menu"
 import { AppSidebar } from "@/components/app-sidebar"
+import { NotificationBell } from "@/components/notification-bell"
 import { LanguageSwitcher } from "@/components/language-switcher"
 import { ThemeSwitcher } from "@/components/theme-switcher"
 import {
@@ -65,6 +66,7 @@ export function AppLayout() {
           </div>
           <div className="flex items-center gap-1 px-4">
             <CommandMenu />
+            <NotificationBell />
             <LanguageSwitcher />
             <ThemeSwitcher />
             <a

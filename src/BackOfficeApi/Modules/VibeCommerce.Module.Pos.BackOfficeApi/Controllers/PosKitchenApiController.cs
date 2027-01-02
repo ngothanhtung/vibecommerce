@@ -9,7 +9,7 @@ using VibeCommerce.Module.Pos.Security;
 namespace VibeCommerce.Module.Pos.BackOfficeApi.Controllers;
 
 /// <summary>
-/// Restaurant set-up shared by every restaurant register ("Bán tại quầy > Bếp và tuỳ chọn món"): kitchen stations and the
+/// Restaurant set-up shared by every restaurant register ("Hệ thống > Bán tại quầy > Bếp và tuỳ chọn món"): kitchen stations and the
 /// categories each one prepares, modifier groups (choices and add-ons of dishes).
 /// </summary>
 [Area("Pos")]

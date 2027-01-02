@@ -65,6 +65,12 @@ public class PermissionService(VibeDbContext dbContext, IMemoryCache cache, IEnu
             return new HashSet<string>();
         }
 
+        // Worked out for this request when the key was checked (its own permissions within those of its owner).
+        if (user.IsApiKey())
+        {
+            return PermissionNames.Expand(user.FindAll(ApiKeys.PermissionClaim).Select(x => x.Value));
+        }
+
         if (user.IsInRole(AdminRole))
         {
             return PermissionNames.Expand(Catalog.Select(x => x.Name));

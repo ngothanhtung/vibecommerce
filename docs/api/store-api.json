@@ -151,6 +151,55 @@
         }
       }
     },
+    "/store/v1/me/prices": {
+      "get": {
+        "tags": [
+          "Own Prices"
+        ],
+        "summary": "The shopper's own lower prices",
+        "description": "Of the given products and variations (ids, comma-separated, at most 200), only those sold to this shopper below the public price, for pages that are cached with public prices.",
+        "operationId": "OwnPrices_Get",
+        "parameters": [
+          {
+            "name": "products",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/OwnPriceDto"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the session has ended.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
     "/store/v1/products": {
       "get": {
         "tags": [
@@ -8573,6 +8622,23 @@
           }
         }
       },
+      "OwnPriceDto": {
+        "type": "object",
+        "properties": {
+          "productId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Id of the product or variation.",
+            "format": "int64"
+          },
+          "price": {
+            "$ref": "#/components/schemas/PriceDto"
+          }
+        }
+      },
       "PagedResultOfNewsSummaryDto": {
         "type": "object",
         "properties": {
@@ -12827,6 +12893,9 @@
       "name": "Categories"
     },
     {
+      "name": "Own Prices"
+    },
+    {
       "name": "Products"
     },
     {
@@ -12917,6 +12986,7 @@
       "tags": [
         "Brands",
         "Categories",
+        "Own Prices",
         "Products"
       ]
     },

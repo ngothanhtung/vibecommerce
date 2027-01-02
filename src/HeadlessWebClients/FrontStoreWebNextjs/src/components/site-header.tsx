@@ -4,6 +4,7 @@ import { ChevronDown, Heart, ShoppingBag, User } from "lucide-react";
 import { Suspense } from "react";
 import Link from "@/components/link";
 import { storeApi } from "@/lib/api";
+import { isSignedIn } from "@/lib/auth";
 import { getCategoryTree } from "@/lib/catalog";
 import { prefixOf } from "@/lib/locale";
 import { getCurrency } from "@/lib/public-data";
@@ -16,6 +17,7 @@ import type { Cart } from "@/lib/types";
 import { CurrencySwitcher } from "./currency-switcher";
 import { LanguageSwitcher } from "./language-switcher";
 import { MobileMenu } from "./mobile-menu";
+import { OwnPrices } from "./own-prices";
 import { SearchBox } from "./search-box";
 
 /** The shopper's own part of the header, sent after the static page. */
@@ -29,6 +31,11 @@ async function CartBadge() {
       {count > 99 ? "99+" : count}
     </span>
   ) : null;
+}
+
+/** Product prices of the static page become the shopper's own, once they are signed in. */
+async function ShopperPrices({ culture, currency }: { culture: string; currency: string }) {
+  return (await isSignedIn()) ? <OwnPrices culture={culture} currency={currency} /> : null;
 }
 
 export async function SiteHeader() {
@@ -96,6 +103,9 @@ export async function SiteHeader() {
       <div className="container-page pb-3 md:hidden">
         <SearchBox />
       </div>
+      <Suspense>
+        <ShopperPrices culture={culture} currency={currency.code} />
+      </Suspense>
     </header>
   );
 }

@@ -15,6 +15,7 @@ const ALLOWED: [methods: string, path: string][] = [
   ["GET POST", "me/addresses"],
   ["PUT DELETE", "me/addresses/\\d+"],
   ["POST", "me/addresses/\\d+/default"],
+  ["GET", "me/prices"],
   ["GET", "me/reward-points"],
   ["POST PUT", "me/affiliate"],
   ["POST", "me/affiliate/(payouts|short-links)"],

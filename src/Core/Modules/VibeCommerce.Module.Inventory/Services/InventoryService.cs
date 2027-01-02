@@ -161,6 +161,8 @@ public class InventoryService(
 
     internal void Discard(IEnumerable<object> entities) => _store.Discard(entities);
 
+    internal Task PublishStockLow(StockLow stockLow) => _events.Publish(stockLow);
+
     internal Task PublishBackInStock(long productId) => _events.Publish(new ProductBackInStock { ProductId = productId });
 }
 
@@ -177,6 +179,7 @@ public sealed class StockBatch : IAsyncDisposable
     private readonly List<Stock> _stocks;
     private readonly IDictionary<long, Warehouse> _warehouses;
     private readonly List<StockMovement> _movements = [];
+    private readonly Dictionary<(long WarehouseId, long ProductId), int> _availableBefore;
     private bool _committed;
 
     internal StockBatch(InventoryService service, IInventoryTransaction transaction, IReadOnlyList<long> stockProductIds,
@@ -189,6 +192,7 @@ public sealed class StockBatch : IAsyncDisposable
         _products = products;
         _stocks = stocks;
         _warehouses = warehouses;
+        _availableBefore = stocks.ToDictionary(x => (x.WarehouseId, x.ProductId), x => x.AvailableQuantity);
     }
 
     /// <summary>Ledger rows written so far in this batch.</summary>
@@ -337,7 +341,37 @@ public sealed class StockBatch : IAsyncDisposable
             }
         }
 
+        await PublishLowStock(before);
+
         return Result.Ok();
+    }
+
+    /// <summary>Products that just fell to the reorder level of a warehouse, or that the store just ran out of.</summary>
+    private async Task PublishLowStock(Dictionary<long, int> before)
+    {
+        foreach (var productId in _movements.Select(x => x.ProductId).Distinct())
+        {
+            if (!_products.TryGetValue(productId, out var product) || !product.StockTrackingIsEnabled)
+            {
+                continue;
+            }
+
+            var soldOut = before[productId] > 0 && product.StockQuantity <= 0;
+            var low = soldOut ? null : _stocks.FirstOrDefault(x => x.ProductId == productId && x.MinQuantity > 0 && Warehouse(x.WarehouseId)?.IsActive == true
+                && x.AvailableQuantity <= x.MinQuantity
+                && _availableBefore.GetValueOrDefault((x.WarehouseId, x.ProductId)) > x.MinQuantity);
+            if (soldOut || low != null)
+            {
+                await _service.PublishStockLow(new StockLow
+                {
+                    ProductId = productId,
+                    ProductName = product.Name,
+                    Sku = product.Sku,
+                    WarehouseName = low == null ? null : Warehouse(low.WarehouseId).Name,
+                    Left = low?.AvailableQuantity ?? 0
+                });
+            }
+        }
     }
 
     /// <summary>Combos that can be made from the sellable quantity of their tracked components.</summary>

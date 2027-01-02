@@ -12,6 +12,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.Configuration;
 using QRCoder;
+using VibeCommerce.Infrastructure.Security;
 using VibeCommerce.Module.Core.BackOffice.Services;
 using VibeCommerce.Module.Core.BackOfficeApi.Filters;
 using VibeCommerce.Module.Core.Data;
@@ -30,6 +31,7 @@ namespace VibeCommerce.Module.Core.BackOfficeApi.Controllers;
 /// Every sign-in, failure, password and two-step change goes to the audit log.
 /// </summary>
 [ApiController]
+[NoApiKeys]
 [Route("api/account")]
 [SkipAuditLog]
 [AllowWithoutTwoFactor]

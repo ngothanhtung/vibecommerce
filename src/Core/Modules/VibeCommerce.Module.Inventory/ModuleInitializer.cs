@@ -18,6 +18,8 @@ public class ModuleInitializer : IModuleInitializer
         serviceCollection.AddTransient<IInventoryMonitor, InventoryMonitor>();
         serviceCollection.AddTransient<IStockSubscriptionService, StockSubscriptionService>();
         serviceCollection.AddTransient<IDomainEventHandler<ProductBackInStock>, ProductBackInStockSendEmailHandler>();
+        serviceCollection.AddTransient<IDomainEventHandler<StockLow>, StockLowNotifyStaffHandler>();
+        serviceCollection.AddTransient<IDomainEventHandler<StockLow>, StockLowWebhookHandler>();
         if (GlobalConfiguration.RunsBackgroundJobs)
         {
             serviceCollection.AddHostedService<InventoryMonitorBackgroundService>();

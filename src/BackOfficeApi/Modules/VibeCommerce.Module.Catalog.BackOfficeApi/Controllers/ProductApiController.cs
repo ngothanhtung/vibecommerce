@@ -119,6 +119,12 @@ public class ProductApiController(IProductAdminService productService, IProductC
     [ProducesResponseType(StatusCodes.Status202Accepted)]
     public async Task<IActionResult> ChangeStatus(long id) => this.ToActionResult(await _productService.TogglePublished(id), Accepted);
 
+    /// <summary>The same change on several products: publish or hide, add to or remove from a category, set the brand.</summary>
+    [RequirePermission(Permissions.ProductsManage)]
+    [HttpPost("bulk")]
+    [ProducesResponseType<ProductBulkResult>(StatusCodes.Status200OK)]
+    public async Task<IActionResult> Bulk([FromBody] ProductBulkForm model) => this.ToActionResult(await _productService.UpdateMany(model), result => Json(result));
+
     /// <summary>Deletes a product.</summary>
     [RequirePermission(Permissions.ProductsManage)]
     [HttpDelete("{id}")]

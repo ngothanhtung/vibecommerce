@@ -97,6 +97,31 @@ public class CoreCustomModelBuilder : ICustomModelBuilder
             a.HasIndex(x => new { x.UserId, x.CreatedOn });
         });
 
+        modelBuilder.Entity<ApiKey>(k =>
+        {
+            k.HasIndex(x => x.Hash).IsUnique();
+            k.HasOne(x => x.User).WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<WebhookDelivery>(d =>
+        {
+            d.HasOne(x => x.Webhook).WithMany().HasForeignKey(x => x.WebhookId).OnDelete(DeleteBehavior.Cascade);
+            d.HasIndex(x => new { x.Status, x.NextAttemptOn });
+            d.HasIndex(x => new { x.WebhookId, x.CreatedOn });
+        });
+
+        modelBuilder.Entity<StaffNotification>(n =>
+        {
+            n.HasIndex(x => x.CreatedOn);
+            n.HasIndex(x => new { x.Kind, x.EntityId });
+        });
+
+        modelBuilder.Entity<StaffNotificationState>(s =>
+        {
+            s.HasOne<User>().WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
+            s.HasIndex(x => x.UserId).IsUnique();
+        });
+
         modelBuilder.Entity<MediaLibraryItem>(m =>
         {
             m.HasIndex(x => x.FileName).IsUnique();

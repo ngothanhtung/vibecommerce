@@ -28,6 +28,9 @@ public class VibeApiDescription
     /// <summary>The schemes sent together on a request that needs an account, by name.</summary>
     public IReadOnlyDictionary<string, OpenApiSecurityScheme> AccountSchemes { get; init; }
 
+    /// <summary>Schemes that may be sent instead of <see cref="AccountSchemes"/> (API keys), except where <see cref="NoApiKeysAttribute"/> refuses them.</summary>
+    public IReadOnlyDictionary<string, OpenApiSecurityScheme> AlternativeSchemes { get; init; } = new Dictionary<string, OpenApiSecurityScheme>();
+
     /// <summary>Schemes also sent on requests without an account (the paired device of a cash register).</summary>
     public IReadOnlyDictionary<string, OpenApiSecurityScheme> ClientSchemes { get; init; } = new Dictionary<string, OpenApiSecurityScheme>();
 
@@ -92,6 +95,13 @@ public static partial class VibeOpenApi
             }
 
             operation.Security = [requirement];
+            if (needsAccount && !metadata.OfType<NoApiKeysAttribute>().Any())
+            {
+                foreach (var scheme in api.AlternativeSchemes.Keys)
+                {
+                    operation.Security.Add(new OpenApiSecurityRequirement { [new OpenApiSecuritySchemeReference(scheme, context.Document)] = [] });
+                }
+            }
         }
 
         operation.Responses ??= [];
@@ -188,7 +198,7 @@ public static partial class VibeOpenApi
             License = new OpenApiLicense { Name = "Apache 2.0", Identifier = "Apache-2.0" }
         };
         document.Servers = [new OpenApiServer { Url = api.Server, Description = "Development machine" }];
-        foreach (var (name, scheme) in api.ClientSchemes.Concat(api.AccountSchemes))
+        foreach (var (name, scheme) in api.ClientSchemes.Concat(api.AccountSchemes).Concat(api.AlternativeSchemes))
         {
             document.AddComponent(name, scheme);
         }

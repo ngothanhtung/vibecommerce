@@ -10,6 +10,7 @@ using VibeCommerce.Module.Catalog.Models;
 using VibeCommerce.Module.Catalog.Services;
 using VibeCommerce.Module.Core.Services;
 using VibeCommerce.Module.Inventory.Models;
+using VibeCommerce.Module.Pricing.Models;
 
 namespace VibeCommerce.Module.Pos.Services;
 
@@ -68,6 +69,7 @@ public class PosCatalogService(
     IRepository<Stock> stockRepository,
     IRepository<ProductComponent> componentRepository,
     IRepository<StockMovement> movementRepository,
+    IRepository<PriceListItem> priceListItemRepository,
     IProductPricingService pricing,
     IMediaService mediaService) : IPosCatalogService
 {
@@ -78,6 +80,7 @@ public class PosCatalogService(
     private readonly IRepository<Stock> _stockRepository = stockRepository;
     private readonly IRepository<ProductComponent> _componentRepository = componentRepository;
     private readonly IRepository<StockMovement> _movementRepository = movementRepository;
+    private readonly IRepository<PriceListItem> _priceListItemRepository = priceListItemRepository;
     private readonly IProductPricingService _pricing = pricing;
     private readonly IMediaService _mediaService = mediaService;
 
@@ -151,9 +154,14 @@ public class PosCatalogService(
         var from = since.Value;
         var updated = _productRepository.Query().Where(x => x.LatestUpdatedOn > from).Select(x => x.Id);
         var moved = _movementRepository.Query().Where(m => m.WarehouseId == warehouseId && m.CreatedOn > from).Select(m => m.ProductId);
+        // A price list for everyone that started or ended meanwhile (saving one updates its products).
+        var repriced = _priceListItemRepository.Query()
+            .Where(x => x.PriceList.IsForEveryone && ((x.PriceList.StartOn > from && x.PriceList.StartOn <= serverTime) || (x.PriceList.EndOn > from && x.PriceList.EndOn <= serverTime)))
+            .Select(x => x.ProductId);
+        var variantsOfRepriced = Variations().Where(l => repriced.Contains(l.ProductId)).Select(l => l.LinkedProductId);
         var variantsOfUpdated = Variations().Where(l => l.Product.LatestUpdatedOn > from).Select(l => l.LinkedProductId);
         var combosOfMoved = _componentRepository.Query().Where(c => moved.Contains(c.ComponentId)).Select(c => c.ProductId);
-        var pageIds = await updated.Union(moved).Union(variantsOfUpdated).Union(combosOfMoved)
+        var pageIds = await updated.Union(moved).Union(variantsOfUpdated).Union(combosOfMoved).Union(repriced).Union(variantsOfRepriced)
             .Where(id => id > afterId)
             .OrderBy(id => id)
             .Take(limit)
@@ -211,12 +219,18 @@ public class PosCatalogService(
             .ToDictionary(g => g.Key, g => g.First());
         var available = await Available(rows, warehouseId);
 
+        var listPrices = await _pricing.GetCustomerPrices(null, ids);
+
         return [.. rows.Select(x =>
         {
             var parent = parents.GetValueOrDefault(x.Id);
+            var current = _pricing.CalculateProductPrice(x.Price, x.OldPrice, x.SpecialPrice, x.SpecialPriceStart, x.SpecialPriceEnd, listPrices[x.Id]).Price;
+            // The app works out the price from the special price: a better list price takes its place until the next sync.
+            var onList = listPrices[x.Id] is { } listPrice && listPrice == current && listPrice < x.Price;
             return new PosCatalogItem(
-                x.Id, x.Name, x.Sku, x.Gtin, x.Price, x.OldPrice, x.SpecialPrice, x.SpecialPriceStart, x.SpecialPriceEnd,
-                _pricing.CalculateProductPrice(x.Price, x.OldPrice, x.SpecialPrice, x.SpecialPriceStart, x.SpecialPriceEnd).Price,
+                x.Id, x.Name, x.Sku, x.Gtin, x.Price, x.OldPrice,
+                onList ? current : x.SpecialPrice, onList ? null : x.SpecialPriceStart, onList ? null : x.SpecialPriceEnd,
+                current,
                 x.Thumbnail == null ? null : _mediaService.GetMediaUrl(x.Thumbnail),
                 available[x.Id],
                 parent?.ProductId,

@@ -30,6 +30,20 @@ public class PricingCustomModelBuilder : ICustomModelBuilder
             b.HasOne(cp => cp.Product).WithMany().HasForeignKey(x => x.ProductId);
         });
 
+        modelBuilder.Entity<CartRuleGetProduct>(b =>
+        {
+            b.HasKey(x => new { x.CartRuleId, x.ProductId });
+            b.HasOne(x => x.CartRule).WithMany(x => x.GetProducts).HasForeignKey(x => x.CartRuleId).OnDelete(DeleteBehavior.Cascade);
+            b.HasOne(x => x.Product).WithMany().HasForeignKey(x => x.ProductId);
+        });
+
+        modelBuilder.Entity<CartRuleGetCategory>(b =>
+        {
+            b.HasKey(x => new { x.CartRuleId, x.CategoryId });
+            b.HasOne(x => x.CartRule).WithMany(x => x.GetCategories).HasForeignKey(x => x.CartRuleId).OnDelete(DeleteBehavior.Cascade);
+            b.HasOne(x => x.Category).WithMany().HasForeignKey(x => x.CategoryId);
+        });
+
         modelBuilder.Entity<CartRuleBrand>(b =>
         {
             b.HasKey(cb => new { cb.CartRuleId, cb.BrandId });
@@ -71,6 +85,20 @@ public class PricingCustomModelBuilder : ICustomModelBuilder
             .Concat(GiftCardSettings.Defaults().ToAppSettings())
             .Select(x => new AppSetting(x.Key) { Module = "Pricing", IsVisibleInCommonSettingPage = false, Value = x.Value })
             .ToArray());
+
+        modelBuilder.Entity<PriceListCustomerGroup>(b =>
+        {
+            b.HasKey(x => new { x.PriceListId, x.CustomerGroupId });
+            b.HasOne(x => x.PriceList).WithMany(x => x.CustomerGroups).HasForeignKey(x => x.PriceListId).OnDelete(DeleteBehavior.Cascade);
+            b.HasOne(x => x.CustomerGroup).WithMany().HasForeignKey(x => x.CustomerGroupId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<PriceListItem>(b =>
+        {
+            b.HasIndex(x => new { x.PriceListId, x.ProductId }).IsUnique();
+            b.HasOne(x => x.PriceList).WithMany(x => x.Items).HasForeignKey(x => x.PriceListId).OnDelete(DeleteBehavior.Cascade);
+            b.HasOne(x => x.Product).WithMany().HasForeignKey(x => x.ProductId).OnDelete(DeleteBehavior.Cascade);
+        });
 
         modelBuilder.Entity<CatalogRuleCustomerGroup>(b =>
         {

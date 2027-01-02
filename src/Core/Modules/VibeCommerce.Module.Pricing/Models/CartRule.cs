@@ -44,7 +44,7 @@ public class CartRule : EntityBase
     /// <summary>Product-level types: units of each line that get the discount (e.g. 1 for "50% off one item"); null = all.</summary>
     public int? MaxDiscountedQuantity { get; set; }
 
-    /// <summary>Categories type: products of the subcategories qualify too.</summary>
+    /// <summary>Categories and "buy X get Y" types: products of the subcategories qualify too.</summary>
     public bool AppliedToSubCategories { get; set; }
 
     /// <summary>May add up with other cumulative discounts of the same type (different types always add up).</summary>
@@ -62,6 +62,22 @@ public class CartRule : EntityBase
 
     /// <summary>Requirement: the customer is in one of these groups (none = everybody).</summary>
     public IList<CartRuleCustomerGroup> CustomerGroups { get; set; } = [];
+
+    /// <summary>"Buy X get Y": units to buy of <see cref="Products"/> and <see cref="Categories"/>, for each time it applies.</summary>
+    public int BuyQuantity { get; set; }
+
+    /// <summary>"Buy X get Y": units that get the discount, each time it applies.</summary>
+    public int GetQuantity { get; set; }
+
+    /// <summary>"Buy X get Y": how many times it applies in one order; null = as often as the cart allows.</summary>
+    public int? MaxUsesPerOrder { get; set; }
+
+    /// <summary>"Buy X get Y": the units given are of the products bought, else of <see cref="GetProducts"/> and <see cref="GetCategories"/>.</summary>
+    public bool GetsSameProducts { get; set; }
+
+    public IList<CartRuleGetProduct> GetProducts { get; set; } = [];
+
+    public IList<CartRuleGetCategory> GetCategories { get; set; } = [];
 
     public IList<CartRuleProduct> Products { get; set; } = [];
 

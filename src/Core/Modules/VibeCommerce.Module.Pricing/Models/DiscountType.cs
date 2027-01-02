@@ -19,7 +19,13 @@ public enum DiscountType
     AssignedToShipping = 10,
 
     /// <summary>The order subtotal: the goods after product discounts (shipping not included).</summary>
-    AssignedToOrderSubTotal = 20
+    AssignedToOrderSubTotal = 20,
+
+    /// <summary>
+    /// "Buy X get Y": for every <see cref="CartRule.BuyQuantity"/> units bought of the chosen products and categories,
+    /// <see cref="CartRule.GetQuantity"/> units of others (or the same ones) are free or cheaper.
+    /// </summary>
+    BuyXGetY = 30
 }
 
 public enum DiscountLimitation

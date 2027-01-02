@@ -9,7 +9,7 @@ import { fetchGrid } from "@/lib/api"
 import { useMoney } from "@/lib/format"
 import { t } from "@/lib/i18n"
 import { ORDER_STATUS } from "@/lib/labels"
-import { DASHBOARD, NAV, QUICK_ACTIONS, isFolder, visibleItems, type NavItem } from "@/lib/nav"
+import { DASHBOARD, NAV, QUICK_ACTIONS, SYSTEM, isFolder, visibleItems, type NavItem } from "@/lib/nav"
 import { useCan, useSession } from "@/lib/session"
 
 type OrderHit = { id: number; customerName: string | null; customerEmail: string | null; orderTotal: number; orderStatus: string }
@@ -68,7 +68,7 @@ function CommandMenuBody({ onClose }: { onClose: () => void }) {
   }, [term])
 
   const pages = useMemo<PageHit[]>(() => {
-    const groups = NAV.flatMap((group) =>
+    const groups = [...NAV, SYSTEM].flatMap((group) =>
       visibleItems(group.items, can, session.isAdmin).flatMap((entry) =>
         isFolder(entry) ? entry.items.map((item) => ({ ...item, path: `${group.label} › ${entry.label}` })) : [{ ...entry, path: group.label }]
       )

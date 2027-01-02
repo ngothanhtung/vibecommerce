@@ -1,5 +1,7 @@
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using VibeCommerce.Module.Catalog.FrontStore.ViewModels;
+using VibeCommerce.Module.Catalog.Models;
 using VibeCommerce.Module.Catalog.Services;
 using VibeCommerce.Module.Catalog.ViewModels;
 
@@ -16,6 +18,12 @@ public interface IStoreCatalogService
     ProductDetail GetProductDetail(long id);
 
     StoreProductPage ListProducts(StoreProductQuery query);
+
+    /// <summary>
+    /// Of the given products and variants, those the shopper gets cheaper than everybody else (price lists of their customer
+    /// groups), by id. For storefronts whose pages are shared by all visitors and show the public price.
+    /// </summary>
+    Task<IDictionary<long, CalculatedProductPrice>> GetOwnPrices(IReadOnlyCollection<long> productIds);
 }
 
 public class StoreProductQuery

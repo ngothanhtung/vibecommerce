@@ -38,10 +38,11 @@ public class CheckoutApiController(IAdminCheckoutService checkoutService) : Cont
         this.ToActionResult(await _checkoutService.UpdateTaxAndShippingPrices(checkoutId, model), prices => Ok(prices));
 
     /// <summary>Places the order of a checkout.</summary>
+    /// <param name="draftId">The draft order it was made from, which is closed.</param>
     [HttpPost("api/checkout/{checkoutId}/order")]
     [ProducesResponseType<CreatedId>(StatusCodes.Status201Created)]
-    public async Task<IActionResult> CreateOrder(Guid checkoutId, [FromBody] DeliveryInformationVm deliveryInformationVm) =>
-        this.ToActionResult(await _checkoutService.PlaceOrder(checkoutId, deliveryInformationVm), id => Created($"/api/orders/{id}", new { id }));
+    public async Task<IActionResult> CreateOrder(Guid checkoutId, [FromBody] DeliveryInformationVm deliveryInformationVm, [FromQuery] long? draftId) =>
+        this.ToActionResult(await _checkoutService.PlaceOrder(checkoutId, deliveryInformationVm, draftId), id => Created($"/api/orders/{id}", new { id }));
 
     /// <summary>Saved addresses of a customer.</summary>
     [HttpGet("api/users/{userId}/addresses")]

@@ -21,7 +21,6 @@ public sealed class CategoryProductGridSearch
 /// <summary>Filter values of the price grid (search.predicateObject).</summary>
 public sealed class ProductPriceGridSearch
 {
-    public string ProductName { get; set; }
-
-    public string ProductSku { get; set; }
+    /// <summary>Name, SKU or GTIN.</summary>
+    public string Search { get; set; }
 }

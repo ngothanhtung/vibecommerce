@@ -14,7 +14,7 @@ namespace VibeCommerce.Module.Pos.BackOffice.Services;
 /// <summary>The POS settings page: the settings, the banks of the VietQR picker and the URL of the receipt logo.</summary>
 public record PosSettingsPage(PosSettings Settings, IReadOnlyList<VietQrBank> Banks, string LogoUrl);
 
-/// <summary>"Bán hàng > Bán tại quầy > Cài đặt": the VietQR receiving account and the receipt texts.</summary>
+/// <summary>"Hệ thống > Bán tại quầy > Cài đặt": the VietQR receiving account and the receipt texts.</summary>
 public interface IPosSettingsAdminService
 {
     PosSettingsPage Get();

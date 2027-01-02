@@ -36,6 +36,11 @@ public class CustomerApiController(ICustomerAdminService customerService) : Cont
     [ProducesResponseType<CustomerForm>(StatusCodes.Status200OK)]
     public async Task<IActionResult> Get(long id) => await _customerService.Get(id) is { } model ? Json(model) : NotFound();
 
+    /// <summary>The delivery addresses a customer saved.</summary>
+    [HttpGet("{id}/addresses")]
+    [ProducesResponseType<System.Collections.Generic.IList<CustomerAddressItem>>(StatusCodes.Status200OK)]
+    public async Task<IActionResult> Addresses(long id) => await _customerService.GetAddresses(id) is { } addresses ? Json(addresses) : NotFound();
+
     /// <summary>Creates a customer.</summary>
     [RequirePermission(Permissions.CustomersManage)]
     [HttpPost]

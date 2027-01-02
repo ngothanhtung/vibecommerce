@@ -7,8 +7,9 @@ import { addToCart } from "@/app/actions/cart";
 import { addToWishList } from "@/app/actions/wishlist";
 import { useI18n } from "@/components/i18n-provider";
 import Link, { useRouter } from "@/components/link";
-import { PriceTag } from "@/components/product-card";
+import { PriceTag } from "@/components/product-price";
 import { localizeHtml } from "@/lib/locale";
+import { useOwnPrices } from "@/lib/own-prices";
 import type { ProductDetail, ProductVariation } from "@/lib/types";
 
 function initialSelection(product: ProductDetail): Record<string, string> {
@@ -34,7 +35,8 @@ export function ProductPurchase({ product }: { product: ProductDetail }) {
   const hasOptions = product.options.length > 0 && product.variations.length > 0;
   const variation = hasOptions ? findVariation(product, selection) : undefined;
   const item = variation ?? product;
-  const price = item.price;
+  const ownPrice = useOwnPrices([product.id, ...product.variations.map((v) => v.id)]);
+  const price = ownPrice(item.id, item.price);
   const outOfStock = item.stockTrackingIsEnabled && item.stockQuantity <= 0;
   const canOrder = (!hasOptions || !!variation) && item.isAllowToOrder && !item.isCallForPricing && !outOfStock;
 

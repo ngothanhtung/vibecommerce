@@ -1,7 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { PencilIcon, PlusIcon, SearchIcon, Trash2Icon } from "lucide-react"
-import { useEffect, useState, type FormEvent } from "react"
-import { Link, useNavigate, useParams } from "react-router"
+import { PencilIcon, PlusIcon, Trash2Icon } from "lucide-react"
+import { useEffect, useState } from "react"
+import { Link, useNavigate, useParams, useSearchParams } from "react-router"
 import { toast } from "sonner"
 import { api, fetchGrid } from "@/lib/api"
 import { slugify, useMoney } from "@/lib/format"
@@ -11,13 +11,14 @@ import { EmptyState, ErrorState, Field, PageHeader, Section, SelectInput } from 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { FieldGroup } from "@/components/ui/field"
-import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group"
 import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemTitle } from "@/components/ui/item"
 import { DialogForm, DialogLoading, useRouteDialog } from "@/components/form-dialog"
 import { usePageSize } from "@/lib/ui-store"
 import { Can } from "@/lib/session"
 import { t } from "@/lib/i18n"
 import { NumberInput } from "@/components/number-input"
+import { SearchInput } from "@/components/data-filter"
+import { changedRows, PercentButton, SheetHint, SheetToolbar, useSheet } from "@/components/sheet"
 
 /* ---------- Clone ---------- */
 
@@ -88,129 +89,138 @@ export function ProductClonePage() {
 
 /* ---------- Bulk prices ---------- */
 
-type PriceRow = { id: number; name: string; sku: string | null; price: number; oldPrice: number | null; specialPrice: number | null }
-type PriceEdit = { newPrice?: number | null; newOldPrice?: number | null }
+type PriceRow = { id: number; name: string; sku: string | null; price: number; oldPrice: number | null; specialPrice: number | null; specialPriceStart: string | null; specialPriceEnd: string | null }
+
+const PRICE_COLUMNS = [{ key: "price" }, { key: "oldPrice", clearable: true }]
 
 export function ProductPricesPage() {
   const money = useMoney()
   const queryClient = useQueryClient()
-  const [page, setPage] = useState(1)
-  const [term, setTerm] = useState("")
-  const [search, setSearch] = useState("")
-  const [edits, setEdits] = useState<Record<number, PriceEdit>>({})
-  const [sort, setSort] = useUrlSort(undefined, () => setPage(1))
+  const [params, setParams] = useSearchParams()
+  const page = Number(params.get("page") ?? 1)
+  const q = params.get("q") ?? ""
+  const [now] = useState(() => Date.now())
+  const goTo = (next: { q?: string; page?: number }) => {
+    const merged = new URLSearchParams(params)
+    if (next.q !== undefined) {
+      if (next.q) merged.set("q", next.q)
+      else merged.delete("q")
+    }
+    if ((next.page ?? 1) === 1) merged.delete("page")
+    else merged.set("page", String(next.page))
+    setParams(merged)
+  }
+  const [sort, setSort] = useUrlSort()
   const pageSize = usePageSize()
   const query = useQuery({
-    queryKey: ["product-prices", page, pageSize, sort, search],
-    queryFn: () => fetchGrid<PriceRow>("/api/product-prices/grid", { page, pageSize, sort, search: { ProductName: search } }),
+    queryKey: ["product-prices", page, pageSize, sort, q],
+    queryFn: () => fetchGrid<PriceRow>("/api/product-prices/grid", { page, pageSize, sort, search: { Search: q || undefined } }),
     placeholderData: keepPreviousData,
   })
-  const changed = Object.entries(edits).filter(([, e]) => e.newPrice !== undefined || e.newOldPrice !== undefined)
+  const rows = query.data?.items ?? []
+  const byId = new Map(rows.map((r) => [r.id, r]))
+  const sheet = useSheet({
+    rows: rows.map((r) => r.id),
+    columns: PRICE_COLUMNS,
+    initial: (id, column) => (column === "price" ? (byId.get(id)?.price ?? null) : (byId.get(id)?.oldPrice ?? null)),
+  })
+  const changed = changedRows(sheet)
 
   const save = useMutation({
     mutationFn: () =>
       api("/api/product-prices", {
         method: "PUT",
-        json: changed.map(([id, e]) => ({ id: Number(id), newPrice: e.newPrice ?? null, newOldPrice: e.newOldPrice ?? null })),
+        json: [...changed].map(([id, e]) => ({ id, newPrice: e.price ?? null, newOldPrice: e.oldPrice ?? null, clearOldPrice: e.oldPrice === null })),
       }),
-    onSuccess: () => {
-      toast.success(t("Đã cập nhật giá {0} sản phẩm", [changed.length]))
-      setEdits({})
-      queryClient.invalidateQueries({ queryKey: ["product-prices"] })
+    onSuccess: async () => {
+      toast.success(t("Đã cập nhật giá {0} sản phẩm", [changed.size]))
       queryClient.invalidateQueries({ queryKey: ["products"] })
+      // The new prices first: dropping the edits before would show the old ones for a moment.
+      await queryClient.invalidateQueries({ queryKey: ["product-prices"] })
+      sheet.reset()
     },
   })
 
-  const edit = (id: number, patch: PriceEdit) => setEdits((all) => ({ ...all, [id]: { ...all[id], ...patch } }))
+  const onSale = (r: PriceRow) =>
+    r.specialPrice !== null && !!r.specialPriceStart && !!r.specialPriceEnd && new Date(r.specialPriceStart).getTime() < now && new Date(r.specialPriceEnd).getTime() > now
 
   return (
     <>
       <PageHeader
         title={t("Cập nhật giá hàng loạt")}
-        description={t("Nhập giá mới cho nhiều sản phẩm rồi lưu một lần. Ô để trống giữ nguyên giá cũ.")}
+        description={t("Sửa giá ngay trong bảng như Excel rồi lưu một lần. Ô đã đổi được tô màu; sang trang khác không mất.")}
         actions={
-          <Button disabled={!changed.length || save.isPending} onClick={() => save.mutate()}>
-            {save.isPending ? t("Đang lưu…") : changed.length ? t("Lưu {0} thay đổi", [changed.length]) : t("Lưu giá")}
-          </Button>
+          <>
+            {changed.size ? (
+              <Button variant="outline" onClick={sheet.reset}>
+                {t("Bỏ thay đổi")}
+              </Button>
+            ) : null}
+            <Button disabled={!changed.size || save.isPending} onClick={() => save.mutate()}>
+              {save.isPending ? t("Đang lưu…") : changed.size ? t("Lưu {0} sản phẩm", [changed.size]) : t("Lưu giá")}
+            </Button>
+          </>
         }
       />
-      <form
-        className="mb-4 flex flex-wrap items-center gap-2"
-        role="search"
-        onSubmit={(e: FormEvent) => {
-          e.preventDefault()
-          setPage(1)
-          setSearch(term.trim())
-        }}
-      >
-        <InputGroup className="w-full max-w-sm">
-          <InputGroupInput aria-label={t("Tìm sản phẩm")} placeholder={t("Tìm theo tên…")} value={term} onChange={(e) => setTerm(e.target.value)} />
-          <InputGroupAddon>
-            <SearchIcon />
-          </InputGroupAddon>
-        </InputGroup>
-        <Button type="submit" variant="secondary">
-          {t("Tìm")}
-        </Button>
-      </form>
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+        <SearchInput label={t("Tìm sản phẩm")} placeholder={t("Tên hoặc SKU…")} value={q} onChange={(value) => goTo({ q: value })} />
+        <SheetToolbar sheet={sheet}>
+          <PercentButton
+            label={t("Tăng / giảm theo %")}
+            description={t("Đổi giá bán của các sản phẩm đang hiện trong trang này.")}
+            initialPercent={10}
+            onApply={(reprice) => sheet.change(rows.map((r) => ({ row: r.id, column: "price", value: reprice(sheet.value(r.id, "price") ?? r.price) })))}
+          />
+        </SheetToolbar>
+      </div>
       {query.error ? (
         <ErrorState error={query.error} />
       ) : (
-        <DataTable
-          caption={t("Giá sản phẩm")}
-          sort={sort}
-          onSortChange={setSort}
-          rows={query.data?.items}
-          isLoading={query.isLoading}
-          getRowKey={(r) => r.id}
-          empty={<EmptyState title={t("Không có sản phẩm")} />}
-          page={page}
-          pageCount={query.data?.numberOfPages}
-          total={query.data?.totalRecord}
-          onPageChange={setPage}
-          columns={[
-            {
-              key: "name", sortKey: "Name",
-              header: t("Sản phẩm"),
-              cell: (r) => (
-                <div>
-                  <Link to={`/products/${r.id}`} className="font-medium hover:underline">
-                    {r.name}
-                  </Link>
-                  <div className="text-xs text-muted-foreground">{r.sku ?? `#${r.id}`}</div>
-                </div>
-              ),
-            },
-            { key: "price", sortKey: "Price", header: t("Giá hiện tại"), cell: (r) => money(r.price) },
-            {
-              key: "newPrice",
-              header: t("Giá mới"),
-              cell: (r) => (
-                <NumberInput
-                  money
-                  className="w-36"
-                  aria-label={t("Giá mới của {0}", [r.name])}
-                  value={edits[r.id]?.newPrice}
-                  onValueChange={(v) => edit(r.id, { newPrice: v ?? undefined })}
-                />
-              ),
-            },
-            { key: "old", sortKey: "OldPrice", header: t("Giá gốc hiện tại"), cell: (r) => money(r.oldPrice) },
-            {
-              key: "newOld",
-              header: t("Giá gốc mới"),
-              cell: (r) => (
-                <NumberInput
-                  money
-                  className="w-36"
-                  aria-label={t("Giá gốc mới của {0}", [r.name])}
-                  value={edits[r.id]?.newOldPrice}
-                  onValueChange={(v) => edit(r.id, { newOldPrice: v ?? undefined })}
-                />
-              ),
-            },
-          ]}
-        />
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
+          <DataTable
+            caption={t("Giá sản phẩm")}
+            sort={sort}
+            onSortChange={setSort}
+            rows={query.data?.items}
+            isLoading={query.isLoading}
+            getRowKey={(r) => r.id}
+            empty={<EmptyState title={t("Không có sản phẩm")} />}
+            page={page}
+            pageCount={query.data?.numberOfPages}
+            total={query.data?.totalRecord}
+            onPageChange={(next) => goTo({ page: next })}
+            columns={[
+              {
+                key: "name",
+                sortKey: "Name",
+                header: t("Sản phẩm"),
+                cell: (r) => (
+                  <div>
+                    <Link to={`/products/${r.id}`} className="font-medium hover:underline">
+                      {r.name}
+                    </Link>
+                    <div className="text-xs text-muted-foreground">{[r.sku ?? `#${r.id}`, onSale(r) ? t("đang khuyến mãi {0}", [money(r.specialPrice)]) : null].filter(Boolean).join(" · ")}</div>
+                  </div>
+                ),
+              },
+              {
+                key: "price",
+                sortKey: "Price",
+                header: t("Giá bán"),
+                className: "w-44 min-w-40",
+                cell: (r) => <NumberInput {...sheet.cell(r.id, "price")} aria-label={t("Giá bán của {0}", [r.name])} />,
+              },
+              {
+                key: "oldPrice",
+                sortKey: "OldPrice",
+                header: t("Giá gốc (gạch ngang)"),
+                className: "w-44 min-w-40",
+                cell: (r) => <NumberInput {...sheet.cell(r.id, "oldPrice")} aria-label={t("Giá gốc của {0}", [r.name])} />,
+              },
+            ]}
+          />
+          <SheetHint />
+        </div>
       )}
     </>
   )

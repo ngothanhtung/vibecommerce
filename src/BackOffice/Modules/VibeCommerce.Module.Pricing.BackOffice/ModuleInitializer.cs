@@ -12,6 +12,7 @@ public class ModuleInitializer : IModuleInitializer
     {
         services.AddTransient<ICartRuleAdminService, CartRuleAdminService>();
         services.AddTransient<IProductDiscountAdminService, ProductDiscountAdminService>();
+        services.AddTransient<IPriceListAdminService, PriceListAdminService>();
         services.AddTransient<IRewardPointsAdminService, RewardPointsAdminService>();
     }
 

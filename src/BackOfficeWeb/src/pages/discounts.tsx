@@ -13,6 +13,7 @@ import { ConfirmAction } from "@/components/confirm"
 import { DialogForm, DialogLoading, useRouteDialog } from "@/components/form-dialog"
 import { StatusDot } from "@/components/status"
 import { type ProductLink } from "@/pages/products/parts"
+import { BuyGetPanels, buyGetLabel } from "@/pages/discount-buy-get"
 import { DiscountProductsPanel, TargetsPanel, type TargetOption } from "@/pages/discount-targets"
 import { flattenTree, type Category } from "@/pages/products/model"
 import { DateTimePicker } from "@/components/date-picker"
@@ -40,7 +41,7 @@ import { t } from "@/lib/i18n"
 import { NumberInput } from "@/components/number-input"
 
 /*
-  Discounts (nopCommerce style): what they apply to (order subtotal, order total, products, categories, brands, shipping), a
+  Discounts (nopCommerce style): what they apply to (order subtotal, order total, products, categories, brands, shipping, buy X get Y), a
   percentage or an amount, an optional coupon, limitation and requirements. The shopper gets the best result:
   inside one type the largest discount or the sum of the cumulative ones; different types add up.
 */
@@ -53,10 +54,12 @@ const DISCOUNT_TYPES: { value: number; label: string; description: string }[] = 
   { value: 2, label: t("Giảm cho sản phẩm"), description: t("Chỉ các sản phẩm được chọn (gồm mọi biến thể của chúng).") },
   { value: 5, label: t("Giảm cho danh mục"), description: t("Sản phẩm thuộc các danh mục được chọn, có thể gồm danh mục con.") },
   { value: 6, label: t("Giảm cho thương hiệu"), description: t("Sản phẩm của các thương hiệu được chọn.") },
+  { value: 30, label: t("Mua X tặng Y"), description: t("Mua đủ số lượng thì được tặng hoặc giảm giá món khác, hay chính món đó (mua 2 tặng 1).") },
   { value: 10, label: t("Giảm phí vận chuyển"), description: t("Trừ vào phí giao hàng khi khách chọn phương thức vận chuyển.") },
 ]
 
 const typeLabel = (value: number) => DISCOUNT_TYPES.find((x) => x.value === value)?.label ?? String(value)
+const BUY_X_GET_Y = 30
 const isProductLevel = (type: number) => type === 2 || type === 5 || type === 6
 
 const LIMITATIONS = [
@@ -74,6 +77,8 @@ type CartRuleRow = {
   usePercentage: boolean
   discountPercentage: number
   discountAmount: number
+  buyQuantity: number
+  getQuantity: number
   couponCode: string | null
   startOn: string | null
   endOn: string | null
@@ -105,7 +110,7 @@ const FILTERS: FilterDef[] = [
   },
 ]
 
-function RuleStatus({ rule, now }: { rule: Pick<CartRuleRow, "isActive" | "startOn" | "endOn">; now: number }) {
+export function RuleStatus({ rule, now }: { rule: Pick<CartRuleRow, "isActive" | "startOn" | "endOn">; now: number }) {
   if (!rule.isActive) return <StatusDot tone="grey">{t("Tắt")}</StatusDot>
   if (rule.endOn && new Date(rule.endOn).getTime() <= now) return <StatusDot tone="red">{t("Hết hạn")}</StatusDot>
   if (rule.startOn && new Date(rule.startOn).getTime() > now) return <StatusDot tone="amber">{t("Chưa bắt đầu")}</StatusDot>
@@ -197,7 +202,7 @@ export function CartRuleListPage() {
               key: "value",
               header: t("Mức giảm"),
               className: "text-right tabular-nums",
-              cell: (r) => (r.usePercentage ? `${r.discountPercentage}%` : money(r.discountAmount)),
+              cell: (r) => (r.discountType === BUY_X_GET_Y ? buyGetLabel(r, money) : r.usePercentage ? `${r.discountPercentage}%` : money(r.discountAmount)),
             },
             {
               key: "coupon",
@@ -263,6 +268,12 @@ type CartRuleForm = {
   products: ProductLink[]
   categories: Named[]
   brands: Named[]
+  buyQuantity: number
+  getQuantity: number
+  maxUsesPerOrder: number | null
+  getsSameProducts: boolean
+  getProducts: ProductLink[]
+  getCategories: Named[]
   customerGroupIds: number[]
   usageCount: number
 }
@@ -290,6 +301,12 @@ const EMPTY_RULE: CartRuleForm = {
   products: [],
   categories: [],
   brands: [],
+  buyQuantity: 2,
+  getQuantity: 1,
+  maxUsesPerOrder: null,
+  getsSameProducts: true,
+  getProducts: [],
+  getCategories: [],
   customerGroupIds: [],
   usageCount: 0,
 }
@@ -311,8 +328,17 @@ function CartRuleEditor({ initial, isNew }: { initial: CartRuleForm; isNew: bool
   const [errors, setErrors] = useState<Record<string, string>>({})
   const set = <K extends keyof CartRuleForm>(key: K, value: CartRuleForm[K]) => setForm((f) => ({ ...f, [key]: value }))
   const productLevel = isProductLevel(form.discountType)
+  const buyGet = form.discountType === BUY_X_GET_Y
+  // A gift is what "buy X get Y" nearly always means; changing back restores the usual start.
+  const setType = (type: number) =>
+    setForm((f) => ({
+      ...f,
+      discountType: type,
+      ...(isNew && f.usePercentage && type === BUY_X_GET_Y && f.discountPercentage === EMPTY_RULE.discountPercentage ? { discountPercentage: 100 } : {}),
+      ...(isNew && f.usePercentage && f.discountType === BUY_X_GET_Y && f.discountPercentage === 100 && type !== BUY_X_GET_Y ? { discountPercentage: EMPTY_RULE.discountPercentage } : {}),
+    }))
 
-  const categories = useQuery({ queryKey: ["categories"], queryFn: () => api<(Category & { isPublished: boolean })[]>("/api/categories"), enabled: form.discountType === 5 })
+  const categories = useQuery({ queryKey: ["categories"], queryFn: () => api<(Category & { isPublished: boolean })[]>("/api/categories"), enabled: form.discountType === 5 || buyGet })
   const brands = useQuery({ queryKey: ["brands"], queryFn: () => api<TargetOption[]>("/api/brands"), enabled: form.discountType === 6 })
   const groups = useQuery({ queryKey: ["customer-groups", "all"], queryFn: () => api<Named[]>("/api/customergroups") })
   const categoryOptions: TargetOption[] = flattenTree(categories.data ?? []).map(({ category, depth }) => ({
@@ -343,6 +369,12 @@ function CartRuleEditor({ initial, isNew }: { initial: CartRuleForm; isNew: bool
     if (form.discountType === 2 && !form.products.length) next.targets = t("Chọn ít nhất một sản phẩm được giảm giá.")
     if (form.discountType === 5 && !form.categories.length) next.targets = t("Chọn ít nhất một danh mục được giảm giá.")
     if (form.discountType === 6 && !form.brands.length) next.targets = t("Chọn ít nhất một thương hiệu được giảm giá.")
+    if (buyGet) {
+      if (!(form.buyQuantity > 0)) next.buyQuantity = t("Nhập số lượng lớn hơn 0.")
+      if (!(form.getQuantity > 0)) next.getQuantity = t("Nhập số lượng lớn hơn 0.")
+      if (!form.products.length && !form.categories.length) next.targets = t("Chọn sản phẩm hoặc danh mục khách cần mua.")
+      if (!form.getsSameProducts && !form.getProducts.length && !form.getCategories.length) next.getTargets = t("Chọn sản phẩm hoặc danh mục được tặng.")
+    }
     if (form.startOn && form.endOn && form.endOn <= form.startOn) next.endOn = t("Ngày kết thúc phải sau ngày bắt đầu.")
     setErrors(next)
     if (!Object.keys(next).length) save.mutate()
@@ -369,7 +401,7 @@ function CartRuleEditor({ initial, isNew }: { initial: CartRuleForm; isNew: bool
           </Section>
 
           <Section title={t("Loại giảm giá")} description={t("Các loại khác nhau được cộng dồn; trong cùng một loại khách nhận mức có lợi nhất.")}>
-            <RadioGroup aria-label={t("Loại giảm giá")} value={String(form.discountType)} onValueChange={(value) => set("discountType", Number(value))}>
+            <RadioGroup aria-label={t("Loại giảm giá")} value={String(form.discountType)} onValueChange={(value) => setType(Number(value))}>
               {DISCOUNT_TYPES.map((type) => (
                 <FieldLabel key={type.value} htmlFor={`cr-type-${type.value}`}>
                   <UiField orientation="horizontal">
@@ -390,7 +422,7 @@ function CartRuleEditor({ initial, isNew }: { initial: CartRuleForm; isNew: bool
             <SwitchField
               id="cr-percent"
               label={t("Giảm theo phần trăm")}
-              description={productLevel ? t("Tính trên giá bán của từng sản phẩm.") : t("Tắt để giảm một số tiền cố định.")}
+              description={buyGet ? t("100% = tặng miễn phí. Tắt để giảm một số tiền cho mỗi món.") : productLevel ? t("Tính trên giá bán của từng sản phẩm.") : t("Tắt để giảm một số tiền cố định.")}
               checked={form.usePercentage}
               onCheckedChange={(v) => set("usePercentage", v)}
             />
@@ -405,7 +437,7 @@ function CartRuleEditor({ initial, isNew }: { initial: CartRuleForm; isNew: bool
                 <Field
                   label={t("Giảm tối đa")}
                   htmlFor="cr-max"
-                  hint={productLevel ? t("Số tiền giảm tối đa cho mỗi sản phẩm trong giỏ. Để trống nếu không giới hạn.") : t("Để trống nếu không giới hạn.")}
+                  hint={buyGet ? t("Số tiền giảm tối đa cho cả đơn. Để trống nếu không giới hạn.") : productLevel ? t("Số tiền giảm tối đa cho mỗi sản phẩm trong giỏ. Để trống nếu không giới hạn.") : t("Để trống nếu không giới hạn.")}
                 >
                   <NumberInput money id="cr-max" value={form.maxDiscountAmount} onValueChange={(v) => set("maxDiscountAmount", v)} />
                 </Field>
@@ -416,7 +448,7 @@ function CartRuleEditor({ initial, isNew }: { initial: CartRuleForm; isNew: bool
                 htmlFor="cr-amount"
                 required
                 error={errors.discountAmount}
-                hint={productLevel ? t("Trừ trên mỗi đơn vị sản phẩm (không quá giá bán).") : undefined}
+                hint={productLevel || buyGet ? t("Trừ trên mỗi đơn vị sản phẩm (không quá giá bán).") : undefined}
               >
                 <NumberInput money id="cr-amount" value={form.discountAmount} onValueChange={(v) => set("discountAmount", v ?? 0)} />
               </Field>
@@ -426,13 +458,19 @@ function CartRuleEditor({ initial, isNew }: { initial: CartRuleForm; isNew: bool
                 <NumberInput id="cr-maxqty" decimals={0} min={1} value={form.maxDiscountedQuantity} onValueChange={(v) => set("maxDiscountedQuantity", v)} />
               </Field>
             ) : null}
-            <SwitchField
-              id="cr-cumulative"
-              label={t("Cộng dồn")}
-              description={t("Cộng với các giảm giá cộng dồn khác cùng loại. Nếu tắt, khách chỉ nhận mức cao nhất trong loại này.")}
-              checked={form.isCumulative}
-              onCheckedChange={(v) => set("isCumulative", v)}
-            />
+            {buyGet ? (
+              <Field label={t("Số lần tối đa mỗi đơn")} htmlFor="cr-uses" hint={t("Ví dụ 1 = mỗi đơn chỉ được tặng một lần. Để trống để tặng theo số lượng mua.")}>
+                <NumberInput id="cr-uses" decimals={0} min={1} value={form.maxUsesPerOrder} onValueChange={(v) => set("maxUsesPerOrder", v)} />
+              </Field>
+            ) : (
+              <SwitchField
+                id="cr-cumulative"
+                label={t("Cộng dồn")}
+                description={t("Cộng với các giảm giá cộng dồn khác cùng loại. Nếu tắt, khách chỉ nhận mức cao nhất trong loại này.")}
+                checked={form.isCumulative}
+                onCheckedChange={(v) => set("isCumulative", v)}
+              />
+            )}
           </Section>
 
           <Section title={t("Mã giảm giá")}>
@@ -480,6 +518,11 @@ function CartRuleEditor({ initial, isNew }: { initial: CartRuleForm; isNew: bool
           </Section>
         </div>
 
+        {buyGet ? (
+          <div className="xl:col-span-2">
+            <BuyGetPanels rule={form} categoryOptions={categoryOptions} errors={errors} onChange={(next) => setForm((f) => ({ ...f, ...next }))} />
+          </div>
+        ) : null}
         {form.discountType === 2 ? (
           <div className="grid gap-2 xl:col-span-2">
             <DiscountProductsPanel items={form.products} rule={form} onChange={(next) => set("products", next)} />
@@ -530,7 +573,7 @@ function CartRuleEditor({ initial, isNew }: { initial: CartRuleForm; isNew: bool
 }
 
 /** Multi-pick over a loaded list (Combobox chips, filtered in the browser). */
-function NamedPicker({ label, options, value, onChange, placeholder }: { label: string; options: Named[]; value: Named[]; onChange: (next: Named[]) => void; placeholder?: string }) {
+export function NamedPicker({ label, options, value, onChange, placeholder }: { label: string; options: Named[]; value: Named[]; onChange: (next: Named[]) => void; placeholder?: string }) {
   const anchor = useComboboxAnchor()
   return (
     <Combobox

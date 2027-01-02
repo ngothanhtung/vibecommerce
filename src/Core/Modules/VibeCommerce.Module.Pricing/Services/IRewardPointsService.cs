@@ -68,6 +68,9 @@ public interface IRewardPointsService
     /// <summary>Awards the points of an order once (idempotent); 0 when it earns none.</summary>
     Task<int> AwardForOrder(long customerId, long orderId, decimal amountPaid);
 
+    /// <summary>The order's amount changed after it earned its points: brings the earned points in line (no effect before).</summary>
+    Task AdjustForOrder(long customerId, long orderId, decimal amountPaid);
+
     /// <summary>
     /// Undoes an order (canceled, refunded): takes back the points it earned (as many as are left) and gives back the
     /// points it spent. Each happens once.

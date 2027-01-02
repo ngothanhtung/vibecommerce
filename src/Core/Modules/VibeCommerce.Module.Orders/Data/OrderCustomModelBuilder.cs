@@ -51,6 +51,15 @@ public class OrderCustomModelBuilder : ICustomModelBuilder
            .OnDelete(DeleteBehavior.Restrict);
         });
 
+        modelBuilder.Entity<DraftOrder>(d =>
+        {
+            d.HasOne(x => x.Customer).WithMany().HasForeignKey(x => x.CustomerId).OnDelete(DeleteBehavior.Restrict);
+            d.HasOne(x => x.CreatedBy).WithMany().HasForeignKey(x => x.CreatedById).OnDelete(DeleteBehavior.Restrict);
+            // An order deleted (sample data reset) leaves the draft as a record of what was typed.
+            d.HasOne(x => x.Order).WithMany().HasForeignKey(x => x.OrderId).OnDelete(DeleteBehavior.SetNull);
+            d.HasIndex(x => x.CompletedOn);
+        });
+
         modelBuilder.Entity<OrderHistory>(o =>
         {
             o.HasOne(x => x.CreatedBy)

@@ -128,7 +128,7 @@ jobs:
           projectPath: src/FrontStorePos
           tagName: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
           releaseName: VibeCommerce POS __VERSION__
-          releaseBody: 'Bản cài máy bán hàng. Xem docs/HUONG-DAN-CHI-TIET.md, mục "Máy bán hàng (POS)".'
+          releaseBody: 'Bản cài máy bán hàng. Hướng dẫn: https://ngothanhtung.github.io/vibecommerce/docs/huong-dan/?lang=vi#pos'
           releaseDraft: true
           includeUpdaterJson: ${{ env.HAS_UPDATER_KEY == 'true' }}
           args: ${{ matrix.target != '' && format('--target {0} ', matrix.target) || '' }}--config src-tauri/tauri.release.conf.json

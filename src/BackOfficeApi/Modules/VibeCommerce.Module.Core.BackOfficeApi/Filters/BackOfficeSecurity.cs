@@ -10,6 +10,7 @@ using Microsoft.AspNetCore.Mvc.Controllers;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.AspNetCore.Mvc.Infrastructure;
 using Microsoft.Extensions.Configuration;
+using VibeCommerce.Infrastructure.Security;
 using VibeCommerce.Module.Core.Models;
 using VibeCommerce.Module.Core.Services;
 
@@ -93,6 +94,8 @@ public sealed class TwoFactorRequiredFilter(IConfiguration configuration, UserMa
     public async Task OnActionExecutionAsync(ActionExecutingContext context, ActionExecutionDelegate next)
     {
         if (context.HttpContext.User.Identity?.IsAuthenticated == true
+            // Two-step sign-in is for people; a key is a secret of its own, made by someone who was signed in.
+            && !context.HttpContext.User.IsApiKey()
             && SecuritySettings.Read(_configuration).RequireStaffTwoFactor
             && context.ActionDescriptor is ControllerActionDescriptor action
             && !action.ControllerTypeInfo.IsDefined(typeof(AllowWithoutTwoFactorAttribute)) && !action.MethodInfo.IsDefined(typeof(AllowWithoutTwoFactorAttribute))
@@ -106,5 +109,25 @@ public sealed class TwoFactorRequiredFilter(IConfiguration configuration, UserMa
         }
 
         await next();
+    }
+}
+
+/// <summary>Refuses API keys on endpoints that are only for people (<see cref="NoApiKeysAttribute"/>): accounts, staff, security, other keys.</summary>
+public sealed class ApiKeyFilter : IResourceFilter
+{
+    public const string Code = "api-key-not-allowed";
+
+    public void OnResourceExecuting(ResourceExecutingContext context)
+    {
+        if (context.HttpContext.User.IsApiKey()
+            && context.ActionDescriptor is ControllerActionDescriptor action
+            && (action.ControllerTypeInfo.IsDefined(typeof(NoApiKeysAttribute)) || action.MethodInfo.IsDefined(typeof(NoApiKeysAttribute))))
+        {
+            context.Result = new ObjectResult(new { error = "Khoá API không dùng được cho chức năng này.", code = Code }) { StatusCode = StatusCodes.Status403Forbidden };
+        }
+    }
+
+    public void OnResourceExecuted(ResourceExecutedContext context)
+    {
     }
 }

@@ -10,11 +10,12 @@ import {
   type SortFn,
   type SortingState,
 } from "@tanstack/react-table"
-import { ArrowDownIcon, ArrowUpDownIcon, ArrowUpIcon, ChevronLeftIcon, ChevronRightIcon, ChevronsLeftIcon, ChevronsRightIcon } from "lucide-react"
+import { ArrowDownIcon, ArrowUpDownIcon, ArrowUpIcon, ChevronLeftIcon, ChevronRightIcon, ChevronsLeftIcon, ChevronsRightIcon, XIcon } from "lucide-react"
 import { useCallback, useMemo, useState, type ReactNode } from "react"
 import { useNavigate, useSearchParams } from "react-router"
 import { SelectInput } from "@/components/common"
 import { Button } from "@/components/ui/button"
+import { Checkbox } from "@/components/ui/checkbox"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { PAGE_SIZES, useUiStore } from "@/lib/ui-store"
@@ -69,6 +70,54 @@ export type SortValue = { predicate: string; reverse: boolean }
 
 const emptyRows: never[] = []
 
+/**
+ * Calls the render function in place. FlexRender would mount it as a component: the column list is a new one on every
+ * render, so each of them would rebuild every cell and a checkbox or link in it would lose the keyboard focus.
+ */
+const renderDef = <C,>(def: unknown, context: C): ReactNode => (typeof def === "function" ? (def as (context: C) => ReactNode)(context) : (def as ReactNode))
+
+/** Rows picked with the checkboxes of a DataTable, by key. They stay picked on other pages of the same list. */
+export type RowSelection<T> = {
+  selected: ReadonlyMap<string | number, T>
+  setSelected: (next: ReadonlyMap<string | number, T>) => void
+  /** Name of a row for its checkbox. */
+  rowLabel: (row: T) => string
+}
+
+const nothing: ReadonlyMap<string | number, never> = new Map<string | number, never>()
+
+/** Selection state of a list; `scope` = what is listed (search, filters): another list starts with nothing picked. */
+export function useRowSelection<T>(scope: unknown, rowLabel: (row: T) => string): RowSelection<T> {
+  const key = JSON.stringify(scope)
+  const [state, setState] = useState<{ key: string; selected: ReadonlyMap<string | number, T> }>({ key, selected: nothing })
+  const setSelected = useCallback((selected: ReadonlyMap<string | number, T>) => setState({ key, selected }), [key])
+  return { selected: state.key === key ? state.selected : nothing, setSelected, rowLabel }
+}
+
+/** Bar over the bottom of the page while rows are picked: how many, what can be done with them, and "clear". */
+export function SelectionBar<T>({ selection, children }: { selection: RowSelection<T>; children: ReactNode }) {
+  const count = selection.selected.size
+  if (!count) return null
+  return (
+    <div className="pointer-events-none sticky bottom-4 z-20 mt-4 flex justify-center">
+      <div
+        role="toolbar"
+        aria-label={t("Thao tác với các dòng đã chọn")}
+        className="pointer-events-auto flex max-w-full flex-wrap items-center gap-2 rounded-lg border bg-popover p-2 pl-4 text-sm text-popover-foreground shadow-lg"
+      >
+        <span className="mr-2 font-medium whitespace-nowrap tabular-nums" role="status">
+          {t("Đã chọn {0}", [count.toLocaleString(locale)])}
+        </span>
+        {children}
+        <Button variant="ghost" size="icon-sm" aria-label={t("Bỏ chọn tất cả")} onClick={() => selection.setSelected(nothing)}>
+          <XIcon />
+        </Button>
+      </div>
+    </div>
+  )
+}
+
+const SELECT_COLUMN = "_select"
 const INDEX_COLUMN = "_index"
 const indexClass = "w-px text-right tabular-nums text-muted-foreground"
 
@@ -88,6 +137,7 @@ export function DataTable<T extends RowData>({
   caption,
   rowHref,
   onRowClick,
+  selection,
 }: {
   columns: Column<T>[]
   rows: T[] | undefined
@@ -111,6 +161,8 @@ export function DataTable<T extends RowData>({
   rowHref?: (row: T) => string | undefined
   /** Pickers: the whole row picks it. Keep a button in the row for keyboards. */
   onRowClick?: (row: T) => void
+  /** Checkbox column for actions on several rows, see useRowSelection and SelectionBar. */
+  selection?: RowSelection<T>
 }) {
   const navigate = useNavigate()
   const storePageSize = useUiStore((state) => state.pageSize)
@@ -123,8 +175,43 @@ export function DataTable<T extends RowData>({
   const serverSort = Boolean(onSortChange)
   const [clientSorting, setClientSorting] = useState<SortingState>([])
 
+  const picked = selection?.selected.size ?? 0
+  const pagePicked = selection && rows ? rows.filter((row) => selection.selected.has(getRowKey(row))).length : 0
+  const pick = (targets: T[], on: boolean) => {
+    const next = new Map(selection!.selected)
+    for (const row of targets) {
+      if (on) next.set(getRowKey(row), row)
+      else next.delete(getRowKey(row))
+    }
+    selection!.setSelected(next)
+  }
+
   const columnDefs = useMemo<ColumnDef<Features, T>[]>(
     () => [
+      ...(selection
+        ? [
+            {
+              id: SELECT_COLUMN,
+              header: () => (
+                <Checkbox
+                  aria-label={t("Chọn tất cả dòng của trang")}
+                  checked={!!rows?.length && pagePicked === rows.length}
+                  indeterminate={pagePicked > 0 && pagePicked < (rows?.length ?? 0)}
+                  onCheckedChange={(on) => pick(rows ?? [], on)}
+                />
+              ),
+              cell: ({ row }) => (
+                <Checkbox
+                  aria-label={t("Chọn {0}", [selection.rowLabel(row.original)])}
+                  checked={selection.selected.has(getRowKey(row.original))}
+                  onCheckedChange={(on) => pick([row.original], on)}
+                />
+              ),
+              enableSorting: false,
+              meta: { className: "w-px pl-4" },
+            } satisfies ColumnDef<Features, T>,
+          ]
+        : []),
       {
         id: INDEX_COLUMN,
         header: () => "#",
@@ -161,7 +248,7 @@ export function DataTable<T extends RowData>({
       }),
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [columns, serverSort, firstRow]
+    [columns, serverSort, firstRow, selection?.selected, picked, pagePicked, rows]
   )
 
   const pagination: PaginationState = { pageIndex: Math.max((page ?? 1) - 1, 0), pageSize }
@@ -215,11 +302,11 @@ export function DataTable<T extends RowData>({
                     >
                       {header.isPlaceholder ? null : header.column.getCanSort() ? (
                         <Button variant="ghost" onClick={header.column.getToggleSortingHandler()}>
-                          <table.FlexRender header={header} />
+                          {renderDef(header.column.columnDef.header, header.getContext())}
                           {sortState === "asc" ? <ArrowUpIcon /> : sortState === "desc" ? <ArrowDownIcon /> : <ArrowUpDownIcon />}
                         </Button>
                       ) : (
-                        <table.FlexRender header={header} />
+                        renderDef(header.column.columnDef.header, header.getContext())
                       )}
                     </TableHead>
                   )
@@ -257,7 +344,7 @@ export function DataTable<T extends RowData>({
                   >
                     {row.getAllCells().map((cell) => (
                       <TableCell key={cell.id} className={metaClass(cell.column.columnDef.meta)}>
-                        <table.FlexRender cell={cell} />
+                        {renderDef(cell.column.columnDef.cell, cell.getContext())}
                       </TableCell>
                     ))}
                   </TableRow>

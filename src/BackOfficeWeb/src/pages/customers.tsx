@@ -1,11 +1,11 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { PencilIcon, PlusIcon, Trash2Icon, AlertTriangleIcon } from "lucide-react"
+import { PencilIcon, PlusIcon, ShoppingBagIcon, Trash2Icon, AlertTriangleIcon } from "lucide-react"
 import { useEffect, useState, type FormEvent } from "react"
-import { Link, useParams, useSearchParams } from "react-router"
+import { Link, useNavigate, useParams, useSearchParams } from "react-router"
 import { toast } from "sonner"
 import { ApiError, api, fetchGrid } from "@/lib/api"
-import { formatDate } from "@/lib/format"
-import { ROLE_LABEL } from "@/lib/labels"
+import { formatDate, formatDateTime, useMoney } from "@/lib/format"
+import { ORDER_STATUS, RETURN_STATUS, ROLE_LABEL } from "@/lib/labels"
 import { ConfirmAction } from "@/components/confirm"
 import { DataTable, useUrlSort } from "@/components/data-table"
 import { EmptyState, ErrorState, Field, PageHeader, Section, CheckboxField, SelectInput } from "@/components/common"
@@ -15,19 +15,23 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Alert, AlertDescription } from "@/components/ui/alert"
-import { DialogForm, DialogLoading, useRouteDialog } from "@/components/form-dialog"
+import { DetailBody, DetailList, DetailRow, DetailSection } from "@/components/detail-section"
+import { DialogForm, DialogLoading, DialogView, useRouteDialog } from "@/components/form-dialog"
+import { StatusDot } from "@/components/status"
+import { DropdownMenuItem } from "@/components/ui/dropdown-menu"
 import { usePageSize } from "@/lib/ui-store"
 import { CustomerRewardPointsSection } from "@/pages/reward-points"
 import { affiliateOptionLabel, useAffiliateOptions } from "@/lib/affiliates"
-import { t } from "@/lib/i18n"
-import { Can } from "@/lib/session"
+import { locale, t } from "@/lib/i18n"
+import { Can, useCan } from "@/lib/session"
 
-type UserRow = { id: number; email: string; fullName: string; createdOn: string; roles: string[]; customerGroups: string[] }
+type UserRow = { id: number; email: string | null; fullName: string; createdOn: string; roles: string[]; customerGroups: string[] }
 type Role = { id: number; name: string }
 type UserForm = {
   id: number
   fullName: string
-  email: string
+  /** Empty for accounts made at the counter or with an order taken by phone. */
+  email: string | null
   phoneNumber: string | null
   password: string | null
   /** Affiliate who referred the customer. */
@@ -35,6 +39,8 @@ type UserForm = {
   /** Read only: an anonymous cart's account. */
   isGuest?: boolean
   customerGroupIds: number[]
+  createdOn?: string | null
+  lastSignedInOn?: string | null
 }
 
 /** Customer roles (registered customer, guest); staff roles live on the staff page. */
@@ -92,7 +98,7 @@ export function CustomerListPage() {
   const remove = useMutation({
     mutationFn: (u: UserRow) => api(`/api/customers/${u.id}`, { method: "DELETE" }),
     onSuccess: (_, u) => {
-      toast.success(t("Đã xoá tài khoản {0}", [u.email]))
+      toast.success(t("Đã xoá tài khoản {0}", [u.email ?? u.fullName]))
       queryClient.invalidateQueries({ queryKey: ["users"] })
     },
   })
@@ -170,7 +176,7 @@ export function CustomerListPage() {
               className: "w-24 text-right",
               cell: (u) => (
                 <div className="flex justify-end gap-1">
-                  <Button variant="ghost" size="icon-sm" aria-label={t("Sửa {0}", [u.fullName])} render={<Link to={`/customers/${u.id}`} />}>
+                  <Button variant="ghost" size="icon-sm" aria-label={t("Sửa {0}", [u.fullName])} render={<Link to={`/customers/${u.id}/edit`} />}>
                     <PencilIcon />
                   </Button>
                   <ConfirmAction
@@ -179,7 +185,7 @@ export function CustomerListPage() {
                         <Trash2Icon />
                       </Button>
                     }
-                    title={t("Xoá tài khoản {0}?", [u.email])}
+                    title={t("Xoá tài khoản {0}?", [u.email ?? u.fullName])}
                     description={t("Người này sẽ không đăng nhập được nữa. Đơn hàng cũ vẫn được giữ.")}
                     confirmLabel={t("Xoá tài khoản")}
                     onConfirm={() => remove.mutateAsync(u)}
@@ -216,7 +222,8 @@ export function CustomerFormPage() {
   const save = useMutation({
     mutationFn: () => (isNew ? api("/api/customers", { method: "POST", json: form }) : api(`/api/customers/${form.id}`, { method: "PUT", json: form })),
     onSuccess: () => {
-      toast.success(isNew ? t("Đã tạo tài khoản {0}", [form.email]) : t("Đã lưu tài khoản {0}", [form.email]))
+      const name = form.email || form.fullName
+      toast.success(isNew ? t("Đã tạo tài khoản {0}", [name]) : t("Đã lưu tài khoản {0}", [name]))
       queryClient.invalidateQueries({ queryKey: ["users"] })
       queryClient.invalidateQueries({ queryKey: ["user", id] })
       close()
@@ -226,11 +233,15 @@ export function CustomerFormPage() {
     },
   })
 
+  const emailRequired = isNew || !!detail.data?.email
   const submit = (event: FormEvent) => {
     event.preventDefault()
+    // The dialog is nested in the customer detail.
+    event.stopPropagation()
     const next: Record<string, string> = {}
     if (!form.fullName.trim()) next.fullName = t("Nhập họ tên.")
-    if (!/^\S+@\S+\.\S+$/.test(form.email)) next.email = t("Email không hợp lệ.")
+    // An account made without an email may stay without one.
+    if (form.email ? !/^\S+@\S+\.\S+$/.test(form.email) : emailRequired) next.email = t("Email không hợp lệ.")
     if (isNew && (form.password ?? "").length < 4) next.password = t("Mật khẩu tối thiểu 4 ký tự.")
     setErrors(next)
     if (!Object.keys(next).length) save.mutate()
@@ -255,8 +266,8 @@ export function CustomerFormPage() {
           <Field label={t("Họ tên")} htmlFor="fullName" required error={errors.fullName}>
             <Input id="fullName" value={form.fullName} aria-invalid={!!errors.fullName} onChange={(e) => set("fullName", e.target.value)} />
           </Field>
-          <Field label="Email" htmlFor="email" required error={errors.email}>
-            <Input id="email" type="email" value={form.email} aria-invalid={!!errors.email} onChange={(e) => set("email", e.target.value)} />
+          <Field label="Email" htmlFor="email" required={emailRequired} error={errors.email} hint={emailRequired ? undefined : t("Có email thì khách mới tự đặt mật khẩu và đăng nhập được.")}>
+            <Input id="email" type="email" value={form.email ?? ""} aria-invalid={!!errors.email} onChange={(e) => set("email", e.target.value)} />
           </Field>
           <Field label={t("Số điện thoại")} htmlFor="phone">
             <Input id="phone" type="tel" value={form.phoneNumber ?? ""} onChange={(e) => set("phoneNumber", e.target.value || null)} />
@@ -292,11 +303,254 @@ export function CustomerFormPage() {
           </Field>
         </Section>
       </div>
-      {!isNew ? (
-        <div className="mt-6">
-          <CustomerRewardPointsSection customerId={form.id} />
-        </div>
-      ) : null}
     </DialogForm>
+  )
+}
+
+type OrderSummary = { orders: number; soldOrders: number; totalSpent: number; averageOrder: number; firstOrderOn: string | null; lastOrderOn: string | null }
+type OrderRow = { id: number; createdOn: string; orderStatus: string; orderTotal: number; orderedQuantity: number }
+type AddressRow = { id: number; contactName: string | null; phone: string | null; address: string; isDefault: boolean }
+type ReturnRow = { id: number; customNumber: string; productName: string; quantity: number; status: string; createdOn: string }
+
+const ORDERS_PER_PAGE = 10
+
+/** Everything about one customer: what they bought, where it goes, their returns and points. Editing is a dialog on top. */
+export function CustomerDetailPage() {
+  const { id } = useParams()
+  const navigate = useNavigate()
+  const money = useMoney()
+  const can = useCan()
+  const queryClient = useQueryClient()
+  const { close } = useRouteDialog()
+  const canManage = can("customers.manage")
+  const detail = useQuery({ queryKey: ["user", id], queryFn: () => api<UserForm>(`/api/customers/${id}`) })
+  const summary = useQuery({ queryKey: ["orders", "customer", id, "summary"], queryFn: () => api<OrderSummary>(`/api/orders/customers/${id}/summary`), enabled: can("orders.view") })
+  const addresses = useQuery({ queryKey: ["user", id, "addresses"], queryFn: () => api<AddressRow[]>(`/api/customers/${id}/addresses`) })
+  const groups = useQuery({ queryKey: ["customergroups-all"], queryFn: () => api<{ id: number; name: string }[]>("/api/customergroups") })
+  const affiliates = useAffiliateOptions()
+  const remove = useMutation({
+    mutationFn: () => api(`/api/customers/${id}`, { method: "DELETE" }),
+    onSuccess: () => {
+      toast.success(t("Đã xoá tài khoản {0}", [detail.data?.email || detail.data?.fullName]))
+      queryClient.invalidateQueries({ queryKey: ["users"] })
+      close()
+    },
+  })
+
+  if (!detail.data) return <DialogLoading title={t("Khách hàng")} error={detail.error} />
+  const c = detail.data
+  const s = summary.data
+  const groupNames = (groups.data ?? []).filter((g) => c.customerGroupIds.includes(g.id))
+  const affiliate = affiliates.data?.find((a) => a.id === c.affiliateId)
+  const edit = canManage ? (
+    <DropdownMenuItem onClick={() => navigate("edit")}>
+      <PencilIcon aria-hidden /> {t("Sửa")}
+    </DropdownMenuItem>
+  ) : undefined
+
+  return (
+    <DialogView
+      title={c.fullName}
+      description={[c.email, c.phoneNumber].filter(Boolean).join(" · ") || undefined}
+      actions={
+        <>
+          {can("orders.manage") && !c.isGuest ? (
+            <Button variant="outline" render={<Link to={`/orders/new?customer=${c.id}`} />}>
+              <ShoppingBagIcon aria-hidden /> {t("Tạo đơn hàng")}
+            </Button>
+          ) : null}
+          {canManage ? (
+            <>
+              <Button variant="outline" onClick={() => navigate("edit")}>
+                <PencilIcon aria-hidden /> {t("Sửa")}
+              </Button>
+              <ConfirmAction
+                trigger={
+                  <Button variant="ghost" className="text-destructive hover:text-destructive">
+                    <Trash2Icon aria-hidden /> {t("Xoá")}
+                  </Button>
+                }
+                title={t("Xoá tài khoản {0}?", [c.email || c.fullName])}
+                description={t("Người này sẽ không đăng nhập được nữa. Đơn hàng cũ vẫn được giữ.")}
+                confirmLabel={t("Xoá tài khoản")}
+                onConfirm={() => remove.mutateAsync()}
+              />
+            </>
+          ) : null}
+        </>
+      }
+    >
+      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_22rem] 2xl:grid-cols-[minmax(0,1fr)_26rem]">
+        <div className="grid min-w-0 content-start gap-4">
+          {can("orders.view") ? (
+            <>
+              <DetailSection title={t("Mua hàng")}>
+                <dl className="grid grid-cols-2 gap-4 p-4 text-sm sm:grid-cols-4">
+                  {(
+                    [
+                      [t("Tổng chi tiêu"), s ? money(s.totalSpent) : null],
+                      [t("Số đơn hàng"), s ? s.orders.toLocaleString(locale) : null],
+                      [t("Trung bình mỗi đơn"), s ? money(s.averageOrder) : null],
+                      [t("Đơn gần nhất"), s ? formatDate(s.lastOrderOn) || "—" : null],
+                    ] as const
+                  ).map(([label, value]) => (
+                    <div key={label} className="grid content-start gap-1">
+                      <dt className="text-muted-foreground">{label}</dt>
+                      <dd className="text-lg font-medium tabular-nums">{value ?? "…"}</dd>
+                    </div>
+                  ))}
+                </dl>
+                {s && s.orders > s.soldOrders ? (
+                  <p className="border-t px-4 py-3 text-sm text-muted-foreground">{t("{0} đơn đã huỷ, hoàn tiền hoặc thanh toán lỗi không tính vào chi tiêu.", [s.orders - s.soldOrders])}</p>
+                ) : null}
+              </DetailSection>
+              <CustomerOrders customerId={c.id} />
+            </>
+          ) : null}
+          {can("returns.view") ? <CustomerReturns customerId={c.id} /> : null}
+          <CustomerRewardPointsSection customerId={c.id} />
+        </div>
+        <div className="grid content-start gap-4">
+          <DetailSection title={t("Tài khoản")} menu={edit} actions={c.isGuest ? <Badge variant="secondary">{ROLE_LABEL.guest}</Badge> : undefined}>
+            <DetailList>
+              <DetailRow label="Email">
+                {c.email ? (
+                  <a className="break-all hover:underline" href={`mailto:${c.email}`}>
+                    {c.email}
+                  </a>
+                ) : null}
+              </DetailRow>
+              <DetailRow label={t("Số điện thoại")}>
+                {c.phoneNumber ? (
+                  <a className="hover:underline" href={`tel:${c.phoneNumber}`}>
+                    {c.phoneNumber}
+                  </a>
+                ) : null}
+              </DetailRow>
+              <DetailRow label={t("Nhóm khách hàng")}>
+                {groupNames.length ? (
+                  <span className="flex flex-wrap gap-1">
+                    {groupNames.map((g) => (
+                      <Badge key={g.id} variant="secondary">
+                        {g.name}
+                      </Badge>
+                    ))}
+                  </span>
+                ) : null}
+              </DetailRow>
+              <DetailRow label={t("Được giới thiệu bởi")}>{affiliate ? affiliateOptionLabel(affiliate) : null}</DetailRow>
+              <DetailRow label={t("Ngày tạo")}>{formatDateTime(c.createdOn)}</DetailRow>
+              <DetailRow label={t("Đăng nhập gần nhất")}>{c.lastSignedInOn ? formatDateTime(c.lastSignedInOn) : null}</DetailRow>
+            </DetailList>
+          </DetailSection>
+          <DetailSection title={t("Địa chỉ giao hàng")}>
+            {addresses.data?.length ? (
+              <ul className="divide-y text-sm">
+                {addresses.data.map((a) => (
+                  <li key={a.id} className="grid gap-0.5 px-4 py-3">
+                    <span className="flex flex-wrap items-center gap-2 font-medium">
+                      {[a.contactName, a.phone].filter(Boolean).join(", ")}
+                      {a.isDefault ? <Badge variant="secondary">{t("Mặc định")}</Badge> : null}
+                    </span>
+                    <span className="text-muted-foreground">{a.address}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <DetailBody>
+                <p className="text-sm text-muted-foreground">{addresses.error ? addresses.error.message : addresses.data ? t("Khách chưa lưu địa chỉ nào.") : "…"}</p>
+              </DetailBody>
+            )}
+          </DetailSection>
+        </div>
+      </div>
+    </DialogView>
+  )
+}
+
+function CustomerOrders({ customerId }: { customerId: number }) {
+  const money = useMoney()
+  const [page, setPage] = useState(1)
+  const query = useQuery({
+    queryKey: ["orders", "customer", customerId, page],
+    queryFn: () =>
+      fetchGrid<OrderRow>("/api/orders/grid", { page, pageSize: ORDERS_PER_PAGE, search: { CustomerId: customerId }, sort: { predicate: "CreatedOn", reverse: true } }),
+    placeholderData: keepPreviousData,
+  })
+  const pages = query.data?.numberOfPages ?? 1
+  return (
+    <DetailSection title={t("Đơn hàng")}>
+      {query.error ? (
+        <ErrorState error={query.error} />
+      ) : query.data && !query.data.items.length ? (
+        <DetailBody>
+          <p className="text-sm text-muted-foreground">{t("Khách chưa có đơn hàng nào.")}</p>
+        </DetailBody>
+      ) : (
+        <>
+          <ul className="divide-y text-sm">
+            {(query.data?.items ?? []).map((o) => (
+              <li key={o.id}>
+                <Link to={`/orders/${o.id}`} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 px-4 py-3 hover:bg-muted/50 sm:grid-cols-[5rem_minmax(0,1fr)_10rem_8rem]">
+                  <span className="font-medium">#{o.id}</span>
+                  <span className="text-muted-foreground max-sm:order-3">
+                    {formatDate(o.createdOn)} · {t("{0} sản phẩm", [o.orderedQuantity.toLocaleString(locale)])}
+                  </span>
+                  <span className="max-sm:order-4 max-sm:justify-self-end">
+                    <StatusDot tone={ORDER_STATUS[o.orderStatus]?.tone ?? "grey"}>{ORDER_STATUS[o.orderStatus]?.label ?? o.orderStatus}</StatusDot>
+                  </span>
+                  <span className="text-right font-medium tabular-nums">{money(o.orderTotal)}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          {pages > 1 ? (
+            <div className="flex items-center justify-end gap-2 border-t px-4 py-2 text-sm">
+              <span className="text-muted-foreground">{t("Trang {0}/{1}", [page, pages])}</span>
+              <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage(page - 1)}>
+                {t("Trang trước")}
+              </Button>
+              <Button variant="outline" size="sm" disabled={page >= pages} onClick={() => setPage(page + 1)}>
+                {t("Trang sau")}
+              </Button>
+            </div>
+          ) : null}
+        </>
+      )}
+    </DetailSection>
+  )
+}
+
+/** Only shown for customers who sent something back. */
+function CustomerReturns({ customerId }: { customerId: number }) {
+  const query = useQuery({
+    queryKey: ["return-requests", "customer", customerId],
+    queryFn: () => fetchGrid<ReturnRow>("/api/return-requests/grid", { page: 1, pageSize: 20, search: { CustomerId: customerId }, sort: { predicate: "CreatedOn", reverse: true } }),
+  })
+  const rows = query.data?.items ?? []
+  if (!rows.length) return null
+  return (
+    <DetailSection title={t("Yêu cầu trả hàng")}>
+      <DetailList>
+        {rows.map((r) => (
+          <DetailRow
+            key={r.id}
+            label={
+              <Link to={`/return-requests/${r.id}`} className="text-primary hover:underline">
+                #{r.customNumber}
+              </Link>
+            }
+            hint={formatDate(r.createdOn)}
+          >
+            <span className="grid gap-1">
+              <span>
+                {r.productName} <span className="text-muted-foreground tabular-nums">× {r.quantity}</span>
+              </span>
+              <StatusDot tone={RETURN_STATUS[r.status]?.tone ?? "grey"}>{RETURN_STATUS[r.status]?.label ?? r.status}</StatusDot>
+            </span>
+          </DetailRow>
+        ))}
+      </DetailList>
+    </DetailSection>
   )
 }

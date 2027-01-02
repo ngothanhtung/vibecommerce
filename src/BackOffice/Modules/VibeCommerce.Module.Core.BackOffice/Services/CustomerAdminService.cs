@@ -26,6 +26,9 @@ public interface ICustomerAdminService
 
     Task<CustomerForm> Get(long id);
 
+    /// <summary>The delivery addresses the customer saved, the default one first; null when there is no such customer.</summary>
+    Task<IList<CustomerAddressItem>> GetAddresses(long id);
+
     /// <summary>Creates a registered customer (role "customer"; Identity validates email and password) and returns its id.</summary>
     Task<Result<long>> Create(CustomerForm model);
 
@@ -39,8 +42,9 @@ public interface ICustomerAdminService
     Task<Result> Delete(long id);
 }
 
-public class CustomerAdminService(IRepository<User> userRepository, UserManager<User> userManager, IRepository<Affiliate> affiliateRepository) : ICustomerAdminService
+public class CustomerAdminService(IRepository<User> userRepository, UserManager<User> userManager, IRepository<Affiliate> affiliateRepository, IRepository<UserAddress> addressRepository) : ICustomerAdminService
 {
+    private readonly IRepository<UserAddress> _addressRepository = addressRepository;
     /// <summary>Seeded roles of customer accounts.</summary>
     public const long CustomerRoleId = 2, GuestRoleId = 3;
 
@@ -137,13 +141,44 @@ public class CustomerAdminService(IRepository<User> userRepository, UserManager<
             Email = user.Email,
             PhoneNumber = user.PhoneNumber,
             AffiliateId = user.AffiliateId,
+            CreatedOn = user.CreatedOn,
+            LastSignedInOn = user.LastSignedInOn,
             IsGuest = user.Roles.All(x => x.RoleId == GuestRoleId),
             CustomerGroupIds = [.. user.CustomerGroups.Select(x => x.CustomerGroupId)]
         };
     }
 
+    public async Task<IList<CustomerAddressItem>> GetAddresses(long id)
+    {
+        var customer = await Customers().Where(x => x.Id == id).Select(x => new { x.DefaultShippingAddressId }).FirstOrDefaultAsync();
+        if (customer == null)
+        {
+            return null;
+        }
+
+        var rows = await _addressRepository.Query()
+            .Where(x => x.UserId == id && x.AddressType == AddressType.Shipping)
+            .OrderByDescending(x => x.LastUsedOn).ThenBy(x => x.Id)
+            .Select(x => new
+            {
+                x.Id, x.Address.ContactName, x.Address.Phone, x.Address.AddressLine1, x.Address.AddressLine2, x.Address.City, x.Address.ZipCode,
+                District = x.Address.District.Name, State = x.Address.StateOrProvince.Name, Country = x.Address.Country.Name
+            })
+            .ToListAsync();
+        return [.. rows
+            .Select(x => new CustomerAddressItem(x.Id, x.ContactName, x.Phone,
+                string.Join(", ", new[] { x.AddressLine1, x.AddressLine2, x.District, x.City, x.State, x.ZipCode, x.Country }.Where(p => !string.IsNullOrWhiteSpace(p))),
+                x.Id == customer.DefaultShippingAddressId))
+            .OrderByDescending(x => x.IsDefault)];
+    }
+
     public async Task<Result<long>> Create(CustomerForm model)
     {
+        if (string.IsNullOrWhiteSpace(model.Email))
+        {
+            return Result.Fail<long>("Nhập email của khách hàng.");
+        }
+
         if (string.IsNullOrEmpty(model.Password))
         {
             return Result.Fail<long>("Nhập mật khẩu cho tài khoản mới.");
@@ -231,8 +266,19 @@ public class CustomerAdminService(IRepository<User> userRepository, UserManager<
             return Result.Fail(AffiliateNotFound);
         }
 
-        user.Email = model.Email;
-        user.UserName = model.Email;
+        // An account made with a name and a phone number only keeps its technical user name until it gets an email.
+        var email = string.IsNullOrWhiteSpace(model.Email) ? null : model.Email.Trim();
+        if (email == null && user.Email != null)
+        {
+            return Result.Fail("Nhập email của khách hàng.");
+        }
+
+        if (email != null)
+        {
+            user.Email = email;
+            user.UserName = email;
+        }
+
         user.FullName = model.FullName;
         user.PhoneNumber = model.PhoneNumber;
         user.AffiliateId = model.AffiliateId;

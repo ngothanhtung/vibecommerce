@@ -10,6 +10,7 @@ import {
   CopyIcon,
   DownloadIcon,
   ImageIcon,
+  PencilIcon,
   PlusIcon,
   PrinterIcon,
   RefreshCwIcon,
@@ -22,10 +23,10 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router";
 import { toast } from "sonner";
 import { api, download, fetchGrid } from "@/lib/api";
-import { formatDate, formatDateTime, useMoney } from "@/lib/format";
+import { formatDate, formatDateTime, timeAgo, useMoney } from "@/lib/format";
 import { CARRIER_LABEL, ORDER_STATUS, SHIPMENT_STATUS, paymentMethodLabel, shippingMethodLabel } from "@/lib/labels";
 import { COMMISSION_STATUS } from "@/lib/affiliates";
-import { DataTable, formatSort, parseSort } from "@/components/data-table";
+import { DataTable, SelectionBar, formatSort, parseSort, useRowSelection } from "@/components/data-table";
 import {
   EmptyState,
   ErrorState,
@@ -191,6 +192,8 @@ export function OrderListPage() {
   const search = { Search: customer || undefined, ...filters.search };
 
   const pageSize = usePageSize();
+  const selection = useRowSelection<OrderRow>(search, (o) => `#${o.id}`);
+  const selectedIds = [...selection.selected.keys()];
 
   const query = useQuery({
     queryKey: ["orders", page, pageSize, search, sort],
@@ -215,12 +218,12 @@ export function OrderListPage() {
 
   const filtered = customer !== "" || Object.keys(filters.values).length > 0;
   const [exporting, setExporting] = useState(false);
-  const exportCsv = async (path: string, name: string) => {
+  const exportCsv = async (path: string, name: string, filter: Record<string, unknown> = search) => {
     setExporting(true);
     try {
-      // Same filters as the list.
+      // Same filters as the list, or only the rows picked in it.
       const predicateObject = Object.fromEntries(
-        Object.entries(search).filter(([, v]) => v !== undefined),
+        Object.entries(filter).filter(([, v]) => v !== undefined),
       );
       await download(
         path,
@@ -294,6 +297,7 @@ export function OrderListPage() {
           onPageChange={(next) => update({ page: next })}
           sort={sort}
           onSortChange={(next) => update({ sort: formatSort(next), page: 1 })}
+          selection={selection}
           empty={
             <EmptyState
               title={
@@ -395,9 +399,27 @@ export function OrderListPage() {
           ]}
         />
       )}
+      <SelectionBar selection={selection}>
+        {selectedIds.length <= MAX_INVOICES ? (
+          <Button variant="outline" size="sm" render={<a href={`/api/invoices/print?ids=${selectedIds.join(",")}`} target="_blank" rel="noreferrer" />}>
+            <PrinterIcon aria-hidden /> {t("In hoá đơn")}
+          </Button>
+        ) : (
+          <span className="text-muted-foreground">{t("In tối đa {0} hoá đơn mỗi lần", [MAX_INVOICES])}</span>
+        )}
+        <Button variant="outline" size="sm" disabled={exporting} onClick={() => exportCsv("/api/orders/export", "don-hang.csv", { Ids: selectedIds })}>
+          <DownloadIcon aria-hidden /> {t("Xuất đơn (CSV)")}
+        </Button>
+        <Button variant="outline" size="sm" disabled={exporting} onClick={() => exportCsv("/api/orders/lines-export", "dong-san-pham.csv", { Ids: selectedIds })}>
+          <DownloadIcon aria-hidden /> {t("Xuất dòng sản phẩm")}
+        </Button>
+      </SelectionBar>
     </>
   );
 }
+
+/** As many invoices as one PDF may hold (OrderAdminService.RenderInvoices). */
+const MAX_INVOICES = 50;
 
 type OrderItem = {
   id: number;
@@ -528,24 +550,6 @@ function CopyButton({ value, label }: { value: string; label: string }) {
   );
 }
 
-const relative = new Intl.RelativeTimeFormat(locale, { numeric: "auto" });
-function timeAgo(value: string) {
-  const seconds = (new Date(value).getTime() - Date.now()) / 1000;
-  const steps: [Intl.RelativeTimeFormatUnit, number][] = [
-    ["year", 31536000],
-    ["month", 2592000],
-    ["week", 604800],
-    ["day", 86400],
-    ["hour", 3600],
-    ["minute", 60],
-  ];
-  for (const [unit, size] of steps) {
-    if (Math.abs(seconds) >= size)
-      return relative.format(Math.round(seconds / size), unit);
-  }
-  return relative.format(0, "minute");
-}
-
 const addressLines = (a: OrderAddress | null) =>
   a
     ? ([
@@ -625,12 +629,13 @@ export function OrderDetailPage() {
   const unshipped = o.isPos ? [] : o.orderItems.filter((i) => i.shippedQuantity < i.quantity);
 
   const activity = [
-    { at: o.createdOn, title: t("Đặt đơn hàng"), detail: money(o.orderTotal) },
+    // After an edit the total is no longer the one it was placed with; the edit's own line tells both.
+    { at: o.createdOn, title: t("Đặt đơn hàng"), detail: (history.data ?? []).some((h) => h.oldStatus === h.newStatus) ? "" : money(o.orderTotal) },
     ...(history.data ?? []).map((h) => ({
       at: h.createdOn,
       // The same status twice = something else of the order changed; the note says what.
       title: h.oldStatus && h.oldStatus === h.newStatus
-        ? t("Sửa địa chỉ")
+        ? t("Sửa đơn hàng")
         : h.oldStatus
         ? t("{0} → {1}", [
             ORDER_STATUS[h.oldStatus]?.label ?? h.oldStatus,
@@ -804,7 +809,16 @@ export function OrderDetailPage() {
             }
           />
 
-          <DetailSection title={t("Tóm tắt")}>
+          <DetailSection
+            title={t("Tóm tắt")}
+            menu={
+              canManage && !o.isPos && !canceled ? (
+                <DropdownMenuItem onClick={() => navigate("items")}>
+                  <PencilIcon aria-hidden /> {t("Sửa sản phẩm trong đơn")}
+                </DropdownMenuItem>
+              ) : undefined
+            }
+          >
             <Table aria-label={t("Sản phẩm trong đơn")}>
               <TableBody>
                 {o.orderItems.map((item) => (

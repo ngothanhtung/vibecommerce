@@ -1,19 +1,8 @@
 import Image from "next/image";
 import { ImageOff, Star } from "lucide-react";
 import Link from "@/components/link";
-import type { Price, ProductSummary } from "@/lib/types";
-
-export function PriceTag({ price, callForPricing, callLabel, size = "md" }: { price: Price; callForPricing?: boolean; callLabel: string; size?: "md" | "lg" }) {
-  if (callForPricing) {
-    return <span className="font-medium text-brand">{callLabel}</span>;
-  }
-  return (
-    <span className="flex flex-wrap items-baseline gap-x-2">
-      <span className={size === "lg" ? "text-2xl font-semibold" : "font-semibold"}>{price.priceText}</span>
-      {price.oldPriceText && <span className="text-sm text-muted line-through">{price.oldPriceText}</span>}
-    </span>
-  );
-}
+import { CardPriceTag, CardSavingBadge } from "@/components/product-price";
+import type { ProductSummary } from "@/lib/types";
 
 /** `eager`: on screen when the page opens, so it is not loaded lazily. */
 export function ProductImage({ src, alt, sizes, eager }: { src: string | null; alt: string; sizes: string; eager?: boolean }) {
@@ -34,11 +23,7 @@ export function ProductCard({ product, labels, eager }: { product: ProductSummar
         <div className="size-full transition-transform duration-500 group-hover:scale-105">
           <ProductImage src={product.thumbnailUrl} alt={product.name} sizes="(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw" eager={eager} />
         </div>
-        {product.price.percentOfSaving > 0 && (
-          <span className="absolute left-3 top-3 rounded-full bg-accent px-2.5 py-1 text-xs font-semibold text-white">
-            -{product.price.percentOfSaving}%
-          </span>
-        )}
+        <CardSavingBadge productId={product.id} price={product.price} />
         {!product.isAllowToOrder && (
           <span className="absolute bottom-3 left-3 rounded-full bg-white/90 px-2.5 py-1 text-xs font-medium">{labels.outOfStock}</span>
         )}
@@ -46,7 +31,7 @@ export function ProductCard({ product, labels, eager }: { product: ProductSummar
       <div className="mt-3 space-y-1">
         <h3 className="line-clamp-2 font-sans text-sm font-medium text-stone-800 group-hover:text-brand">{product.name}</h3>
         <div className="text-sm">
-          <PriceTag price={product.price} callForPricing={product.isCallForPricing} callLabel={labels.callForPricing} />
+          <CardPriceTag productId={product.id} price={product.price} callForPricing={product.isCallForPricing} callLabel={labels.callForPricing} />
         </div>
         {product.reviewsCount > 0 && product.ratingAverage != null && (
           <div className="flex items-center gap-1 text-xs text-muted">

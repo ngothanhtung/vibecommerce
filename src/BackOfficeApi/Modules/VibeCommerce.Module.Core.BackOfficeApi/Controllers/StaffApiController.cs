@@ -14,6 +14,7 @@ namespace VibeCommerce.Module.Core.BackOfficeApi.Controllers;
 /// <summary>Back-office staff accounts.</summary>
 [Area("Core")]
 [RequirePermission(Permissions.StaffView)]
+[NoApiKeys]
 [Route("api/staff")]
 public class StaffApiController(IStaffAdminService staffService) : Controller
 {

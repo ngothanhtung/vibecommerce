@@ -79,7 +79,7 @@ public class ProductDiscountAdminServiceTests
             Repo(parent, small, large).Object,
             Repo(links).Object,
             Repo(women, skirts).Object,
-            new ProductPricingService(Mock.Of<ICurrencyService>()));
+            new ProductPricingService(Mock.Of<ICurrencyService>(), []));
     }
 
     [Fact]
@@ -132,7 +132,7 @@ public class ProductDiscountAdminServiceTests
         Repo(WithId(new Product { Name = "Skirt", Price = 200 }, 10)).Object,
         Repo<ProductLink>().Object,
         Repo<Category>().Object,
-        new ProductPricingService(Mock.Of<ICurrencyService>()));
+        new ProductPricingService(Mock.Of<ICurrencyService>(), []));
 
     private static CartRule ProductRule(long id, string name, params long[] productIds)
     {

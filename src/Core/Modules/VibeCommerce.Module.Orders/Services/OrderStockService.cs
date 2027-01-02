@@ -52,6 +52,12 @@ public interface IOrderStockService
     /// <summary>Takes out what was not shipped yet (order marked shipped/complete without a shipment).</summary>
     Task<Result> Backflush(long orderId, long? userId, string note);
 
+    /// <summary>
+    /// Brings what is held in line with the order's changed lines: releases what is too much, holds what is missing (fails
+    /// when it is not available) and drops the rows of lines set to 0. Inside the caller's transaction.
+    /// </summary>
+    Task<Result> Adjust(long orderId, long? userId, string note);
+
     Task<IList<ShippableItem>> GetShippable(long orderId, long warehouseId);
 
     /// <summary>Takes the shipped units out of the warehouse (using what is held for the order first).</summary>
@@ -225,6 +231,68 @@ public class OrderStockService(
         }
 
         return await batch.Commit();
+    }
+
+    public async Task<Result> Adjust(long orderId, long? userId, string note)
+    {
+        var context = await Load(orderId);
+        if (context == null)
+        {
+            return Result.Ok();
+        }
+
+        var held = context.Rows.Where(x => x.Quantity > 0).Select(x => x.ProductId).Distinct().ToList();
+        if (held.Count > 0)
+        {
+            await using var batch = await _inventory.Begin(held);
+            foreach (var item in context.Items)
+            {
+                foreach (var part in context.Parts[item.Id])
+                {
+                    var rows = context.RowsOf(item, part).ToList();
+                    var surplus = rows.Sum(x => x.Quantity + x.IssuedQuantity) - item.Quantity * part.Units;
+                    foreach (var row in rows.Where(x => x.Quantity > 0).Reverse())
+                    {
+                        var release = Math.Min(surplus, row.Quantity);
+                        if (release <= 0)
+                        {
+                            break;
+                        }
+
+                        var moved = batch.Move(Move(context, item, part, row.WarehouseId, StockMovementType.Release, 0, -release, StockSources.Order, context.Order.Id, userId, note));
+                        if (!moved.Success)
+                        {
+                            return moved;
+                        }
+
+                        row.Quantity -= release;
+                        row.LatestUpdatedOn = DateTimeOffset.UtcNow;
+                        surplus -= release;
+                    }
+                }
+            }
+
+            var released = await batch.Commit();
+            if (!released.Success)
+            {
+                return released;
+            }
+        }
+
+        var reserved = await Allocate(context, strict: true, userId, note);
+        if (!reserved.Success)
+        {
+            return reserved;
+        }
+
+        var removed = context.Items.Where(x => x.Quantity == 0).Select(x => x.Id).ToHashSet();
+        foreach (var row in context.Rows.Where(x => removed.Contains(x.OrderItemId) && x is { Quantity: 0, IssuedQuantity: 0, ReturnedQuantity: 0 }).ToList())
+        {
+            _reservationRepository.Remove(row);
+        }
+
+        await _reservationRepository.SaveChangesAsync();
+        return Result.Ok();
     }
 
     public async Task<Result> Backflush(long orderId, long? userId, string note)

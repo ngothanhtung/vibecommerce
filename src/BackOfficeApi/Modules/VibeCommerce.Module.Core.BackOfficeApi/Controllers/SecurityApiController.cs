@@ -13,6 +13,7 @@ namespace VibeCommerce.Module.Core.BackOfficeApi.Controllers;
 /// <summary>Security settings of the back office (staff page).</summary>
 [Area("Core")]
 [RequirePermission(Permissions.StaffView)]
+[NoApiKeys]
 [Route("api/security/settings")]
 public class SecurityApiController(ISecurityAdminService securityService) : Controller
 {

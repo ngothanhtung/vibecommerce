@@ -9,7 +9,7 @@ using VibeCommerce.Module.Pos.Services;
 
 namespace VibeCommerce.Module.Pos.BackOfficeApi.Controllers;
 
-/// <summary>POS settings: VietQR receiving account and receipt texts ("Bán hàng > Bán tại quầy > Cài đặt").</summary>
+/// <summary>POS settings: VietQR receiving account and receipt texts ("Hệ thống > Bán tại quầy > Cài đặt").</summary>
 [Area("Pos")]
 [RequirePermission(PosPermissions.View)]
 [Route("api/pos/settings")]

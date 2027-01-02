@@ -1,6 +1,6 @@
 # Chạy VibeCommerce trên máy dev
 
-Đưa lên server: xem [DEPLOMENT.md](DEPLOMENT.md). Chi tiết từng phần: xem [docs/HUONG-DAN-CHI-TIET.md](docs/HUONG-DAN-CHI-TIET.md).
+Đưa lên server: xem [DEPLOMENT.md](DEPLOMENT.md). Chi tiết từng phần: xem [hướng dẫn chi tiết](https://ngothanhtung.github.io/vibecommerce/docs/huong-dan/?lang=vi) (file `docs/huong-dan/index.html`).
 
 ## 1. Cài sẵn
 

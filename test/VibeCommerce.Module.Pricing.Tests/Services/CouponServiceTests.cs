@@ -267,4 +267,119 @@ public class CouponServiceTests
         Assert.All(added, x => Assert.Equal(5, x.OrderId));
         Assert.Equal(200, added[1].CouponId);
     }
+
+    private CartRule AddBuyXGetY(long id, int buy, int get, long[] buys, long[] gets = null, decimal percent = 100, string coupon = null, Action<CartRule> configure = null) =>
+        AddRule(id, DiscountType.BuyXGetY, percent, coupon: coupon, configure: r =>
+        {
+            (r.BuyQuantity, r.GetQuantity, r.GetsSameProducts) = (buy, get, gets == null);
+            r.Products = [.. buys.Select(x => new CartRuleProduct { ProductId = x })];
+            r.GetProducts = [.. (gets ?? []).Select(x => new CartRuleGetProduct { ProductId = x })];
+            configure?.Invoke(r);
+        });
+
+    private async Task<decimal> ProductDiscount(params (long ProductId, int Quantity)[] items) =>
+        (await Service().Validate(CustomerId, null, Cart(null, items))).ProductDiscountAmount;
+
+    [Theory]
+    [InlineData(2, 1, 2, 0)] // the gift itself must be in the cart
+    [InlineData(2, 1, 3, 1)]
+    [InlineData(2, 1, 5, 1)]
+    [InlineData(2, 1, 6, 2)]
+    [InlineData(1, 2, 2, 1)] // an incomplete gift counts for what is there
+    [InlineData(1, 2, 6, 4)]
+    [InlineData(1, 1, 1_000_001, 500_000)]
+    public async Task BuyXGetY_SameProduct_NeedsUnitsForBoth(int buy, int get, int quantity, int free)
+    {
+        AddProduct(1, 100);
+        AddBuyXGetY(1, buy, get, [1]);
+
+        Assert.Equal(free * 100, await ProductDiscount((1, quantity)));
+    }
+
+    [Fact]
+    public async Task BuyXGetY_GivesAwayTheCheapestUnits()
+    {
+        AddProduct(1, 300);
+        AddProduct(2, 200);
+        AddProduct(3, 100);
+        AddBuyXGetY(1, 2, 1, [1, 2, 3]);
+
+        Assert.Equal(100, await ProductDiscount((3, 1), (1, 1), (2, 1)));
+        Assert.Equal(200, await ProductDiscount((3, 2), (1, 2), (2, 2)));
+    }
+
+    [Fact]
+    public async Task BuyXGetY_OtherProduct_HalfPrice_AtMostOnce()
+    {
+        AddProduct(1, 300);
+        AddProduct(2, 80);
+        AddProduct(3, 50);
+        AddBuyXGetY(1, 1, 1, [1], [2], percent: 50, configure: r => r.MaxUsesPerOrder = 1);
+
+        Assert.Equal(0, await ProductDiscount((2, 5)));
+        Assert.Equal(0, await ProductDiscount((1, 1), (3, 1)));
+        Assert.Equal(40, await ProductDiscount((1, 3), (2, 3)));
+        _rules[0].MaxUsesPerOrder = null;
+        Assert.Equal(120, await ProductDiscount((1, 3), (2, 3)));
+        _rules[0].MaxDiscountAmount = 90;
+        Assert.Equal(90, await ProductDiscount((1, 3), (2, 3)));
+        (_rules[0].UsePercentage, _rules[0].DiscountAmount) = (false, 100);
+        Assert.Equal(240, await ProductDiscount((1, 3), (2, 3)));
+    }
+
+    [Fact]
+    public async Task BuyXGetY_CategoriesCoverVariantsAndSubcategories()
+    {
+        _categories.Add(WithId(new Category { Name = "Root" }, 10));
+        _categories.Add(WithId(new Category { Name = "Child", ParentId = 10 }, 11));
+        _categories.Add(WithId(new Category { Name = "Gifts" }, 20));
+        AddProduct(1, 200, null, 11);
+        AddProduct(2, 210);
+        _links.Add(new ProductLink { ProductId = 1, LinkedProductId = 2, LinkType = ProductLinkType.Super });
+        AddProduct(3, 60, null, 20);
+        var rule = AddRule(1, DiscountType.BuyXGetY, percent: 100, configure: r =>
+        {
+            (r.BuyQuantity, r.GetQuantity, r.AppliedToSubCategories) = (2, 1, true);
+            r.Categories.Add(new CartRuleCategory { CategoryId = 10 });
+            r.GetCategories.Add(new CartRuleGetCategory { CategoryId = 20 });
+        });
+
+        Assert.Equal(60, await ProductDiscount((2, 2), (3, 2)));
+        rule.AppliedToSubCategories = false;
+        Assert.Equal(0, await ProductDiscount((2, 2), (3, 2)));
+    }
+
+    [Fact]
+    public async Task BuyXGetY_CountsAfterProductDiscounts_AndNeverUsesAUnitTwice()
+    {
+        AddProduct(1, 100);
+        AddProduct(2, 40);
+        AddRule(1, DiscountType.AssignedToProducts, percent: 10, configure: r => r.Products.Add(new CartRuleProduct { ProductId = 1 }));
+        AddBuyXGetY(2, 1, 1, [1]);
+        AddBuyXGetY(3, 1, 1, [1], [2]);
+
+        // Both units of product 1 are taken by the first promotion, which is worth more; a third one buys product 2.
+        var two = await Service().Validate(CustomerId, null, Cart(null, (1, 2), (2, 1)));
+        Assert.Equal(20 + 90, two.ProductDiscountAmount);
+        Assert.Equal(["R1", "R2"], two.AppliedDiscounts.Select(x => x.Name));
+        var three = await Service().Validate(CustomerId, null, Cart(null, (1, 3), (2, 1)));
+        Assert.Equal(30 + 90 + 40, three.ProductDiscountAmount);
+        Assert.Equal(160, three.AppliedDiscounts.Sum(x => x.Amount));
+        Assert.Equal([120m, 40m], three.DiscountedProducts.Select(x => x.DiscountAmount));
+    }
+
+    [Fact]
+    public async Task BuyXGetY_WithCoupon_TellsWhyItDoesNotApply()
+    {
+        AddProduct(1, 100);
+        AddBuyXGetY(1, 2, 1, [1], coupon: "GIFT");
+
+        Assert.Equal(0, await ProductDiscount((1, 3)));
+        var applied = await Service().Validate(CustomerId, "gift", Cart(null, (1, 3)));
+        Assert.True(applied.Succeeded);
+        Assert.Equal(("GIFT", 100m), (applied.CouponCode, applied.DiscountAmount));
+        var tooFew = await Service().Validate(CustomerId, "gift", Cart(null, (1, 2)));
+        Assert.False(tooFew.Succeeded);
+        Assert.False(tooFew.CouponOutranked);
+    }
 }

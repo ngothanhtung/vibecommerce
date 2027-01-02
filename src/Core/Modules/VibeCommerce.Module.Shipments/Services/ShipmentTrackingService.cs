@@ -9,6 +9,8 @@ using Microsoft.Extensions.Logging;
 using VibeCommerce.Infrastructure;
 using VibeCommerce.Infrastructure.Data;
 using VibeCommerce.Infrastructure.Events;
+using VibeCommerce.Module.Core.Models;
+using VibeCommerce.Module.Core.Services;
 using VibeCommerce.Module.Orders.Events;
 using VibeCommerce.Module.Orders.Models;
 using VibeCommerce.Module.Orders.Services;
@@ -78,6 +80,8 @@ public class ShipmentTrackingService(
     IShippingCarrierRegistry carriers,
     IOrderStockService orderStock,
     IDomainEventPublisher events,
+    IStaffNotifier notifier,
+    IWebhookPublisher webhooks,
     IConfiguration configuration,
     ILogger<ShipmentTrackingService> logger) : IShipmentTrackingService
 {
@@ -97,6 +101,8 @@ public class ShipmentTrackingService(
     private readonly IShippingCarrierRegistry _carriers = carriers;
     private readonly IOrderStockService _orderStock = orderStock;
     private readonly IDomainEventPublisher _events = events;
+    private readonly IStaffNotifier _notifier = notifier;
+    private readonly IWebhookPublisher _webhooks = webhooks;
     private readonly IConfiguration _configuration = configuration;
     private readonly ILogger<ShipmentTrackingService> _logger = logger;
 
@@ -218,6 +224,13 @@ public class ShipmentTrackingService(
                 }
             }
 
+            if (shipment.Status is ShipmentStatus.DeliveryFailed or ShipmentStatus.Problem or ShipmentStatus.Returned)
+            {
+                await _notifier.Notify(StaffNotificationKinds.ShipmentProblem, shipment.Id,
+                    new { shipment.OrderId, Status = shipment.Status.ToString(), Reason = shipment.StatusReason });
+            }
+
+            await _webhooks.Publish(WebhookEvents.ShipmentUpdated, () => WebhookData(shipment.Id, oldStatus));
             await transaction.CommitAsync();
         }
 
@@ -411,7 +424,13 @@ public class ShipmentTrackingService(
     {
         var settings = ShipmentSettings.Read(_configuration);
         var shipment = await _shipmentRepository.Query().FirstOrDefaultAsync(x => x.Id == shipmentId);
-        if (shipment == null || !settings.SetOrderShipping)
+        if (shipment == null)
+        {
+            return;
+        }
+
+        await _webhooks.Publish(WebhookEvents.ShipmentCreated, () => WebhookData(shipment.Id, null));
+        if (!settings.SetOrderShipping)
         {
             return;
         }
@@ -421,6 +440,49 @@ public class ShipmentTrackingService(
         {
             await ChangeOrderStatus(order, OrderStatus.Shipping, userId, $"Tự động: đã tạo vận đơn #{shipment.Id}");
         }
+    }
+
+    /// <summary>What webhooks tell about a shipment.</summary>
+    private async Task<object> WebhookData(long shipmentId, ShipmentStatus? oldStatus)
+    {
+        var shipment = await _shipmentRepository.Query().AsNoTracking()
+            .Where(x => x.Id == shipmentId)
+            .Select(x => new
+            {
+                x.Id,
+                x.OrderId,
+                x.CarrierId,
+                x.ServiceName,
+                x.TrackingNumber,
+                x.TrackingUrl,
+                x.Status,
+                x.StatusReason,
+                x.ShippingCost,
+                x.CodAmount,
+                x.CreatedOn,
+                x.PickedUpOn,
+                x.DeliveredOn,
+                Items = x.Items.OrderBy(i => i.Id).Select(i => new { i.OrderItemId, i.ProductId, i.Quantity }).ToList()
+            })
+            .FirstAsync();
+        return new
+        {
+            shipment.Id,
+            shipment.OrderId,
+            Status = shipment.Status.ToString(),
+            PreviousStatus = oldStatus?.ToString(),
+            shipment.StatusReason,
+            Carrier = shipment.CarrierId,
+            Service = shipment.ServiceName,
+            shipment.TrackingNumber,
+            shipment.TrackingUrl,
+            shipment.ShippingCost,
+            shipment.CodAmount,
+            shipment.CreatedOn,
+            shipment.PickedUpOn,
+            shipment.DeliveredOn,
+            shipment.Items
+        };
     }
 
     public static bool IsHttpUrl(string value) =>

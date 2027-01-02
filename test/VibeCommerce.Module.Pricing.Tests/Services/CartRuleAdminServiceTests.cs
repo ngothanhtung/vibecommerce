@@ -127,7 +127,7 @@ public class CartRuleAdminServiceTests
         var service = new CartRuleAdminService(
             Repo<CartRule>().Object, Repo<CartRuleUsage>().Object, Repo<Coupon>().Object,
             Repo(onSale, expired, shirt, small, large, gone).Object, Repo(links).Object,
-            new ProductPricingService(Mock.Of<ICurrencyService>()), Mock.Of<IMediaService>());
+            new ProductPricingService(Mock.Of<ICurrencyService>(), []), Mock.Of<IMediaService>());
 
         var prices = (await service.GetProductPrices([1, 2, 3, 99])).ToDictionary(x => x.Id);
 

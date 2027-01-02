@@ -1,0 +1,155 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { BellIcon, PackageXIcon, ShoppingBagIcon, TruckIcon, Undo2Icon, WebhookIcon, type LucideIcon } from "lucide-react"
+import { useEffect, useRef, useState } from "react"
+import { Link, useNavigate } from "react-router"
+import { toast } from "sonner"
+import { Button } from "@/components/ui/button"
+import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "@/components/ui/popover"
+import { api } from "@/lib/api"
+import { formatDateTime, timeAgo, useMoney } from "@/lib/format"
+import { t } from "@/lib/i18n"
+import { SHIPMENT_STATUS } from "@/lib/labels"
+
+/* The bell: what happened in the store that someone should look at (GET api/notifications, by permission of the staff member). */
+
+type Data = {
+  customer?: string | null
+  total?: number
+  number?: string
+  product?: string
+  quantity?: number
+  orderId?: number
+  status?: number
+  reason?: string | null
+  sku?: string | null
+  /** Null = the store as a whole. */
+  warehouse?: string | null
+  left?: number
+  name?: string
+  event?: string
+  responseStatus?: number | null
+}
+type Notification = { id: number; kind: string; entityId: number; data: Data | null; createdOn: string; isNew: boolean }
+type NotificationList = { items: Notification[]; unseenCount: number }
+
+const QUERY_KEY = ["notifications"]
+const POLL_MS = 30_000
+/** Longer than "saved" messages: nobody was waiting for this one. */
+const TOAST_MS = 10_000
+
+type Line = { icon: LucideIcon; title: string; detail: string; to: string }
+
+function describe(n: Notification, money: (value: number) => string): Line | null {
+  const d = n.data ?? {}
+  const join = (...parts: (string | number | null | undefined)[]) => parts.filter((x) => x !== null && x !== undefined && x !== "").join(" · ")
+  switch (n.kind) {
+    case "new-order":
+      return { icon: ShoppingBagIcon, title: t("Đơn hàng mới #{0}", [n.entityId]), detail: join(d.customer, d.total === undefined ? null : money(d.total)), to: `/orders/${n.entityId}` }
+    case "return-request":
+      return { icon: Undo2Icon, title: t("Yêu cầu trả hàng #{0}", [d.number ?? n.entityId]), detail: join(`${d.product} × ${d.quantity}`, t("Đơn #{0}", [d.orderId])), to: `/return-requests/${n.entityId}` }
+    case "shipment-problem":
+      return { icon: TruckIcon, title: t("Vận đơn #{0}: {1}", [n.entityId, SHIPMENT_STATUS[d.status ?? 0]?.label ?? t("Có sự cố")]), detail: join(d.reason, t("Đơn #{0}", [d.orderId])), to: `/shipments/${n.entityId}` }
+    case "low-stock":
+      return {
+        icon: PackageXIcon,
+        title: d.left ? t("Sắp hết hàng: {0}", [d.product]) : t("Hết hàng: {0}", [d.product]),
+        detail: join(d.sku, d.warehouse ?? t("Cả cửa hàng"), d.left ? t("còn {0}", [d.left]) : null),
+        to: `/inventory?q=${encodeURIComponent(d.sku || d.product || "")}`,
+      }
+    case "webhook-failed":
+      return { icon: WebhookIcon, title: t("Webhook không gửi được: {0}", [d.name]), detail: join(d.event, d.responseStatus ? `HTTP ${d.responseStatus}` : t("Không có phản hồi")), to: `/webhooks/${n.entityId}` }
+    default:
+      return null
+  }
+}
+
+export function NotificationBell() {
+  const money = useMoney()
+  const navigate = useNavigate()
+  const queryClient = useQueryClient()
+  const [open, setOpen] = useState(false)
+  // Stops by itself while the tab is in the background and catches up when it comes back.
+  const { data } = useQuery({
+    queryKey: QUERY_KEY,
+    queryFn: () => api<NotificationList>("/api/notifications"),
+    refetchInterval: POLL_MS,
+    refetchOnWindowFocus: true,
+    retry: false,
+  })
+  const seen = useMutation({
+    mutationFn: (id: number) => api(`/api/notifications/${id}/seen`, { method: "POST" }),
+    meta: { silent: true },
+  })
+
+  // A word about what came in while the page was open (not about what was there when it was loaded).
+  const known = useRef<number | null>(null)
+  useEffect(() => {
+    if (!data) return
+    const newest = data.items[0]?.id ?? 0
+    const fresh = known.current === null ? [] : data.items.filter((n) => n.isNew && n.id > known.current!)
+    known.current = Math.max(newest, known.current ?? 0)
+    if (!fresh.length) return
+    const line = describe(fresh[0], money)
+    if (fresh.length === 1 && line) toast.info(line.title, { description: line.detail, duration: TOAST_MS, action: { label: t("Xem"), onClick: () => navigate(line.to) } })
+    else toast.info(t("{0} thông báo mới", [fresh.length]), { duration: TOAST_MS, action: { label: t("Xem"), onClick: () => setOpen(true) } })
+  }, [data, money, navigate])
+
+  const unseen = data?.unseenCount ?? 0
+  const newest = data?.items[0]?.id
+  // Also covers what arrives while the list is open.
+  const { mutate: markSeen } = seen
+  useEffect(() => {
+    if (!open || !unseen || !newest) return
+    markSeen(newest)
+    // The dots of this opening stay until the next refresh.
+    queryClient.setQueryData<NotificationList>(QUERY_KEY, (current) => (current ? { ...current, unseenCount: 0 } : current))
+  }, [open, unseen, newest, markSeen, queryClient])
+
+  const lines = (data?.items ?? []).flatMap((n) => {
+    const line = describe(n, money)
+    return line ? [{ n, line }] : []
+  })
+
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger
+        render={<Button variant="ghost" size="icon-sm" className="relative" aria-label={unseen ? t("Thông báo, {0} chưa xem", [unseen]) : t("Thông báo")} />}
+      >
+        <BellIcon />
+        {unseen ? (
+          <span className="absolute -top-0.5 -right-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-destructive px-1 text-[10px] leading-none font-medium text-white tabular-nums" aria-hidden>
+            {unseen > 99 ? "99+" : unseen}
+          </span>
+        ) : null}
+      </PopoverTrigger>
+      <PopoverContent align="end" className="w-[min(24rem,calc(100vw-1rem))] gap-0 p-0">
+        <PopoverTitle className="border-b px-4 py-3">{t("Thông báo")}</PopoverTitle>
+        {lines.length ? (
+          <ul className="max-h-[min(28rem,70svh)] divide-y overflow-y-auto">
+            {lines.map(({ n, line }) => (
+              <li key={n.id}>
+                <Link to={line.to} onClick={() => setOpen(false)} className="flex items-start gap-3 px-4 py-3 outline-none hover:bg-muted focus-visible:bg-muted">
+                  <line.icon className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-medium break-words">{line.title}</span>
+                    <span className="block break-words text-muted-foreground">{line.detail}</span>
+                    <time className="block text-xs text-muted-foreground" dateTime={n.createdOn} title={formatDateTime(n.createdOn)}>
+                      {timeAgo(n.createdOn)}
+                    </time>
+                  </span>
+                  {n.isNew ? (
+                    <span className="mt-1.5 size-2 shrink-0 rounded-full bg-blue-500">
+                      <span className="sr-only">{t("Mới")}</span>
+                    </span>
+                  ) : null}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="px-4 py-8 text-center text-muted-foreground">{t("Chưa có thông báo. Đơn mới, yêu cầu trả hàng, giao không thành công và hàng sắp hết sẽ hiện ở đây.")}</p>
+        )}
+      </PopoverContent>
+    </Popover>
+  )
+}

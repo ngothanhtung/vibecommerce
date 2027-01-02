@@ -1,0 +1,1735 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hướng dẫn chi tiết · VibeCommerce</title>
+<meta name="description" content="Hướng dẫn cài đặt và dùng VibeCommerce: chạy trên máy, đưa lên server, sản phẩm, tiền tệ, hoàn tiền, giao hàng, máy bán hàng và phần dành cho lập trình viên.">
+<!-- One self-contained page, written by hand. A new section needs an id, an <h2> and a link in the menu.
+     The markup is Vietnamese; EN in the script holds the English of every text: change both together. -->
+<script>
+/* ?lang=en|vi, else the last choice, else the browser's language (same as the overview page) */
+(() => {
+  let lang = new URLSearchParams(location.search).get("lang");
+  if (lang !== "vi" && lang !== "en") lang = null;
+  try { if (lang) localStorage.setItem("vibe-docs-lang", lang); else lang = localStorage.getItem("vibe-docs-lang"); } catch {}
+  if (!lang) lang = (navigator.language || "").toLowerCase().startsWith("vi") ? "vi" : "en";
+  document.documentElement.lang = lang;
+  if (lang === "en") document.documentElement.classList.add("wait");
+})();
+</script>
+<style>
+  :root { --bar: 60px; --ink: #162f2a; --soft: #4d655e; --green: #08694d; --wash: #e6f5ed; --line: #dae6e1; --page: #f6f9f8; color-scheme: light; }
+  * { box-sizing: border-box; }
+  html { scroll-padding-top: calc(var(--bar) + 20px); -webkit-text-size-adjust: 100%; }
+  body { margin: 0; font: 15.5px/1.7 Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; color: var(--ink); background: var(--page); }
+  a { color: var(--green); text-underline-offset: 3px; }
+  :focus-visible { outline: 2px solid var(--green); outline-offset: 2px; border-radius: 4px; }
+  .skip { position: fixed; left: 12px; top: -60px; z-index: 40; padding: 8px 14px; background: #fff; border-radius: 8px; }
+  .skip:focus { top: 10px; }
+
+  .bar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 8px; height: var(--bar); padding: 0 20px; background: #0d3b30; color: #fff; }
+  .bar a { color: #d1e9df; text-decoration: none; white-space: nowrap; }
+  .bar :focus-visible { outline-color: #fff; }
+  .bar .home { display: flex; align-items: center; gap: 9px; margin-right: auto; font-weight: 650; color: #fff; }
+  .bar .link { padding: 6px 12px; border-radius: 8px; font-size: 14px; font-weight: 550; }
+  .bar .link:hover { background: #ffffff1a; }
+  .wait body { visibility: hidden; }
+  .langs { display: flex; flex: none; padding: 3px; border: 1px solid #ffffff3d; border-radius: 9px; }
+  .langs button { padding: 3px 9px; font: inherit; font-size: 13px; font-weight: 600; color: #d1e9df; background: none; border: 0; border-radius: 6px; cursor: pointer; }
+  .langs button:hover { background: #ffffff1a; }
+  .langs button[aria-pressed=true] { color: #124932; background: #d3fae2; }
+  #menu { display: none; }
+
+  .layout { display: grid; grid-template-columns: 272px minmax(0, 1fr); max-width: 1180px; margin: 0 auto; }
+  .side { position: sticky; top: var(--bar); align-self: start; max-height: calc(100vh - var(--bar)); overflow-y: auto; padding: 28px 20px 40px; }
+  .side input { width: 100%; height: 40px; padding: 0 12px; font: inherit; font-size: 14px; color: inherit; background: #fff; border: 1px solid #b9cbc4; border-radius: 9px; }
+  .side h2 { margin: 22px 0 5px; padding: 0 11px; font-size: 13px; font-weight: 650; color: var(--soft); }
+  .side a { display: block; padding: 5px 11px; border-radius: 7px; font-size: 14px; line-height: 1.5; color: var(--ink); text-decoration: none; }
+  .side a:hover { background: #e9f1ee; }
+  .side a[aria-current] { background: var(--wash); color: var(--green); font-weight: 600; }
+
+  main { min-width: 0; padding: 36px 24px 90px 28px; }
+  .intro { margin-bottom: 30px; }
+  h1 { margin: 0 0 8px; font-size: 34px; line-height: 1.25; letter-spacing: -.02em; text-wrap: balance; }
+  .intro p { max-width: 64ch; margin: 0; color: var(--soft); }
+  section { margin-bottom: 22px; padding: 30px 34px; background: #fff; border: 1px solid var(--line); border-radius: 16px; }
+  section > h2 { margin: 0 0 10px; font-size: 23px; line-height: 1.35; letter-spacing: -.012em; text-wrap: balance; }
+  section h3 { margin: 30px 0 6px; font-size: 17px; line-height: 1.45; }
+  section > :last-child { margin-bottom: 0; }
+  p, li { max-width: 74ch; }
+  p { margin: 0 0 14px; }
+  section ul, section ol { margin: 0 0 16px; padding-left: 22px; }
+  li { margin: 6px 0; }
+  li::marker { color: var(--green); font-weight: 650; }
+  code { padding: .12em .38em; font: .87em/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: #edf3f0; border-radius: 5px; overflow-wrap: anywhere; }
+  kbd { padding: .1em .5em; font: 600 .84em/1.5 inherit; font-family: inherit; white-space: nowrap; background: #fff; border: 1px solid #b9cbc4; border-bottom-width: 2px; border-radius: 6px; }
+  .note { margin: 0 0 16px; padding: 12px 16px; max-width: 78ch; background: var(--wash); border-radius: 10px; }
+  .note.warn { background: #fff3da; color: #553a05; }
+
+  .code { position: relative; margin: 0 0 16px; background: #0d3b30; border-radius: 11px; }
+  .code pre { margin: 0; padding: 16px 84px 16px 18px; overflow-x: auto; color: #e3f4ec; }
+  .code code { padding: 0; font-size: 13.5px; line-height: 1.75; background: none; overflow-wrap: normal; }
+  .code i { font-style: normal; color: #94c4b1; }
+  .code button { position: absolute; top: 9px; right: 9px; padding: 5px 11px; font: 600 13px/1.5 inherit; font-family: inherit; color: #e3f4ec; background: #1d5344; border: 0; border-radius: 7px; cursor: pointer; }
+  .code button:hover { background: #2a6855; }
+  .code :focus-visible { outline-color: #fff; }
+
+  .table { margin: 0 0 16px; overflow-x: auto; border: 1px solid var(--line); border-radius: 11px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14.5px; line-height: 1.6; }
+  th, td { padding: 10px 14px; text-align: left; vertical-align: top; }
+  th { font-weight: 650; background: #f0f6f3; }
+  tr + tr td, tbody tr:first-child td { border-top: 1px solid var(--line); }
+  td:first-child { min-width: 150px; }
+  #none { padding: 24px; color: var(--soft); }
+  [hidden] { display: none !important; }
+
+  @media (max-width: 900px) {
+    .layout { display: block; }
+    #menu { display: block; padding: 6px 13px; font: inherit; font-size: 14px; font-weight: 600; color: #124932; background: #d3fae2; border: 0; border-radius: 8px; cursor: pointer; }
+    .side { display: none; position: fixed; inset: var(--bar) 0 0; z-index: 15; align-self: stretch; max-height: none; background: var(--page); }
+    .open .side { display: block; }
+    .open { overflow: hidden; }
+    main { padding: 26px 14px 60px; }
+    section { padding: 22px 18px; border-radius: 13px; }
+    h1 { font-size: 27px; }
+    .code pre { padding: 46px 16px 14px; }
+    section > h2 { font-size: 20px; }
+  }
+  @media (max-width: 560px) { .bar { padding: 0 14px; } .bar .link { display: none; } }
+  @media print {
+    .bar, .side, .code button { display: none; }
+    .layout { display: block; } body { background: #fff; font-size: 12px; } main { padding: 0; }
+    section { padding: 0; border: 0; } h2, h3 { break-after: avoid; }
+    .code { background: #fff; border: 1px solid var(--line); } .code pre { padding: 10px; white-space: pre-wrap; color: var(--ink); } .code i { color: var(--soft); }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#noi-dung">Tới nội dung</a>
+<header class="bar">
+  <a class="home" href="../../index.html" aria-label="VibeCommerce, về trang tổng quan">
+    <svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#fff" fill-opacity=".14"/><path d="M11.4 11.5V9.9a4.6 4.6 0 0 1 9.2 0v1.6" fill="none" stroke="#fff" stroke-width="2.4"/><path d="M8.1 11h15.8a2 2 0 0 1 2 1.86l.76 11.1a3.2 3.2 0 0 1-3.2 3.44H8.54a3.2 3.2 0 0 1-3.2-3.44l.76-11.1A2 2 0 0 1 8.1 11z" fill="#fff"/><path d="M9 13.9h4.6L16 19.21 13.7 24.3z" fill="#22c55e"/><path d="M23 13.9h-4.6l-4.7 10.4h4.6z" fill="#0f3d2e"/></svg>
+    <span>VibeCommerce</span>
+  </a>
+  <a class="link" href="../../index.html?lang=vi">Tổng quan</a>
+  <a class="link" href="../api/index.html?lang=vi">Tài liệu API</a>
+  <div class="langs" role="group" aria-label="Language"><button type="button" data-lang="vi" lang="vi" title="Tiếng Việt">VI</button><button type="button" data-lang="en" lang="en" title="English">EN</button></div>
+  <button id="menu" type="button" aria-expanded="false" aria-controls="side">Mục lục</button>
+</header>
+
+<div class="layout">
+<nav class="side" id="side" aria-label="Mục lục">
+  <input id="search" type="search" placeholder="Tìm trong hướng dẫn" aria-label="Tìm trong hướng dẫn" autocomplete="off">
+  <div><h2>Cài trên máy của bạn</h2>
+    <a href="#cai-may">Cài và chạy</a>
+    <a href="#thiet-lap">Thiết lập lần đầu</a>
+    <a href="#chay-tung-phan">Chạy từng phần</a>
+    <a href="#loi-may">Lỗi khi chạy trên máy</a></div>
+  <div><h2>Đưa lên server</h2>
+    <a href="#server">Chuẩn bị server</a>
+    <a href="#server-cai">Cài lần đầu</a>
+    <a href="#server-sau">Việc cần làm ngay</a>
+    <a href="#server-cap-nhat">Cập nhật và quay lại bản cũ</a>
+    <a href="#server-sao-luu">Sao lưu và phục hồi</a>
+    <a href="#server-nextjs">Cửa hàng Next.js</a>
+    <a href="#server-nuxt">Cửa hàng Nuxt</a>
+    <a href="#server-pos">Máy bán hàng trên server</a>
+    <a href="#server-loi">Lỗi trên server</a></div>
+  <div><h2>Quản lý cửa hàng</h2>
+    <a href="#theme">Đổi giao diện</a>
+    <a href="#ngon-ngu">Ngôn ngữ</a>
+    <a href="#tien-te">Nhiều tiền tệ</a>
+    <a href="#san-pham-ngon-ngu">Sản phẩm nhiều ngôn ngữ</a>
+    <a href="#csv">Nhập và xuất CSV</a>
+    <a href="#gia">Cập nhật giá và bảng giá</a>
+    <a href="#mua-tang">Khuyến mãi mua X tặng Y</a>
+    <a href="#don-hang">Đơn nháp và sửa đơn</a>
+    <a href="#hoan-tien">Hoàn tiền</a>
+    <a href="#du-lieu">Dữ liệu có sẵn</a></div>
+  <div><h2>Giao hàng và đối tác</h2>
+    <a href="#van-chuyen">GHN, GrabExpress và bản đồ</a>
+    <a href="#cong">Người bán và người giao hàng</a></div>
+  <div><h2>Bán tại quầy</h2>
+    <a href="#pos">Dùng máy bán hàng</a>
+    <a href="#may-in">Máy in, két và màn hình khách</a></div>
+  <div><h2>Cho lập trình viên</h2>
+    <a href="#cau-truc">Cấu trúc mã nguồn</a>
+    <a href="#api">Đăng nhập và Store API</a>
+    <a href="#ket-noi">Khoá API và webhook</a>
+    <a href="#sua-giao-dien">Sửa trang quản trị và theme</a>
+    <a href="#pos-dev">Chạy app máy bán hàng</a>
+    <a href="#pos-release">Phát hành app máy bán hàng</a></div>
+</nav>
+
+<main id="noi-dung" tabindex="-1">
+<div class="intro">
+  <h1>Hướng dẫn chi tiết</h1>
+  <p>Cài đặt, đưa lên server, sử dụng và phát triển VibeCommerce. Mới bắt đầu thì xem <a href="#cai-may">Cài và chạy</a>; các phần khác tra cứu khi cần.</p>
+</div>
+
+<section id="cai-may">
+  <h2>Cài và chạy trên máy của bạn</h2>
+  <h3>1. Cài sẵn</h3>
+  <ul>
+    <li><a href="https://dotnet.microsoft.com/download/dotnet/11.0">.NET SDK 11.0</a></li>
+    <li><a href="https://nodejs.org">Node.js 22</a> trở lên</li>
+    <li><a href="https://www.docker.com/products/docker-desktop/">Docker</a>, để chạy database PostgreSQL</li>
+  </ul>
+  <p class="note">Trên Windows, chạy các lệnh trong Git Bash hoặc WSL. Cách khác: xem <a href="#chay-tung-phan">Chạy từng phần</a>.</p>
+  <h3>2. Chuẩn bị (chỉ làm một lần)</h3>
+  <p>Mở terminal ở thư mục gốc của dự án rồi chạy:</p>
+  <div class="code"><pre><code><i># Database</i>
+docker run -d --name vibe-pg -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=vibecommerce -p 5432:5432 postgres:17
+
+<i># Chuỗi kết nối, dùng chung cho mọi phần</i>
+dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Host=localhost;Port=5432;Database=vibecommerce;Username=postgres;Password=postgres" --project src/Core/VibeCommerce.Migrations
+
+<i># Chứng chỉ HTTPS cho localhost</i>
+dotnet dev-certs https --trust</code></pre></div>
+  <h3>3. Chạy</h3>
+  <div class="code"><pre><code>./scripts/dev.sh --migrate</code></pre></div>
+  <p>Lệnh này tạo hoặc cập nhật database rồi bật tất cả, trừ app máy bán hàng. Nhấn <kbd>Ctrl</kbd> + <kbd>C</kbd> để tắt.</p>
+  <p>Những lần sau chỉ cần <code>./scripts/dev.sh</code>. Thêm <code>--migrate</code> khi vừa lấy code mới về.</p>
+  <h3>4. Mở trang</h3>
+  <div class="table"><table>
+    <thead><tr><th>Trang</th><th>Địa chỉ</th></tr></thead>
+    <tbody>
+      <tr><td>Cửa hàng</td><td><a href="https://localhost:7100">https://localhost:7100</a></td></tr>
+      <tr><td>Trang quản trị</td><td><a href="http://localhost:5173">http://localhost:5173</a></td></tr>
+      <tr><td>Cửa hàng Next.js</td><td><a href="http://localhost:3000">http://localhost:3000</a></td></tr>
+      <tr><td>Cửa hàng Nuxt</td><td><a href="http://localhost:3001">http://localhost:3001</a></td></tr>
+      <tr><td>Tài liệu API quản trị</td><td><a href="https://localhost:7200/docs">https://localhost:7200/docs</a></td></tr>
+      <tr><td>Tài liệu API cửa hàng</td><td><a href="https://localhost:7300/docs">https://localhost:7300/docs</a></td></tr>
+      <tr><td>Tài liệu API máy bán hàng</td><td><a href="https://localhost:7400/docs">https://localhost:7400/docs</a></td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">Đăng nhập trang quản trị: <code>admin@vibecommerce.com</code>, mật khẩu <code>1qazZAQ!</code>. Mật khẩu này chỉ dùng được trên máy dev.</p>
+</section>
+
+<section id="thiet-lap">
+  <h2>Thiết lập lần đầu</h2>
+  <p>Với database mới, trang quản trị tự mở phần <b>Thiết lập cửa hàng</b> ngay sau khi đăng nhập: ngôn ngữ, dữ liệu mẫu, giao diện, múi giờ, mật khẩu, thanh toán, email. Bước không bắt buộc có nút <b>Bỏ qua</b>.</p>
+  <ul>
+    <li>Mở lại sau này: <b>Hệ thống &gt; Chạy lại thiết lập</b>. Có thể mở thẳng bước cần sửa và thoát lúc nào cũng được.</li>
+    <li>Chỉ nạp dữ liệu mẫu: <b>Hệ thống &gt; Dữ liệu mẫu</b>.</li>
+  </ul>
+  <p class="note warn">Nạp dữ liệu mẫu <b>xoá toàn bộ</b> sản phẩm, đơn hàng và nội dung đang có.</p>
+</section>
+
+<section id="chay-tung-phan">
+  <h2>Chạy từng phần</h2>
+  <p>API mà phần đó cần sẽ tự bật theo.</p>
+  <h3>Cửa hàng</h3>
+  <div class="code"><pre><code>./scripts/dev.sh store</code></pre></div>
+  <h3>Trang quản trị</h3>
+  <div class="code"><pre><code>./scripts/dev.sh admin</code></pre></div>
+  <h3>Cửa hàng Next.js</h3>
+  <div class="code"><pre><code>./scripts/dev.sh next</code></pre></div>
+  <h3>Cửa hàng Nuxt</h3>
+  <div class="code"><pre><code>./scripts/dev.sh nuxt</code></pre></div>
+  <h3>App máy bán hàng</h3>
+  <p>App mở trong cửa sổ riêng và cần cài thêm Rust: xem <a href="#pos-dev">Chạy app máy bán hàng</a>.</p>
+  <div class="code"><pre><code>./scripts/dev.sh pos</code></pre></div>
+  <h3>Chỉ các API</h3>
+  <p>API quản trị, API cửa hàng và API máy bán hàng.</p>
+  <div class="code"><pre><code>./scripts/dev.sh api</code></pre></div>
+  <h3>Nhiều phần cùng lúc</h3>
+  <p>Ghi các tên cạnh nhau. <code>all</code> là tất cả, trừ app máy bán hàng.</p>
+  <div class="code"><pre><code>./scripts/dev.sh store admin     <i># cửa hàng + trang quản trị</i>
+./scripts/dev.sh all pos         <i># tất cả + app máy bán hàng</i></code></pre></div>
+  <h3>Windows không có Git Bash hoặc WSL</h3>
+  <p>Mở mỗi lệnh trong một terminal:</p>
+  <div class="code"><pre><code>dotnet run --project src/Core/VibeCommerce.Migrations                   <i># chạy xong rồi mới chạy các lệnh dưới</i>
+dotnet run --project src/FrontStoreWeb/VibeCommerce.FrontStoreWeb       <i># cửa hàng</i>
+dotnet run --project src/BackOfficeApi/VibeCommerce.BackOfficeApi       <i># API quản trị</i>
+cd src/BackOfficeWeb &amp;&amp; npm install &amp;&amp; npm run dev                      <i># trang quản trị</i></code></pre></div>
+</section>
+
+<section id="loi-may">
+  <h2>Lỗi khi chạy trên máy</h2>
+  <div class="table"><table>
+    <thead><tr><th>Lỗi</th><th>Cách xử lý</th></tr></thead>
+    <tbody>
+      <tr><td><code>A compatible .NET SDK was not found</code></td><td>Cài .NET SDK 11.0</td></tr>
+      <tr><td>Không kết nối được database</td><td>Chạy <code>docker start vibe-pg</code></td></tr>
+      <tr><td>Cổng 5432 đang bận</td><td>Đổi <code>-p 5432:5432</code> thành <code>-p 5433:5432</code> và đặt <code>Port=5433</code> trong chuỗi kết nối</td></tr>
+      <tr><td><code>relation "t_vibecommerce_core_app_settings" does not exist</code></td><td>Chạy lại với <code>--migrate</code></td></tr>
+      <tr><td><code>function unaccent(...) does not exist</code></td><td>Tài khoản database không đủ quyền: dùng tài khoản superuser chạy <code>CREATE EXTENSION unaccent;</code></td></tr>
+      <tr><td>Trình duyệt cảnh báo chứng chỉ</td><td>Chạy <code>dotnet dev-certs https --trust</code> rồi mở lại trình duyệt</td></tr>
+      <tr><td><code>Invalid modules.json: ... depends on ...</code></td><td>Thêm module còn thiếu vào <code>modules.json</code> và <code>ProjectReference</code> của host</td></tr>
+      <tr><td>In PDF báo lỗi không mở được trình duyệt</td><td>Cài Google Chrome</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Chạy kiểm thử</h3>
+  <div class="code"><pre><code>dotnet test VibeCommerce.sln     <i># cần Docker đang chạy</i></code></pre></div>
+</section>
+
+<section id="server">
+  <h2>Chuẩn bị server</h2>
+  <p>Phần này đưa toàn bộ hệ thống lên một VPS Linux x64: PostgreSQL, các service .NET chạy bằng systemd và Caddy lo HTTPS. Lệnh viết cho <b>Debian 13</b>; khác biệt trên Ubuntu được ghi tại chỗ.</p>
+  <h3>Cần có</h3>
+  <ul>
+    <li><b>VPS</b> Linux x64, đăng nhập SSH bằng user có quyền <code>sudo</code>.</li>
+    <li><b>DNS:</b> trỏ bản ghi A của các tên miền sẽ dùng về IP của VPS. Caddy chỉ lấy được chứng chỉ HTTPS khi DNS đã trỏ đúng và cổng 80, 443 đã mở.</li>
+    <li><b>Máy build</b> (máy dev hoặc CI): mã nguồn, Node.js 22 và .NET SDK 11.0.100 trở lên trong nhánh 11.0. VPS không cần SDK.</li>
+    <li><b>Hộp thư SMTP</b> dùng cổng 587 hoặc 465, tên đăng nhập là địa chỉ email.</li>
+  </ul>
+  <h3>Các phần chạy trên server</h3>
+  <div class="table"><table>
+    <thead><tr><th>Phần</th><th>Tên miền ví dụ</th><th>Cổng nội bộ</th><th>Service</th><th>Cần khi</th></tr></thead>
+    <tbody>
+      <tr><td>Cửa hàng</td><td><code>shop.example.vn</code></td><td>5100</td><td><code>vibecommerce-frontstore</code></td><td>Luôn cần</td></tr>
+      <tr><td>Trang quản trị</td><td><code>admin.example.vn</code></td><td>5200</td><td><code>vibecommerce-backoffice</code></td><td>Luôn cần</td></tr>
+      <tr><td>API cửa hàng</td><td><code>api.example.vn</code></td><td>5300</td><td><code>vibecommerce-storeapi</code></td><td>Có Next.js, Nuxt hoặc app di động</td></tr>
+      <tr><td>API bán tại quầy</td><td><code>pos.example.vn</code></td><td>5400</td><td><code>vibecommerce-posapi</code></td><td>Có máy bán hàng POS</td></tr>
+    </tbody>
+  </table></div>
+  <p>Các service chỉ nghe ở <code>127.0.0.1</code>; từ ngoài vào phải qua Caddy. Tất cả dùng chung một database và một thư mục ảnh, nên luôn chạy <b>cùng một phiên bản</b>.</p>
+  <h3>Thư mục trên server</h3>
+  <div class="table"><table>
+    <thead><tr><th>Đường dẫn</th><th>Nội dung</th><th>Sao lưu</th></tr></thead>
+    <tbody>
+      <tr><td><code>/opt/vibecommerce/</code></td><td>Chương trình, thay mới mỗi lần cập nhật</td><td>Không</td></tr>
+      <tr><td><code>/var/lib/vibecommerce/user-content/</code></td><td>Ảnh đã tải lên</td><td><b>Có</b></td></tr>
+      <tr><td><code>/var/lib/vibecommerce/keys/</code></td><td>Khoá mã hoá phiên đăng nhập</td><td><b>Có</b></td></tr>
+      <tr><td><code>/etc/vibecommerce/vibecommerce.env</code></td><td>Cấu hình và mật khẩu, không commit</td><td><b>Có</b></td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="server-cai">
+  <h2>Cài lần đầu</h2>
+  <p>Thay <code>user@IP_VPS</code> và các tên miền <code>example.vn</code> bằng của bạn.</p>
+  <h3>Bước 1. Cài phần mềm trên VPS</h3>
+  <div class="code"><pre><code>sudo apt update
+sudo apt install -y postgresql caddy rsync curl ca-certificates tzdata libicu76 chromium fonts-noto-core
+
+<i># ASP.NET Core Runtime 11</i>
+curl -fsSL https://dot.net/v1/dotnet-install.sh -o /tmp/dotnet-install.sh
+sudo bash /tmp/dotnet-install.sh --channel 11.0 --runtime aspnetcore --install-dir /usr/share/dotnet
+sudo ln -sf /usr/share/dotnet/dotnet /usr/bin/dotnet
+dotnet --list-runtimes    <i># phải có Microsoft.AspNetCore.App 11.0.x</i></code></pre></div>
+  <p>Chromium dùng để in hoá đơn và phiếu kho ra PDF.</p>
+  <p class="note"><b>Ubuntu:</b> tên gói <code>libicu</code> khác theo phiên bản (<code>apt-cache search libicu</code>). Gói <code>chromium</code> của Ubuntu là bản snap, dễ lỗi khi chạy từ service; nên cài Google Chrome bản <code>.deb</code> và đặt <code>Pdf__ChromiumPath=/usr/bin/google-chrome-stable</code> ở bước 4.</p>
+  <h3>Bước 2. Tường lửa</h3>
+  <div class="code"><pre><code>sudo apt install -y ufw
+sudo ufw allow OpenSSH      <i># làm trước khi bật; SSH dùng cổng khác 22 thì mở đúng cổng đó</i>
+sudo ufw allow 80/tcp
+sudo ufw allow 443/tcp
+sudo ufw enable</code></pre></div>
+  <p>Không mở cổng 5432 và 5100–5400.</p>
+  <h3>Bước 3. User, thư mục và database</h3>
+  <div class="code"><pre><code>sudo useradd --system --home-dir /var/lib/vibecommerce --shell /usr/sbin/nologin vibecommerce
+sudo mkdir -p /opt/vibecommerce /etc/vibecommerce /var/lib/vibecommerce/{user-content,keys}
+sudo chown -R vibecommerce:vibecommerce /var/lib/vibecommerce
+sudo chmod 700 /var/lib/vibecommerce/keys
+
+openssl rand -hex 24        <i># tạo mật khẩu database, dùng cho lệnh dưới và bước 4</i>
+sudo -u postgres createuser --pwprompt vibecommerce
+sudo -u postgres createdb --owner vibecommerce vibecommerce
+sudo -u postgres psql -d vibecommerce -c 'CREATE EXTENSION IF NOT EXISTS unaccent;'</code></pre></div>
+  <p>Dùng mật khẩu chỉ có chữ và số như lệnh trên tạo ra. Cả systemd và bash đều đọc file cấu hình, nên ký tự như <code>$</code>, <code>"</code>, <code>\</code> có thể bị hiểu khác nhau.</p>
+  <h3>Bước 4. File cấu hình</h3>
+  <p>Từ máy build, chép thư mục <code>deploy/</code> lên server:</p>
+  <div class="code"><pre><code>rsync -av deploy/ user@IP_VPS:~/vibe-deploy/</code></pre></div>
+  <p>Trên VPS:</p>
+  <div class="code"><pre><code>sudo install -m 640 -o root -g vibecommerce ~/vibe-deploy/vibecommerce.env.example /etc/vibecommerce/vibecommerce.env
+sudo nano /etc/vibecommerce/vibecommerce.env</code></pre></div>
+  <p>Các khoá cần điền:</p>
+  <div class="table"><table>
+    <thead><tr><th>Khoá</th><th>Giá trị</th></tr></thead>
+    <tbody>
+      <tr><td><code>ConnectionStrings__DefaultConnection</code></td><td>Thay <code>CHANGE_ME</code> bằng mật khẩu database</td></tr>
+      <tr><td><code>Storage__LocalPath</code></td><td>Giữ <code>/var/lib/vibecommerce/user-content</code></td></tr>
+      <tr><td><code>FrontStore__BaseUrl</code></td><td><code>https://shop.example.vn</code></td></tr>
+      <tr><td><code>BackOffice__BaseUrl</code></td><td><code>https://admin.example.vn</code>. Thiếu thì không gửi được email mời nhân sự và đặt lại mật khẩu nhân sự</td></tr>
+      <tr><td><code>Admin__InitialPassword</code></td><td>Mật khẩu đầu tiên của admin: ít nhất 8 ký tự, có cả chữ và số, không dùng ký tự khác</td></tr>
+      <tr><td><code>PosApi__PublicUrl</code></td><td><code>https://pos.example.vn</code>; không dùng POS thì xoá dòng này</td></tr>
+      <tr><td><code>Pdf__ChromiumPath</code></td><td><code>/usr/bin/chromium</code></td></tr>
+    </tbody>
+  </table></div>
+  <p>Chỉ đặt khi cần:</p>
+  <div class="table"><table>
+    <thead><tr><th>Khoá</th><th>Giá trị</th></tr></thead>
+    <tbody>
+      <tr><td><code>FrontStoreApi__AllowedOrigins__0</code></td><td>Để giới hạn web được gọi API, ví dụ <code>https://www.example.vn</code></td></tr>
+      <tr><td><code>FrontStoreApi__StorefrontKey</code></td><td>Khi dùng Next.js hoặc Nuxt: khoá tạo bằng <code>openssl rand -hex 32</code></td></tr>
+      <tr><td><code>FrontStoreApi__StorefrontUrl</code></td><td>Khi dùng Next.js (<code>http://127.0.0.1:3000</code>) hoặc Nuxt (<code>http://127.0.0.1:3001</code>), để thay đổi trong trang quản trị hiện ngay trên web. Chạy cả hai thì ngăn cách bằng dấu <code>;</code></td></tr>
+      <tr><td><code>FrontStoreApi__PasswordResetUrl</code></td><td>Khi dùng Next.js hoặc Nuxt: <code>https://www.example.vn/reset-password</code></td></tr>
+      <tr><td><code>Authentication__Google__…</code>, <code>Authentication__Facebook__…</code></td><td>Khi cho khách đăng nhập bằng Google, Facebook</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Bước 5. Build và chép lên server</h3>
+  <p>Trên máy build, từ thư mục gốc của dự án. VPS dùng chip ARM thì build bằng <code>RID=linux-arm64 ./deploy/publish.sh</code>.</p>
+  <div class="code"><pre><code>./deploy/publish.sh
+rsync -az --delete artifacts/ user@IP_VPS:~/vibe-release/</code></pre></div>
+  <p>Trên VPS:</p>
+  <div class="code"><pre><code>sudo rsync -a --chown=root:root --chmod=D755,F644 ~/vibe-release/ /opt/vibecommerce/</code></pre></div>
+  <h3>Bước 6. Tạo bảng và dữ liệu hệ thống</h3>
+  <div class="code"><pre><code>sudo -u vibecommerce bash -c 'set -a; . /etc/vibecommerce/vibecommerce.env; set +a; cd /opt/vibecommerce/migrations &amp;&amp; dotnet VibeCommerce.Migrations.dll'</code></pre></div>
+  <ul>
+    <li>Dòng cuối phải là <code>Done.</code>, và phía trên có dòng <code>The administrator's password is now Admin:InitialPassword</code>.</li>
+    <li>Nếu thấy <code>WARNING: the administrator still has the default password</code>, hãy điền <code>Admin__InitialPassword</code> rồi chạy lại.</li>
+    <li>Chạy lại nhiều lần được: lệnh chỉ áp thay đổi mới và thêm dữ liệu còn thiếu.</li>
+  </ul>
+  <h3>Bước 7. Bật service</h3>
+  <div class="code"><pre><code>sudo cp ~/vibe-deploy/systemd/*.service /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now vibecommerce-frontstore vibecommerce-backoffice
+<i># Chỉ khi cần:</i>
+sudo systemctl enable --now vibecommerce-storeapi
+sudo systemctl enable --now vibecommerce-posapi
+
+systemctl status 'vibecommerce-*' --no-pager</code></pre></div>
+  <h3>Bước 8. Caddy và HTTPS</h3>
+  <div class="code"><pre><code>sudo cp ~/vibe-deploy/Caddyfile /etc/caddy/Caddyfile
+sudo nano /etc/caddy/Caddyfile      <i># đổi tên miền, xoá khối api / pos nếu không dùng</i>
+sudo caddy validate --config /etc/caddy/Caddyfile
+sudo systemctl reload caddy</code></pre></div>
+  <h3>Bước 9. Kiểm tra</h3>
+  <div class="code"><pre><code>curl -I https://shop.example.vn                      <i># 200</i>
+curl -I https://admin.example.vn                     <i># 200</i>
+curl https://admin.example.vn/api/admin-shell/me -o /dev/null -w '%{http_code}\n'   <i># 401: API chạy, chưa đăng nhập</i>
+curl -I https://api.example.vn/docs                  <i># nếu dùng Store API</i>
+curl https://pos.example.vn/pos/v1/health            <i># nếu dùng POS: "status":"ok"</i></code></pre></div>
+</section>
+
+<section id="server-sau">
+  <h2>Việc cần làm ngay sau khi chạy</h2>
+  <h3>Bảo vệ tài khoản admin</h3>
+  <ol>
+    <li>Mở <code>https://admin.example.vn</code>, đăng nhập <code>admin@vibecommerce.com</code> bằng mật khẩu đã đặt ở <code>Admin__InitialPassword</code>. Mật khẩu mặc định bị từ chối trên server.</li>
+    <li>Phần <b>Thiết lập cửa hàng</b> tự mở. Cửa hàng thật nên chọn <b>Cửa hàng trống</b> ở bước dữ liệu và chỉ bật cổng thanh toán đã có khoá thật.</li>
+    <li>Vào menu tài khoản &gt; <b>Bảo mật tài khoản</b>, bật xác thực hai bước.</li>
+    <li>Xoá dòng <code>Admin__InitialPassword</code> khỏi <code>/etc/vibecommerce/vibecommerce.env</code>. Mật khẩu bạn đã đặt không bị đổi.</li>
+    <li>Tạo tài khoản riêng cho từng người ở <b>Hệ thống &gt; Nhân sự</b>.</li>
+  </ol>
+  <h3>Gửi email</h3>
+  <p>Vào <b>Hệ thống &gt; Cài đặt &gt; Email gửi đi</b>, điền máy chủ SMTP, lưu, rồi bấm <b>Gửi thử</b>. Có hiệu lực ngay, không cần khởi động lại.</p>
+  <ul>
+    <li>Tên đăng nhập cũng là địa chỉ người gửi, nên phải là một email.</li>
+    <li>Gmail: máy chủ <code>smtp.gmail.com</code>, cổng 587, dùng mật khẩu ứng dụng.</li>
+  </ul>
+  <h3>Cửa hàng</h3>
+  <p>Trong nhóm <b>Hệ thống</b>, kiểm tra giao diện, thanh toán, vận chuyển, thuế, quốc gia và ngôn ngữ. Mọi cổng thanh toán đang bật phải dùng khoá thật, không phải khoá thử nghiệm. Hãng vận chuyển: xem <a href="#van-chuyen">GHN, GrabExpress và bản đồ</a>.</p>
+  <p class="note warn"><b>Không nạp "Dữ liệu mẫu" khi cửa hàng đã có dữ liệu thật.</b> Chức năng này xoá và thay dữ liệu hiện có.</p>
+</section>
+
+<section id="server-cap-nhat">
+  <h2>Cập nhật và quay lại bản cũ</h2>
+  <h3>Cập nhật phiên bản</h3>
+  <p class="note warn">Cửa hàng ngừng trong lúc cập nhật. Hãy chọn giờ vắng khách và lúc không có ca bán tại quầy.</p>
+  <ol>
+    <li><p>Trên máy build:</p>
+      <div class="code"><pre><code>./deploy/publish.sh
+rsync -az --delete artifacts/ user@IP_VPS:~/vibe-release/</code></pre></div></li>
+    <li><p>Trên VPS, lưu script sau thành <code>~/vibe-update.sh</code> (chỉ làm một lần):</p>
+      <div class="code"><pre><code>#!/usr/bin/env bash
+set -euo pipefail
+APP=/opt/vibecommerce
+PARTS="backoffice backoffice-web frontstore storeapi posapi migrations"
+for p in $PARTS; do [ -d "$HOME/vibe-release/$p" ] || { echo "<i>Thiếu $p</i>"; exit 1; }; done
+
+<i># Chỉ bật lại những service đang chạy</i>
+SERVICES=$(systemctl list-units 'vibecommerce-*.service' --state=active --plain --no-legend | awk '{print $1}')
+[ -n "$SERVICES" ] || { echo "<i>Không có service nào đang chạy</i>"; exit 1; }
+
+sudo systemctl stop $SERVICES
+
+<i># Sao lưu database, giữ bản chương trình cũ</i>
+sudo install -d -m 700 -o postgres -g postgres /var/backups/vibecommerce
+sudo -u postgres pg_dump -Fc -f "/var/backups/vibecommerce/truoc-cap-nhat-$(date +%F-%H%M).dump" vibecommerce
+sudo mkdir -p "$APP/previous"
+for p in $PARTS; do
+  if [ -d "$APP/$p" ]; then sudo rsync -a --delete "$APP/$p/" "$APP/previous/$p/"; fi
+  sudo rsync -a --delete --chown=root:root --chmod=D755,F644 "$HOME/vibe-release/$p/" "$APP/$p/"
+done
+
+sudo -u vibecommerce bash -c 'set -a; . /etc/vibecommerce/vibecommerce.env; set +a; cd /opt/vibecommerce/migrations &amp;&amp; dotnet VibeCommerce.Migrations.dll'
+
+sudo systemctl start $SERVICES
+systemctl --no-pager status $SERVICES | grep -E '●|Active:'</code></pre></div></li>
+    <li>Chạy <code>bash ~/vibe-update.sh</code>, rồi kiểm tra như bước 9 của <a href="#server-cai">Cài lần đầu</a>.</li>
+  </ol>
+  <ul>
+    <li>Script dừng ngay khi có lỗi và <b>để service ở trạng thái tắt</b>: sửa lỗi rồi bật lại, hoặc quay lại bản cũ.</li>
+    <li>Nếu bản mới có thay đổi trong <code>deploy/</code> (service, Caddyfile, file cấu hình mẫu), cập nhật các file đó trên server bằng tay.</li>
+  </ul>
+  <h3>Quay lại bản cũ</h3>
+  <div class="code"><pre><code>sudo systemctl stop 'vibecommerce-*'
+for p in backoffice backoffice-web frontstore storeapi posapi migrations; do
+  sudo rsync -a --delete "/opt/vibecommerce/previous/$p/" "/opt/vibecommerce/$p/"
+done</code></pre></div>
+  <ul>
+    <li><b>Bản mới không đổi database, hoặc chỉ thêm bảng / cột mà bản cũ chạy được:</b> bật lại service là xong.</li>
+    <li><b>Database mới làm bản cũ không chạy được:</b> <a href="#server-sao-luu">phục hồi database</a> từ bản <code>truoc-cap-nhat-…</code>. Mọi đơn hàng phát sinh sau lúc sao lưu sẽ mất.</li>
+  </ul>
+  <div class="code"><pre><code>sudo systemctl start vibecommerce-frontstore vibecommerce-backoffice   <i># thêm storeapi, posapi nếu dùng</i></code></pre></div>
+</section>
+
+<section id="server-sao-luu">
+  <h2>Sao lưu và phục hồi</h2>
+  <h3>Sao lưu mỗi ngày</h3>
+  <p>Lưu thành <code>/usr/local/bin/vibe-backup.sh</code>, rồi chạy <code>sudo chmod 755 /usr/local/bin/vibe-backup.sh</code>. Bản sao được giữ 14 ngày.</p>
+  <div class="code"><pre><code>#!/usr/bin/env bash
+set -euo pipefail
+DIR=/var/backups/vibecommerce
+DAY=$(date +%F)
+umask 077
+install -d -m 700 -o postgres -g postgres "$DIR"
+runuser -u postgres -- pg_dump -Fc -f "$DIR/db-$DAY.dump" vibecommerce
+tar -czf "$DIR/files-$DAY.tar.gz" /var/lib/vibecommerce/user-content /var/lib/vibecommerce/keys /etc/vibecommerce
+find "$DIR" -type f -mtime +14 -delete</code></pre></div>
+  <p>Chạy lúc 2 giờ sáng mỗi ngày:</p>
+  <div class="code"><pre><code>echo '0 2 * * * root /usr/local/bin/vibe-backup.sh' | sudo tee /etc/cron.d/vibecommerce-backup</code></pre></div>
+  <p class="note warn">Chép <code>/var/backups/vibecommerce</code> ra <b>nơi khác ngoài VPS</b>, ví dụ bằng <code>rclone</code>. Bản sao lưu có mật khẩu và thông tin khách hàng, nên nơi lưu phải được bảo vệ.</p>
+  <h3>Phục hồi database</h3>
+  <p>Lệnh này thay toàn bộ dữ liệu hiện tại:</p>
+  <div class="code"><pre><code>sudo systemctl stop 'vibecommerce-*'
+sudo -u postgres dropdb vibecommerce
+sudo -u postgres createdb --owner vibecommerce vibecommerce
+sudo -u postgres pg_restore -d vibecommerce /var/backups/vibecommerce/db-YYYY-MM-DD.dump</code></pre></div>
+  <h3>Phục hồi ảnh, khoá và cấu hình</h3>
+  <div class="code"><pre><code>sudo tar -xzpf /var/backups/vibecommerce/files-YYYY-MM-DD.tar.gz -C /</code></pre></div>
+  <p>Sau đó bật lại service. Nên thử phục hồi trên một máy khác ít nhất một lần trước khi mở bán.</p>
+</section>
+
+<section id="server-nextjs">
+  <h2>Cửa hàng Next.js trên server</h2>
+  <p>Tuỳ chọn. Next.js (React) và <a href="#server-nuxt">Nuxt</a> (Vue) có cùng tính năng, giao diện và địa chỉ trang, nên chỉ cần chọn <b>một</b> bản.</p>
+  <h3>Cần có trước</h3>
+  <ul>
+    <li><code>vibecommerce-storeapi</code> đang chạy và <code>api.example.vn</code> truy cập được từ ngoài.</li>
+    <li>Node.js 22 trên VPS, sao cho có <code>/usr/bin/node</code> (ví dụ từ kho NodeSource).</li>
+    <li>Các khoá <code>FrontStoreApi__…</code> ở bước 4 của <a href="#server-cai">Cài lần đầu</a>. Sửa xong thì chạy <code>sudo systemctl restart vibecommerce-storeapi</code>.</li>
+  </ul>
+  <h3>Cài đặt</h3>
+  <ol>
+    <li><p>Từ máy build, chép mã nguồn:</p>
+      <div class="code"><pre><code>rsync -az --delete --exclude node_modules --exclude .next --exclude .certs --exclude '.env*' \
+  src/HeadlessWebClients/FrontStoreWebNextjs/ user@IP_VPS:~/vibe-nextjs/</code></pre></div></li>
+    <li><p>Trên VPS, tạo <code>~/vibe-nextjs/.env.production</code>:</p>
+      <div class="code"><pre><code>STORE_API_URL=https://api.example.vn
+SITE_URL=https://www.example.vn
+NEXT_PUBLIC_SITE_NAME=<i>Tên cửa hàng</i>
+STOREFRONT_KEY=<i>giá trị của FrontStoreApi__StorefrontKey</i></code></pre></div></li>
+    <li><p>Build rồi chép vào chỗ chạy. Bước này gọi Store API, nên API phải đang chạy:</p>
+      <div class="code"><pre><code>(cd ~/vibe-nextjs &amp;&amp; npm ci &amp;&amp; npm run build)
+sudo rsync -a --delete --chown=vibecommerce:vibecommerce ~/vibe-nextjs/ /opt/vibecommerce/nextjs/</code></pre></div></li>
+    <li><p>Tạo <code>/etc/systemd/system/vibecommerce-nextjs.service</code>:</p>
+      <div class="code"><pre><code>[Unit]
+Description=VibeCommerce Next.js storefront
+After=network.target vibecommerce-storeapi.service
+
+[Service]
+WorkingDirectory=/opt/vibecommerce/nextjs
+ExecStart=/usr/bin/node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 3000
+User=vibecommerce
+Group=vibecommerce
+Restart=always
+RestartSec=5
+Environment=NODE_ENV=production
+
+[Install]
+WantedBy=multi-user.target</code></pre></div></li>
+    <li><p>Thêm vào <code>/etc/caddy/Caddyfile</code>:</p>
+      <div class="code"><pre><code>www.example.vn {
+	encode zstd gzip
+	reverse_proxy 127.0.0.1:3000
+}</code></pre></div></li>
+    <li><p>Bật lên:</p>
+      <div class="code"><pre><code>sudo systemctl daemon-reload
+sudo systemctl enable --now vibecommerce-nextjs
+sudo systemctl reload caddy</code></pre></div></li>
+  </ol>
+  <p>Khi cập nhật: làm lại bước 1 và 3, rồi chạy <code>sudo systemctl restart vibecommerce-nextjs</code>.</p>
+  <h3>Hai khoá cần đặt đúng (cả Next.js và Nuxt)</h3>
+  <ul>
+    <li><b><code>STOREFRONT_KEY</code></b> phải giống <code>FrontStoreApi__StorefrontKey</code>. Web gọi API từ server nên mọi khách có chung một IP; khoá này cho API biết IP thật của từng khách. Thiếu khoá thì khi đông khách sẽ gặp lỗi 429.</li>
+    <li><b><code>FrontStoreApi__StorefrontUrl</code></b> cho Store API báo web dựng lại trang khi dữ liệu đổi. Nếu thiếu khoá, giá và nội dung mới hiện chậm tới 1 phút; có khoá mà thiếu địa chỉ này thì chậm tới 5 phút.</li>
+  </ul>
+  <p>Chỉ chạy một tiến trình cho mỗi web, vì trang lưu sẵn nằm trong bộ nhớ của nó.</p>
+</section>
+
+<section id="server-nuxt">
+  <h2>Cửa hàng Nuxt trên server</h2>
+  <p>Tuỳ chọn. Phần cần có trước và hai khoá cần đặt đúng giống như <a href="#server-nextjs">Next.js</a>.</p>
+  <ol>
+    <li><p>Từ máy build, chép mã nguồn:</p>
+      <div class="code"><pre><code>rsync -az --delete --exclude node_modules --exclude .nuxt --exclude .output --exclude .cache --exclude .certs --exclude .env \
+  src/HeadlessWebClients/FrontStoreWebNuxtjs/ user@IP_VPS:~/vibe-nuxtjs/</code></pre></div></li>
+    <li><p>Build ngay trên VPS, vì bản build trên macOS hoặc Windows không chạy được ở đây. Bước này không cần API:</p>
+      <div class="code"><pre><code>(cd ~/vibe-nuxtjs &amp;&amp; npm ci &amp;&amp; npm run build)
+sudo rsync -a --delete --chown=vibecommerce:vibecommerce ~/vibe-nuxtjs/.output/ /opt/vibecommerce/nuxtjs/</code></pre></div></li>
+    <li><p>Tạo <code>/etc/vibecommerce/nuxtjs.env</code>. Sau này sửa file chỉ cần restart service, không phải build lại:</p>
+      <div class="code"><pre><code>STORE_API_URL=https://api.example.vn
+SITE_URL=https://www.example.vn
+SITE_NAME=<i>"Tên cửa hàng"</i>
+STOREFRONT_KEY=<i>giá trị của FrontStoreApi__StorefrontKey</i>
+HOST=127.0.0.1
+PORT=3001
+IMAGE_CACHE_DIR=/var/cache/vibecommerce-nuxtjs</code></pre></div>
+      <p>Giới hạn quyền đọc file:</p>
+      <div class="code"><pre><code>sudo chown root:vibecommerce /etc/vibecommerce/nuxtjs.env &amp;&amp; sudo chmod 640 /etc/vibecommerce/nuxtjs.env</code></pre></div></li>
+    <li><p>Tạo <code>/etc/systemd/system/vibecommerce-nuxtjs.service</code>:</p>
+      <div class="code"><pre><code>[Unit]
+Description=VibeCommerce Nuxt storefront
+After=network.target vibecommerce-storeapi.service
+
+[Service]
+WorkingDirectory=/opt/vibecommerce/nuxtjs
+ExecStart=/usr/bin/node server/index.mjs
+EnvironmentFile=/etc/vibecommerce/nuxtjs.env
+Environment=NODE_ENV=production
+User=vibecommerce
+Group=vibecommerce
+<i># Thư mục /var/cache/vibecommerce-nuxtjs giữ ảnh đã thu nhỏ; xoá đi thì ảnh được tạo lại.</i>
+CacheDirectory=vibecommerce-nuxtjs
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target</code></pre></div></li>
+    <li><p>Thêm vào <code>/etc/caddy/Caddyfile</code>:</p>
+      <div class="code"><pre><code>www.example.vn {
+	encode zstd gzip
+	reverse_proxy 127.0.0.1:3001
+}</code></pre></div></li>
+    <li><p>Bật lên:</p>
+      <div class="code"><pre><code>sudo systemctl daemon-reload
+sudo systemctl enable --now vibecommerce-nuxtjs
+sudo systemctl reload caddy</code></pre></div></li>
+  </ol>
+  <p>Khi cập nhật: làm lại bước 1 và 2, rồi chạy <code>sudo systemctl restart vibecommerce-nuxtjs</code>.</p>
+</section>
+
+<section id="server-pos">
+  <h2>Máy bán hàng trên server</h2>
+  <p>Tuỳ chọn, khi bán tại quầy.</p>
+  <ol>
+    <li>Bật <code>vibecommerce-posapi</code>, khối <code>pos.example.vn</code> trong Caddyfile và <code>PosApi__PublicUrl</code> trong file cấu hình.</li>
+    <li>Tạo bản cài cho Windows, macOS và Linux: xem <a href="#pos-release">Phát hành app máy bán hàng</a>.</li>
+    <li>Cài app ở quầy rồi ghép với cửa hàng: xem <a href="#pos">Dùng máy bán hàng</a>.</li>
+  </ol>
+  <h3>Đưa bản cập nhật của app lên server</h3>
+  <p>Sau mỗi lần phát hành, tải artifact <code>pos-releases-pos-vX.Y.Z</code> của workflow, giải nén lấy file <code>.tar.gz</code>, chép lên VPS và chạy:</p>
+  <div class="code"><pre><code>sudo tar -xzf pos-releases-pos-vX.Y.Z.tar.gz -C /opt/vibecommerce/</code></pre></div>
+</section>
+
+<section id="server-loi">
+  <h2>Lỗi trên server</h2>
+  <p>Xem log trước:</p>
+  <div class="code"><pre><code>journalctl -u vibecommerce-frontstore -n 100 --no-pager    <i># đổi tên service cần xem</i>
+journalctl -u vibecommerce-backoffice -f                   <i># theo dõi trực tiếp</i>
+journalctl -u caddy -n 100 --no-pager</code></pre></div>
+  <p>Các bước nhắc tới dưới đây là của <a href="#server-cai">Cài lần đầu</a>.</p>
+  <div class="table"><table>
+    <thead><tr><th>Hiện tượng</th><th>Cách xử lý</th></tr></thead>
+    <tbody>
+      <tr><td>Đăng nhập admin báo còn dùng mật khẩu mặc định</td><td>Đặt <code>Admin__InitialPassword</code> trong file cấu hình rồi chạy lại bước 6</td></tr>
+      <tr><td>Trình duyệt báo 502</td><td>Service chưa chạy hoặc đang khởi động lại liên tục: xem <code>systemctl status</code> và log của service đó</td></tr>
+      <tr><td><code>relation "t_vibecommerce_core_app_settings" does not exist</code></td><td>Chưa tạo bảng: làm bước 6</td></tr>
+      <tr><td><code>function unaccent(...) does not exist</code></td><td>Chạy lại lệnh <code>CREATE EXTENSION</code> ở bước 3</td></tr>
+      <tr><td><code>password authentication failed</code></td><td>Mật khẩu trong file cấu hình không khớp với PostgreSQL</td></tr>
+      <tr><td>Service báo không tìm thấy framework <code>Microsoft.AspNetCore.App</code></td><td>Chưa cài đúng runtime 11: kiểm tra <code>dotnet --list-runtimes</code></td></tr>
+      <tr><td>Không có HTTPS</td><td>DNS chưa trỏ về VPS, hoặc cổng 80/443 bị chặn: xem log của Caddy</td></tr>
+      <tr><td>Đăng nhập xong lại bị đăng xuất, hoặc mất phiên sau mỗi lần khởi động lại</td><td>Phải vào bằng HTTPS; user <code>vibecommerce</code> phải ghi được vào <code>/var/lib/vibecommerce/keys</code></td></tr>
+      <tr><td>Ảnh tải lên ở trang quản trị không hiện ở cửa hàng</td><td>Các service phải dùng chung <code>Storage__LocalPath</code>, và user <code>vibecommerce</code> phải ghi được vào đó</td></tr>
+      <tr><td>Không gửi được email</td><td>Kiểm tra <a href="#server-sau">cấu hình email</a> và cổng SMTP ra ngoài có bị nhà cung cấp VPS chặn không. Email mời nhân sự còn cần <code>BackOffice__BaseUrl</code></td></tr>
+      <tr><td>In PDF lỗi <code>Failed to launch browser</code> hoặc <code>Pdf:ChromiumPath does not exist</code></td><td>Kiểm tra đường dẫn Chromium trong file cấu hình</td></tr>
+      <tr><td>Chữ tiếng Việt trong PDF thành ô vuông</td><td>Cài <code>fonts-noto-core</code></td></tr>
+      <tr><td>Đổi cài đặt ở trang quản trị nhưng cửa hàng chưa đổi</td><td>Khởi động lại <code>vibecommerce-frontstore</code>, rồi tìm lỗi kết nối PostgreSQL trong log</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="theme">
+  <h2>Đổi giao diện</h2>
+  <p>Vào <b>Hệ thống &gt; Giao diện cửa hàng</b> để chọn theme.</p>
+  <ul>
+    <li><b>Xem thử</b> mở cửa hàng với <code>?previewTheme=&lt;Tên&gt;</code>. Trình duyệt nhớ theme xem thử trong 1 giờ; mở <code>?previewTheme=</code> (để trống tên) để tắt.</li>
+    <li>Theme <b>Vibe</b> giống bản Next.js và Nuxt, dùng được với mọi bộ dữ liệu mẫu.</li>
+  </ul>
+  <p class="note">Danh sách theme trống? Hãy chạy cửa hàng (FrontStoreWeb) ít nhất một lần: mỗi lần khởi động, cửa hàng ghi danh sách theme vào database (các setting <code>Theme.Installed.*</code>).</p>
+</section>
+
+<section id="ngon-ngu">
+  <h2>Ngôn ngữ</h2>
+  <p>Vào <b>Hệ thống &gt; Ngôn ngữ</b>. Cửa hàng mới chỉ bật tiếng Anh; có thể chọn thêm ngay ở bước đầu của phần thiết lập.</p>
+  <ul>
+    <li>Ngôn ngữ mặc định có địa chỉ không kèm mã. Mỗi ngôn ngữ khác có địa chỉ riêng, ví dụ <code>/vi/</code>.</li>
+    <li>Thêm, tắt hay đổi ngôn ngữ mặc định có hiệu lực ngay, không cần khởi động lại.</li>
+  </ul>
+</section>
+
+<section id="tien-te">
+  <h2>Nhiều tiền tệ</h2>
+  <p>Vào <b>Hệ thống &gt; Tiền tệ</b> để cho khách xem giá bằng tiền tệ khác:</p>
+  <ol>
+    <li>Nhập tỷ giá thật. Tỷ giá có sẵn chỉ để tham khảo và không tự cập nhật.</li>
+    <li>Chọn mức làm tròn rồi bật tiền tệ.</li>
+    <li>Chọn tiền tệ mặc định cho từng ngôn ngữ, ví dụ tiếng Nhật thì thấy giá bằng JPY.</li>
+  </ol>
+  <p>Cửa hàng hiện nút đổi tiền tệ khi có từ hai tiền tệ trở lên.</p>
+  <p class="note">Đơn hàng luôn thu bằng tiền tệ của cửa hàng. Giỏ hàng và trang thanh toán ghi rõ điều này; đơn hàng lưu lại tiền tệ khách đã xem và tỷ giá lúc đặt.</p>
+  <p>App di động hoặc trang web riêng gửi mã tiền tệ trong header <code>X-Currency</code> khi gọi Store API. Chỉ các trường <code>...Text</code> được quy đổi.</p>
+</section>
+
+<section id="san-pham-ngon-ngu">
+  <h2>Nhập sản phẩm bằng nhiều ngôn ngữ</h2>
+  <p>Khi cửa hàng bật từ hai ngôn ngữ, form tạo và sửa sản phẩm có một tab cho mỗi ngôn ngữ. Nhập tên và mô tả ở từng tab rồi lưu một lần.</p>
+  <ul>
+    <li>Tab đầu là ngôn ngữ mặc định và bắt buộc có tên. Giá, ảnh, tồn kho, đường dẫn và các trường SEO dùng chung cho mọi ngôn ngữ.</li>
+    <li>Tab có chấm vàng là chưa dịch đủ. Phần để trống sẽ hiện nội dung của ngôn ngữ mặc định trên cửa hàng.</li>
+    <li>Danh sách sản phẩm có cột <b>Bản dịch</b> và bộ lọc theo ngôn ngữ còn thiếu bản dịch.</li>
+  </ul>
+  <p>Danh mục, trang nội dung, menu và các nội dung khác dịch ở trang dịch riêng.</p>
+</section>
+
+<section id="csv">
+  <h2>Nhập và xuất sản phẩm bằng CSV</h2>
+  <ol>
+    <li>Ở <b>Sản phẩm</b>, bấm <b>Xuất CSV</b> để tải các sản phẩm đang lọc.</li>
+    <li>Sửa trong Excel hoặc Google Sheets. Với Excel, hãy lưu dạng <b>CSV UTF-8</b> và để cột mã vạch ở định dạng Text.</li>
+    <li>Bấm <b>Nhập CSV</b>, xem trước từng thay đổi và từng dòng lỗi rồi bấm nhập. Trước đó chưa có gì được lưu.</li>
+  </ol>
+  <p class="note warn">Còn một dòng lỗi thì không dòng nào được nhập. Mỗi file tối đa 5.000 dòng.</p>
+  <h3>Cách viết file</h3>
+  <div class="table"><table>
+    <thead><tr><th>Nội dung</th><th>Quy tắc</th></tr></thead>
+    <tbody>
+      <tr><td>Sản phẩm đã có</td><td>Dòng có <code>Id</code> (hoặc <code>Sku</code>) đã có sẽ cập nhật sản phẩm đó.</td></tr>
+      <tr><td>Sản phẩm mới</td><td>SKU mới sẽ thêm sản phẩm ở trạng thái ẩn, cần có tên và giá.</td></tr>
+      <tr><td>Cột</td><td>Chỉ các cột có trong file bị đổi, nên có thể nhập file chỉ gồm <code>Sku</code> và <code>Price</code>.</td></tr>
+      <tr><td>Giá</td><td>Viết liền, không có dấu phân cách hàng nghìn: <code>125000</code> hoặc <code>12.50</code>.</td></tr>
+      <tr><td>Danh mục</td><td>Viết <code>Rau củ &gt;&gt; Rau lá</code>; nhiều danh mục cách nhau bằng <code> | </code>. Danh mục và thương hiệu phải có sẵn.</td></tr>
+      <tr><td>Biến thể</td><td>Chỉ đổi được SKU, mã vạch, giá và giá gốc.</td></tr>
+      <tr><td>Tồn kho</td><td>Không nhập bằng CSV: dùng phiếu kho hoặc kiểm kê.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="gia">
+  <h2>Cập nhật giá và bảng giá</h2>
+  <h3>Sửa nhiều giá cùng lúc</h3>
+  <p>Vào <b>Hàng hoá &gt; Cập nhật giá</b>. Bảng dùng như một trang tính:</p>
+  <ul>
+    <li>Dán cả khối ô chép từ Excel hoặc Google Sheets, bắt đầu từ ô bất kỳ.</li>
+    <li><kbd>Enter</kbd>, <kbd>↑</kbd>, <kbd>↓</kbd> sang dòng khác; <kbd>Ctrl</kbd> + <kbd>D</kbd> chép ô phía trên; <kbd>Ctrl</kbd> + <kbd>Z</kbd> hoàn tác.</li>
+    <li>Ô đã sửa được giữ khi sang trang khác. Giá chỉ đổi sau khi bấm lưu.</li>
+  </ul>
+  <h3>Giá riêng cho từng nhóm khách</h3>
+  <ol>
+    <li>Ở <b>Khách hàng &gt; Nhóm khách hàng</b>, tạo nhóm (ví dụ "Đại lý") và thêm khách.</li>
+    <li>Ở <b>Khuyến mãi &gt; Bảng giá</b>, thêm bảng giá, chọn nhóm khách hàng hoặc <b>Mọi khách hàng</b>, đặt thời gian nếu cần.</li>
+    <li>Chọn sản phẩm rồi nhập giá. <b>Đặt giá theo %</b> tính giá của cả bảng từ giá bán hiện tại.</li>
+  </ol>
+  <ul>
+    <li>Khách thuộc nhiều bảng giá trả mức thấp nhất, và không bao giờ cao hơn giá bán.</li>
+    <li>Khách phải đăng nhập mới thấy giá của nhóm mình.</li>
+    <li>Giá nhập cho sản phẩm áp dụng cho mọi biến thể; biến thể có giá riêng thì dùng giá đó.</li>
+    <li>Đơn đã đặt không đổi khi bảng giá đổi.</li>
+  </ul>
+</section>
+
+<section id="mua-tang">
+  <h2>Khuyến mãi mua X tặng Y</h2>
+  <p>Ở <b>Khuyến mãi &gt; Giảm giá</b>, thêm giảm giá và chọn loại mua X tặng Y. Nhập số lượng mua, số lượng tặng, sản phẩm hoặc danh mục khách mua, rồi món được tặng: cùng loại với món mua, hoặc sản phẩm và danh mục khác. Mức giảm 100% là tặng, 50% là giảm nửa giá.</p>
+  <p class="note warn">Khách phải tự thêm món được tặng vào giỏ. Ví dụ mua 2 tặng 1: giỏ cần có 3 món thì 1 món được tặng. Cửa hàng chưa nhắc khách thêm món còn thiếu, nên hãy ghi rõ trong phần giới thiệu khuyến mãi.</p>
+  <ul>
+    <li>Món rẻ nhất được tính là món tặng.</li>
+    <li>Giỏ đủ nhiều lần thì khuyến mãi áp dụng nhiều lần; có thể đặt số lần tối đa trong một đơn.</li>
+  </ul>
+</section>
+
+<section id="don-hang">
+  <h2>Đơn nháp và sửa đơn</h2>
+  <h3>Đơn nháp</h3>
+  <p>Khi tạo đơn mà chưa chốt được, bấm <b>Lưu nháp</b>. Mở lại ở <b>Đơn hàng &gt; Đơn nháp</b> để nhập tiếp. Đơn nháp chưa giữ hàng trong kho, và giá được tính lại lúc tạo thành đơn.</p>
+  <h3>Sửa sản phẩm trong đơn</h3>
+  <p>Mở đơn hàng, chọn <b>Sửa sản phẩm trong đơn</b> để đổi số lượng, bỏ hoặc thêm món. Trước khi lưu, màn hình hiện tổng cũ, tổng mới và số tiền cần thu thêm hoặc hoàn lại.</p>
+  <ul>
+    <li>Món đã có giữ giá lúc đặt. Món thêm mới tính theo giá bán hiện tại.</li>
+    <li>Hàng giữ trong kho, điểm thưởng và hoa hồng được tính lại. Tiền thì không tự thu hay hoàn.</li>
+    <li>Không sửa được đơn đã có vận đơn hoặc đã giao, đơn khách đang thanh toán, đơn bán tại quầy và đơn có hàng của người bán khác.</li>
+  </ul>
+  <h3>Thao tác trên nhiều dòng</h3>
+  <p>Danh sách đơn hàng và sản phẩm có ô chọn ở đầu mỗi dòng. Chọn xong, thanh thao tác hiện ở cuối trang; với sản phẩm là hiện, ẩn, thêm hoặc bỏ danh mục và đổi thương hiệu.</p>
+</section>
+
+<section id="hoan-tien">
+  <h2>Hoàn tiền</h2>
+  <p>Mở đơn hàng, bấm <b>Hoàn tiền</b>, chọn số tiền (một phần hoặc toàn bộ) và lý do.</p>
+  <div class="table"><table>
+    <thead><tr><th>Khách đã trả bằng</th><th>Cách hoàn</th></tr></thead>
+    <tbody>
+      <tr><td>Stripe, PayPal, MoMo</td><td>Hệ thống gọi cổng thanh toán để trả tiền.</td></tr>
+      <tr><td>Tiền mặt, COD, VietQR, Ngân Lượng, Braintree, Cashfree</td><td>Trả tiền cho khách trước, rồi ghi nhận lại trên đơn.</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note warn"><b>Chờ kết quả</b> nghĩa là cổng thanh toán chưa trả lời rõ ràng. Đừng hoàn lại lần nữa: bấm <b>Kiểm tra lại</b>, hoặc xem giao dịch trên trang của cổng rồi bấm <b>Xác nhận kết quả</b>.</p>
+  <ul>
+    <li>Đổi trạng thái đơn sang "Đã hoàn tiền" không tự trả tiền cho khách.</li>
+    <li>Mặc định chỉ quản trị viên hoàn tiền được. Muốn giao cho vai trò khác, bật quyền <b>Hoàn tiền cho đơn hàng</b> ở <b>Nhân sự &gt; Vai trò và quyền</b>.</li>
+  </ul>
+</section>
+
+<section id="du-lieu">
+  <h2>Dữ liệu có sẵn</h2>
+  <h3>Dữ liệu địa chỉ</h3>
+  <p>Công cụ cập nhật database (migrator) nạp sẵn dữ liệu địa chỉ. Nó chỉ thêm dòng còn thiếu, giữ nguyên chỗ đã sửa trong trang quản trị.</p>
+  <ul>
+    <li><b>245 quốc gia.</b> Ngoài Việt Nam và Mỹ, các nước tắt sẵn thanh toán và giao hàng: bật nước bạn bán trong <b>Quốc gia</b>.</li>
+    <li><b>Các bang của Mỹ.</b></li>
+    <li><b>34 tỉnh/thành và 3.321 phường/xã của Việt Nam</b> theo địa giới từ 1/7/2025, không còn cấp quận/huyện. Id là mã hành chính, ví dụ TP. Hồ Chí Minh = 79.</li>
+  </ul>
+  <p>Nguồn và cách cập nhật khi có nghị quyết mới: <code>src/Core/Modules/VibeCommerce.Module.Core/Data/Locations/build_vn_units.py</code>.</p>
+  <h3>Máy bán hàng khi nạp dữ liệu mẫu</h3>
+  <p class="note warn">Nạp dữ liệu mẫu xoá ca và đơn bán tại quầy cũ cùng với đơn hàng.</p>
+  <ul>
+    <li>Quầy, máy đã ghép và cài đặt bán tại quầy được giữ lại.</li>
+    <li>Bộ <b>Nhà hàng</b> chuyển mọi quầy sang kiểu nhà hàng (thêm quầy <code>QUAY01</code> nếu chưa có) và thay sơ đồ bàn, bếp, nhóm tuỳ chọn.</li>
+    <li>Các bộ bán lẻ đưa quầy về kiểu bán lẻ.</li>
+  </ul>
+</section>
+
+<section id="van-chuyen">
+  <h2>Giao hàng GHN, GrabExpress và bản đồ</h2>
+  <p>Cấu hình ở <b>Hệ thống &gt; Vận chuyển</b>. Cần quyền "Giao diện, thanh toán, vận chuyển, thuế và quốc gia" trong nhóm Hệ thống.</p>
+  <h3>Giao Hàng Nhanh (GHN)</h3>
+  <ol>
+    <li>Ở <b>Kho &gt; Danh sách kho</b>, điền <b>phường / xã</b> và <b>số điện thoại</b> của kho gửi.</li>
+    <li>Lấy Token API và Shop ID trong trang quản lý GHN. Để thử nghiệm, dùng tài khoản ở <code>5sao.ghn.dev</code> và bật "Môi trường thử" (gọi <code>dev-online-gateway.ghn.vn</code>).</li>
+    <li>Bấm <b>Kiểm tra kết nối</b>, chọn cửa hàng, bật GHN và lưu.</li>
+  </ol>
+  <h3>GrabExpress (giao nhanh nội thành)</h3>
+  <ol>
+    <li>Cần hợp đồng GrabExpress for Business để có Client ID và Client secret trên GrabPlatform.</li>
+    <li>Ghim vị trí kho ở <b>Kho &gt; Danh sách kho &gt; Vị trí trên bản đồ</b>, vì Grab giao theo toạ độ.</li>
+    <li>Khi tạo vận đơn, hệ thống tìm điểm giao theo địa chỉ khách. Nhân viên kiểm tra và kéo ghim nếu cần.</li>
+  </ol>
+  <h3>Webhook: trạng thái tự cập nhật</h3>
+  <p>Dán địa chỉ hiện trong hộp cấu hình vào trang của hãng:</p>
+  <div class="table"><table>
+    <thead><tr><th>Hãng</th><th>Địa chỉ</th><th>Mã bí mật</th></tr></thead>
+    <tbody>
+      <tr><td>GHN</td><td><code>https://shop.example.vn/shipping/webhooks/ghn?token=…</code></td><td>Nằm trong địa chỉ</td></tr>
+      <tr><td>GrabExpress</td><td><code>https://shop.example.vn/shipping/webhooks/grabexpress</code></td><td>Grab gửi trong header <code>Authorization</code></td></tr>
+    </tbody>
+  </table></div>
+  <p>Địa chỉ phải là HTTPS công khai, nên máy dev không nhận được webhook (có thể dùng tunnel).</p>
+  <p>Không có webhook vẫn chạy được: hệ thống tự hỏi hãng mỗi <code>Shipments.SyncMinutes</code> phút, đơn Grab đang giao mỗi <code>LiveSyncSeconds</code> giây. Nút <b>Cập nhật từ hãng</b> hỏi ngay.</p>
+  <h3>Bản đồ</h3>
+  <p>Mặc định dùng ảnh bản đồ của OpenStreetMap và tìm địa chỉ qua Nominatim (tối đa 1 yêu cầu/giây), phù hợp với lượng truy cập của một cửa hàng. Khi lưu lượng lớn, đổi sang nhà cung cấp hoặc máy chủ riêng trong hộp <b>Cài đặt giao hàng</b>:</p>
+  <ul>
+    <li><code>Maps.TileUrl</code> và <code>Maps.Attribution</code>: ảnh bản đồ và dòng ghi nguồn.</li>
+    <li><code>Maps.GeocoderUrl</code>: nơi tìm địa chỉ. Để trống thì nhân viên ghim tay.</li>
+  </ul>
+  <h3>Khi vận đơn kết thúc</h3>
+  <ul>
+    <li><b>Huỷ, hoặc hãng báo huỷ / đã hoàn hàng:</b> hàng tự nhập lại kho đã xuất, đơn hàng quay về trạng thái trước khi giao.</li>
+    <li><b>Giao đủ mọi kiện:</b> đơn chuyển sang trạng thái đặt ở <code>Shipments.DeliveredOrderStatus</code>.</li>
+  </ul>
+</section>
+
+<section id="cong">
+  <h2>Cổng người bán và người giao hàng</h2>
+  <p>Người bán và người giao hàng <b>không vào trang quản trị</b>. Họ đăng nhập ở cổng riêng trên cửa hàng và chỉ thấy dữ liệu của chính mình. Người giao hàng là nhân viên của shop hoặc tài xế thuê ngoài, thuộc hãng "Tự giao / nhập tay".</p>
+  <div class="table"><table>
+    <thead><tr><th>Cổng</th><th>Làm được gì</th><th>Địa chỉ trên máy dev</th><th>API headless</th></tr></thead>
+    <tbody>
+      <tr><td>Người bán</td><td>Chỉ xem: đơn, sản phẩm, tồn kho, vận đơn</td><td><code>https://localhost:7100/vendor</code></td><td><code>/store/v1/vendor/...</code><br>Đăng nhập: <code>/store/v1/vendor/auth/login</code></td></tr>
+      <tr><td>Người giao hàng</td><td>Xem đơn cần lấy, đang giao, đã xong; cập nhật bước giao; thu COD; chia sẻ vị trí</td><td><code>https://localhost:7100/shipper</code></td><td><code>/store/v1/shipper/...</code><br>Đăng nhập: <code>/store/v1/shipper/auth/login</code></td></tr>
+    </tbody>
+  </table></div>
+  <h3>Tạo tài khoản</h3>
+  <ul>
+    <li><b>Người giao hàng:</b> <b>Bán hàng &gt; Vận đơn &gt; Người giao hàng</b>.</li>
+    <li><b>Người bán:</b> <b>Bán hàng &gt; Người bán</b>, mở người bán rồi tới mục "Tài khoản cổng người bán".</li>
+  </ul>
+  <p>Đặt mật khẩu ngay hoặc gửi email mời. Để link trong email đúng, cần cấu hình <code>FrontStore:BaseUrl</code> và gửi email; link trỏ tới <code>/vendor/reset-password</code> hoặc <code>/shipper/reset-password</code> của cửa hàng.</p>
+  <p class="note">Một email chỉ dùng cho một loại tài khoản: khách hàng, nhân sự, người bán hoặc người giao hàng. Người bán và người giao hàng đăng nhập cửa hàng thì được đưa về cổng của mình, không mua hàng được.</p>
+  <h3>Giao vận đơn và thu COD</h3>
+  <ol>
+    <li>Mở vận đơn hãng "Tự giao / nhập tay", chọn người ở mục <b>Người giao hàng</b> (hoặc chọn ngay khi tạo vận đơn).</li>
+    <li>Người giao hàng báo <b>Đã lấy hàng</b>, <b>Đang giao</b> rồi <b>Đã giao</b>. Đơn COD phải xác nhận đã thu tiền.</li>
+    <li>Nếu không giao được, họ báo <b>Giao không thành công</b> hoặc <b>Đang hoàn</b>, kèm lý do. Bước "Đã hoàn" và "Huỷ" do nhân viên làm.</li>
+    <li>Khi họ nộp tiền COD, nhân viên bấm <b>Ghi nhận đã nộp</b> ở dòng "Thu hộ (COD)" của vận đơn. Danh sách Người giao hàng cho biết ai đang giữ tiền.</li>
+  </ol>
+  <p>Chia sẻ vị trí trên điện thoại cần HTTPS, vì trình duyệt chỉ cho định vị trên trang bảo mật.</p>
+  <h3>Gán người bán</h3>
+  <p>Chọn ở trường "Người bán" của sản phẩm và kho. Kho đã có hàng tồn thì không đổi người bán được.</p>
+</section>
+
+<section id="pos">
+  <h2>Dùng máy bán hàng (POS)</h2>
+  <p>App desktop dùng ở quầy: quét mã vạch, thu tiền mặt hoặc chuyển khoản VietQR, in hoá đơn, mở két và hiện màn hình cho khách.</p>
+  <h3>1. Chuẩn bị trong trang quản trị</h3>
+  <ul>
+    <li><b>Cấp quyền cho thu ngân:</b> ở <b>Hệ thống &gt; Nhân sự &gt; Vai trò và quyền</b>, nhóm "Bán tại quầy", bật "Đăng nhập máy bán hàng, mở / đóng ca của mình và bán hàng" (<code>pos.sell</code>). Admin có sẵn quyền này.</li>
+    <li><b>Tạo máy:</b> ở <b>Bán hàng &gt; Bán tại quầy &gt; Máy bán hàng</b>, nhập mã, tên và <b>kho</b>. Máy bán và trừ tồn ở kho này.</li>
+    <li><b>Tạo mã ghép:</b> mở máy vừa tạo. Mã có 8 ký tự, dùng một lần, hết hạn sau 10 phút và hiện kèm địa chỉ máy chủ.</li>
+  </ul>
+  <h3>2. Ghép app</h3>
+  <p>Trong app, nhập địa chỉ máy chủ, mã ghép và tên máy. Khoá của thiết bị nằm trong kho mật khẩu của hệ điều hành và không bao giờ hiện ra. Thu hồi thiết bị ở trang quản trị thì app quay về màn hình ghép ngay ở lệnh kế tiếp.</p>
+  <h3>3. Mở ca và bán</h3>
+  <p>Đăng nhập bằng tài khoản có quyền (có 2FA thì nhập mã), mở ca với số tiền đầu ca, rồi quét mã vạch hoặc gõ tên/mã sản phẩm.</p>
+  <div class="table"><table>
+    <thead><tr><th>Phím</th><th>Việc</th></tr></thead>
+    <tbody>
+      <tr><td><kbd>F4</kbd></td><td>Chọn khách. Không chọn thì là Khách lẻ.</td></tr>
+      <tr><td><kbd>F8</kbd></td><td>Thu tiền mặt</td></tr>
+      <tr><td><kbd>F9</kbd></td><td>VietQR. Cần cài tài khoản nhận tiền ở <b>Hệ thống &gt; Bán tại quầy &gt; Cài đặt</b>.</td></tr>
+      <tr><td><kbd>F10</kbd></td><td>In lại hoá đơn</td></tr>
+      <tr><td><kbd>Ctrl</kbd> + <kbd>Delete</kbd></td><td>Huỷ giỏ</td></tr>
+    </tbody>
+  </table></div>
+  <h3>4. Đóng ca</h3>
+  <p>Menu "⋮" có <b>Thu / chi tiền mặt</b>, <b>Mở két</b> và <b>Đóng ca</b>. Khi đóng ca: đếm tiền, ghi chú nếu lệch, rồi in báo cáo ca.</p>
+  <h3>Khi mất mạng</h3>
+  <ul>
+    <li>Banner đỏ hiện sau tối đa 10 giây. Vẫn quét được hàng có trong danh mục trên máy, nhưng thanh toán bị khoá.</li>
+    <li>Lệnh bán đang gửi mà mất mạng chuyển sang "Đang xác nhận" và tự gửi lại khi có mạng, không tạo đơn trùng.</li>
+    <li>Giỏ hàng lưu trên máy, tắt app mở lại vẫn còn.</li>
+  </ul>
+</section>
+
+<section id="may-in">
+  <h2>Máy in, két và màn hình khách</h2>
+  <p>Dùng máy in nhiệt ESC/POS khổ 80 mm hoặc 58 mm. Cài ở menu <b>"⋮" &gt; Cài đặt máy</b>; mỗi máy tính lưu riêng.</p>
+  <h3>Kết nối máy in</h3>
+  <ul>
+    <li><b>Máy in mạng:</b> nhập IP, ví dụ <code>192.168.1.50</code> hoặc <code>192.168.1.50:9100</code>. Cổng mặc định là 9100.</li>
+    <li><b>USB trên Windows:</b> cài driver của hãng rồi chọn máy in trong danh sách.</li>
+    <li><b>USB trên macOS / Linux:</b> thêm máy in trong CUPS (<b>System Settings &gt; Printers</b>, hoặc lệnh dưới đây) rồi chọn trong danh sách.</li>
+  </ul>
+  <div class="code"><pre><code>lpadmin -p XP80 -E -v usb://… -m raw</code></pre></div>
+  <p>Bấm <b>In thử</b> để kiểm tra chữ tiếng Việt có dấu, viền giấy và một mã QR.</p>
+  <h3>Két tiền</h3>
+  <p>Nối két vào cổng két của máy in. Nếu két không mở, đổi "Chân mở két" sang 5.</p>
+  <h3>Nội dung hoá đơn</h3>
+  <p>Ở <b>Hệ thống &gt; Bán tại quầy &gt; Cài đặt</b>: logo (chọn trong Thư viện ảnh), dòng đầu, dòng cuối, mã số thuế và mã QR cuối hoá đơn. Đường dẫn QR có thể chứa <code>{orderId}</code>.</p>
+  <p class="note">In lỗi vì máy in tắt hay hết giấy không làm hỏng đơn. App báo lỗi và đơn vẫn còn: in lại ở "Đơn trong ca" hoặc bằng <kbd>F10</kbd>.</p>
+  <h3>Màn hình cho khách</h3>
+  <p>Máy có từ hai màn hình thì chọn màn hình phụ trong Cài đặt máy. App mở một cửa sổ toàn màn hình ở đó, hiện giỏ hàng, tổng tiền, mã VietQR, lời cảm ơn và tiền thối. Máy một màn hình thì mã VietQR hiện ở màn hình chính.</p>
+</section>
+
+<section id="cau-truc">
+  <h2>Cấu trúc mã nguồn</h2>
+  <p>Mã nguồn chia theo lớp module. Mỗi host (ứng dụng .NET) nạp module qua file <code>modules.json</code> của nó.</p>
+  <div class="table"><table>
+    <thead><tr><th>Thư mục</th><th>Nội dung</th><th>Nạp bởi</th></tr></thead>
+    <tbody>
+      <tr><td><code>src/Core/Modules</code></td><td>Entity, dữ liệu, nghiệp vụ chung</td><td>Mọi host</td></tr>
+      <tr><td><code>src/BackOffice/Modules</code></td><td>Nghiệp vụ trang quản trị (service, view model), không có controller</td><td>BackOfficeApi</td></tr>
+      <tr><td><code>src/BackOfficeApi/Modules</code></td><td>Controller API mỏng cho trang quản trị, gọi service của BackOffice</td><td>BackOfficeApi</td></tr>
+      <tr><td><code>src/FrontStore/Modules</code></td><td>Nghiệp vụ phía khách mua dùng chung: catalog, tài khoản khách, cổng thanh toán, wishlist, so sánh</td><td>FrontStoreWeb, FrontStoreApi</td></tr>
+      <tr><td><code>src/FrontStoreWeb/Modules</code></td><td>Controller MVC, view, view component</td><td>FrontStoreWeb</td></tr>
+      <tr><td><code>src/FrontStoreWeb/Themes</code></td><td>Mỗi theme một project <code>VibeCommerce.Theme.&lt;Tên&gt;</code> (view, CSS, JS, ảnh xem trước)</td><td>FrontStoreWeb</td></tr>
+      <tr><td><code>src/FrontStoreApi/Modules</code></td><td>Controller API headless</td><td>FrontStoreApi</td></tr>
+      <tr><td><code>src/FrontStorePosApi/Modules</code></td><td>Controller API máy bán hàng: thiết bị, thu ngân, bán, ca, hoá đơn</td><td>FrontStorePosApi</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="api">
+  <h2>Đăng nhập và Store API</h2>
+  <p>Cửa hàng và trang quản trị là <b>hai phiên đăng nhập riêng</b>, với cookie <code>.Vibe.Store</code> và <code>.Vibe.BackOffice</code>. Client của Store API không dùng cookie:</p>
+  <ul>
+    <li><b>Khách đã đăng nhập:</b> gọi <code>POST /store/v1/auth/login</code> rồi gửi header <code>Authorization: Bearer {accessToken}</code>.</li>
+    <li><b>Khách chưa đăng nhập:</b> gửi header <code>X-Guest-Token</code> mà API trả về khi tạo khách.</li>
+    <li><b>Đăng ký, quên và đặt lại mật khẩu:</b> <code>auth/register</code>, <code>auth/forgot-password</code>, <code>auth/reset-password</code>. Cần cấu hình gửi email. Link trong email trỏ tới <code>FrontStoreApi:PasswordResetUrl</code> nếu có, không thì tới trang đặt lại mật khẩu của cửa hàng.</li>
+    <li><b>Thanh toán:</b> xem <code>flow</code> của từng phương thức trong <code>GET /store/v1/payment-methods</code>.</li>
+  </ul>
+  <p>Toàn bộ đường dẫn và dữ liệu: <a href="../api/index.html?api=store-api&amp;lang=vi">Tài liệu Store API</a>.</p>
+</section>
+
+<section id="ket-noi">
+  <h2>Khoá API và webhook</h2>
+  <p>Dùng để nối phần mềm khác (kế toán, ERP, kho) với cửa hàng. Cả hai nằm ở <b>Hệ thống &gt; Khoá API</b> và <b>Hệ thống &gt; Webhook</b>, cần quyền <code>integrations.manage</code>.</p>
+  <h3>Khoá API: phần mềm khác gọi vào</h3>
+  <p>Khoá gọi được BackOffice API (<a href="../api/index.html?api=backoffice-api&amp;lang=vi">tài liệu</a>) trong phạm vi các quyền bạn chọn. Gửi khoá trong header <code>Authorization</code>; không cần cookie hay <code>X-XSRF-Token</code>.</p>
+  <div class="code"><pre><code>curl https://admin.example.vn/api/orders/grid \
+  -H "Authorization: Bearer vbk_…" \
+  -H "Content-Type: application/json" \
+  -d '{"pagination":{"start":0,"number":20}}'</code></pre></div>
+  <ul>
+    <li>Khoá chỉ hiện một lần lúc tạo. Mất khoá thì xoá và tạo khoá mới.</li>
+    <li>Khoá làm việc thay người tạo: người đó mất quyền nào hoặc bị khoá tài khoản thì khoá cũng vậy.</li>
+    <li>Khoá không vào được phần nhân sự, vai trò, bảo mật, cài đặt hệ thống, khoá API và webhook.</li>
+  </ul>
+  <div class="table"><table>
+    <thead><tr><th>Trả lời</th><th>Nghĩa là</th></tr></thead>
+    <tbody>
+      <tr><td>401 <code>api-key-invalid</code></td><td>Khoá sai, hết hạn, hoặc người tạo đã bị khoá</td></tr>
+      <tr><td>403 <code>api-key-permission</code></td><td>Khoá thiếu quyền</td></tr>
+      <tr><td>403 <code>api-key-not-allowed</code></td><td>Chức năng không mở cho khoá API</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Webhook: cửa hàng báo ra ngoài</h3>
+  <p>Khi có sự kiện, cửa hàng gửi POST có nội dung JSON <code>{ "id", "event", "createdOn", "data" }</code> tới địa chỉ bạn nhập.</p>
+  <div class="table"><table>
+    <thead><tr><th>Sự kiện</th><th>Khi nào</th></tr></thead>
+    <tbody>
+      <tr><td><code>order.created</code></td><td>Có đơn hàng mới</td></tr>
+      <tr><td><code>order.updated</code></td><td>Đơn đổi trạng thái hoặc được sửa</td></tr>
+      <tr><td><code>order.refunded</code></td><td>Đã hoàn tiền, một phần hoặc toàn bộ</td></tr>
+      <tr><td><code>shipment.created</code>, <code>shipment.updated</code></td><td>Tạo vận đơn, vận đơn đổi trạng thái</td></tr>
+      <tr><td><code>customer.registered</code></td><td>Khách đăng ký tài khoản</td></tr>
+      <tr><td><code>stock.low</code></td><td>Sản phẩm sắp hết hoặc đã hết hàng</td></tr>
+    </tbody>
+  </table></div>
+  <p>Bên nhận trả lời mã 2xx trong 10 giây là xong. Nếu không, cửa hàng gửi lại sau 1 phút, 5 phút, 30 phút, 2, 6, 12 và 24 giờ, rồi báo ở chuông thông báo. Lịch sử gửi được giữ 30 ngày và có nút gửi lại.</p>
+  <p>Hãy kiểm chữ ký để biết yêu cầu đến từ cửa hàng. Ví dụ với Node.js, <code>body</code> là nội dung gốc chưa qua <code>JSON.parse</code>:</p>
+  <div class="code"><pre><code>import { createHmac, timingSafeEqual } from "node:crypto"
+
+function isFromStore(header, body, secret) {
+  const [, time, signature] = /^t=(\d+),v1=([0-9a-f]{64})$/.exec(header ?? "") ?? []
+  if (!time || Math.abs(Date.now() / 1000 - time) &gt; 300) return false
+  const expected = createHmac("sha256", secret).update(`${time}.${body}`).digest("hex")
+  return timingSafeEqual(Buffer.from(expected), Buffer.from(signature))
+}
+<i>// header = X-Vibe-Signature</i></code></pre></div>
+  <ul>
+    <li>Một sự kiện có thể đến hơn một lần: bỏ qua nếu <code>X-Vibe-Event-Id</code> đã xử lý.</li>
+    <li>Các sự kiện có thể đến không theo thứ tự.</li>
+    <li>Địa chỉ trong mạng nội bộ dùng được. Địa chỉ link-local (<code>169.254.x.x</code>) bị từ chối.</li>
+  </ul>
+  <p class="note warn">Dữ liệu đơn hàng, vận đơn và khách hàng có tên, số điện thoại và địa chỉ. Chỉ gửi tới phần mềm bạn tin tưởng, và dùng <code>https</code>.</p>
+</section>
+
+<section id="sua-giao-dien">
+  <h2>Sửa trang quản trị và theme</h2>
+  <p>Chạy các lệnh từ thư mục gốc của dự án.</p>
+  <h3>Trang quản trị</h3>
+  <p>Mở tại http://localhost:5173, gọi API ở https://localhost:7200.</p>
+  <div class="code"><pre><code>cd src/BackOfficeWeb
+npm install
+npm run dev
+npm run build     <i># ghi vào src/BackOfficeWeb/dist</i></code></pre></div>
+  <h3>CSS và icon của theme</h3>
+  <div class="code"><pre><code>cd src/FrontStoreWeb
+npm install       <i># một lần, dùng chung cho mọi theme</i>
+npm run build     <i># CSS + icon của mọi theme, thư viện JS của cửa hàng</i></code></pre></div>
+  <p>Khi đang sửa một theme, chạy <code>npm run watch</code> trong thư mục của theme đó.</p>
+  <ul>
+    <li>Khi đã <code>npm install</code>, <code>dotnet build</code> tự build lại CSS nếu style hoặc view thay đổi. Bỏ qua bằng <code>-p:SkipThemeAssets=true</code>.</li>
+    <li>File CSS/JS đã build được commit, nên máy không có Node vẫn build và chạy được cửa hàng.</li>
+  </ul>
+  <p>Thêm theme mới: xem <a href="https://github.com/ngothanhtung/vibecommerce/blob/main/src/FrontStoreWeb/Themes/README.md">README của Themes</a>.</p>
+</section>
+
+<section id="pos-dev">
+  <h2>Chạy app máy bán hàng trên máy dev</h2>
+  <p>App nằm ở <code>src/FrontStorePos</code> (Tauri 2 + React) và chỉ nói chuyện với host <b>FrontStorePosApi</b>.</p>
+  <h3>Cài một lần</h3>
+  <p>Mọi hệ điều hành cần Node 22 và Rust (<code>rustup</code>, bản stable). Ngoài ra:</p>
+  <ul>
+    <li><b>macOS:</b> Xcode Command Line Tools.</li>
+    <li><b>Windows:</b> "Desktop development with C++" (MSVC) và WebView2 (có sẵn trên Windows 10/11).</li>
+    <li><b>Linux:</b> <code>libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf</code>.</li>
+  </ul>
+  <p>App gọi <code>https://localhost:7400</code> bằng code Rust, nên chứng chỉ dev phải được tin:</p>
+  <div class="code"><pre><code>dotnet dev-certs https --trust</code></pre></div>
+  <h3>Chạy</h3>
+  <p>Lệnh này bật cả API lẫn app. Lần đầu build Rust mất vài phút.</p>
+  <div class="code"><pre><code>./scripts/dev.sh pos</code></pre></div>
+  <p>Để tạo mã ghép cần thêm trang quản trị: <code>./scripts/dev.sh admin pos</code>. Địa chỉ máy chủ hiện kèm mã ghép lấy từ <code>PosApi:PublicUrl</code> của BackOfficeApi; khi dev là <code>https://localhost:7400</code>.</p>
+  <h3>Kiểm tra</h3>
+  <div class="code"><pre><code>cd src/FrontStorePos
+npm run typecheck &amp;&amp; npm run lint &amp;&amp; npm test &amp;&amp; npm run check:i18n
+(cd src-tauri &amp;&amp; cargo test)
+(cd src-tauri/plugins/printer &amp;&amp; cargo test)</code></pre></div>
+  <p>Thử in không cần máy in thật: chạy một trình giả lập ESC/POS nhận TCP ở <code>127.0.0.1:9100</code> và đặt máy in mạng là <code>127.0.0.1</code>.</p>
+</section>
+
+<section id="pos-release">
+  <h2>Phát hành app máy bán hàng</h2>
+  <p>Đẩy tag <code>pos-vX.Y.Z</code> để workflow <code>.github/workflows/pos-release.yml</code> build bản cài và tạo bản nháp trên GitHub Releases. Chạy tay cũng được; khi đó bản cài nằm trong artifact của lần chạy.</p>
+  <div class="table"><table>
+    <thead><tr><th>Hệ điều hành</th><th>Bản cài</th></tr></thead>
+    <tbody>
+      <tr><td>Windows</td><td><code>.msi</code>, <code>.exe</code></td></tr>
+      <tr><td>macOS (Apple silicon và Intel)</td><td><code>.dmg</code></td></tr>
+      <tr><td>Linux</td><td><code>.deb</code>, <code>.AppImage</code>, <code>.rpm</code></td></tr>
+    </tbody>
+  </table></div>
+  <h3>Cập nhật tự động</h3>
+  <ol>
+    <li>Tạo cặp khoá ký:
+      <div class="code"><pre><code>cd src/FrontStorePos
+npm run tauri signer generate -- -w ~/.tauri/vibe-pos.key</code></pre></div></li>
+    <li>Lưu khoá riêng vào secret <code>TAURI_SIGNING_PRIVATE_KEY</code>, mật khẩu vào <code>TAURI_SIGNING_PRIVATE_KEY_PASSWORD</code>.</li>
+    <li>Lưu khoá công khai vào biến <code>POS_UPDATER_PUBKEY</code>, và đặt <code>POS_UPDATER_ENDPOINT=https://pos.example.vn/releases/latest.json</code>.</li>
+    <li>Sau mỗi tag, giải nén artifact <code>pos-releases-pos-vX.Y.Z</code> vào <code>/opt/vibecommerce/</code> trên máy chủ.</li>
+  </ol>
+  <p class="note warn">Cất một bản sao khoá riêng ở nơi an toàn. Mất khoá thì các máy đã cài không nhận được bản mới nữa, phải cài lại bằng tay.</p>
+  <p>App kiểm tra bản mới khi mở và sau khi đóng ca, không hỏi khi đang có giỏ hàng hay lệnh bán chờ. App tải về, kiểm chữ ký rồi khởi động lại; gói có chữ ký không khớp bị từ chối.</p>
+  <h3>Ký mã</h3>
+  <ul>
+    <li><b>macOS:</b> cần chứng chỉ Developer ID và notarize, với các secret <code>APPLE_CERTIFICATE</code>, <code>APPLE_CERTIFICATE_PASSWORD</code>, <code>APPLE_SIGNING_IDENTITY</code>, <code>APPLE_ID</code>, <code>APPLE_PASSWORD</code>, <code>APPLE_TEAM_ID</code>. Thiếu thì bản cài vẫn chạy nhưng macOS hỏi xác nhận khi mở lần đầu (chuột phải &gt; Open).</li>
+    <li><b>Windows:</b> chưa ký thì SmartScreen cảnh báo. Chọn "More info" &gt; "Run anyway".</li>
+  </ul>
+</section>
+
+<p id="none" role="status" hidden>Không tìm thấy mục nào. Hãy thử từ khác hoặc ngắn hơn.</p>
+</main>
+</div>
+
+<script>
+// Key = the Vietnamese text, with its inline HTML (spaces collapsed).
+const EN = {
+"Quản lý cửa hàng": "Running the store",
+"Giao hàng và đối tác": "Delivery and partners",
+"Bán tại quầy": "Selling at the counter",
+"Cho lập trình viên": "For developers",
+"Hướng dẫn chi tiết": "Detailed guide",
+"Đổi giao diện": "Change the theme",
+"Vào <b>Hệ thống &gt; Giao diện cửa hàng</b> để chọn theme.": "Go to <b>System &gt; Store theme</b> to choose a theme.",
+"<b>Xem thử</b> mở cửa hàng với <code>?previewTheme=&lt;Tên&gt;</code>. Trình duyệt nhớ theme xem thử trong 1 giờ; mở <code>?previewTheme=</code> (để trống tên) để tắt.": "<b>Preview</b> opens the store with <code>?previewTheme=&lt;Name&gt;</code>. The browser remembers the previewed theme for 1 hour; open <code>?previewTheme=</code> (with no name) to stop.",
+"Theme <b>Vibe</b> giống bản Next.js và Nuxt, dùng được với mọi bộ dữ liệu mẫu.": "The <b>Vibe</b> theme looks like the Next.js and Nuxt storefronts and works with every sample data set.",
+"Danh sách theme trống? Hãy chạy cửa hàng (FrontStoreWeb) ít nhất một lần: mỗi lần khởi động, cửa hàng ghi danh sách theme vào database (các setting <code>Theme.Installed.*</code>).": "No themes in the list? Run the store (FrontStoreWeb) at least once: each time it starts, it writes the list of themes to the database (the <code>Theme.Installed.*</code> settings).",
+"Ngôn ngữ": "Languages",
+"Vào <b>Hệ thống &gt; Ngôn ngữ</b>. Cửa hàng mới chỉ bật tiếng Anh; có thể chọn thêm ngay ở bước đầu của phần thiết lập.": "Go to <b>System &gt; Language</b>. A new store starts with English only; you can add more in the first step of the setup wizard.",
+"Ngôn ngữ mặc định có địa chỉ không kèm mã. Mỗi ngôn ngữ khác có địa chỉ riêng, ví dụ <code>/vi/</code>.": "Addresses in the default language have no language code. Every other language has its own address, for example <code>/vi/</code>.",
+"Thêm, tắt hay đổi ngôn ngữ mặc định có hiệu lực ngay, không cần khởi động lại.": "Adding a language, turning one off or changing the default takes effect at once, without a restart.",
+"Nhiều tiền tệ": "Several currencies",
+"Vào <b>Hệ thống &gt; Tiền tệ</b> để cho khách xem giá bằng tiền tệ khác:": "Go to <b>System &gt; Currency</b> to let shoppers see prices in other currencies:",
+"Nhập tỷ giá thật. Tỷ giá có sẵn chỉ để tham khảo và không tự cập nhật.": "Enter the real exchange rates. The rates you start with are only a reference and never update themselves.",
+"Chọn mức làm tròn rồi bật tiền tệ.": "Choose how prices are rounded, then turn the currency on.",
+"Chọn tiền tệ mặc định cho từng ngôn ngữ, ví dụ tiếng Nhật thì thấy giá bằng JPY.": "Choose the default currency of each language, for example JPY for Japanese.",
+"Cửa hàng hiện nút đổi tiền tệ khi có từ hai tiền tệ trở lên.": "The store shows a currency picker once there are two or more currencies.",
+"Đơn hàng luôn thu bằng tiền tệ của cửa hàng. Giỏ hàng và trang thanh toán ghi rõ điều này; đơn hàng lưu lại tiền tệ khách đã xem và tỷ giá lúc đặt.": "Orders are always charged in the store's currency. The cart and checkout pages say so, and the order keeps the currency the shopper was viewing and its rate at that time.",
+"App di động hoặc trang web riêng gửi mã tiền tệ trong header <code>X-Currency</code> khi gọi Store API. Chỉ các trường <code>...Text</code> được quy đổi.": "A mobile app or your own website sends the currency code in the <code>X-Currency</code> header when it calls the Store API. Only the <code>...Text</code> fields are converted.",
+"Nhập sản phẩm bằng nhiều ngôn ngữ": "Enter products in several languages",
+"Khi cửa hàng bật từ hai ngôn ngữ, form tạo và sửa sản phẩm có một tab cho mỗi ngôn ngữ. Nhập tên và mô tả ở từng tab rồi lưu một lần.": "When the store has two or more languages, the forms for creating and editing a product show one tab per language. Fill in the name and descriptions on each tab, then save once.",
+"Tab đầu là ngôn ngữ mặc định và bắt buộc có tên. Giá, ảnh, tồn kho, đường dẫn và các trường SEO dùng chung cho mọi ngôn ngữ.": "The first tab is the default language and needs a name. Price, images, stock, URL and SEO fields are shared by all languages.",
+"Tab có chấm vàng là chưa dịch đủ. Phần để trống sẽ hiện nội dung của ngôn ngữ mặc định trên cửa hàng.": "A tab with an amber dot is not fully translated. Where a text is empty, the store shows the one in the default language.",
+"Danh sách sản phẩm có cột <b>Bản dịch</b> và bộ lọc theo ngôn ngữ còn thiếu bản dịch.": "The product list has a <b>Translations</b> column and a filter for the languages that are still missing.",
+"Danh mục, trang nội dung, menu và các nội dung khác dịch ở trang dịch riêng.": "Categories, content pages, menus and other content are translated on their own translation page.",
+"Nhập và xuất sản phẩm bằng CSV": "Import and export products as CSV",
+"Ở <b>Sản phẩm</b>, bấm <b>Xuất CSV</b> để tải các sản phẩm đang lọc.": "In <b>Products</b>, click <b>Export CSV</b> to download the products that match the current filters.",
+"Sửa trong Excel hoặc Google Sheets. Với Excel, hãy lưu dạng <b>CSV UTF-8</b> và để cột mã vạch ở định dạng Text.": "Edit the file in Excel or Google Sheets. In Excel, save it as <b>CSV UTF-8</b> and keep the barcode column in Text format.",
+"Bấm <b>Nhập CSV</b>, xem trước từng thay đổi và từng dòng lỗi rồi bấm nhập. Trước đó chưa có gì được lưu.": "Click <b>Import CSV</b>, check the preview of every change and every row with an error, then confirm the import. Nothing is saved before that.",
+"Còn một dòng lỗi thì không dòng nào được nhập. Mỗi file tối đa 5.000 dòng.": "If even one row has an error, no row is imported. A file can hold up to 5,000 rows.",
+"Cách viết file": "How to write the file",
+"Nội dung": "Content",
+"Quy tắc": "Rule",
+"Sản phẩm đã có": "Existing products",
+"Dòng có <code>Id</code> (hoặc <code>Sku</code>) đã có sẽ cập nhật sản phẩm đó.": "A row whose <code>Id</code> (or <code>Sku</code>) already exists updates that product.",
+"Sản phẩm mới": "New products",
+"SKU mới sẽ thêm sản phẩm ở trạng thái ẩn, cần có tên và giá.": "A new SKU adds a hidden product. It needs a name and a price.",
+"Cột": "Columns",
+"Chỉ các cột có trong file bị đổi, nên có thể nhập file chỉ gồm <code>Sku</code> và <code>Price</code>.": "Only the columns in the file are changed, so you can import a file with just <code>Sku</code> and <code>Price</code>.",
+"Giá": "Prices",
+"Viết liền, không có dấu phân cách hàng nghìn: <code>125000</code> hoặc <code>12.50</code>.": "Write them without thousands separators: <code>125000</code> or <code>12.50</code>.",
+"Danh mục": "Categories",
+"Viết <code>Rau củ &gt;&gt; Rau lá</code>; nhiều danh mục cách nhau bằng <code> | </code>. Danh mục và thương hiệu phải có sẵn.": "Write <code>Vegetables &gt;&gt; Leafy greens</code>; separate several categories with <code> | </code>. Categories and brands must already exist.",
+"Biến thể": "Variants",
+"Chỉ đổi được SKU, mã vạch, giá và giá gốc.": "Only the SKU, barcode, price and old price can be changed.",
+"Tồn kho": "Stock",
+"Không nhập bằng CSV: dùng phiếu kho hoặc kiểm kê.": "Not imported from CSV: use a stock document or a stock count.",
+"Cập nhật giá và bảng giá": "Update prices and price lists",
+"Sửa nhiều giá cùng lúc": "Change many prices at once",
+"Vào <b>Hàng hoá &gt; Cập nhật giá</b>. Bảng dùng như một trang tính:": "Go to <b>Catalog &gt; Update prices</b>. The table works like a spreadsheet:",
+"Dán cả khối ô chép từ Excel hoặc Google Sheets, bắt đầu từ ô bất kỳ.": "Paste a block of cells copied from Excel or Google Sheets, starting at any cell.",
+"<kbd>Enter</kbd>, <kbd>↑</kbd>, <kbd>↓</kbd> sang dòng khác; <kbd>Ctrl</kbd> + <kbd>D</kbd> chép ô phía trên; <kbd>Ctrl</kbd> + <kbd>Z</kbd> hoàn tác.": "<kbd>Enter</kbd>, <kbd>↑</kbd>, <kbd>↓</kbd> move to another row; <kbd>Ctrl</kbd> + <kbd>D</kbd> copies the cell above; <kbd>Ctrl</kbd> + <kbd>Z</kbd> undoes.",
+"Ô đã sửa được giữ khi sang trang khác. Giá chỉ đổi sau khi bấm lưu.": "Edited cells are kept when you move to another page. Prices only change after you save.",
+"Giá riêng cho từng nhóm khách": "Special prices for customer groups",
+"Ở <b>Khách hàng &gt; Nhóm khách hàng</b>, tạo nhóm (ví dụ \"Đại lý\") và thêm khách.": "In <b>Customers &gt; Customer groups</b>, create a group (for example \"Resellers\") and add customers to it.",
+"Ở <b>Khuyến mãi &gt; Bảng giá</b>, thêm bảng giá, chọn nhóm khách hàng hoặc <b>Mọi khách hàng</b>, đặt thời gian nếu cần.": "In <b>Promotions &gt; Price lists</b>, add a price list, choose customer groups or <b>Every customer</b>, and set dates if you need them.",
+"Chọn sản phẩm rồi nhập giá. <b>Đặt giá theo %</b> tính giá của cả bảng từ giá bán hiện tại.": "Choose products and enter their prices. <b>Set prices by %</b> works out the prices of the whole list from the current selling prices.",
+"Khách thuộc nhiều bảng giá trả mức thấp nhất, và không bao giờ cao hơn giá bán.": "A customer on several price lists pays the lowest price, and never more than the selling price.",
+"Khách phải đăng nhập mới thấy giá của nhóm mình.": "Customers must sign in to see the prices of their group.",
+"Giá nhập cho sản phẩm áp dụng cho mọi biến thể; biến thể có giá riêng thì dùng giá đó.": "A price entered for a product applies to all its variants; a variant with a price of its own uses that one.",
+"Đơn đã đặt không đổi khi bảng giá đổi.": "Orders already placed do not change when a price list changes.",
+"Khuyến mãi mua X tặng Y": "Buy X get Y promotions",
+"Ở <b>Khuyến mãi &gt; Giảm giá</b>, thêm giảm giá và chọn loại mua X tặng Y. Nhập số lượng mua, số lượng tặng, sản phẩm hoặc danh mục khách mua, rồi món được tặng: cùng loại với món mua, hoặc sản phẩm và danh mục khác. Mức giảm 100% là tặng, 50% là giảm nửa giá.": "In <b>Promotions &gt; Discount</b>, add a discount and choose the buy X get Y type. Enter the quantity to buy, the quantity given, and the products or categories to buy, then what the customer gets: the same items they buy, or other products and categories. 100% off makes it free, 50% makes it half price.",
+"Khách phải tự thêm món được tặng vào giỏ. Ví dụ mua 2 tặng 1: giỏ cần có 3 món thì 1 món được tặng. Cửa hàng chưa nhắc khách thêm món còn thiếu, nên hãy ghi rõ trong phần giới thiệu khuyến mãi.": "Customers have to add the gift to the cart themselves. With buy 2 get 1, the cart needs 3 items for one to be free. The store does not remind them about the missing item yet, so say it clearly when you announce the promotion.",
+"Món rẻ nhất được tính là món tặng.": "The cheapest items count as the gift.",
+"Giỏ đủ nhiều lần thì khuyến mãi áp dụng nhiều lần; có thể đặt số lần tối đa trong một đơn.": "If the cart holds enough for several rounds, the promotion applies several times; you can limit how many times per order.",
+"Đơn nháp và sửa đơn": "Draft orders and order editing",
+"Đơn nháp": "Draft orders",
+"Khi tạo đơn mà chưa chốt được, bấm <b>Lưu nháp</b>. Mở lại ở <b>Đơn hàng &gt; Đơn nháp</b> để nhập tiếp. Đơn nháp chưa giữ hàng trong kho, và giá được tính lại lúc tạo thành đơn.": "If you are creating an order and cannot finish it yet, click <b>Save draft</b>. Open it again in <b>Orders &gt; Draft orders</b> to continue. A draft does not hold stock, and its prices are worked out again when it becomes an order.",
+"Sửa sản phẩm trong đơn": "Edit the items of an order",
+"Mở đơn hàng, chọn <b>Sửa sản phẩm trong đơn</b> để đổi số lượng, bỏ hoặc thêm món. Trước khi lưu, màn hình hiện tổng cũ, tổng mới và số tiền cần thu thêm hoặc hoàn lại.": "Open the order and choose <b>Edit items</b> to change quantities, or remove or add items. Before you save, the screen shows the old total, the new total and the amount to collect or give back.",
+"Món đã có giữ giá lúc đặt. Món thêm mới tính theo giá bán hiện tại.": "Items already in the order keep the price they were ordered at. New items use the current selling price.",
+"Hàng giữ trong kho, điểm thưởng và hoa hồng được tính lại. Tiền thì không tự thu hay hoàn.": "Held stock, reward points and commissions are worked out again. Money is never collected or refunded automatically.",
+"Không sửa được đơn đã có vận đơn hoặc đã giao, đơn khách đang thanh toán, đơn bán tại quầy và đơn có hàng của người bán khác.": "You cannot edit an order that has a shipment or is already delivered, one the customer is paying for, one sold at the counter, or one with another seller's goods.",
+"Thao tác trên nhiều dòng": "Act on several rows",
+"Danh sách đơn hàng và sản phẩm có ô chọn ở đầu mỗi dòng. Chọn xong, thanh thao tác hiện ở cuối trang; với sản phẩm là hiện, ẩn, thêm hoặc bỏ danh mục và đổi thương hiệu.": "The order and product lists have a checkbox at the start of each row. Once you select some, an action bar appears at the bottom of the page; for products it can show, hide, add or remove categories, and change the brand.",
+"Hoàn tiền": "Refunds",
+"Mở đơn hàng, bấm <b>Hoàn tiền</b>, chọn số tiền (một phần hoặc toàn bộ) và lý do.": "Open the order, click <b>Refund</b>, then choose the amount (part or all of it) and the reason.",
+"Khách đã trả bằng": "The customer paid by",
+"Cách hoàn": "How the refund works",
+"Hệ thống gọi cổng thanh toán để trả tiền.": "The system asks the payment gateway to return the money.",
+"Tiền mặt, COD, VietQR, Ngân Lượng, Braintree, Cashfree": "Cash, COD, VietQR, Ngan Luong, Braintree, Cashfree",
+"Trả tiền cho khách trước, rồi ghi nhận lại trên đơn.": "Pay the customer back first, then record it on the order.",
+"<b>Chờ kết quả</b> nghĩa là cổng thanh toán chưa trả lời rõ ràng. Đừng hoàn lại lần nữa: bấm <b>Kiểm tra lại</b>, hoặc xem giao dịch trên trang của cổng rồi bấm <b>Xác nhận kết quả</b>.": "<b>Awaiting result</b> means the payment gateway has not given a clear answer. Do not refund again: click <b>Check again</b>, or look up the transaction on the gateway's website and click <b>Confirm result</b>.",
+"Đổi trạng thái đơn sang \"Đã hoàn tiền\" không tự trả tiền cho khách.": "Changing the order status to \"Refunded\" does not pay the customer back.",
+"Mặc định chỉ quản trị viên hoàn tiền được. Muốn giao cho vai trò khác, bật quyền <b>Hoàn tiền cho đơn hàng</b> ở <b>Nhân sự &gt; Vai trò và quyền</b>.": "By default only administrators can refund. To let another role do it, turn on the <b>Refund orders</b> permission in <b>Staff &gt; Roles &amp; permissions</b>.",
+"Dữ liệu có sẵn": "Built-in data",
+"Địa chỉ": "Address",
+"Dữ liệu địa chỉ": "Address data",
+"Công cụ cập nhật database (migrator) nạp sẵn dữ liệu địa chỉ. Nó chỉ thêm dòng còn thiếu, giữ nguyên chỗ đã sửa trong trang quản trị.": "The database update tool (the migrator) loads address data. It only adds missing rows and keeps anything you changed in the back office.",
+"<b>245 quốc gia.</b> Ngoài Việt Nam và Mỹ, các nước tắt sẵn thanh toán và giao hàng: bật nước bạn bán trong <b>Quốc gia</b>.": "<b>245 countries.</b> Payment and delivery are off for all of them except Vietnam and the US: turn on the countries you sell to on the countries page.",
+"<b>Các bang của Mỹ.</b>": "<b>The US states.</b>",
+"<b>34 tỉnh/thành và 3.321 phường/xã của Việt Nam</b> theo địa giới từ 1/7/2025, không còn cấp quận/huyện. Id là mã hành chính, ví dụ TP. Hồ Chí Minh = 79.": "<b>Vietnam's 34 provinces and cities and 3,321 wards and communes</b>, as they stand since 1 July 2025, without the district level. The Id is the official code, for example Ho Chi Minh City = 79.",
+"Nguồn và cách cập nhật khi có nghị quyết mới: <code>src/Core/Modules/VibeCommerce.Module.Core/Data/Locations/build_vn_units.py</code>.": "Source, and how to update it after a new decree: <code>src/Core/Modules/VibeCommerce.Module.Core/Data/Locations/build_vn_units.py</code>.",
+"Máy bán hàng khi nạp dữ liệu mẫu": "Cash registers when you load sample data",
+"Nạp dữ liệu mẫu xoá ca và đơn bán tại quầy cũ cùng với đơn hàng.": "Loading sample data deletes past shifts and counter sales along with the orders.",
+"Quầy, máy đã ghép và cài đặt bán tại quầy được giữ lại.": "Registers, paired devices and point of sale settings are kept.",
+"Bộ <b>Nhà hàng</b> chuyển mọi quầy sang kiểu nhà hàng (thêm quầy <code>QUAY01</code> nếu chưa có) và thay sơ đồ bàn, bếp, nhóm tuỳ chọn.": "The <b>Restaurant</b> set switches every register to the restaurant layout (and adds register <code>QUAY01</code> if there is none) and replaces the floor plan, kitchen stations and option groups.",
+"Các bộ bán lẻ đưa quầy về kiểu bán lẻ.": "The retail sets switch registers back to the retail layout.",
+"Giao hàng GHN, GrabExpress và bản đồ": "GHN, GrabExpress and maps",
+"Cấu hình ở <b>Hệ thống &gt; Vận chuyển</b>. Cần quyền \"Giao diện, thanh toán, vận chuyển, thuế và quốc gia\" trong nhóm Hệ thống.": "Set them up in <b>System &gt; Shipping</b>. You need the \"Theme, payments, shipping, taxes and countries\" permission in the System group.",
+"Giao Hàng Nhanh (GHN)": "Giao Hàng Nhanh (GHN)",
+"Ở <b>Kho &gt; Danh sách kho</b>, điền <b>phường / xã</b> và <b>số điện thoại</b> của kho gửi.": "In <b>Inventory &gt; Warehouses</b>, fill in the <b>ward / commune</b> and <b>phone number</b> of the warehouse you ship from.",
+"Lấy Token API và Shop ID trong trang quản lý GHN. Để thử nghiệm, dùng tài khoản ở <code>5sao.ghn.dev</code> và bật \"Môi trường thử\" (gọi <code>dev-online-gateway.ghn.vn</code>).": "Get the API token and Shop ID from your GHN account. For testing, use an account on <code>5sao.ghn.dev</code> and turn on \"Test environment\" (it calls <code>dev-online-gateway.ghn.vn</code>).",
+"Bấm <b>Kiểm tra kết nối</b>, chọn cửa hàng, bật GHN và lưu.": "Click <b>Test connection</b>, choose the shop, turn GHN on and save.",
+"GrabExpress (giao nhanh nội thành)": "GrabExpress (fast delivery within a city)",
+"Cần hợp đồng GrabExpress for Business để có Client ID và Client secret trên GrabPlatform.": "You need a GrabExpress for Business contract to get a Client ID and Client secret on GrabPlatform.",
+"Ghim vị trí kho ở <b>Kho &gt; Danh sách kho &gt; Vị trí trên bản đồ</b>, vì Grab giao theo toạ độ.": "Pin the warehouse in <b>Inventory &gt; Warehouses &gt; Location on the map</b>, because Grab delivers by coordinates.",
+"Khi tạo vận đơn, hệ thống tìm điểm giao theo địa chỉ khách. Nhân viên kiểm tra và kéo ghim nếu cần.": "When you create a shipment, the system looks up the drop-off point from the customer's address. Check it and drag the pin if needed.",
+"Webhook: trạng thái tự cập nhật": "Webhooks: automatic status updates",
+"Dán địa chỉ hiện trong hộp cấu hình vào trang của hãng:": "Copy the address shown in the settings dialog to the carrier's website:",
+"Hãng": "Carrier",
+"Mã bí mật": "Secret",
+"Nằm trong địa chỉ": "Part of the address",
+"Grab gửi trong header <code>Authorization</code>": "Grab sends it in the <code>Authorization</code> header",
+"Địa chỉ phải là HTTPS công khai, nên máy dev không nhận được webhook (có thể dùng tunnel).": "The address must be public HTTPS, so a development machine cannot receive webhooks (a tunnel can help).",
+"Không có webhook vẫn chạy được: hệ thống tự hỏi hãng mỗi <code>Shipments.SyncMinutes</code> phút, đơn Grab đang giao mỗi <code>LiveSyncSeconds</code> giây. Nút <b>Cập nhật từ hãng</b> hỏi ngay.": "It also works without webhooks: the system asks the carrier every <code>Shipments.SyncMinutes</code> minutes, and every <code>LiveSyncSeconds</code> seconds for Grab deliveries on the road. The <b>Update from carrier</b> button asks right away.",
+"Bản đồ": "Maps",
+"Mặc định dùng ảnh bản đồ của OpenStreetMap và tìm địa chỉ qua Nominatim (tối đa 1 yêu cầu/giây), phù hợp với lượng truy cập của một cửa hàng. Khi lưu lượng lớn, đổi sang nhà cung cấp hoặc máy chủ riêng trong hộp <b>Cài đặt giao hàng</b>:": "By default the maps come from OpenStreetMap and addresses are looked up with Nominatim (at most 1 request per second), which suits the traffic of a single store. With heavy traffic, switch to another provider or your own server in <b>Delivery settings</b>:",
+"<code>Maps.TileUrl</code> và <code>Maps.Attribution</code>: ảnh bản đồ và dòng ghi nguồn.": "<code>Maps.TileUrl</code> and <code>Maps.Attribution</code>: the map images and their credit line.",
+"<code>Maps.GeocoderUrl</code>: nơi tìm địa chỉ. Để trống thì nhân viên ghim tay.": "<code>Maps.GeocoderUrl</code>: where addresses are looked up. Leave it empty to pin by hand.",
+"Khi vận đơn kết thúc": "When a shipment ends",
+"<b>Huỷ, hoặc hãng báo huỷ / đã hoàn hàng:</b> hàng tự nhập lại kho đã xuất, đơn hàng quay về trạng thái trước khi giao.": "<b>Cancelled, or the carrier reports it cancelled or returned:</b> the goods go back into the warehouse they left, and the order returns to its status before shipping.",
+"<b>Giao đủ mọi kiện:</b> đơn chuyển sang trạng thái đặt ở <code>Shipments.DeliveredOrderStatus</code>.": "<b>Every parcel delivered:</b> the order moves to the status set in <code>Shipments.DeliveredOrderStatus</code>.",
+"Cổng người bán và người giao hàng": "Seller and shipper portals",
+"Người bán và người giao hàng <b>không vào trang quản trị</b>. Họ đăng nhập ở cổng riêng trên cửa hàng và chỉ thấy dữ liệu của chính mình. Người giao hàng là nhân viên của shop hoặc tài xế thuê ngoài, thuộc hãng \"Tự giao / nhập tay\".": "Sellers and shippers <b>do not use the back office</b>. They sign in to their own portal on the store and only see their own data. Shippers are your own staff or outside drivers, under the \"Own delivery / manual\" carrier.",
+"Cổng": "Portal",
+"Làm được gì": "What they can do",
+"Địa chỉ trên máy dev": "Address on your computer",
+"API headless": "Headless API",
+"Người bán": "Seller",
+"Chỉ xem: đơn, sản phẩm, tồn kho, vận đơn": "View only: orders, products, stock, shipments",
+"<code>/store/v1/vendor/...</code><br>Đăng nhập: <code>/store/v1/vendor/auth/login</code>": "<code>/store/v1/vendor/...</code><br>Sign in: <code>/store/v1/vendor/auth/login</code>",
+"Người giao hàng": "Shipper",
+"Xem đơn cần lấy, đang giao, đã xong; cập nhật bước giao; thu COD; chia sẻ vị trí": "See parcels to pick up, on the road and done; update delivery steps; collect COD; share their location",
+"<code>/store/v1/shipper/...</code><br>Đăng nhập: <code>/store/v1/shipper/auth/login</code>": "<code>/store/v1/shipper/...</code><br>Sign in: <code>/store/v1/shipper/auth/login</code>",
+"Tạo tài khoản": "Create accounts",
+"<b>Người giao hàng:</b> <b>Bán hàng &gt; Vận đơn &gt; Người giao hàng</b>.": "<b>Shippers:</b> <b>Sales &gt; Shipments &gt; Shippers</b>.",
+"<b>Người bán:</b> <b>Bán hàng &gt; Người bán</b>, mở người bán rồi tới mục \"Tài khoản cổng người bán\".": "<b>Sellers:</b> <b>Sales &gt; Sellers</b>; open the seller, then go to \"Seller portal accounts\".",
+"Đặt mật khẩu ngay hoặc gửi email mời. Để link trong email đúng, cần cấu hình <code>FrontStore:BaseUrl</code> và gửi email; link trỏ tới <code>/vendor/reset-password</code> hoặc <code>/shipper/reset-password</code> của cửa hàng.": "Set a password yourself or send an email invitation. For the link in the email to work, set <code>FrontStore:BaseUrl</code> and outgoing email; it points to <code>/vendor/reset-password</code> or <code>/shipper/reset-password</code> on the store.",
+"Một email chỉ dùng cho một loại tài khoản: khách hàng, nhân sự, người bán hoặc người giao hàng. Người bán và người giao hàng đăng nhập cửa hàng thì được đưa về cổng của mình, không mua hàng được.": "An email address can belong to only one kind of account: customer, staff, seller or shipper. Sellers and shippers who sign in to the store are sent to their portal and cannot shop.",
+"Giao vận đơn và thu COD": "Assign shipments and collect COD",
+"Mở vận đơn hãng \"Tự giao / nhập tay\", chọn người ở mục <b>Người giao hàng</b> (hoặc chọn ngay khi tạo vận đơn).": "Open a shipment of the \"Own delivery / manual\" carrier and choose a person under <b>Shippers</b> (or choose one when you create the shipment).",
+"Người giao hàng báo <b>Đã lấy hàng</b>, <b>Đang giao</b> rồi <b>Đã giao</b>. Đơn COD phải xác nhận đã thu tiền.": "The shipper reports <b>Picked up</b>, <b>Out for delivery</b>, then <b>Delivered</b>. For COD parcels they must confirm that they collected the money.",
+"Nếu không giao được, họ báo <b>Giao không thành công</b> hoặc <b>Đang hoàn</b>, kèm lý do. Bước \"Đã hoàn\" và \"Huỷ\" do nhân viên làm.": "If the parcel cannot be delivered, they report <b>Delivery failed</b> or <b>Returning to the shop</b>, with a reason. Only staff can mark it as returned or cancelled.",
+"Khi họ nộp tiền COD, nhân viên bấm <b>Ghi nhận đã nộp</b> ở dòng \"Thu hộ (COD)\" của vận đơn. Danh sách Người giao hàng cho biết ai đang giữ tiền.": "When they hand over the COD money, staff click <b>Record as handed over</b> on the \"Cash on delivery (COD)\" line of the shipment. The Shippers list shows who is still holding money.",
+"Chia sẻ vị trí trên điện thoại cần HTTPS, vì trình duyệt chỉ cho định vị trên trang bảo mật.": "Sharing the location from a phone needs HTTPS, because browsers only allow it on secure pages.",
+"Gán người bán": "Assign a seller",
+"Chọn ở trường \"Người bán\" của sản phẩm và kho. Kho đã có hàng tồn thì không đổi người bán được.": "Use the seller field of a product or a warehouse. A warehouse that holds stock cannot change its seller.",
+"Dùng máy bán hàng (POS)": "Use the cash register (POS)",
+"App desktop dùng ở quầy: quét mã vạch, thu tiền mặt hoặc chuyển khoản VietQR, in hoá đơn, mở két và hiện màn hình cho khách.": "A desktop app for the counter: scan barcodes, take cash or VietQR transfers, print receipts, open the cash drawer and show a customer display.",
+"1. Chuẩn bị trong trang quản trị": "1. Prepare in the back office",
+"<b>Cấp quyền cho thu ngân:</b> ở <b>Hệ thống &gt; Nhân sự &gt; Vai trò và quyền</b>, nhóm \"Bán tại quầy\", bật \"Đăng nhập máy bán hàng, mở / đóng ca của mình và bán hàng\" (<code>pos.sell</code>). Admin có sẵn quyền này.": "<b>Give cashiers permission:</b> in <b>System &gt; Staff &gt; Roles &amp; permissions</b>, group \"Point of sale\", turn on \"Sign in at a register, open / close their own shift and sell\" (<code>pos.sell</code>). Administrators already have it.",
+"<b>Tạo máy:</b> ở <b>Bán hàng &gt; Bán tại quầy &gt; Máy bán hàng</b>, nhập mã, tên và <b>kho</b>. Máy bán và trừ tồn ở kho này.": "<b>Create a register:</b> in <b>Sales &gt; Point of sale &gt; Registers</b>, enter a code, a name and a <b>warehouse</b>. The register sells from the stock of this warehouse.",
+"<b>Tạo mã ghép:</b> mở máy vừa tạo. Mã có 8 ký tự, dùng một lần, hết hạn sau 10 phút và hiện kèm địa chỉ máy chủ.": "<b>Create a pairing code:</b> open the new register. The code has 8 characters, works once, expires after 10 minutes and is shown with the server address.",
+"2. Ghép app": "2. Pair the app",
+"Trong app, nhập địa chỉ máy chủ, mã ghép và tên máy. Khoá của thiết bị nằm trong kho mật khẩu của hệ điều hành và không bao giờ hiện ra. Thu hồi thiết bị ở trang quản trị thì app quay về màn hình ghép ngay ở lệnh kế tiếp.": "In the app, enter the server address, the pairing code and a name for the machine. The device key is kept in the operating system's password store and is never shown. If you revoke the device in the back office, the app returns to the pairing screen at its next request.",
+"3. Mở ca và bán": "3. Open a shift and sell",
+"Đăng nhập bằng tài khoản có quyền (có 2FA thì nhập mã), mở ca với số tiền đầu ca, rồi quét mã vạch hoặc gõ tên/mã sản phẩm.": "Sign in with an account that has the permission (enter the code if it uses 2FA), open a shift with the starting cash, then scan barcodes or type a product name or code.",
+"Phím": "Key",
+"Việc": "Action",
+"Chọn khách. Không chọn thì là Khách lẻ.": "Choose a customer. Without one, the sale is for a walk-in customer.",
+"Thu tiền mặt": "Take cash",
+"VietQR. Cần cài tài khoản nhận tiền ở <b>Hệ thống &gt; Bán tại quầy &gt; Cài đặt</b>.": "VietQR. Set the receiving bank account in <b>System &gt; Point of sale &gt; Settings</b> first.",
+"In lại hoá đơn": "Print the receipt again",
+"Huỷ giỏ": "Clear the cart",
+"4. Đóng ca": "4. Close the shift",
+"Menu \"⋮\" có <b>Thu / chi tiền mặt</b>, <b>Mở két</b> và <b>Đóng ca</b>. Khi đóng ca: đếm tiền, ghi chú nếu lệch, rồi in báo cáo ca.": "The \"⋮\" menu has <b>Cash in / out</b>, <b>Open drawer</b> and <b>Close shift</b>. To close a shift: count the cash, add a note if it does not match, then print the shift report.",
+"Khi mất mạng": "When the network is down",
+"Banner đỏ hiện sau tối đa 10 giây. Vẫn quét được hàng có trong danh mục trên máy, nhưng thanh toán bị khoá.": "A red banner appears within 10 seconds. You can still scan products in the catalog stored on the machine, but payment is locked.",
+"Lệnh bán đang gửi mà mất mạng chuyển sang \"Đang xác nhận\" và tự gửi lại khi có mạng, không tạo đơn trùng.": "A sale that was being sent when the network went down shows as being confirmed and is sent again once the network is back, without creating a second order.",
+"Giỏ hàng lưu trên máy, tắt app mở lại vẫn còn.": "The cart is stored on the machine and is still there after you restart the app.",
+"Máy in, két và màn hình khách": "Printer, cash drawer and customer display",
+"Dùng máy in nhiệt ESC/POS khổ 80 mm hoặc 58 mm. Cài ở menu <b>\"⋮\" &gt; Cài đặt máy</b>; mỗi máy tính lưu riêng.": "Use an ESC/POS thermal printer, 80 mm or 58 mm wide. Set it up in <b>\"⋮\" &gt; Machine settings</b>; each computer keeps its own settings.",
+"Kết nối máy in": "Connect the printer",
+"<b>Máy in mạng:</b> nhập IP, ví dụ <code>192.168.1.50</code> hoặc <code>192.168.1.50:9100</code>. Cổng mặc định là 9100.": "<b>Network printer:</b> enter its IP address, for example <code>192.168.1.50</code> or <code>192.168.1.50:9100</code>. The default port is 9100.",
+"<b>USB trên Windows:</b> cài driver của hãng rồi chọn máy in trong danh sách.": "<b>USB on Windows:</b> install the manufacturer's driver, then choose the printer in the list.",
+"<b>USB trên macOS / Linux:</b> thêm máy in trong CUPS (<b>System Settings &gt; Printers</b>, hoặc lệnh dưới đây) rồi chọn trong danh sách.": "<b>USB on macOS / Linux:</b> add the printer to CUPS (<b>System Settings &gt; Printers</b>, or the command below), then choose it in the list.",
+"Bấm <b>In thử</b> để kiểm tra chữ tiếng Việt có dấu, viền giấy và một mã QR.": "Click <b>Test print</b> to check Vietnamese accents, the paper edges and a QR code.",
+"Két tiền": "Cash drawer",
+"Nối két vào cổng két của máy in. Nếu két không mở, đổi \"Chân mở két\" sang 5.": "Connect the drawer to the printer's drawer port. If it does not open, change \"Drawer pin\" to 5.",
+"Nội dung hoá đơn": "What the receipt shows",
+"Ở <b>Hệ thống &gt; Bán tại quầy &gt; Cài đặt</b>: logo (chọn trong Thư viện ảnh), dòng đầu, dòng cuối, mã số thuế và mã QR cuối hoá đơn. Đường dẫn QR có thể chứa <code>{orderId}</code>.": "In <b>System &gt; Point of sale &gt; Settings</b>: logo (from the image gallery), header, footer, tax code and the QR code at the end. The QR link may contain <code>{orderId}</code>.",
+"In lỗi vì máy in tắt hay hết giấy không làm hỏng đơn. App báo lỗi và đơn vẫn còn: in lại ở \"Đơn trong ca\" hoặc bằng <kbd>F10</kbd>.": "A failed print, such as a printer that is off or out of paper, does not affect the sale. The app shows an error and the order is kept: print it again from \"Shift sales\" or with <kbd>F10</kbd>.",
+"Màn hình cho khách": "Customer display",
+"Máy có từ hai màn hình thì chọn màn hình phụ trong Cài đặt máy. App mở một cửa sổ toàn màn hình ở đó, hiện giỏ hàng, tổng tiền, mã VietQR, lời cảm ơn và tiền thối. Máy một màn hình thì mã VietQR hiện ở màn hình chính.": "On a machine with two or more screens, choose the second one in Machine settings. The app opens a full-screen window there with the cart, the total, the VietQR code, a thank-you message and the change. With a single screen, the VietQR code appears on the main screen.",
+"Cấu trúc mã nguồn": "Source code structure",
+"Mã nguồn chia theo lớp module. Mỗi host (ứng dụng .NET) nạp module qua file <code>modules.json</code> của nó.": "The code is split into layers of modules. Each host (.NET application) loads the modules listed in its <code>modules.json</code>.",
+"Thư mục": "Folder",
+"Nạp bởi": "Loaded by",
+"Entity, dữ liệu, nghiệp vụ chung": "Entities, data, shared business logic",
+"Mọi host": "Every host",
+"Nghiệp vụ trang quản trị (service, view model), không có controller": "Back office business logic (services, view models), no controllers",
+"Controller API mỏng cho trang quản trị, gọi service của BackOffice": "Thin API controllers for the back office, calling the BackOffice services",
+"Nghiệp vụ phía khách mua dùng chung: catalog, tài khoản khách, cổng thanh toán, wishlist, so sánh": "Shopper logic shared by the storefronts: catalog, customer accounts, payment gateways, wishlist, comparison",
+"Mỗi theme một project <code>VibeCommerce.Theme.&lt;Tên&gt;</code> (view, CSS, JS, ảnh xem trước)": "One project per theme, <code>VibeCommerce.Theme.&lt;Name&gt;</code> (views, CSS, JS, preview image)",
+"Controller API headless": "Headless API controllers",
+"Controller API máy bán hàng: thiết bị, thu ngân, bán, ca, hoá đơn": "Cash register API controllers: devices, cashiers, sales, shifts, receipts",
+"Đăng nhập và Store API": "Sign-in and the Store API",
+"Cửa hàng và trang quản trị là <b>hai phiên đăng nhập riêng</b>, với cookie <code>.Vibe.Store</code> và <code>.Vibe.BackOffice</code>. Client của Store API không dùng cookie:": "The store and the back office have <b>two separate sign-in sessions</b>, with the cookies <code>.Vibe.Store</code> and <code>.Vibe.BackOffice</code>. Store API clients do not use cookies:",
+"<b>Khách đã đăng nhập:</b> gọi <code>POST /store/v1/auth/login</code> rồi gửi header <code>Authorization: Bearer {accessToken}</code>.": "<b>Signed-in customers:</b> call <code>POST /store/v1/auth/login</code>, then send the header <code>Authorization: Bearer {accessToken}</code>.",
+"<b>Khách chưa đăng nhập:</b> gửi header <code>X-Guest-Token</code> mà API trả về khi tạo khách.": "<b>Guests:</b> send the <code>X-Guest-Token</code> header that the API returns when it creates a guest.",
+"<b>Đăng ký, quên và đặt lại mật khẩu:</b> <code>auth/register</code>, <code>auth/forgot-password</code>, <code>auth/reset-password</code>. Cần cấu hình gửi email. Link trong email trỏ tới <code>FrontStoreApi:PasswordResetUrl</code> nếu có, không thì tới trang đặt lại mật khẩu của cửa hàng.": "<b>Register, forgotten password and password reset:</b> <code>auth/register</code>, <code>auth/forgot-password</code>, <code>auth/reset-password</code>. Outgoing email must be set up. The link in the email points to <code>FrontStoreApi:PasswordResetUrl</code> if it is set, otherwise to the store's password reset page.",
+"<b>Thanh toán:</b> xem <code>flow</code> của từng phương thức trong <code>GET /store/v1/payment-methods</code>.": "<b>Payment:</b> see the <code>flow</code> of each method in <code>GET /store/v1/payment-methods</code>.",
+"Toàn bộ đường dẫn và dữ liệu: <a href=\"../api/index.html?api=store-api&amp;lang=vi\">Tài liệu Store API</a>.": "All endpoints and data: <a href=\"../api/index.html?api=store-api&amp;lang=en\">Store API reference</a>.",
+"Khoá API và webhook": "API keys and webhooks",
+"Dùng để nối phần mềm khác (kế toán, ERP, kho) với cửa hàng. Cả hai nằm ở <b>Hệ thống &gt; Khoá API</b> và <b>Hệ thống &gt; Webhook</b>, cần quyền <code>integrations.manage</code>.": "Use them to connect other software (accounting, ERP, warehouse) to the store. Both are in <b>System &gt; API keys</b> and <b>System &gt; Webhook</b> and need the <code>integrations.manage</code> permission.",
+"Khoá API: phần mềm khác gọi vào": "API keys: other software calls the store",
+"Khoá gọi được BackOffice API (<a href=\"../api/index.html?api=backoffice-api&amp;lang=vi\">tài liệu</a>) trong phạm vi các quyền bạn chọn. Gửi khoá trong header <code>Authorization</code>; không cần cookie hay <code>X-XSRF-Token</code>.": "A key can call the BackOffice API (<a href=\"../api/index.html?api=backoffice-api&amp;lang=en\">reference</a>) within the permissions you choose. Send it in the <code>Authorization</code> header; no cookie or <code>X-XSRF-Token</code> is needed.",
+"Khoá chỉ hiện một lần lúc tạo. Mất khoá thì xoá và tạo khoá mới.": "A key is shown only once, when it is created. If you lose it, delete it and create a new one.",
+"Khoá làm việc thay người tạo: người đó mất quyền nào hoặc bị khoá tài khoản thì khoá cũng vậy.": "A key acts for the person who created it: if they lose a permission or their account is locked, so does the key.",
+"Khoá không vào được phần nhân sự, vai trò, bảo mật, cài đặt hệ thống, khoá API và webhook.": "Keys have no access to staff, roles, security, system settings, API keys or webhooks.",
+"Trả lời": "Response",
+"Nghĩa là": "Meaning",
+"Khoá sai, hết hạn, hoặc người tạo đã bị khoá": "The key is wrong or expired, or its creator has been locked",
+"Khoá thiếu quyền": "The key lacks a permission",
+"Chức năng không mở cho khoá API": "This function is not open to API keys",
+"Webhook: cửa hàng báo ra ngoài": "Webhooks: the store notifies other software",
+"Khi có sự kiện, cửa hàng gửi POST có nội dung JSON <code>{ \"id\", \"event\", \"createdOn\", \"data\" }</code> tới địa chỉ bạn nhập.": "When something happens, the store sends a POST with the JSON body <code>{ \"id\", \"event\", \"createdOn\", \"data\" }</code> to the address you enter.",
+"Sự kiện": "Event",
+"Khi nào": "When",
+"Có đơn hàng mới": "A new order",
+"Đơn đổi trạng thái hoặc được sửa": "An order changes status or is edited",
+"Đã hoàn tiền, một phần hoặc toàn bộ": "A refund was made, in part or in full",
+"Tạo vận đơn, vận đơn đổi trạng thái": "A shipment is created or changes status",
+"Khách đăng ký tài khoản": "A customer creates an account",
+"Sản phẩm sắp hết hoặc đã hết hàng": "A product is running low or out of stock",
+"Bên nhận trả lời mã 2xx trong 10 giây là xong. Nếu không, cửa hàng gửi lại sau 1 phút, 5 phút, 30 phút, 2, 6, 12 và 24 giờ, rồi báo ở chuông thông báo. Lịch sử gửi được giữ 30 ngày và có nút gửi lại.": "The receiver must answer with a 2xx status within 10 seconds. Otherwise the store tries again after 1, 5 and 30 minutes, then after 2, 6, 12 and 24 hours, and finally reports it in the notification bell. The delivery history is kept for 30 days and has a button to send again.",
+"Hãy kiểm chữ ký để biết yêu cầu đến từ cửa hàng. Ví dụ với Node.js, <code>body</code> là nội dung gốc chưa qua <code>JSON.parse</code>:": "Check the signature to be sure a request comes from the store. An example in Node.js, where <code>body</code> is the raw content before <code>JSON.parse</code>:",
+"Một sự kiện có thể đến hơn một lần: bỏ qua nếu <code>X-Vibe-Event-Id</code> đã xử lý.": "An event can arrive more than once: skip it if you already handled its <code>X-Vibe-Event-Id</code>.",
+"Các sự kiện có thể đến không theo thứ tự.": "Events can arrive out of order.",
+"Địa chỉ trong mạng nội bộ dùng được. Địa chỉ link-local (<code>169.254.x.x</code>) bị từ chối.": "Addresses on your internal network are allowed. Link-local addresses (<code>169.254.x.x</code>) are refused.",
+"Dữ liệu đơn hàng, vận đơn và khách hàng có tên, số điện thoại và địa chỉ. Chỉ gửi tới phần mềm bạn tin tưởng, và dùng <code>https</code>.": "Order, shipment and customer data contain names, phone numbers and addresses. Only send them to software you trust, and use <code>https</code>.",
+"Sửa trang quản trị và theme": "Change the back office and themes",
+"Chạy các lệnh từ thư mục gốc của dự án.": "Run the commands from the root folder of the project.",
+"Trang quản trị": "Back office",
+"Mở tại http://localhost:5173, gọi API ở https://localhost:7200.": "Opens at http://localhost:5173 and calls the API at https://localhost:7200.",
+"CSS và icon của theme": "Theme CSS and icons",
+"Khi đang sửa một theme, chạy <code>npm run watch</code> trong thư mục của theme đó.": "While working on one theme, run <code>npm run watch</code> in its folder.",
+"Khi đã <code>npm install</code>, <code>dotnet build</code> tự build lại CSS nếu style hoặc view thay đổi. Bỏ qua bằng <code>-p:SkipThemeAssets=true</code>.": "After <code>npm install</code>, <code>dotnet build</code> rebuilds the CSS whenever styles or views change. Skip this with <code>-p:SkipThemeAssets=true</code>.",
+"File CSS/JS đã build được commit, nên máy không có Node vẫn build và chạy được cửa hàng.": "The built CSS and JS files are committed, so the store builds and runs on a machine without Node.",
+"Thêm theme mới: xem <a href=\"https://github.com/ngothanhtung/vibecommerce/blob/main/src/FrontStoreWeb/Themes/README.md\">README của Themes</a>.": "To add a theme, see the <a href=\"https://github.com/ngothanhtung/vibecommerce/blob/main/src/FrontStoreWeb/Themes/README.md\">Themes README</a>.",
+"Chạy app máy bán hàng trên máy dev": "Run the cash register app on your computer",
+"App nằm ở <code>src/FrontStorePos</code> (Tauri 2 + React) và chỉ nói chuyện với host <b>FrontStorePosApi</b>.": "The app is in <code>src/FrontStorePos</code> (Tauri 2 + React) and only talks to the <b>FrontStorePosApi</b> host.",
+"Cài một lần": "Install once",
+"Mọi hệ điều hành cần Node 22 và Rust (<code>rustup</code>, bản stable). Ngoài ra:": "Every operating system needs Node 22 and Rust (<code>rustup</code>, stable). In addition:",
+"<b>Windows:</b> \"Desktop development with C++\" (MSVC) và WebView2 (có sẵn trên Windows 10/11).": "<b>Windows:</b> \"Desktop development with C++\" (MSVC) and WebView2 (included in Windows 10/11).",
+"App gọi <code>https://localhost:7400</code> bằng code Rust, nên chứng chỉ dev phải được tin:": "The app calls <code>https://localhost:7400</code> from Rust, so the development certificate must be trusted:",
+"Chạy": "Run",
+"Lệnh này bật cả API lẫn app. Lần đầu build Rust mất vài phút.": "This starts both the API and the app. The first Rust build takes a few minutes.",
+"Để tạo mã ghép cần thêm trang quản trị: <code>./scripts/dev.sh admin pos</code>. Địa chỉ máy chủ hiện kèm mã ghép lấy từ <code>PosApi:PublicUrl</code> của BackOfficeApi; khi dev là <code>https://localhost:7400</code>.": "To create a pairing code you also need the back office: <code>./scripts/dev.sh admin pos</code>. The server address shown with the pairing code comes from <code>PosApi:PublicUrl</code> of BackOfficeApi; in development it is <code>https://localhost:7400</code>.",
+"Kiểm tra": "Checks",
+"Thử in không cần máy in thật: chạy một trình giả lập ESC/POS nhận TCP ở <code>127.0.0.1:9100</code> và đặt máy in mạng là <code>127.0.0.1</code>.": "To test printing without a printer, run an ESC/POS emulator that listens on TCP <code>127.0.0.1:9100</code> and set the network printer to <code>127.0.0.1</code>.",
+"Phát hành app máy bán hàng": "Release the cash register app",
+"Đẩy tag <code>pos-vX.Y.Z</code> để workflow <code>.github/workflows/pos-release.yml</code> build bản cài và tạo bản nháp trên GitHub Releases. Chạy tay cũng được; khi đó bản cài nằm trong artifact của lần chạy.": "Push a <code>pos-vX.Y.Z</code> tag and the workflow <code>.github/workflows/pos-release.yml</code> builds the installers and creates a draft on GitHub Releases. You can also run it by hand; the installers are then in the artifacts of that run.",
+"Hệ điều hành": "Operating system",
+"Bản cài": "Installer",
+"macOS (Apple silicon và Intel)": "macOS (Apple silicon and Intel)",
+"Cập nhật tự động": "Automatic updates",
+"Lưu khoá riêng vào secret <code>TAURI_SIGNING_PRIVATE_KEY</code>, mật khẩu vào <code>TAURI_SIGNING_PRIVATE_KEY_PASSWORD</code>.": "Save the private key in the secret <code>TAURI_SIGNING_PRIVATE_KEY</code> and its password in <code>TAURI_SIGNING_PRIVATE_KEY_PASSWORD</code>.",
+"Lưu khoá công khai vào biến <code>POS_UPDATER_PUBKEY</code>, và đặt <code>POS_UPDATER_ENDPOINT=https://pos.example.vn/releases/latest.json</code>.": "Save the public key in the variable <code>POS_UPDATER_PUBKEY</code>, and set <code>POS_UPDATER_ENDPOINT=https://pos.example.vn/releases/latest.json</code>.",
+"Sau mỗi tag, giải nén artifact <code>pos-releases-pos-vX.Y.Z</code> vào <code>/opt/vibecommerce/</code> trên máy chủ.": "After each tag, extract the artifact <code>pos-releases-pos-vX.Y.Z</code> into <code>/opt/vibecommerce/</code> on the server.",
+"Cất một bản sao khoá riêng ở nơi an toàn. Mất khoá thì các máy đã cài không nhận được bản mới nữa, phải cài lại bằng tay.": "Keep a copy of the private key somewhere safe. If it is lost, installed machines can no longer receive updates and must be reinstalled by hand.",
+"App kiểm tra bản mới khi mở và sau khi đóng ca, không hỏi khi đang có giỏ hàng hay lệnh bán chờ. App tải về, kiểm chữ ký rồi khởi động lại; gói có chữ ký không khớp bị từ chối.": "The app checks for a new version when it opens and after a shift is closed, never while there is a cart or a pending sale. It downloads the update, checks the signature and restarts; a package whose signature does not match is refused.",
+"Ký mã": "Code signing",
+"<b>macOS:</b> cần chứng chỉ Developer ID và notarize, với các secret <code>APPLE_CERTIFICATE</code>, <code>APPLE_CERTIFICATE_PASSWORD</code>, <code>APPLE_SIGNING_IDENTITY</code>, <code>APPLE_ID</code>, <code>APPLE_PASSWORD</code>, <code>APPLE_TEAM_ID</code>. Thiếu thì bản cài vẫn chạy nhưng macOS hỏi xác nhận khi mở lần đầu (chuột phải &gt; Open).": "<b>macOS:</b> needs a Developer ID certificate and notarization, with the secrets <code>APPLE_CERTIFICATE</code>, <code>APPLE_CERTIFICATE_PASSWORD</code>, <code>APPLE_SIGNING_IDENTITY</code>, <code>APPLE_ID</code>, <code>APPLE_PASSWORD</code>, <code>APPLE_TEAM_ID</code>. Without them the app still runs, but macOS asks for confirmation the first time (right-click &gt; Open).",
+"<b>Windows:</b> chưa ký thì SmartScreen cảnh báo. Chọn \"More info\" &gt; \"Run anyway\".": "<b>Windows:</b> without signing, SmartScreen shows a warning. Choose \"More info\" &gt; \"Run anyway\".",
+"Không tìm thấy mục nào. Hãy thử từ khác hoặc ngắn hơn.": "Nothing found. Try another word or a shorter one.",
+"Hướng dẫn chi tiết · VibeCommerce": "Detailed guide · VibeCommerce",
+"Tới nội dung": "Skip to content",
+"VibeCommerce, về trang tổng quan": "VibeCommerce, back to the overview",
+"Tổng quan": "Overview",
+"Tài liệu API": "API reference",
+"Mục lục": "Contents",
+"Tìm trong hướng dẫn": "Search the guide",
+"Sản phẩm nhiều ngôn ngữ": "Products in several languages",
+"Nhập và xuất CSV": "CSV import and export",
+"GHN, GrabExpress và bản đồ": "GHN, GrabExpress and maps",
+"Người bán và người giao hàng": "Sellers and shippers",
+"Dùng máy bán hàng": "Use the cash register",
+"Chạy app máy bán hàng": "Run the cash register app",
+"Tạo cặp khoá ký:": "Create a signing key pair:",
+"# ghi vào src/BackOfficeWeb/dist": "# writes to src/BackOfficeWeb/dist",
+"# một lần, dùng chung cho mọi theme": "# once, shared by all themes",
+"# CSS + icon của mọi theme, thư viện JS của cửa hàng": "# CSS + icons of every theme, the store's JS libraries",
+"Chép": "Copy",
+"Đã chép": "Copied",
+"Không chép được": "Copy failed",
+"# Chuỗi kết nối, dùng chung cho mọi phần": "# Connection string, shared by every part",
+"# Chứng chỉ HTTPS cho localhost": "# HTTPS certificate for localhost",
+"# cửa hàng + trang quản trị": "# store + back office",
+"# tất cả + app máy bán hàng": "# everything + the cash register app",
+"# chạy xong rồi mới chạy các lệnh dưới": "# wait until it finishes before the commands below",
+"# cửa hàng": "# store",
+"# API quản trị": "# back office API",
+"# trang quản trị": "# back office",
+"# cần Docker đang chạy": "# Docker must be running",
+"# phải có Microsoft.AspNetCore.App 11.0.x": "# must list Microsoft.AspNetCore.App 11.0.x",
+"# làm trước khi bật; SSH dùng cổng khác 22 thì mở đúng cổng đó": "# do this before enabling; if SSH uses another port than 22, open that one",
+"# tạo mật khẩu database, dùng cho lệnh dưới và bước 4": "# creates the database password for the next command and step 4",
+"# Chỉ khi cần:": "# Only if you need them:",
+"# đổi tên miền, xoá khối api / pos nếu không dùng": "# change the domains, delete the api / pos blocks you don't use",
+"# 401: API chạy, chưa đăng nhập": "# 401: the API runs, not signed in",
+"# nếu dùng Store API": "# if you use the Store API",
+"# nếu dùng POS: \"status\":\"ok\"": "# with cash registers: \"status\":\"ok\"",
+"# Chỉ bật lại những service đang chạy": "# Only restart the services that are running",
+"# Sao lưu database, giữ bản chương trình cũ": "# Back up the database, keep the old programs",
+"Thiếu $p": "Missing $p",
+"Không có service nào đang chạy": "No service is running",
+"# thêm storeapi, posapi nếu dùng": "# add storeapi, posapi if you use them",
+"Tên cửa hàng": "Store name",
+"giá trị của FrontStoreApi__StorefrontKey": "the value of FrontStoreApi__StorefrontKey",
+"\"Tên cửa hàng\"": "\"Store name\"",
+"# Thư mục /var/cache/vibecommerce-nuxtjs giữ ảnh đã thu nhỏ; xoá đi thì ảnh được tạo lại.": "# /var/cache/vibecommerce-nuxtjs holds resized images; if deleted, they are made again.",
+"# đổi tên service cần xem": "# change the service name as needed",
+"# theo dõi trực tiếp": "# follow live",
+"Cài và chạy trên máy của bạn": "Install and run on your computer",
+"1. Cài sẵn": "1. Install these first",
+"<a href=\"https://nodejs.org\">Node.js 22</a> trở lên": "<a href=\"https://nodejs.org\">Node.js 22</a> or later",
+"<a href=\"https://www.docker.com/products/docker-desktop/\">Docker</a>, để chạy database PostgreSQL": "<a href=\"https://www.docker.com/products/docker-desktop/\">Docker</a>, to run the PostgreSQL database",
+"Trên Windows, chạy các lệnh trong Git Bash hoặc WSL. Cách khác: xem <a href=\"#chay-tung-phan\">Chạy từng phần</a>.": "On Windows, run the commands in Git Bash or WSL. For another way, see <a href=\"#chay-tung-phan\">Run only some parts</a>.",
+"2. Chuẩn bị (chỉ làm một lần)": "2. Prepare (only once)",
+"Mở terminal ở thư mục gốc của dự án rồi chạy:": "Open a terminal in the root folder of the project and run:",
+"3. Chạy": "3. Run",
+"Lệnh này tạo hoặc cập nhật database rồi bật tất cả, trừ app máy bán hàng. Nhấn <kbd>Ctrl</kbd> + <kbd>C</kbd> để tắt.": "This creates or updates the database, then starts everything except the cash register app. Press <kbd>Ctrl</kbd> + <kbd>C</kbd> to stop.",
+"Những lần sau chỉ cần <code>./scripts/dev.sh</code>. Thêm <code>--migrate</code> khi vừa lấy code mới về.": "Next time, <code>./scripts/dev.sh</code> is enough. Add <code>--migrate</code> after you pull new code.",
+"4. Mở trang": "4. Open the sites",
+"Cửa hàng": "Store",
+"Cửa hàng Next.js": "Next.js storefront",
+"Cửa hàng Nuxt": "Nuxt storefront",
+"Tài liệu API quản trị": "Back office API reference",
+"Tài liệu API cửa hàng": "Store API reference",
+"Tài liệu API máy bán hàng": "Cash register API reference",
+"Đăng nhập trang quản trị: <code>admin@vibecommerce.com</code>, mật khẩu <code>1qazZAQ!</code>. Mật khẩu này chỉ dùng được trên máy dev.": "Sign in to the back office with <code>admin@vibecommerce.com</code>, password <code>1qazZAQ!</code>. This password only works on a development machine.",
+"Thiết lập lần đầu": "First-time setup",
+"Với database mới, trang quản trị tự mở phần <b>Thiết lập cửa hàng</b> ngay sau khi đăng nhập: ngôn ngữ, dữ liệu mẫu, giao diện, múi giờ, mật khẩu, thanh toán, email. Bước không bắt buộc có nút <b>Bỏ qua</b>.": "With a new database, the back office opens <b>Store setup</b> right after you sign in: languages, sample data, theme, time zone, password, payments, email. Optional steps have a <b>Skip</b> button.",
+"Mở lại sau này: <b>Hệ thống &gt; Chạy lại thiết lập</b>. Có thể mở thẳng bước cần sửa và thoát lúc nào cũng được.": "To open it again: <b>System &gt; Run setup again</b>. You can go straight to the step you need and leave at any time.",
+"Chỉ nạp dữ liệu mẫu: <b>Hệ thống &gt; Dữ liệu mẫu</b>.": "To load sample data only: <b>System &gt; Sample data</b>.",
+"Nạp dữ liệu mẫu <b>xoá toàn bộ</b> sản phẩm, đơn hàng và nội dung đang có.": "Loading sample data <b>deletes all</b> existing products, orders and content.",
+"Chạy từng phần": "Run only some parts",
+"API mà phần đó cần sẽ tự bật theo.": "The API a part needs starts with it.",
+"App máy bán hàng": "Cash register app",
+"App mở trong cửa sổ riêng và cần cài thêm Rust: xem <a href=\"#pos-dev\">Chạy app máy bán hàng</a>.": "The app opens in its own window and also needs Rust: see <a href=\"#pos-dev\">Run the cash register app</a>.",
+"Chỉ các API": "APIs only",
+"API quản trị, API cửa hàng và API máy bán hàng.": "The back office, store and cash register APIs.",
+"Nhiều phần cùng lúc": "Several parts at once",
+"Ghi các tên cạnh nhau. <code>all</code> là tất cả, trừ app máy bán hàng.": "Write the names one after the other. <code>all</code> is everything except the cash register app.",
+"Windows không có Git Bash hoặc WSL": "Windows without Git Bash or WSL",
+"Mở mỗi lệnh trong một terminal:": "Run each command in its own terminal:",
+"Lỗi khi chạy trên máy": "Errors on your computer",
+"Lỗi": "Error",
+"Cách xử lý": "What to do",
+"Cài .NET SDK 11.0": "Install the .NET SDK 11.0",
+"Không kết nối được database": "Cannot connect to the database",
+"Chạy <code>docker start vibe-pg</code>": "Run <code>docker start vibe-pg</code>",
+"Cổng 5432 đang bận": "Port 5432 is in use",
+"Đổi <code>-p 5432:5432</code> thành <code>-p 5433:5432</code> và đặt <code>Port=5433</code> trong chuỗi kết nối": "Change <code>-p 5432:5432</code> to <code>-p 5433:5432</code> and set <code>Port=5433</code> in the connection string",
+"Chạy lại với <code>--migrate</code>": "Run again with <code>--migrate</code>",
+"Tài khoản database không đủ quyền: dùng tài khoản superuser chạy <code>CREATE EXTENSION unaccent;</code>": "The database account lacks a permission: run <code>CREATE EXTENSION unaccent;</code> with a superuser account",
+"Trình duyệt cảnh báo chứng chỉ": "The browser warns about the certificate",
+"Chạy <code>dotnet dev-certs https --trust</code> rồi mở lại trình duyệt": "Run <code>dotnet dev-certs https --trust</code>, then restart the browser",
+"Thêm module còn thiếu vào <code>modules.json</code> và <code>ProjectReference</code> của host": "Add the missing module to the host's <code>modules.json</code> and <code>ProjectReference</code> list",
+"In PDF báo lỗi không mở được trình duyệt": "Printing a PDF fails because no browser can be opened",
+"Cài Google Chrome": "Install Google Chrome",
+"Chạy kiểm thử": "Run the tests",
+"Chuẩn bị server": "Prepare the server",
+"Phần này đưa toàn bộ hệ thống lên một VPS Linux x64: PostgreSQL, các service .NET chạy bằng systemd và Caddy lo HTTPS. Lệnh viết cho <b>Debian 13</b>; khác biệt trên Ubuntu được ghi tại chỗ.": "This part puts the whole system on one Linux x64 VPS: PostgreSQL, the .NET services under systemd, and Caddy for HTTPS. The commands are for <b>Debian 13</b>; differences on Ubuntu are noted where they matter.",
+"Cần có": "What you need",
+"<b>VPS</b> Linux x64, đăng nhập SSH bằng user có quyền <code>sudo</code>.": "<b>A VPS</b> with Linux x64 and an SSH user that can run <code>sudo</code>.",
+"<b>DNS:</b> trỏ bản ghi A của các tên miền sẽ dùng về IP của VPS. Caddy chỉ lấy được chứng chỉ HTTPS khi DNS đã trỏ đúng và cổng 80, 443 đã mở.": "<b>DNS:</b> point the A records of your domains to the IP address of the VPS. Caddy can only get HTTPS certificates once DNS is right and ports 80 and 443 are open.",
+"<b>Máy build</b> (máy dev hoặc CI): mã nguồn, Node.js 22 và .NET SDK 11.0.100 trở lên trong nhánh 11.0. VPS không cần SDK.": "<b>A build machine</b> (your computer or CI): the source code, Node.js 22 and the .NET SDK 11.0.100 or a later 11.0 version. The VPS does not need the SDK.",
+"<b>Hộp thư SMTP</b> dùng cổng 587 hoặc 465, tên đăng nhập là địa chỉ email.": "<b>An SMTP mailbox</b> on port 587 or 465 whose user name is an email address.",
+"Các phần chạy trên server": "What runs on the server",
+"Phần": "Part",
+"Tên miền ví dụ": "Example domain",
+"Cổng nội bộ": "Internal port",
+"Cần khi": "Needed",
+"Luôn cần": "Always",
+"API cửa hàng": "Store API",
+"Có Next.js, Nuxt hoặc app di động": "With Next.js, Nuxt or a mobile app",
+"API bán tại quầy": "Point of sale API",
+"Có máy bán hàng POS": "With cash registers",
+"Các service chỉ nghe ở <code>127.0.0.1</code>; từ ngoài vào phải qua Caddy. Tất cả dùng chung một database và một thư mục ảnh, nên luôn chạy <b>cùng một phiên bản</b>.": "The services only listen on <code>127.0.0.1</code>; outside traffic goes through Caddy. They share one database and one image folder, so always run <b>the same version</b> of all of them.",
+"Thư mục trên server": "Folders on the server",
+"Đường dẫn": "Path",
+"Sao lưu": "Back up",
+"Chương trình, thay mới mỗi lần cập nhật": "The programs, replaced by every update",
+"Không": "No",
+"Ảnh đã tải lên": "Uploaded images",
+"<b>Có</b>": "<b>Yes</b>",
+"Khoá mã hoá phiên đăng nhập": "Keys that encrypt sign-in sessions",
+"Cấu hình và mật khẩu, không commit": "Settings and passwords; never commit it",
+"Cài lần đầu": "First installation",
+"Thay <code>user@IP_VPS</code> và các tên miền <code>example.vn</code> bằng của bạn.": "Replace <code>user@IP_VPS</code> and the <code>example.vn</code> domains with your own.",
+"Bước 1. Cài phần mềm trên VPS": "Step 1. Install software on the VPS",
+"Chromium dùng để in hoá đơn và phiếu kho ra PDF.": "Chromium prints invoices and stock documents to PDF.",
+"<b>Ubuntu:</b> tên gói <code>libicu</code> khác theo phiên bản (<code>apt-cache search libicu</code>). Gói <code>chromium</code> của Ubuntu là bản snap, dễ lỗi khi chạy từ service; nên cài Google Chrome bản <code>.deb</code> và đặt <code>Pdf__ChromiumPath=/usr/bin/google-chrome-stable</code> ở bước 4.": "<b>Ubuntu:</b> the name of the <code>libicu</code> package depends on the version (<code>apt-cache search libicu</code>). Ubuntu's <code>chromium</code> package is a snap, which often fails when a service runs it; install the <code>.deb</code> of Google Chrome instead and set <code>Pdf__ChromiumPath=/usr/bin/google-chrome-stable</code> in step 4.",
+"Bước 2. Tường lửa": "Step 2. Firewall",
+"Không mở cổng 5432 và 5100–5400.": "Do not open ports 5432 and 5100–5400.",
+"Bước 3. User, thư mục và database": "Step 3. User, folders and database",
+"Dùng mật khẩu chỉ có chữ và số như lệnh trên tạo ra. Cả systemd và bash đều đọc file cấu hình, nên ký tự như <code>$</code>, <code>\"</code>, <code>\\</code> có thể bị hiểu khác nhau.": "Use a password with only letters and digits, like the one the command creates. Both systemd and bash read the settings file, and they may treat characters such as <code>$</code>, <code>\"</code>, <code>\\</code> differently.",
+"Bước 4. File cấu hình": "Step 4. Settings file",
+"Từ máy build, chép thư mục <code>deploy/</code> lên server:": "From the build machine, copy the <code>deploy/</code> folder to the server:",
+"Trên VPS:": "On the VPS:",
+"Các khoá cần điền:": "Settings to fill in:",
+"Khoá": "Setting",
+"Giá trị": "Value",
+"Thay <code>CHANGE_ME</code> bằng mật khẩu database": "Replace <code>CHANGE_ME</code> with the database password",
+"Giữ <code>/var/lib/vibecommerce/user-content</code>": "Keep <code>/var/lib/vibecommerce/user-content</code>",
+"<code>https://admin.example.vn</code>. Thiếu thì không gửi được email mời nhân sự và đặt lại mật khẩu nhân sự": "<code>https://admin.example.vn</code>. Without it, staff invitations and staff password resets cannot be emailed",
+"Mật khẩu đầu tiên của admin: ít nhất 8 ký tự, có cả chữ và số, không dùng ký tự khác": "The administrator's first password: at least 8 characters, with both letters and digits and nothing else",
+"<code>https://pos.example.vn</code>; không dùng POS thì xoá dòng này": "<code>https://pos.example.vn</code>; delete this line if you have no cash registers",
+"Chỉ đặt khi cần:": "Only when you need them:",
+"Để giới hạn web được gọi API, ví dụ <code>https://www.example.vn</code>": "To limit which websites may call the API, for example <code>https://www.example.vn</code>",
+"Khi dùng Next.js hoặc Nuxt: khoá tạo bằng <code>openssl rand -hex 32</code>": "With Next.js or Nuxt: a key made with <code>openssl rand -hex 32</code>",
+"Khi dùng Next.js (<code>http://127.0.0.1:3000</code>) hoặc Nuxt (<code>http://127.0.0.1:3001</code>), để thay đổi trong trang quản trị hiện ngay trên web. Chạy cả hai thì ngăn cách bằng dấu <code>;</code>": "With Next.js (<code>http://127.0.0.1:3000</code>) or Nuxt (<code>http://127.0.0.1:3001</code>), so changes in the back office show on the website at once. If you run both, separate them with <code>;</code>",
+"Khi dùng Next.js hoặc Nuxt: <code>https://www.example.vn/reset-password</code>": "With Next.js or Nuxt: <code>https://www.example.vn/reset-password</code>",
+"Khi cho khách đăng nhập bằng Google, Facebook": "To let customers sign in with Google or Facebook",
+"Bước 5. Build và chép lên server": "Step 5. Build and copy to the server",
+"Trên máy build, từ thư mục gốc của dự án. VPS dùng chip ARM thì build bằng <code>RID=linux-arm64 ./deploy/publish.sh</code>.": "On the build machine, from the root folder of the project. For a VPS with an ARM processor, build with <code>RID=linux-arm64 ./deploy/publish.sh</code>.",
+"Bước 6. Tạo bảng và dữ liệu hệ thống": "Step 6. Create the tables and system data",
+"Dòng cuối phải là <code>Done.</code>, và phía trên có dòng <code>The administrator's password is now Admin:InitialPassword</code>.": "The last line must be <code>Done.</code>, with the line <code>The administrator's password is now Admin:InitialPassword</code> above it.",
+"Nếu thấy <code>WARNING: the administrator still has the default password</code>, hãy điền <code>Admin__InitialPassword</code> rồi chạy lại.": "If you see <code>WARNING: the administrator still has the default password</code>, fill in <code>Admin__InitialPassword</code> and run it again.",
+"Chạy lại nhiều lần được: lệnh chỉ áp thay đổi mới và thêm dữ liệu còn thiếu.": "You can run it as often as you like: it only applies new changes and adds missing data.",
+"Bước 7. Bật service": "Step 7. Start the services",
+"Bước 8. Caddy và HTTPS": "Step 8. Caddy and HTTPS",
+"Bước 9. Kiểm tra": "Step 9. Check",
+"Việc cần làm ngay sau khi chạy": "Do this right after it runs",
+"Bảo vệ tài khoản admin": "Secure the administrator account",
+"Mở <code>https://admin.example.vn</code>, đăng nhập <code>admin@vibecommerce.com</code> bằng mật khẩu đã đặt ở <code>Admin__InitialPassword</code>. Mật khẩu mặc định bị từ chối trên server.": "Open <code>https://admin.example.vn</code> and sign in as <code>admin@vibecommerce.com</code> with the password you set in <code>Admin__InitialPassword</code>. The default password is refused on a server.",
+"Phần <b>Thiết lập cửa hàng</b> tự mở. Cửa hàng thật nên chọn <b>Cửa hàng trống</b> ở bước dữ liệu và chỉ bật cổng thanh toán đã có khoá thật.": "<b>Store setup</b> opens by itself. For a real store, choose <b>Empty store</b> in the data step and only turn on payment gateways you have live keys for.",
+"Vào menu tài khoản &gt; <b>Bảo mật tài khoản</b>, bật xác thực hai bước.": "In the account menu &gt; <b>Account security</b>, turn on two-step verification.",
+"Xoá dòng <code>Admin__InitialPassword</code> khỏi <code>/etc/vibecommerce/vibecommerce.env</code>. Mật khẩu bạn đã đặt không bị đổi.": "Delete the <code>Admin__InitialPassword</code> line from <code>/etc/vibecommerce/vibecommerce.env</code>. The password you set stays the same.",
+"Tạo tài khoản riêng cho từng người ở <b>Hệ thống &gt; Nhân sự</b>.": "Create a separate account for each person in <b>System &gt; Staff</b>.",
+"Gửi email": "Outgoing email",
+"Vào <b>Hệ thống &gt; Cài đặt &gt; Email gửi đi</b>, điền máy chủ SMTP, lưu, rồi bấm <b>Gửi thử</b>. Có hiệu lực ngay, không cần khởi động lại.": "Go to <b>System &gt; Settings &gt; Outgoing email</b>, fill in the SMTP server, save, then click <b>Send a test</b>. It takes effect at once, without a restart.",
+"Tên đăng nhập cũng là địa chỉ người gửi, nên phải là một email.": "The user name is also the sender's address, so it must be an email address.",
+"Gmail: máy chủ <code>smtp.gmail.com</code>, cổng 587, dùng mật khẩu ứng dụng.": "Gmail: server <code>smtp.gmail.com</code>, port 587, with an app password.",
+"Trong nhóm <b>Hệ thống</b>, kiểm tra giao diện, thanh toán, vận chuyển, thuế, quốc gia và ngôn ngữ. Mọi cổng thanh toán đang bật phải dùng khoá thật, không phải khoá thử nghiệm. Hãng vận chuyển: xem <a href=\"#van-chuyen\">GHN, GrabExpress và bản đồ</a>.": "Under <b>System</b>, check the theme, payments, shipping, taxes, countries and languages. Every payment gateway that is on must use live keys, not test keys. For carriers, see <a href=\"#van-chuyen\">GHN, GrabExpress and maps</a>.",
+"<b>Không nạp \"Dữ liệu mẫu\" khi cửa hàng đã có dữ liệu thật.</b> Chức năng này xoá và thay dữ liệu hiện có.": "<b>Never load \"Sample data\" into a store with real data.</b> It deletes and replaces what is there.",
+"Cập nhật và quay lại bản cũ": "Update and roll back",
+"Cập nhật phiên bản": "Update to a new version",
+"Cửa hàng ngừng trong lúc cập nhật. Hãy chọn giờ vắng khách và lúc không có ca bán tại quầy.": "The store is down during the update. Choose a quiet time with no open shift at the counter.",
+"Trên máy build:": "On the build machine:",
+"Trên VPS, lưu script sau thành <code>~/vibe-update.sh</code> (chỉ làm một lần):": "On the VPS, save this script as <code>~/vibe-update.sh</code> (only once):",
+"Chạy <code>bash ~/vibe-update.sh</code>, rồi kiểm tra như bước 9 của <a href=\"#server-cai\">Cài lần đầu</a>.": "Run <code>bash ~/vibe-update.sh</code>, then check as in step 9 of <a href=\"#server-cai\">First installation</a>.",
+"Script dừng ngay khi có lỗi và <b>để service ở trạng thái tắt</b>: sửa lỗi rồi bật lại, hoặc quay lại bản cũ.": "The script stops at the first error and <b>leaves the services off</b>: fix the error and start them again, or roll back.",
+"Nếu bản mới có thay đổi trong <code>deploy/</code> (service, Caddyfile, file cấu hình mẫu), cập nhật các file đó trên server bằng tay.": "If the new version changes anything in <code>deploy/</code> (services, Caddyfile, sample settings file), update those files on the server by hand.",
+"Quay lại bản cũ": "Roll back",
+"<b>Bản mới không đổi database, hoặc chỉ thêm bảng / cột mà bản cũ chạy được:</b> bật lại service là xong.": "<b>The new version did not change the database, or only added tables / columns the old one can live with:</b> just start the services again.",
+"<b>Database mới làm bản cũ không chạy được:</b> <a href=\"#server-sao-luu\">phục hồi database</a> từ bản <code>truoc-cap-nhat-…</code>. Mọi đơn hàng phát sinh sau lúc sao lưu sẽ mất.": "<b>The old version cannot run on the new database:</b> <a href=\"#server-sao-luu\">restore the database</a> from the <code>truoc-cap-nhat-…</code> backup. Every order placed after that backup is lost.",
+"Sao lưu và phục hồi": "Back up and restore",
+"Sao lưu mỗi ngày": "Daily backup",
+"Lưu thành <code>/usr/local/bin/vibe-backup.sh</code>, rồi chạy <code>sudo chmod 755 /usr/local/bin/vibe-backup.sh</code>. Bản sao được giữ 14 ngày.": "Save this as <code>/usr/local/bin/vibe-backup.sh</code>, then run <code>sudo chmod 755 /usr/local/bin/vibe-backup.sh</code>. Backups are kept for 14 days.",
+"Chạy lúc 2 giờ sáng mỗi ngày:": "Run it at 2 a.m. every day:",
+"Chép <code>/var/backups/vibecommerce</code> ra <b>nơi khác ngoài VPS</b>, ví dụ bằng <code>rclone</code>. Bản sao lưu có mật khẩu và thông tin khách hàng, nên nơi lưu phải được bảo vệ.": "Copy <code>/var/backups/vibecommerce</code> to <b>a place outside the VPS</b>, for example with <code>rclone</code>. Backups contain passwords and customer data, so keep them somewhere secure.",
+"Phục hồi database": "Restore the database",
+"Lệnh này thay toàn bộ dữ liệu hiện tại:": "This replaces all current data:",
+"Phục hồi ảnh, khoá và cấu hình": "Restore images, keys and settings",
+"Sau đó bật lại service. Nên thử phục hồi trên một máy khác ít nhất một lần trước khi mở bán.": "Then start the services again. Try a restore on another machine at least once before you open the store.",
+"Cửa hàng Next.js trên server": "Next.js storefront on the server",
+"Tuỳ chọn. Next.js (React) và <a href=\"#server-nuxt\">Nuxt</a> (Vue) có cùng tính năng, giao diện và địa chỉ trang, nên chỉ cần chọn <b>một</b> bản.": "Optional. Next.js (React) and <a href=\"#server-nuxt\">Nuxt</a> (Vue) have the same features, look and page addresses, so choose only <b>one</b>.",
+"Cần có trước": "Before you start",
+"<code>vibecommerce-storeapi</code> đang chạy và <code>api.example.vn</code> truy cập được từ ngoài.": "<code>vibecommerce-storeapi</code> is running and <code>api.example.vn</code> can be reached from outside.",
+"Node.js 22 trên VPS, sao cho có <code>/usr/bin/node</code> (ví dụ từ kho NodeSource).": "Node.js 22 on the VPS as <code>/usr/bin/node</code> (for example from the NodeSource repository).",
+"Các khoá <code>FrontStoreApi__…</code> ở bước 4 của <a href=\"#server-cai\">Cài lần đầu</a>. Sửa xong thì chạy <code>sudo systemctl restart vibecommerce-storeapi</code>.": "The <code>FrontStoreApi__…</code> settings in step 4 of <a href=\"#server-cai\">First installation</a>. After changing them, run <code>sudo systemctl restart vibecommerce-storeapi</code>.",
+"Cài đặt": "Installation",
+"Từ máy build, chép mã nguồn:": "From the build machine, copy the source code:",
+"Trên VPS, tạo <code>~/vibe-nextjs/.env.production</code>:": "On the VPS, create <code>~/vibe-nextjs/.env.production</code>:",
+"Build rồi chép vào chỗ chạy. Bước này gọi Store API, nên API phải đang chạy:": "Build it and copy it into place. This step calls the Store API, so the API must be running:",
+"Tạo <code>/etc/systemd/system/vibecommerce-nextjs.service</code>:": "Create <code>/etc/systemd/system/vibecommerce-nextjs.service</code>:",
+"Thêm vào <code>/etc/caddy/Caddyfile</code>:": "Add to <code>/etc/caddy/Caddyfile</code>:",
+"Bật lên:": "Start it:",
+"Khi cập nhật: làm lại bước 1 và 3, rồi chạy <code>sudo systemctl restart vibecommerce-nextjs</code>.": "To update: repeat steps 1 and 3, then run <code>sudo systemctl restart vibecommerce-nextjs</code>.",
+"Hai khoá cần đặt đúng (cả Next.js và Nuxt)": "Two settings to get right (Next.js and Nuxt)",
+"<b><code>STOREFRONT_KEY</code></b> phải giống <code>FrontStoreApi__StorefrontKey</code>. Web gọi API từ server nên mọi khách có chung một IP; khoá này cho API biết IP thật của từng khách. Thiếu khoá thì khi đông khách sẽ gặp lỗi 429.": "<b><code>STOREFRONT_KEY</code></b> must equal <code>FrontStoreApi__StorefrontKey</code>. The website calls the API from the server, so all shoppers share one IP address; the key tells the API the real address of each shopper. Without it, busy times cause 429 errors.",
+"<b><code>FrontStoreApi__StorefrontUrl</code></b> cho Store API báo web dựng lại trang khi dữ liệu đổi. Nếu thiếu khoá, giá và nội dung mới hiện chậm tới 1 phút; có khoá mà thiếu địa chỉ này thì chậm tới 5 phút.": "<b><code>FrontStoreApi__StorefrontUrl</code></b> lets the Store API tell the website to rebuild its pages when data changes. Without the key, new prices and content can take up to 1 minute to appear; with the key but without this address, up to 5 minutes.",
+"Chỉ chạy một tiến trình cho mỗi web, vì trang lưu sẵn nằm trong bộ nhớ của nó.": "Run only one process per website, because the stored pages are in its memory.",
+"Cửa hàng Nuxt trên server": "Nuxt storefront on the server",
+"Tuỳ chọn. Phần cần có trước và hai khoá cần đặt đúng giống như <a href=\"#server-nextjs\">Next.js</a>.": "Optional. What you need first and the two settings to get right are the same as for <a href=\"#server-nextjs\">Next.js</a>.",
+"Build ngay trên VPS, vì bản build trên macOS hoặc Windows không chạy được ở đây. Bước này không cần API:": "Build on the VPS itself, because a build made on macOS or Windows does not run here. This step does not need the API:",
+"Tạo <code>/etc/vibecommerce/nuxtjs.env</code>. Sau này sửa file chỉ cần restart service, không phải build lại:": "Create <code>/etc/vibecommerce/nuxtjs.env</code>. If you change it later, restart the service; no new build is needed:",
+"Giới hạn quyền đọc file:": "Limit who can read the file:",
+"Tạo <code>/etc/systemd/system/vibecommerce-nuxtjs.service</code>:": "Create <code>/etc/systemd/system/vibecommerce-nuxtjs.service</code>:",
+"Khi cập nhật: làm lại bước 1 và 2, rồi chạy <code>sudo systemctl restart vibecommerce-nuxtjs</code>.": "To update: repeat steps 1 and 2, then run <code>sudo systemctl restart vibecommerce-nuxtjs</code>.",
+"Máy bán hàng trên server": "Cash registers on the server",
+"Tuỳ chọn, khi bán tại quầy.": "Optional, if you sell at a counter.",
+"Bật <code>vibecommerce-posapi</code>, khối <code>pos.example.vn</code> trong Caddyfile và <code>PosApi__PublicUrl</code> trong file cấu hình.": "Turn on <code>vibecommerce-posapi</code>, the <code>pos.example.vn</code> block in the Caddyfile and <code>PosApi__PublicUrl</code> in the settings file.",
+"Tạo bản cài cho Windows, macOS và Linux: xem <a href=\"#pos-release\">Phát hành app máy bán hàng</a>.": "Create the installers for Windows, macOS and Linux: see <a href=\"#pos-release\">Release the cash register app</a>.",
+"Cài app ở quầy rồi ghép với cửa hàng: xem <a href=\"#pos\">Dùng máy bán hàng</a>.": "Install the app at the counter and pair it with the store: see <a href=\"#pos\">Use the cash register</a>.",
+"Đưa bản cập nhật của app lên server": "Put app updates on the server",
+"Sau mỗi lần phát hành, tải artifact <code>pos-releases-pos-vX.Y.Z</code> của workflow, giải nén lấy file <code>.tar.gz</code>, chép lên VPS và chạy:": "After each release, download the workflow's <code>pos-releases-pos-vX.Y.Z</code> artifact, extract the <code>.tar.gz</code> file from it, copy it to the VPS and run:",
+"Lỗi trên server": "Errors on the server",
+"Xem log trước:": "Look at the logs first:",
+"Các bước nhắc tới dưới đây là của <a href=\"#server-cai\">Cài lần đầu</a>.": "The steps mentioned below are those of <a href=\"#server-cai\">First installation</a>.",
+"Hiện tượng": "Problem",
+"Đăng nhập admin báo còn dùng mật khẩu mặc định": "The admin sign-in says the default password is still in use",
+"Đặt <code>Admin__InitialPassword</code> trong file cấu hình rồi chạy lại bước 6": "Set <code>Admin__InitialPassword</code> in the settings file, then repeat step 6",
+"Trình duyệt báo 502": "The browser shows 502",
+"Service chưa chạy hoặc đang khởi động lại liên tục: xem <code>systemctl status</code> và log của service đó": "The service is not running or keeps restarting: check <code>systemctl status</code> and its log",
+"Chưa tạo bảng: làm bước 6": "The tables are missing: do step 6",
+"Chạy lại lệnh <code>CREATE EXTENSION</code> ở bước 3": "Run the <code>CREATE EXTENSION</code> command of step 3 again",
+"Mật khẩu trong file cấu hình không khớp với PostgreSQL": "The password in the settings file does not match PostgreSQL",
+"Service báo không tìm thấy framework <code>Microsoft.AspNetCore.App</code>": "A service cannot find the framework <code>Microsoft.AspNetCore.App</code>",
+"Chưa cài đúng runtime 11: kiểm tra <code>dotnet --list-runtimes</code>": "Runtime 11 is not installed correctly: check <code>dotnet --list-runtimes</code>",
+"Không có HTTPS": "No HTTPS",
+"DNS chưa trỏ về VPS, hoặc cổng 80/443 bị chặn: xem log của Caddy": "DNS does not point to the VPS yet, or ports 80/443 are blocked: check Caddy's log",
+"Đăng nhập xong lại bị đăng xuất, hoặc mất phiên sau mỗi lần khởi động lại": "You are signed out right after signing in, or after every restart",
+"Phải vào bằng HTTPS; user <code>vibecommerce</code> phải ghi được vào <code>/var/lib/vibecommerce/keys</code>": "Use HTTPS; the user <code>vibecommerce</code> must be able to write to <code>/var/lib/vibecommerce/keys</code>",
+"Ảnh tải lên ở trang quản trị không hiện ở cửa hàng": "Images uploaded in the back office do not appear in the store",
+"Các service phải dùng chung <code>Storage__LocalPath</code>, và user <code>vibecommerce</code> phải ghi được vào đó": "All services must use the same <code>Storage__LocalPath</code>, and the user <code>vibecommerce</code> must be able to write to it",
+"Không gửi được email": "Emails are not sent",
+"Kiểm tra <a href=\"#server-sau\">cấu hình email</a> và cổng SMTP ra ngoài có bị nhà cung cấp VPS chặn không. Email mời nhân sự còn cần <code>BackOffice__BaseUrl</code>": "Check the <a href=\"#server-sau\">email settings</a> and whether your VPS provider blocks outgoing SMTP ports. Staff invitations also need <code>BackOffice__BaseUrl</code>",
+"In PDF lỗi <code>Failed to launch browser</code> hoặc <code>Pdf:ChromiumPath does not exist</code>": "Printing a PDF fails with <code>Failed to launch browser</code> or <code>Pdf:ChromiumPath does not exist</code>",
+"Kiểm tra đường dẫn Chromium trong file cấu hình": "Check the Chromium path in the settings file",
+"Chữ tiếng Việt trong PDF thành ô vuông": "Vietnamese text in PDFs appears as squares",
+"Cài <code>fonts-noto-core</code>": "Install <code>fonts-noto-core</code>",
+"Đổi cài đặt ở trang quản trị nhưng cửa hàng chưa đổi": "A setting changed in the back office has no effect in the store",
+"Khởi động lại <code>vibecommerce-frontstore</code>, rồi tìm lỗi kết nối PostgreSQL trong log": "Restart <code>vibecommerce-frontstore</code>, then look for PostgreSQL connection errors in the log",
+"Cài trên máy của bạn": "Install on your computer",
+"Cài và chạy": "Install and run",
+"Đưa lên server": "Go live on a server",
+"Việc cần làm ngay": "Do this right away",
+"Cài đặt, đưa lên server, sử dụng và phát triển VibeCommerce. Mới bắt đầu thì xem <a href=\"#cai-may\">Cài và chạy</a>; các phần khác tra cứu khi cần.": "Install VibeCommerce, put it on a server, use it and develop it. New here? Start with <a href=\"#cai-may\">Install and run</a> and look up the rest when you need it."
+};
+(() => {
+  const root = document.documentElement;
+  const menu = document.getElementById("menu");
+  const search = document.getElementById("search");
+  const side = document.getElementById("side");
+  const links = [...document.querySelectorAll(".side a")];
+  const sections = links.map((a) => document.getElementById(a.hash.slice(1)));
+  // "hoan tien" finds "Hoàn tiền".
+  const plain = (s) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/\s+/g, " ").trim();
+  let texts = [];
+
+  const setMenu = (open) => {
+    root.classList.toggle("open", open);
+    menu.setAttribute("aria-expanded", open);
+  };
+  menu.addEventListener("click", () => setMenu(!root.classList.contains("open")));
+  addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && root.classList.contains("open")) { setMenu(false); menu.focus(); }
+  });
+  links.forEach((a) => a.addEventListener("click", () => setMenu(false)));
+
+  const filter = () => {
+    const words = plain(search.value).split(" ").filter(Boolean);
+    sections.forEach((s, i) => { s.hidden = links[i].hidden = !words.every((w) => texts[i].includes(w)); });
+    document.querySelectorAll(".side > div").forEach((g) => { g.hidden = !g.querySelector("a:not([hidden])"); });
+    document.getElementById("none").hidden = sections.some((s) => !s.hidden);
+    mark();
+  };
+  search.addEventListener("input", filter);
+
+  // Each unit writes one text of the page in the current language.
+  const INLINE = new Set(["A", "B", "BR", "CODE", "KBD"]);
+  const clean = (s) => s.replace(/\s+/g, " ").trim();
+  const units = [];
+  let lang = "vi";
+  const t = (vi) => {
+    if (lang === "vi") return vi;
+    if (!(vi in EN) && /[à-ỹđ]/i.test(vi)) console.warn("No English text:", vi);
+    return EN[vi] ?? vi;
+  };
+  const collect = (el) => {
+    if (el.matches("script, style, svg, .langs")) return;
+    for (const name of ["aria-label", "placeholder"]) {
+      const vi = el.getAttribute(name);
+      if (vi) units.push(() => el.setAttribute(name, t(vi)));
+    }
+    // Commands stay as they are; only their comments are translated.
+    if (el.matches("pre")) { el.querySelectorAll("i").forEach(collect); return; }
+    const own = [...el.childNodes].filter((n) => n.nodeType === 3 && n.data.trim());
+    const inline = [...el.children].every((c) => INLINE.has(c.tagName));
+    if (el.children.length && inline && (own.length || el.matches("p, li, td"))) {
+      const vi = clean(el.innerHTML);
+      units.push(() => { el.innerHTML = t(vi); });
+      return;
+    }
+    for (const n of own) {
+      const vi = n.data;
+      units.push(() => { n.data = vi.replace(vi.trim(), () => t(clean(vi))); });
+    }
+    for (const c of el.children) collect(c);
+  };
+  const setLang = (next, save) => {
+    lang = root.lang = next;
+    document.title = t("Hướng dẫn chi tiết · VibeCommerce");
+    units.forEach((apply) => apply());
+    document.querySelectorAll('a[href*="lang="]').forEach((a) => a.setAttribute("href", a.getAttribute("href").replace(/lang=(vi|en)/, "lang=" + next)));
+    document.querySelectorAll(".code button").forEach((b) => { b.textContent = t("Chép"); });
+    document.querySelectorAll(".langs button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.lang === next));
+    texts = sections.map((s, i) => plain(links[i].textContent + " " + s.textContent));
+    filter();
+    if (!save) return;
+    try { localStorage.setItem("vibe-docs-lang", next); } catch {}
+    const url = new URL(location.href);
+    if (url.searchParams.has("lang")) { url.searchParams.set("lang", next); try { history.replaceState(null, "", url); } catch {} }
+  };
+  // A link to a section hidden by the search shows everything again.
+  addEventListener("hashchange", () => {
+    const target = document.getElementById(location.hash.slice(1));
+    if (target?.hidden) { search.value = ""; filter(); target.scrollIntoView(); }
+  });
+
+  // Marks the section being read in the menu.
+  const mark = () => {
+    const shown = sections.filter((s) => !s.hidden);
+    const atEnd = scrollY > 0 && innerHeight + scrollY >= root.scrollHeight - 2;
+    const now = atEnd ? shown.at(-1) : shown.findLast((s) => s.getBoundingClientRect().top < 140) ?? shown[0];
+    links.forEach((a, i) => {
+      if (sections[i] !== now) { a.removeAttribute("aria-current"); return; }
+      if (a.hasAttribute("aria-current")) return;
+      a.setAttribute("aria-current", "true");
+      // Keeps it in view in the long menu, without moving the page.
+      const box = side.getBoundingClientRect(), at = a.getBoundingClientRect();
+      if (at.top < box.top + 30 || at.bottom > box.bottom - 30) side.scrollTop += at.top - box.top - box.height / 2;
+    });
+  };
+  addEventListener("scroll", mark, { passive: true });
+
+  collect(document.body);
+  document.querySelectorAll(".code").forEach((box) => {
+    const button = Object.assign(document.createElement("button"), { type: "button" });
+    button.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(box.querySelector("code").textContent);
+        button.textContent = t("Đã chép");
+      } catch { button.textContent = t("Không chép được"); }
+      setTimeout(() => { button.textContent = t("Chép"); }, 1600);
+    });
+    box.append(button);
+  });
+
+  // The section being read stays in place when the language changes.
+  document.querySelectorAll(".langs button").forEach((b) => b.addEventListener("click", () => {
+    const reading = scrollY > 0 && sections.find((s) => s.getAttribute("id") === document.querySelector(".side a[aria-current]")?.hash.slice(1));
+    const top = reading && reading.getBoundingClientRect().top;
+    setLang(b.dataset.lang, true);
+    if (reading) scrollBy(0, reading.getBoundingClientRect().top - top);
+  }));
+  setLang(root.lang);
+  root.classList.remove("wait");
+  // The English text has another length, so go to the linked section again.
+  if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+})();
+</script>
+</body>
+</html>

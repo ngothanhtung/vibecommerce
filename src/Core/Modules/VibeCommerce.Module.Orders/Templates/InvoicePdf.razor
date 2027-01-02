@@ -3,10 +3,11 @@
 <html>
 <head>
     <meta charset="utf-8" />
-    <title>Invoice #@Model.Id</title>
+    <title>Invoice #@string.Join(", #", Models.Select(x => x.Id))</title>
     <style>
         @@page { size: A4; margin: 14mm 12mm; }
         body { font-family: Arial, Helvetica, sans-serif; font-size: 13px; color: #222; margin: 0; }
+        section + section { break-before: page; }
         h2 { margin: 0 0 6px; }
         .muted { color: #555; }
         .center { text-align: center; }
@@ -19,14 +20,17 @@
     </style>
 </head>
 <body>
+    @foreach (var model in Models)
+    {
+    <section>
     <div class="center">
         <h2>INVOICE</h2>
-        <p class="muted">#@Model.Id · @Model.CreatedOn.ToStoreTime().ToString("dd/MM/yyyy HH:mm")</p>
+        <p class="muted">#@model.Id · @model.CreatedOn.ToStoreTime().ToString("dd/MM/yyyy HH:mm")</p>
     </div>
-    <p>Customer: <strong>@Model.CustomerName</strong></p>
+    <p>Customer: <strong>@model.CustomerName</strong></p>
     <p>
-        Address: @Model.ShippingAddress.AddressLine1, @Model.ShippingAddress.DistrictName @Model.ShippingAddress.StateOrProvinceName
-        <br />Phone: @Model.ShippingAddress.Phone
+        Address: @model.ShippingAddress.AddressLine1, @model.ShippingAddress.DistrictName @model.ShippingAddress.StateOrProvinceName
+        <br />Phone: @model.ShippingAddress.Phone
     </p>
     <table>
         <thead>
@@ -40,7 +44,7 @@
             </tr>
         </thead>
         <tbody>
-            @foreach (var item in Model.OrderItems)
+            @foreach (var item in model.OrderItems)
             {
                 <tr>
                     <td>
@@ -60,16 +64,18 @@
         </tbody>
     </table>
     <table class="totals">
-        <tr><td>Subtotal</td><td class="right">@Model.SubtotalString</td></tr>
-        <tr><td>Shipping</td><td class="right">@Model.ShippingAmountString</td></tr>
-        <tr><td>Tax</td><td class="right">@Model.TaxAmountString</td></tr>
-        <tr><td>Discount</td><td class="right">@Model.DiscountAmountString</td></tr>
-        <tr><td>Payment fee</td><td class="right">@Model.PaymentFeeAmountString</td></tr>
-        <tr><td><strong>Order total</strong></td><td class="right"><strong>@Model.OrderTotalString</strong></td></tr>
+        <tr><td>Subtotal</td><td class="right">@model.SubtotalString</td></tr>
+        <tr><td>Shipping</td><td class="right">@model.ShippingAmountString</td></tr>
+        <tr><td>Tax</td><td class="right">@model.TaxAmountString</td></tr>
+        <tr><td>Discount</td><td class="right">@model.DiscountAmountString</td></tr>
+        <tr><td>Payment fee</td><td class="right">@model.PaymentFeeAmountString</td></tr>
+        <tr><td><strong>Order total</strong></td><td class="right"><strong>@model.OrderTotalString</strong></td></tr>
     </table>
+    </section>
+    }
 </body>
 </html>
 
 @code {
-    [Parameter, EditorRequired] public OrderDetailVm Model { get; set; }
+    [Parameter, EditorRequired] public IReadOnlyList<OrderDetailVm> Models { get; set; }
 }

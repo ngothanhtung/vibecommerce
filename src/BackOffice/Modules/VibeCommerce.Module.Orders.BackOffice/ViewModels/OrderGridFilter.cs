@@ -7,6 +7,12 @@ public class OrderGridFilter
 {
     public long? Id { get; set; }
 
+    /// <summary>Orders of one customer (customer detail).</summary>
+    public long? CustomerId { get; set; }
+
+    /// <summary>Only these orders (rows picked in the list).</summary>
+    public List<long> Ids { get; set; } = [];
+
     /// <summary>One status (dashboard tabs).</summary>
     public int? Status { get; set; }
 

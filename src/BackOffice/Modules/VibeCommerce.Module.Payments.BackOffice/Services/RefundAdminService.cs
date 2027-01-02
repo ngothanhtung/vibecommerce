@@ -12,6 +12,8 @@ using VibeCommerce.Module.Core.BackOffice.Services;
 using VibeCommerce.Module.Orders.BackOffice.Services;
 using VibeCommerce.Module.Orders.BackOffice.ViewModels;
 using VibeCommerce.Module.Orders.Models;
+using VibeCommerce.Module.Orders.Services;
+using VibeCommerce.Module.Core.Services;
 using VibeCommerce.Module.Payments.BackOffice.Services.Refunds;
 using VibeCommerce.Module.Payments.BackOffice.ViewModels;
 using VibeCommerce.Module.Payments.Models;
@@ -44,6 +46,8 @@ public class RefundAdminService(
     IEnumerable<IRefundGateway> gateways,
     IOrderAdminService orders,
     IBackOfficeContext backOffice,
+    IWebhookPublisher webhooks,
+    IOrderWebhookData orderData,
     IConfiguration configuration,
     ILogger<RefundAdminService> logger) : IRefundAdminService
 {
@@ -56,6 +60,8 @@ public class RefundAdminService(
     private readonly IEnumerable<IRefundGateway> _gateways = gateways;
     private readonly IOrderAdminService _orders = orders;
     private readonly IBackOfficeContext _backOffice = backOffice;
+    private readonly IWebhookPublisher _webhooks = webhooks;
+    private readonly IOrderWebhookData _orderData = orderData;
     private readonly IConfiguration _configuration = configuration;
     private readonly ILogger<RefundAdminService> _logger = logger;
 
@@ -273,6 +279,25 @@ public class RefundAdminService(
                 _logger.LogError(ex, "Refund {RefundId} is done but order {OrderId} could not be moved to Refunded", refundId, refund.OrderId);
                 warning = "Đã hoàn tiền nhưng chưa chuyển được trạng thái đơn. Hãy tự cập nhật trạng thái.";
             }
+        }
+
+        try
+        {
+            await _webhooks.Publish(WebhookEvents.OrderRefunded, async () => new
+            {
+                refund.Id,
+                refund.Amount,
+                refund.Reason,
+                refund.PaymentId,
+                refund.PaymentMethod,
+                refund.GatewayRefundId,
+                refund.CompletedOn,
+                Order = await _orderData.Get(refund.OrderId)
+            });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Refund {RefundId} is done but could not be announced to the webhooks", refundId);
         }
 
         return Result.Ok(await Item(refundId) with { Warning = warning });

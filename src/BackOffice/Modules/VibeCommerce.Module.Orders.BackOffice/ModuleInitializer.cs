@@ -11,6 +11,8 @@ public class ModuleInitializer : IModuleInitializer
     public void ConfigureServices(IServiceCollection services)
     {
         services.AddTransient<IOrderAdminService, OrderAdminService>();
+        services.AddTransient<IOrderEditService, OrderEditService>();
+        services.AddTransient<IDraftOrderAdminService, DraftOrderAdminService>();
         services.AddTransient<ISalesReportService, SalesReportService>();
         services.AddTransient<IAdminCheckoutService, AdminCheckoutService>();
         services.AddTransient<IReturnRequestAdminService, ReturnRequestAdminService>();

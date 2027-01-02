@@ -9,6 +9,7 @@ using Microsoft.Extensions.Logging;
 using VibeCommerce.Infrastructure;
 using VibeCommerce.Infrastructure.Data;
 using VibeCommerce.Infrastructure.Templates;
+using VibeCommerce.Module.Core.Models;
 using VibeCommerce.Module.Core.Services;
 using VibeCommerce.Module.Orders.Models;
 using VibeCommerce.Module.Orders.Templates;
@@ -26,6 +27,7 @@ public class ReturnRequestService(
     IEmailSender emailSender,
     ITemplateRenderer templateRenderer,
     IAffiliateCommissionService affiliateCommissions,
+    IStaffNotifier notifier,
     ILogger<ReturnRequestService> logger) : IReturnRequestService
 {
     /// <summary>Requests in these statuses no longer hold units of the order line.</summary>
@@ -42,6 +44,7 @@ public class ReturnRequestService(
     private readonly ITemplateRenderer _templateRenderer = templateRenderer;
     private readonly IAffiliateCommissionService _affiliateCommissions = affiliateCommissions;
     private readonly ILogger _logger = logger;
+    private readonly IStaffNotifier _notifier = notifier;
 
     /// <summary>UI-string key (English) of a status; vi-VN.json translates it.</summary>
     public static string StatusKey(ReturnRequestStatus status) => status switch
@@ -206,6 +209,12 @@ public class ReturnRequestService(
             }
 
             await _returnRequestRepository.SaveChangesAsync();
+            foreach (var request in requests)
+            {
+                await _notifier.Notify(StaffNotificationKinds.ReturnRequest, request.Id,
+                    new { Number = request.CustomNumber, request.OrderId, Product = request.OrderItem.Product?.Name, request.Quantity });
+            }
+
             transaction.Commit();
         }
 

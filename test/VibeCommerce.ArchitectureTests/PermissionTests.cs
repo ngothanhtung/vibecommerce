@@ -15,8 +15,8 @@ namespace VibeCommerce.ArchitectureTests;
 /// <summary>Back-office authorization goes through permissions, never role names.</summary>
 public partial class PermissionTests
 {
-    /// <summary>Writes any signed-in staff member may do (sign-in itself, editor uploads).</summary>
-    private static readonly HashSet<string> OpenWrites = ["AccountApiController", "CommonApiController"];
+    /// <summary>Writes any signed-in staff member may do (sign-in itself, editor uploads, their own "seen" mark on the bell).</summary>
+    private static readonly HashSet<string> OpenWrites = ["AccountApiController", "CommonApiController", "NotificationApiController"];
 
     private static IEnumerable<Assembly> Assemblies(string layer)
     {
@@ -112,6 +112,22 @@ public partial class PermissionTests
                 .Select(m => $"{c.Name}.{m.Name}"))
             .ToHashSet();
         Assert.Equal(AnonymousActions.Order(), anonymous.Order());
+    }
+
+    /// <summary>Areas only people may use: an API key must not reach accounts, rights, security, the setup or the keys themselves.</summary>
+    [Fact]
+    public void Api_keys_stay_out_of_accounts_and_security()
+    {
+        string[] people = ["Account", "ApiKey", "Notification", "Role", "Security", "Setup", "Staff", "Webhook"];
+        var closed = Controllers().Where(c => c.IsDefined(typeof(NoApiKeysAttribute))).Select(c => c.Name).Order();
+        Assert.Equal(people.Select(x => x + "ApiController").Order(), closed);
+
+        // Whatever asks for a permission over people or the server is one of them.
+        string[] sensitive = ["staff.manage", "staff.view", "integrations.manage"];
+        var open = Controllers().Where(c => !c.IsDefined(typeof(NoApiKeysAttribute)))
+            .Where(c => new MemberInfo[] { c }.Concat(Actions(c)).SelectMany(m => m.GetCustomAttributes<RequirePermissionAttribute>()).Any(a => a.Permissions.Any(sensitive.Contains)))
+            .Select(c => c.Name);
+        Assert.Empty(open);
     }
 
     [GeneratedRegex("(grid|export)$")]

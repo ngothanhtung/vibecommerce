@@ -49,13 +49,14 @@ public class ComparingProductController(
             returnModel.Message = $"Can not add to comparison items. Can only comparison {ex.MaxNumComparingProduct} items";
         }
 
-        var comparingProducts = _comparingProductRepository.Query()
-            .Where(x => x.UserId == currentUser.Id)
+        var compared = _comparingProductRepository.Query().Where(x => x.UserId == currentUser.Id);
+        var prices = _productPricingService.GetShopperPrices(compared.Select(x => x.ProductId).ToList());
+        var comparingProducts = compared
             .Select(x => new ComparingProductVm()
             {
                 ProductName = x.Product.Name,
                 ProductImage = _mediaService.GetThumbnailUrl(x.Product.ThumbnailImage),
-                CalculatedProductPrice = _productPricingService.CalculateProductPrice(x.Product),
+                CalculatedProductPrice = _productPricingService.CalculateProductPrice(x.Product, prices),
                 ProductId = x.ProductId
             }
             ).ToList();
@@ -97,13 +98,14 @@ public class ComparingProductController(
             allAttributes.AddRange(item.Product.AttributeValues.Select(x => x.Attribute));
         }
 
+        var prices = _productPricingService.GetShopperPrices(comparingProducts.Select(x => x.ProductId));
         var model = new ProductComparisonVm();
         model.Attributes = [.. allAttributes.Distinct().Select(x => new AttributeVm { AttributeId = x.Id, Name = _contentLocalizationService.GetLocalizedProperty(x, nameof(x.Name), x.Name) })];
         model.Products = [.. comparingProducts.Select(x => new ComparingProductVm
         {
             ProductName = _contentLocalizationService.GetLocalizedProperty(x.Product, nameof(x.Product.Name), x.Product.Name),
             ProductImage = _mediaService.GetThumbnailUrl(x.Product.ThumbnailImage),
-            CalculatedProductPrice = _productPricingService.CalculateProductPrice(x.Product),
+            CalculatedProductPrice = _productPricingService.CalculateProductPrice(x.Product, prices),
             ProductId = x.ProductId,
             AttributeValues = [.. x.Product.AttributeValues.Select(a => new AttributeValueVm
             {

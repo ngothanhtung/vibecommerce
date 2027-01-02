@@ -95,3 +95,20 @@ export function noteHtml(value: string | null | undefined) {
     .map((line) => `<p>${escape(line)}</p>`)
     .join("")
 }
+
+const relative = new Intl.RelativeTimeFormat(locale, { numeric: "auto" })
+const STEPS: [Intl.RelativeTimeFormatUnit, number][] = [
+  ["year", 31536000],
+  ["month", 2592000],
+  ["week", 604800],
+  ["day", 86400],
+  ["hour", 3600],
+  ["minute", 60],
+]
+
+/** "5 phút trước", in the language of the admin. */
+export function timeAgo(value: string) {
+  const seconds = (new Date(value).getTime() - Date.now()) / 1000
+  const step = STEPS.find(([, size]) => Math.abs(seconds) >= size)
+  return step ? relative.format(Math.round(seconds / step[1]), step[0]) : relative.format(0, "minute")
+}

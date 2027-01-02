@@ -76,9 +76,10 @@ public class WishListApiController(
             .Where(x => x.WishList.UserId == user.Id && x.Product.IsPublished && !x.Product.IsDeleted)
             .OrderByDescending(x => x.CreatedOn)
             .ToListAsync();
+        var prices = _productPricingService.GetShopperPrices(items.Select(x => x.ProductId));
         return Ok(items.Select(x =>
         {
-            var price = _productPricingService.CalculateProductPrice(x.Product);
+            var price = _productPricingService.CalculateProductPrice(x.Product, prices);
             return new WishListItemDto
             {
                 ProductId = x.ProductId,

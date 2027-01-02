@@ -38,6 +38,22 @@ public class CartRuleForm
 
     public bool AppliedToSubCategories { get; set; }
 
+    /// <summary>"Buy X get Y": units to buy of the products and categories chosen, for each time it applies.</summary>
+    public int BuyQuantity { get; set; } = 1;
+
+    /// <summary>"Buy X get Y": units that get the discount, each time it applies.</summary>
+    public int GetQuantity { get; set; } = 1;
+
+    /// <summary>"Buy X get Y": times it applies in one order (empty = as often as the cart allows).</summary>
+    public int? MaxUsesPerOrder { get; set; }
+
+    /// <summary>"Buy X get Y": the units given are of the products bought.</summary>
+    public bool GetsSameProducts { get; set; }
+
+    public IList<CartRuleProductVm> GetProducts { get; set; } = [];
+
+    public IList<CartRuleItemVm> GetCategories { get; set; } = [];
+
     public bool IsCumulative { get; set; }
 
     public DiscountLimitation DiscountLimitation { get; set; }

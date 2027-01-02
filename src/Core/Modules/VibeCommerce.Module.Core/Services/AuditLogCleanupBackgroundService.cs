@@ -12,7 +12,7 @@ using VibeCommerce.Module.Core.Models;
 
 namespace VibeCommerce.Module.Core.Services;
 
-/// <summary>Every six hours (back office host only): deletes audit log rows older than <see cref="SecuritySettings.AuditLogRetentionDays"/>.</summary>
+/// <summary>Every six hours (back office host only): deletes audit log rows older than <see cref="SecuritySettings.AuditLogRetentionDays"/> staff notifications older than 90 days and webhook deliveries older than 30.</summary>
 public class AuditLogCleanupBackgroundService(IServiceScopeFactory scopeFactory, IConfiguration configuration, ILogger<AuditLogCleanupBackgroundService> logger) : BackgroundService
 {
     private static readonly TimeSpan Interval = TimeSpan.FromHours(6);
@@ -33,6 +33,12 @@ public class AuditLogCleanupBackgroundService(IServiceScopeFactory scopeFactory,
                 using var scope = _scopeFactory.CreateScope();
                 var deleted = await scope.ServiceProvider.GetRequiredService<VibeDbContext>().Set<AuditLog>()
                     .Where(x => x.CreatedOn < before).ExecuteDeleteAsync(stoppingToken);
+                var oldNotifications = DateTimeOffset.UtcNow.AddDays(-90);
+                await scope.ServiceProvider.GetRequiredService<VibeDbContext>().Set<StaffNotification>()
+                    .Where(x => x.CreatedOn < oldNotifications).ExecuteDeleteAsync(stoppingToken);
+                var oldDeliveries = DateTimeOffset.UtcNow.AddDays(-30);
+                await scope.ServiceProvider.GetRequiredService<VibeDbContext>().Set<WebhookDelivery>()
+                    .Where(x => x.CreatedOn < oldDeliveries).ExecuteDeleteAsync(stoppingToken);
                 if (deleted > 0)
                 {
                     _logger.LogInformation("Deleted {Count} audit log entries older than {Days} days", deleted, days);

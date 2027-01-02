@@ -20,17 +20,17 @@ export async function redirectTo(path: string): Promise<never> {
   redirect(localePath((await requestLocale()).prefix, path));
 }
 
-type CallOptions = { method?: string; body?: unknown; guestToken?: boolean };
+type CallOptions = { method?: string; body?: unknown; guestToken?: boolean; locale?: { culture: string; currency: string | null } };
 
 /**
  * Shopper data and actions: sends the customer's bearer token (or the guest token), never cached. When the
  * API creates a guest it returns X-Guest-Token, which is kept in a cookie (only possible in Server Actions and
  * Route Handlers, where every write happens).
  */
-export async function storeApi<T>(path: string, { method = "GET", body, guestToken }: CallOptions = {}): Promise<T> {
+export async function storeApi<T>(path: string, { method = "GET", body, guestToken, locale }: CallOptions = {}): Promise<T> {
   const jar = await cookies();
   const headers = new Headers({ Accept: "application/json", ...shopperHeaders(await requestHeaders()) });
-  const { culture, currency } = await requestLocale();
+  const { culture, currency } = locale ?? (await requestLocale());
   if (culture) headers.set("Accept-Language", culture);
   if (currency) headers.set("X-Currency", currency);
   const access = jar.get(COOKIE.access)?.value;

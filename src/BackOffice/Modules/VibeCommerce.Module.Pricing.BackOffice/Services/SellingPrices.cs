@@ -42,10 +42,12 @@ internal sealed class SellingPrices(IRepository<Product> productRepository, IRep
             .ToListAsync())
             .ToLookup(x => x.ProductId, x => x.Price);
 
+        // What everyone pays: the price lists of customer groups are shown on their own.
+        var listPrices = await productPricingService.GetCustomerPrices(null, products.Select(x => x.Id).Concat(variants.SelectMany(x => x).Select(x => x.Id)));
         return products.ToDictionary(x => x.Id, product =>
         {
             var prices = variants[product.Id].DefaultIfEmpty(product)
-                .Select(x => (Regular: x.Price, Selling: productPricingService.CalculateProductPrice(x.Price, x.OldPrice, x.SpecialPrice, x.SpecialPriceStart, x.SpecialPriceEnd).Price))
+                .Select(x => (Regular: x.Price, Selling: productPricingService.CalculateProductPrice(x.Price, x.OldPrice, x.SpecialPrice, x.SpecialPriceStart, x.SpecialPriceEnd, listPrices[x.Id]).Price))
                 .ToList();
             return new SellingPrice(product.Id, prices.Min(x => x.Selling), prices.Max(x => x.Selling), variants[product.Id].Count(), prices.Any(x => x.Selling < x.Regular));
         });

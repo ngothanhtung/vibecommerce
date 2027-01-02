@@ -49,6 +49,7 @@ services
         options.ModelBinderProviders.Insert(0, new InvariantDecimalModelBinderProvider());
         options.Conventions.Add(new DescribeAllControllers());
         options.Filters.Add<CookieOnlyAutoValidateAntiforgeryTokenAuthorizationFilter>();
+        options.Filters.Add<ApiKeyFilter>();
         // Staff without two-step sign-in while the store requires it reach only their account pages; changes are audited.
         options.Filters.Add<TwoFactorRequiredFilter>();
         options.Filters.Add<AuditLogFilter>();
@@ -69,10 +70,15 @@ services.AddOpenApi(options => options.AddVibeDocument(new VibeApiDescription
     Title = "VibeCommerce BackOffice API",
     Description = "Admin API used by the back office app; only staff accounts sign in. Cookie session: GET /api/account/antiforgery issues the XSRF-TOKEN cookie, "
         + "POST /api/account/login signs in, and every request that changes something sends the XSRF-TOKEN value in the X-XSRF-Token header. "
+        + "Other software signs in with an API key instead (made in the admin, System > API keys): Authorization: Bearer vbk_…, no cookie and no antiforgery header. A key acts for the staff member who made it, within the permissions given to it; sign-in, staff, roles, security, setup, keys and webhooks are not open to keys. "
         + "A record that does not exist answers 404, a refused change 400 with { error }. Lists are read with POST .../grid: page, sort and filters in the body. Files are sent as multipart/form-data.",
     Server = "https://localhost:7200",
     ClosedByDefault = true,
     ProblemDetails = false,
+    AlternativeSchemes = new Dictionary<string, OpenApiSecurityScheme>
+    {
+        ["ApiKey"] = new() { Type = SecuritySchemeType.Http, Scheme = "bearer", Description = "An API key (vbk_…) made in the admin." }
+    },
     AccountSchemes = new Dictionary<string, OpenApiSecurityScheme>
     {
         ["Session"] = new() { Type = SecuritySchemeType.ApiKey, In = ParameterLocation.Cookie, Name = ".Vibe.BackOffice", Description = "Cookie set by POST /api/account/login." }

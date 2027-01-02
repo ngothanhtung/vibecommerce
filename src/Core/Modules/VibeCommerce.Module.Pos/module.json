@@ -10,6 +10,7 @@
     "VibeCommerce.Module.Core",
     "VibeCommerce.Module.Inventory",
     "VibeCommerce.Module.Orders",
-    "VibeCommerce.Module.Payments"
+    "VibeCommerce.Module.Payments",
+    "VibeCommerce.Module.Pricing"
   ]
 }

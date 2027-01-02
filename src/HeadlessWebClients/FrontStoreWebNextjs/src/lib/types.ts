@@ -32,6 +32,9 @@ export type Price = {
   oldPriceText: string | null;
 };
 
+/** A price below the public one, of the signed-in shopper (GET me/prices). */
+export type OwnPrice = { productId: number; price: Price };
+
 export type Category = {
   id: number;
   name: string;

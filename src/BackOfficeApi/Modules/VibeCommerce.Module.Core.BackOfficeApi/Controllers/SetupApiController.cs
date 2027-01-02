@@ -12,6 +12,7 @@ namespace VibeCommerce.Module.Core.BackOfficeApi.Controllers;
 /// <summary>Setup wizard of a new store (see <see cref="ISetupAdminService"/>).</summary>
 [Area("Core")]
 [RequirePermission(Permissions.SystemSettingsManage)]
+[NoApiKeys]
 [Route("api/setup")]
 public class SetupApiController(ISetupAdminService setupService) : Controller
 {

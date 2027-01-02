@@ -21,6 +21,8 @@ const saving = useTask();
 
 const variation = computed(() => (hasOptions ? props.product.variations.find((v) => v.options.every((o) => selection.value[o.optionName] === o.value)) : undefined));
 const item = computed(() => variation.value ?? props.product);
+const ownPrice = useOwnPrices(() => [props.product.id, ...props.product.variations.map((v) => v.id)]);
+const price = computed(() => ownPrice(item.value.id, item.value.price));
 const outOfStock = computed(() => !inStock(item.value));
 const canOrder = computed(() => (!hasOptions || Boolean(variation.value)) && !item.value.isCallForPricing && !outOfStock.value);
 
@@ -93,8 +95,8 @@ const isColor = (v: { display: string; displayType: string }) => v.displayType =
         <Star class="size-4 fill-amber-400 text-amber-400" /> {{ product.ratingAverage.toFixed(1) }} · {{ t("{0} đánh giá", product.reviewsCount) }}
       </p>
       <div class="mt-5 flex items-center gap-3">
-        <PriceTag :price="item.price" :call-for-pricing="item.isCallForPricing" large />
-        <span v-if="item.price.percentOfSaving > 0" class="rounded-full bg-accent/10 px-2.5 py-1 text-xs font-semibold text-accent">-{{ item.price.percentOfSaving }}%</span>
+        <PriceTag :price="price" :call-for-pricing="item.isCallForPricing" large />
+        <span v-if="price.percentOfSaving > 0" class="rounded-full bg-accent/10 px-2.5 py-1 text-xs font-semibold text-accent">-{{ price.percentOfSaving }}%</span>
       </div>
       <RichText v-if="product.shortDescription" :html="product.shortDescription" class="mt-5" />
 

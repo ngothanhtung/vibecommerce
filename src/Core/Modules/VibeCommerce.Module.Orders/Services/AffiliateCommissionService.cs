@@ -51,6 +51,9 @@ public interface IAffiliateCommissionService
     /// <summary>Brings the order's commission in line with the order (<paramref name="orderPlaced"/>: may create it).</summary>
     Task SyncOrder(long orderId, bool orderPlaced = false);
 
+    /// <summary>The order's lines were edited: new lines get a percent, removed ones go, then as <see cref="SyncOrder"/>.</summary>
+    Task SyncLines(long orderId);
+
     /// <summary>Approves the pending commissions whose hold period is over.</summary>
     Task ApproveDue();
 
@@ -259,6 +262,46 @@ public class AffiliateCommissionService(
         await _tiers.Refresh(commission.AffiliateId);
     }
 
+    public async Task SyncLines(long orderId)
+    {
+        var order = await _orderRepository.Query().Include(x => x.OrderItems).ThenInclude(x => x.Product).FirstOrDefaultAsync(x => x.Id == orderId);
+        if (order?.AffiliateId == null || order.ParentId != null)
+        {
+            return;
+        }
+
+        var commission = await _commissionRepository.Query().Include(x => x.Items)
+            .FirstOrDefaultAsync(x => x.OrderId == orderId && x.Kind == AffiliateCommissionKind.Commission);
+        // Commissions made before per-line percents (no items) keep their single percent.
+        if (commission is { Items.Count: > 0 })
+        {
+            foreach (var gone in commission.Items.Where(x => order.OrderItems.All(l => l.Id != x.OrderItemId)).ToList())
+            {
+                commission.Items.Remove(gone);
+            }
+
+            foreach (var item in commission.Items)
+            {
+                item.Quantity = order.OrderItems.First(x => x.Id == item.OrderItemId).Quantity;
+            }
+
+            var bases = LineBases(order, null);
+            var added = order.OrderItems.Where(x => bases.ContainsKey(x.Id) && commission.Items.All(i => i.OrderItemId != x.Id)).ToList();
+            var affiliate = added.Count == 0 ? null : await _affiliateRepository.Query().Include(x => x.Tier).AsNoTracking().FirstOrDefaultAsync(x => x.Id == order.AffiliateId);
+            if (affiliate != null)
+            {
+                foreach (var item in await NewItems(added, bases, _rates.BaseRate(affiliate, Settings)))
+                {
+                    commission.Items.Add(item);
+                }
+            }
+
+            await _commissionRepository.SaveChangesAsync();
+        }
+
+        await SyncOrder(orderId, orderPlaced: true);
+    }
+
     /// <summary>
     /// After the commission was paid: keeps one open adjustment equal to what the order should earn now less what was
     /// already settled (commission + paid adjustments); none when they match, the clawback is off or the store waived it.
@@ -349,24 +392,7 @@ public class AffiliateCommissionService(
         var baseRate = _rates.BaseRate(affiliate, settings);
         var bases = LineBases(order, null);
         var lines = order.OrderItems.Where(x => bases.ContainsKey(x.Id)).ToList();
-        var rates = await _rates.Resolve([.. lines.Select(x => x.ProductId)], baseRate);
-        var items = lines.Select(line =>
-        {
-            var rate = rates.GetValueOrDefault(line.ProductId) ?? baseRate;
-            var lineBase = bases[line.Id];
-            return new AffiliateCommissionItem
-            {
-                OrderItemId = line.Id,
-                ProductId = line.ProductId,
-                ProductName = Truncate(line.Product?.Name, 450),
-                Quantity = line.Quantity,
-                BaseAmount = lineBase,
-                Rate = rate.Rate,
-                Amount = LineAmount(lineBase, rate.Rate),
-                RateSource = rate.Source,
-                RateSourceName = Truncate(rate.SourceName, 450)
-            };
-        }).ToList();
+        var items = await NewItems(lines, bases, baseRate);
         var baseAmount = Math.Round(items.Sum(x => x.BaseAmount), 2);
         var amount = Math.Max(0, Math.Round(items.Sum(x => x.Amount), CurrencyDecimals, MidpointRounding.AwayFromZero));
         if (amount <= 0)
@@ -385,6 +411,29 @@ public class AffiliateCommissionService(
             Items = items
         });
         await _commissionRepository.SaveChangesAsync();
+    }
+
+    /// <summary>Commission lines with the percent valid today.</summary>
+    private async Task<List<AffiliateCommissionItem>> NewItems(List<OrderItem> lines, IReadOnlyDictionary<long, decimal> bases, AffiliateLineRate baseRate)
+    {
+        var rates = await _rates.Resolve([.. lines.Select(x => x.ProductId)], baseRate);
+        return [.. lines.Select(line =>
+        {
+            var rate = rates.GetValueOrDefault(line.ProductId) ?? baseRate;
+            var lineBase = bases[line.Id];
+            return new AffiliateCommissionItem
+            {
+                OrderItemId = line.Id,
+                ProductId = line.ProductId,
+                ProductName = Truncate(line.Product?.Name, 450),
+                Quantity = line.Quantity,
+                BaseAmount = lineBase,
+                Rate = rate.Rate,
+                Amount = LineAmount(lineBase, rate.Rate),
+                RateSource = rate.Source,
+                RateSourceName = Truncate(rate.SourceName, 450)
+            };
+        })];
     }
 
     private static void Cancel(AffiliateCommission commission, DateTimeOffset now)

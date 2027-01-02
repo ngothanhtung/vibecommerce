@@ -61,6 +61,7 @@ const dialog = (path: string, element: ReactNode, options: { size?: "md" | "lg" 
 })
 
 const content = () => import("@/pages/content")
+const integrations = () => import("@/pages/integrations")
 const media = () => import("@/pages/media")
 const sales = () => import("@/pages/sales")
 const shipments = () => import("@/pages/shipments")
@@ -71,6 +72,7 @@ const posSettings = () => import("@/pages/pos-settings")
 const posRestaurant = () => import("@/pages/pos-restaurant")
 const vendors = () => import("@/pages/vendors")
 const returns = () => import("@/pages/returns")
+const priceLists = () => import("@/pages/price-lists")
 const discounts = () => import("@/pages/discounts")
 const rewardPoints = () => import("@/pages/reward-points")
 const giftCards = () => import("@/pages/gift-cards")
@@ -148,6 +150,7 @@ const pages: RouteObject[] = [
             children: [
               dialog("ship", named(shipments, "ShipmentCreatePage"), { size: "full" }),
               dialog("status", named(() => import("@/pages/orders"), "OrderStatusPage")),
+              dialog("items", named(() => import("@/pages/order-items"), "OrderItemsPage")),
               dialog("address", named(() => import("@/pages/order-address"), "OrderAddressPage")),
               dialog("refund", named(() => import("@/pages/order-refunds"), "OrderRefundPage")),
               dialog("refunds/:refundId", named(() => import("@/pages/order-refunds"), "OrderRefundResolvePage"), { up: 2 }),
@@ -156,10 +159,17 @@ const pages: RouteObject[] = [
         ]),
       },
       {
+        path: "draft-orders",
+        ...withDialogs(named(() => import("@/pages/draft-orders"), "DraftOrderListPage"), [dialog(":id", named(sales, "DraftOrderPage"), { size: "full" })]),
+      },
+      {
         path: "customers",
         ...withDialogs(named(() => import("@/pages/customers"), "CustomerListPage"), [
           dialog("new", named(() => import("@/pages/customers"), "CustomerFormPage")),
-          dialog(":id", named(() => import("@/pages/customers"), "CustomerFormPage")),
+          dialog(":id", named(() => import("@/pages/customers"), "CustomerDetailPage"), {
+            size: "full",
+            children: [dialog("edit", named(() => import("@/pages/customers"), "CustomerFormPage"))],
+          }),
         ]),
       },
       {
@@ -283,6 +293,7 @@ const pages: RouteObject[] = [
         ]),
       },
       { path: "cart-rules", ...withDialogs(named(discounts, "CartRuleListPage"), [dialog(":id", named(discounts, "CartRuleFormPage"), { size: "full" })]) },
+      { path: "price-lists", ...withDialogs(named(priceLists, "PriceListPage"), [dialog(":id", named(priceLists, "PriceListFormPage"), { size: "full" })]) },
       { path: "cart-rule-usages", element: named(sales, "CartRuleUsagePage") },
       { path: "reward-points", element: named(rewardPoints, "RewardPointsSettingsPage") },
       { path: "affiliates", ...withDialogs(named(affiliates, "AffiliateListPage"), [dialog(":id", named(affiliates, "AffiliateFormPage"), { size: "full" })]) },
@@ -324,6 +335,23 @@ const pages: RouteObject[] = [
       { path: "localization", element: named(content, "LocalizationPage") },
 
       // System
+      {
+        path: "api-keys",
+        ...withDialogs(named(integrations, "ApiKeyListPage"), [dialog(":id", named(integrations, "ApiKeyFormPage"), { size: "lg" })]),
+      },
+      {
+        path: "webhooks",
+        ...withDialogs(named(integrations, "WebhookListPage"), [
+          dialog("new", named(integrations, "WebhookFormPage"), { size: "lg" }),
+          dialog(":id", named(integrations, "WebhookDetailPage"), {
+            size: "xl",
+            children: [
+              dialog("edit", named(integrations, "WebhookFormPage"), { size: "lg" }),
+              dialog("deliveries/:deliveryId", named(integrations, "WebhookDeliveryPage"), { size: "lg", up: 2 }),
+            ],
+          }),
+        ]),
+      },
       { path: "payments", ...withDialogs(named(system, "PaymentProvidersPage"), [dialog(":provider", named(system, "PaymentConfigPage"), { size: "lg" })]) },
       {
         path: "shipping",

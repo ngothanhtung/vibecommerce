@@ -7,6 +7,7 @@ import { api } from "@/lib/api"
 import { dialogBody, dialogHeaderBar } from "@/lib/dialog"
 import { formatDate, formatDateTime, useMoney } from "@/lib/format"
 import { locale, t } from "@/lib/i18n"
+import { useCan } from "@/lib/session"
 import { ORDER_STATUS } from "@/lib/labels"
 import { EmptyState, ErrorState, Field, PageHeader, Section, SelectInput, SwitchField } from "@/components/common"
 import { DetailList, DetailRow, DetailSection } from "@/components/detail-section"
@@ -240,6 +241,7 @@ export function CustomerRewardPointsSection({ customerId }: { customerId: number
   const money = useMoney()
   const [page, setPage] = useState(1)
   const [adjusting, setAdjusting] = useState(false)
+  const canAdjust = useCan()("reward-points.manage")
   const data = useQuery({
     queryKey: ["reward-points", customerId, page],
     queryFn: () => api<CustomerRewardPoints>(`/api/reward-points/customers/${customerId}?page=${page}&pageSize=${PAGE_SIZE}`),
@@ -256,7 +258,7 @@ export function CustomerRewardPointsSection({ customerId }: { customerId: number
       title={title}
       description={points.enabled ? undefined : t("Chương trình điểm thưởng đang tắt.")}
       actions={
-        points.isRegistered ? (
+        points.isRegistered && canAdjust ? (
           <Button type="button" variant="outline" size="sm" onClick={() => setAdjusting(true)}>
             <PlusIcon />
             {t("Cộng / trừ điểm")}

@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using VibeCommerce.Infrastructure.Security;
 using VibeCommerce.Module.Core.Data;
 using VibeCommerce.Module.Core.Models;
 
@@ -37,10 +38,17 @@ public class AuditLogger(IServiceScopeFactory scopeFactory, IHttpContextAccessor
             userId = id;
         }
 
+        var who = user?.Email ?? email ?? principal?.FindFirstValue(ClaimTypes.Email) ?? principal?.FindFirstValue(ClaimTypes.Name);
+        // Other software acting for a staff member shows as such.
+        if (principal.IsApiKey())
+        {
+            who = $"{who} (API: {principal.FindFirstValue(ApiKeys.NameClaim)})";
+        }
+
         var row = new AuditLog
         {
             UserId = userId,
-            UserEmail = Cut(user?.Email ?? email ?? principal?.FindFirstValue(ClaimTypes.Email) ?? principal?.FindFirstValue(ClaimTypes.Name), 450),
+            UserEmail = Cut(who, 450),
             Action = Cut(action, 100),
             EntityType = Cut(entityType, 100),
             EntityId = Cut(entityId, 100),

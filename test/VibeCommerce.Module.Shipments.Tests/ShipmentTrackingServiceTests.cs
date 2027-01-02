@@ -57,7 +57,8 @@ public class ShipmentTrackingServiceTests
             .Build();
         _orderStock.Setup(x => x.ReturnShipment(It.IsAny<long>(), It.IsAny<long>(), It.IsAny<string>(), It.IsAny<long?>())).ReturnsAsync(Result.Ok());
         return new ShipmentTrackingService(Repository(_shipments), Repository(_locations), Repository(_orders), Repository(_history),
-            new ShippingCarrierRegistry([new ManualCarrier(), grab.Object]), _orderStock.Object, _events.Object, configuration,
+            new ShippingCarrierRegistry([new ManualCarrier(), grab.Object]), _orderStock.Object, _events.Object, Mock.Of<VibeCommerce.Module.Core.Services.IStaffNotifier>(),
+            Mock.Of<VibeCommerce.Module.Core.Services.IWebhookPublisher>(), configuration,
             NullLogger<ShipmentTrackingService>.Instance);
     }
 

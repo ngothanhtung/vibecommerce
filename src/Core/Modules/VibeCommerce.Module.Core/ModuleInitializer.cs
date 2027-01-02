@@ -1,3 +1,4 @@
+using System;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Identity;
@@ -38,8 +39,17 @@ public class ModuleInitializer : IModuleInitializer
         serviceCollection.AddTransient<IDomainEventHandler<UserSignedIn>, UserSignedInAffiliateHandler>();
         serviceCollection.AddHttpContextAccessor();
         serviceCollection.AddTransient<IAuditLogger, AuditLogger>();
+        serviceCollection.AddTransient<IStaffNotifier, StaffNotifier>();
+        serviceCollection.AddTransient<IWebhookPublisher, WebhookPublisher>();
+        serviceCollection.AddTransient<IWebhookSender, WebhookSender>();
+        serviceCollection.AddTransient<IDomainEventHandler<CustomerRegistered>, CustomerRegisteredWebhookHandler>();
+        serviceCollection.AddHttpClient(WebhookSender.HttpClientName, client => client.Timeout = TimeSpan.FromSeconds(10))
+            .ConfigurePrimaryHttpMessageHandler(WebhookSender.Handler)
+            // The address may carry a token of the receiver: keep it out of the logs (every attempt is in the delivery list).
+            .RemoveAllLoggers();
         if (GlobalConfiguration.RunsBackgroundJobs)
         {
+            serviceCollection.AddHostedService<WebhookDeliveryBackgroundService>();
             serviceCollection.AddHostedService<AuditLogCleanupBackgroundService>();
         }
     }

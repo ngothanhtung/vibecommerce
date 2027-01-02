@@ -81,7 +81,7 @@ public class TemplateRenderingTests
             OrderItems = [new(currency.Object) { ProductName = "Cà rốt", ProductPrice = 32000, Quantity = 1 }],
         };
 
-        var html = await CreateRenderer().RenderAsync<InvoicePdf>(new Dictionary<string, object> { ["Model"] = model });
+        var html = await CreateRenderer().RenderAsync<InvoicePdf>(new Dictionary<string, object> { ["Models"] = new[] { model } });
 
         Assert.StartsWith("<!DOCTYPE html>", html.TrimStart());
         Assert.Contains("Nguyễn Văn Khách", html);

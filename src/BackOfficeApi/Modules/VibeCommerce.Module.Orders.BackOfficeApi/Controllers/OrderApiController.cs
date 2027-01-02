@@ -14,8 +14,9 @@ namespace VibeCommerce.Module.Orders.BackOfficeApi.Controllers;
 [Area("Orders")]
 [RequirePermission(Permissions.OrdersView)]
 [Route("api/orders")]
-public class OrderApiController(IOrderAdminService orderService) : Controller
+public class OrderApiController(IOrderAdminService orderService, IOrderEditService orderEditService) : Controller
 {
+    private readonly IOrderEditService _orderEditService = orderEditService;
     private readonly IOrderAdminService _orderService = orderService;
 
     /// <summary>The newest orders with a status.</summary>
@@ -32,6 +33,11 @@ public class OrderApiController(IOrderAdminService orderService) : Controller
     [HttpGet("payment-methods")]
     [ProducesResponseType<System.Collections.Generic.IList<string>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> PaymentMethods() => Ok(await _orderService.GetPaymentMethods());
+
+    /// <summary>Number of orders and money spent by a customer.</summary>
+    [HttpGet("customers/{customerId:long}/summary")]
+    [ProducesResponseType<CustomerOrderSummary>(StatusCodes.Status200OK)]
+    public async Task<IActionResult> CustomerSummary(long customerId) => Json(await _orderService.GetCustomerSummary(customerId));
 
     /// <summary>Gets an order with its lines, payments and shipments.</summary>
     [HttpGet("{id}")]
@@ -62,6 +68,26 @@ public class OrderApiController(IOrderAdminService orderService) : Controller
     [ProducesResponseType(StatusCodes.Status202Accepted)]
     public async Task<IActionResult> UpdateAddresses(long id, [FromBody] OrderAddressesForm model) =>
         ModelState.IsValid ? this.ToActionResult(await _orderService.UpdateAddresses(id, model), Accepted) : BadRequest(ModelState);
+
+    /// <summary>The lines of an order, for editing, with its totals.</summary>
+    [HttpGet("{id}/lines")]
+    [ProducesResponseType<OrderLinesEditor>(StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetLines(long id) => this.ToActionResult(await _orderEditService.Get(id), model => Json(model));
+
+    /// <summary>What an order would become with changed lines; nothing is saved.</summary>
+    [RequirePermission(Permissions.OrdersManage)]
+    [HttpPost("{id}/lines/preview")]
+    [ProducesResponseType<OrderLinesEditor>(StatusCodes.Status200OK)]
+    public async Task<IActionResult> PreviewLines(long id, [FromBody] OrderLinesForm model) =>
+        this.ToActionResult(await _orderEditService.Preview(id, model), preview => Json(preview));
+
+    /// <summary>Changes the products of an order that has not been shipped.</summary>
+    /// <remarks>Stock held, total, reward points earned and affiliate commission follow; no money is collected or refunded.</remarks>
+    [RequirePermission(Permissions.OrdersManage)]
+    [HttpPut("{id}/lines")]
+    [ProducesResponseType(StatusCodes.Status202Accepted)]
+    public async Task<IActionResult> UpdateLines(long id, [FromBody] OrderLinesForm model) =>
+        this.ToActionResult(await _orderEditService.Save(id, model), Accepted);
 
     /// <summary>Order statuses, for pickers.</summary>
     [HttpGet("order-status")]

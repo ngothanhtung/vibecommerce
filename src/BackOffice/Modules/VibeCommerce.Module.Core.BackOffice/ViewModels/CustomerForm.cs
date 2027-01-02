@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 
@@ -14,7 +15,7 @@ public class CustomerForm
     /// <summary>The affiliate who referred the customer (tags their next orders).</summary>
     public long? AffiliateId { get; set; }
 
-    [Required(ErrorMessage = "The {0} field is required.")]
+    /// <summary>Required for a new account; an account made without one (order form, cash register) may stay without.</summary>
     [EmailAddress]
     public string Email { get; set; }
 
@@ -27,7 +28,16 @@ public class CustomerForm
     public bool IsGuest { get; set; }
 
     public IList<long> CustomerGroupIds { get; set; } = [];
+
+    /// <summary>Read only.</summary>
+    public DateTimeOffset? CreatedOn { get; set; }
+
+    /// <summary>Read only: last sign-in on a storefront.</summary>
+    public DateTimeOffset? LastSignedInOn { get; set; }
 }
+
+/// <summary>A delivery address saved by the customer.</summary>
+public record CustomerAddressItem(long Id, string ContactName, string Phone, string Address, bool IsDefault);
 
 /// <summary>A new customer typed in while creating an order: a name and a phone number are enough.</summary>
 public class QuickCustomerForm

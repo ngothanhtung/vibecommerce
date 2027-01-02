@@ -20,6 +20,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import type { ProductVariation } from "./parts"
 import { LinkedProductsPanel } from "./linked-products"
 import { ProductComponentsSection, ProductStockSection } from "./stock"
+import { ProductPriceLists } from "@/pages/price-lists"
 import { PriceDiscountRows, ProductDiscountsSection } from "./product-discounts"
 import { NO_FILES, fetchProduct, flattenTree, htmlText, isMissingTranslation, productQueryKey, saveProduct, type Category, type NamedOption, type ProductVm } from "./model"
 
@@ -311,6 +312,7 @@ export default function ProductDetailPage() {
           ) : null}
 
           <ProductDiscountsSection productId={p.id} />
+          <ProductPriceLists productId={p.id} />
 
           <DetailSection title={t("Thuộc tính")} menu={<EditItem to="edit/attributes" />}>
             {p.attributes.length ? (

@@ -20,10 +20,25 @@ public static class CartRuleMatching
     {
         DiscountType.AssignedToProducts => rule.Products.Any(x => productIds.Contains(x.ProductId)),
         DiscountType.AssignedToBrands => rule.Brands.Any(x => brandIds.Contains(x.BrandId)),
-        DiscountType.AssignedToCategories => rule.Categories.Any(x => categoryIds.Contains(x.CategoryId))
-            || (rule.AppliedToSubCategories && categoryTree != null && categoryIds.Any(id => HasAncestor(id, rule.Categories.Select(c => c.CategoryId).ToHashSet(), categoryTree))),
+        DiscountType.AssignedToCategories => InCategories(rule, rule.Categories.Select(x => x.CategoryId), categoryIds, categoryTree),
         _ => false
     };
+
+    /// <summary>Whether a product counts as bought for a "buy X get Y" discount (ids as in <see cref="Matches"/>).</summary>
+    public static bool Buys(CartRule rule, IReadOnlySet<long> productIds, IReadOnlySet<long> categoryIds, IReadOnlyDictionary<long, long?> categoryTree) =>
+        rule.Products.Any(x => productIds.Contains(x.ProductId)) || InCategories(rule, rule.Categories.Select(x => x.CategoryId), categoryIds, categoryTree);
+
+    /// <summary>Whether a product may be given away by a "buy X get Y" discount.</summary>
+    public static bool Gets(CartRule rule, IReadOnlySet<long> productIds, IReadOnlySet<long> categoryIds, IReadOnlyDictionary<long, long?> categoryTree) => rule.GetsSameProducts
+        ? Buys(rule, productIds, categoryIds, categoryTree)
+        : rule.GetProducts.Any(x => productIds.Contains(x.ProductId)) || InCategories(rule, rule.GetCategories.Select(x => x.CategoryId), categoryIds, categoryTree);
+
+    private static bool InCategories(CartRule rule, IEnumerable<long> targets, IReadOnlySet<long> categoryIds, IReadOnlyDictionary<long, long?> categoryTree)
+    {
+        var wanted = targets.ToHashSet();
+        return wanted.Count > 0
+            && (categoryIds.Any(wanted.Contains) || (rule.AppliedToSubCategories && categoryTree != null && categoryIds.Any(id => HasAncestor(id, wanted, categoryTree))));
+    }
 
     /// <summary>
     /// The category of a category discount through which a product with <paramref name="categoryIds"/> is

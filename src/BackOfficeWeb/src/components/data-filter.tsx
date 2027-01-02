@@ -236,7 +236,7 @@ export function FilterBar({ defs, filters, children }: { defs: FilterDef[]; filt
           {t("Xoá tất cả")}
         </Button>
       ) : null}
-      {children ? <div className="ml-auto flex items-center gap-2">{children}</div> : null}
+      {children ? <div className="ml-auto flex flex-wrap items-center gap-2">{children}</div> : null}
     </div>
   )
 }

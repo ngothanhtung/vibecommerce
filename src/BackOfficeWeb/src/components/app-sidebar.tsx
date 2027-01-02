@@ -1,3 +1,4 @@
+import { ArrowLeftIcon, ChevronRightIcon } from "lucide-react"
 import { cn } from "cn"
 import * as React from "react"
 import { useLocation } from "react-router"
@@ -10,11 +11,15 @@ import {
   Sidebar,
   SidebarContent,
   SidebarFooter,
+  SidebarGroup,
   SidebarHeader,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
   SidebarRail,
   useSidebar,
 } from "@/components/ui/sidebar"
-import { DASHBOARD, NAV, QUICK_ACTIONS, visibleItems } from "@/lib/nav"
+import { DASHBOARD, NAV, QUICK_ACTIONS, SETTINGS, SYSTEM, isSettingsRoute, visibleItems } from "@/lib/nav"
 import { useCan, useSession } from "@/lib/session"
 import { t } from "@/lib/i18n"
 
@@ -30,7 +35,12 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   }, [pathname, isMobile, setOpenMobile])
 
   const can = useCan()
-  const groups = NAV.map((group) => ({ ...group, items: visibleItems(group.items, can, session.isAdmin) })).filter((group) => group.items.length)
+  // Two menus: the daily one and the settings. The page decides; the "Hệ thống" and back buttons only turn the menu over,
+  // until another page is opened.
+  const [turned, setTurned] = React.useState<{ at: string; settings: boolean } | null>(null)
+  const settings = turned?.at === pathname ? turned.settings : isSettingsRoute(pathname)
+  const visible = (all: typeof NAV) => all.map((group) => ({ ...group, items: visibleItems(group.items, can, session.isAdmin) })).filter((group) => group.items.length)
+  const groups = visible(settings ? SETTINGS : NAV)
   const role = session.isAdmin ? t("Quản trị viên") : t("Nhân sự")
 
   return (
@@ -41,11 +51,38 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         <TeamSwitcher store={{ name: "VibeCommerce", plan: role, storefrontUrl: session.storefrontUrl, canManageStore: can("settings.store.manage") }} />
       </SidebarHeader>
       <SidebarContent>
-        <NavMain home={DASHBOARD} groups={groups}>
-          <NavProjects items={visibleItems(QUICK_ACTIONS, can, session.isAdmin)} />
-        </NavMain>
+        {settings ? (
+          <>
+            <SidebarGroup className="pb-0">
+              <SidebarMenu>
+                <SidebarMenuItem>
+                  <SidebarMenuButton tooltip={t("Về menu chính")} onClick={() => setTurned({ at: pathname, settings: false })}>
+                    <ArrowLeftIcon aria-hidden />
+                    <span>{t("Về menu chính")}</span>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              </SidebarMenu>
+            </SidebarGroup>
+            <NavMain key="settings" groups={groups} />
+          </>
+        ) : (
+          <NavMain key="main" home={DASHBOARD} groups={groups}>
+            <NavProjects items={visibleItems(QUICK_ACTIONS, can, session.isAdmin)} />
+          </NavMain>
+        )}
       </SidebarContent>
       <SidebarFooter>
+        {!settings && visible(SETTINGS).length ? (
+          <SidebarMenu>
+            <SidebarMenuItem>
+              <SidebarMenuButton tooltip={SYSTEM.label} onClick={() => setTurned({ at: pathname, settings: true })}>
+                <SYSTEM.icon aria-hidden />
+                <span>{SYSTEM.label}</span>
+                <ChevronRightIcon className="ml-auto" aria-hidden />
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          </SidebarMenu>
+        ) : null}
         <NavUser user={{ name: session.fullName, email: session.email, role, storefrontUrl: session.storefrontUrl }} />
       </SidebarFooter>
       <SidebarRail />

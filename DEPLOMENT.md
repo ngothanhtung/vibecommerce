@@ -195,7 +195,7 @@ Vào **Hệ thống > Cài đặt > Email gửi đi**, điền máy chủ SMTP, 
 
 ### 4.3. Thiết lập cửa hàng
 
-Trong trang quản trị, nhóm **Hệ thống**: giao diện, thanh toán, vận chuyển, thuế, quốc gia, ngôn ngữ. Kiểm tra từng cổng thanh toán đang bật đã dùng khoá thật, không phải khoá thử nghiệm. Cấu hình GHN, GrabExpress và webhook xem [hướng dẫn chi tiết](docs/HUONG-DAN-CHI-TIET.md#giao-hàng-ghn-grabexpress-và-bản-đồ).
+Trong trang quản trị, nhóm **Hệ thống**: giao diện, thanh toán, vận chuyển, thuế, quốc gia, ngôn ngữ. Kiểm tra từng cổng thanh toán đang bật đã dùng khoá thật, không phải khoá thử nghiệm. Cấu hình GHN, GrabExpress và webhook xem [hướng dẫn chi tiết](https://ngothanhtung.github.io/vibecommerce/docs/huong-dan/?lang=vi#van-chuyen).
 
 > **Không bấm nạp "Dữ liệu mẫu" khi cửa hàng đã có dữ liệu thật.** Chức năng này xoá và thay dữ liệu hiện có.
 
@@ -474,7 +474,7 @@ Sau mỗi lần phát hành, tải artifact `pos-releases-pos-vX.Y.Z` của work
 sudo tar -xzf pos-releases-pos-vX.Y.Z.tar.gz -C /opt/vibecommerce/
 ```
 
-Ký mã cho macOS, Windows và cài máy in xem [hướng dẫn chi tiết](docs/HUONG-DAN-CHI-TIET.md#máy-bán-hàng-pos).
+Xem thêm [ký mã cho macOS, Windows](https://ngothanhtung.github.io/vibecommerce/docs/huong-dan/?lang=vi#pos-release) và [cài máy in](https://ngothanhtung.github.io/vibecommerce/docs/huong-dan/?lang=vi#may-in).
 
 ## 10. Xử lý lỗi
 

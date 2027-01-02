@@ -12,6 +12,8 @@ public record CartRuleListItem(
     bool UsePercentage,
     decimal DiscountPercentage,
     decimal DiscountAmount,
+    int BuyQuantity,
+    int GetQuantity,
     string CouponCode,
     DateTimeOffset? StartOn,
     DateTimeOffset? EndOn,

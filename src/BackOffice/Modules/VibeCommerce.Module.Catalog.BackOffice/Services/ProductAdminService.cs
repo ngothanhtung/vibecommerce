@@ -46,6 +46,9 @@ public interface IProductAdminService
     /// <summary>Publishes or unpublishes the product.</summary>
     Task<Result> TogglePublished(long id);
 
+    /// <summary>Publishes or hides several products, puts them into a category, takes them out of one, or sets their brand.</summary>
+    Task<Result<ProductBulkResult>> UpdateMany(ProductBulkForm model);
+
     Task<Result> Delete(long id);
 
     Task<ProductCloneFormVm> GetCloneForm(long id);
@@ -70,9 +73,13 @@ public class ProductAdminService(
     IRepository<ProductMedia> productMediaRepository,
     IRepository<Category> categoryRepository,
     IRepository<Vendor> vendorRepository,
+    IRepository<Brand> brandRepository,
     IBackOfficeContext backOffice,
     ITranslationAdminService translations) : IProductAdminService
 {
+    private const int MaxBulk = 500;
+
+    private readonly IRepository<Brand> _brandRepository = brandRepository;
     private readonly IMediaService _mediaService = mediaService;
     private readonly IMediaUploadService _mediaUpload = mediaUpload;
     private readonly IRepository<ProductAttributeValue> _productAttributeValueRepository = productAttributeValueRepository;
@@ -496,6 +503,71 @@ public class ProductAdminService(
         product.IsPublished = !product.IsPublished;
         await _productRepository.SaveChangesAsync();
         return Result.Ok();
+    }
+
+    public async Task<Result<ProductBulkResult>> UpdateMany(ProductBulkForm model)
+    {
+        var ids = (model.Ids ?? []).Distinct().ToList();
+        if (ids.Count is 0 or > MaxBulk)
+        {
+            return Result.Fail<ProductBulkResult>("Chọn từ 1 đến 500 sản phẩm.");
+        }
+
+        foreach (var categoryId in new[] { model.AddCategoryId, model.RemoveCategoryId })
+        {
+            if (categoryId != null && !await _categoryRepository.Query().AnyAsync(x => x.Id == categoryId && !x.IsDeleted))
+            {
+                return Result.Fail<ProductBulkResult>("Danh mục không tồn tại hoặc đã bị xoá.");
+            }
+        }
+
+        if (model.BrandId != null && !await _brandRepository.Query().AnyAsync(x => x.Id == model.BrandId && !x.IsDeleted))
+        {
+            return Result.Fail<ProductBulkResult>("Thương hiệu không tồn tại hoặc đã bị xoá.");
+        }
+
+        var products = await _productRepository.Query().Include(x => x.Categories).Where(x => ids.Contains(x.Id) && !x.IsDeleted).ToListAsync();
+        var userId = (await _backOffice.GetUser()).Id;
+        var now = DateTimeOffset.UtcNow;
+        var changed = 0;
+        foreach (var product in products)
+        {
+            var touched = false;
+            if (model.IsPublished is { } published && product.IsPublished != published)
+            {
+                product.IsPublished = published;
+                touched = true;
+            }
+
+            if (model.AddCategoryId is { } added && product.Categories.All(x => x.CategoryId != added))
+            {
+                product.Categories.Add(new ProductCategory { CategoryId = added, Product = product });
+                touched = true;
+            }
+
+            if (model.RemoveCategoryId is { } removed && product.Categories.FirstOrDefault(x => x.CategoryId == removed) is { } link)
+            {
+                product.Categories.Remove(link);
+                _productCategoryRepository.Remove(link);
+                touched = true;
+            }
+
+            if (model.BrandId is { } brandId && product.BrandId != brandId)
+            {
+                product.BrandId = brandId;
+                touched = true;
+            }
+
+            if (touched)
+            {
+                product.LatestUpdatedOn = now;
+                product.LatestUpdatedById = userId;
+                changed++;
+            }
+        }
+
+        await _productRepository.SaveChangesAsync();
+        return Result.Ok(new ProductBulkResult(changed));
     }
 
     public async Task<Result> Delete(long id)

@@ -20,6 +20,7 @@ import {
   BuildingIcon,
   CreditCardIcon,
   DatabaseIcon,
+  FilePenLineIcon,
   FileTextIcon,
   FolderTreeIcon,
   GlobeIcon,
@@ -68,11 +69,13 @@ import {
   type LucideIcon,
   ScrollTextIcon,
   ShieldCheckIcon,
+  KeyRoundIcon,
+  WebhookIcon,
 } from "lucide-react"
 import { t } from "@/lib/i18n"
 
 /* Back-office navigation: the sidebar (sidebar-07 block) and the header breadcrumb read it. A group holds links and
-   folders (one more level, e.g. Nội dung > Widget > Vị trí widget); a folder's first link is its main page. */
+   folders (one more level, e.g. Kho > Phiếu kho > Chuyển kho); a folder's first link is its main page. */
 
 export type NavItem = { to: string; label: string; icon: LucideIcon; end?: boolean; /** Hidden without this permission. */ permission?: string; /** Administrators only. */ adminOnly?: boolean }
 export type NavFolder = { label: string; icon: LucideIcon; items: NavItem[] }
@@ -91,7 +94,14 @@ export const NAV: NavGroup[] = [
     label: t("Bán hàng"),
     icon: ShoppingCartIcon,
     items: [
-      { to: "/orders", label: t("Đơn hàng"), icon: ShoppingBagIcon, permission: "orders.view" },
+      {
+        label: t("Đơn hàng"),
+        icon: ShoppingBagIcon,
+        items: [
+          { to: "/orders", label: t("Đơn hàng"), icon: ShoppingBagIcon, permission: "orders.view" },
+          { to: "/draft-orders", label: t("Đơn nháp"), icon: FilePenLineIcon, permission: "orders.manage" },
+        ],
+      },
       {
         label: t("Vận đơn"),
         icon: TruckIcon,
@@ -106,20 +116,10 @@ export const NAV: NavGroup[] = [
         items: [
           { to: "/pos-registers", label: t("Máy bán hàng"), icon: MonitorIcon, permission: "pos.view" },
           { to: "/pos-shifts", label: t("Ca bán hàng"), icon: ClockIcon, permission: "pos.view" },
-          { to: "/pos-kitchen", label: t("Bếp và tuỳ chọn món"), icon: ChefHatIcon, permission: "pos.view" },
-          { to: "/pos-settings", label: t("Cài đặt"), icon: Settings2Icon, permission: "pos.view" },
         ],
       },
       { to: "/gift-cards", label: t("Thẻ quà tặng"), icon: TicketIcon, permission: "gift-cards.view" },
-      {
-        label: t("Trả hàng"),
-        icon: Undo2Icon,
-        items: [
-          { to: "/return-requests", label: t("Yêu cầu trả hàng"), icon: Undo2Icon, permission: "returns.view" },
-          { to: "/return-request-reasons", label: t("Lý do trả hàng"), icon: MessageSquareWarningIcon, permission: "returns.manage" },
-          { to: "/return-request-actions", label: t("Hướng xử lý"), icon: ListChecksIcon, permission: "returns.manage" },
-        ],
-      },
+      { to: "/return-requests", label: t("Yêu cầu trả hàng"), icon: Undo2Icon, permission: "returns.view" },
       {
         label: t("Khách hàng"),
         icon: UsersIcon,
@@ -134,6 +134,7 @@ export const NAV: NavGroup[] = [
         icon: BadgePercentIcon,
         items: [
           { to: "/cart-rules", label: t("Giảm giá"), icon: BadgePercentIcon, permission: "discounts.view" },
+          { to: "/price-lists", label: t("Bảng giá"), icon: ReceiptTextIcon, permission: "discounts.view" },
           { to: "/cart-rule-usages", label: t("Lịch sử sử dụng"), icon: HistoryIcon, permission: "discounts.view" },
           { to: "/reward-points", label: t("Điểm thưởng"), icon: GiftIcon, permission: "reward-points.manage" },
         ],
@@ -146,9 +147,6 @@ export const NAV: NavGroup[] = [
           { to: "/affiliates", label: t("Danh sách"), icon: HandshakeIcon, permission: "affiliates.view" },
           { to: "/affiliate-commissions", label: t("Hoa hồng"), icon: CoinsIcon, permission: "affiliates.view" },
           { to: "/affiliate-payouts", label: t("Chi trả"), icon: WalletIcon, permission: "affiliates.view" },
-          { to: "/affiliate-tiers", label: t("Hạng"), icon: AwardIcon, permission: "affiliates.view" },
-          { to: "/affiliate-rules", label: t("Quy tắc hoa hồng"), icon: PercentIcon, permission: "affiliates.view" },
-          { to: "/affiliate-settings", label: t("Cài đặt"), icon: Settings2Icon, permission: "affiliates.manage" },
         ],
       },
     ],
@@ -157,17 +155,7 @@ export const NAV: NavGroup[] = [
     label: t("Hàng hoá"),
     icon: PackageIcon,
     items: [
-      {
-        label: t("Sản phẩm"),
-        icon: PackageIcon,
-        items: [
-          { to: "/products", label: t("Sản phẩm"), icon: PackageIcon },
-          { to: "/product-attribute-groups", label: t("Nhóm thuộc tính"), icon: ListTreeIcon, permission: "catalog.attributes.manage" },
-          { to: "/product-attributes", label: t("Thuộc tính"), icon: TagsIcon, permission: "catalog.attributes.manage" },
-          { to: "/product-options", label: t("Tuỳ chọn (biến thể)"), icon: SlidersHorizontalIcon, permission: "catalog.attributes.manage" },
-          { to: "/product-templates", label: t("Mẫu sản phẩm"), icon: LayoutTemplateIcon, permission: "catalog.attributes.manage" },
-        ],
-      },
+      { to: "/products", label: t("Sản phẩm"), icon: PackageIcon },
       { to: "/categories", label: t("Danh mục"), icon: FolderTreeIcon, permission: "catalog.categories.manage" },
       { to: "/brands", label: t("Thương hiệu"), icon: BadgeCheckIcon, permission: "catalog.categories.manage" },
       { to: "/product-prices", label: t("Cập nhật giá"), icon: TagIcon, permission: "catalog.products.manage" },
@@ -211,20 +199,11 @@ export const NAV: NavGroup[] = [
         items: [
           { to: "/pages", label: t("Trang nội dung"), icon: FileTextIcon, permission: "cms.pages.manage" },
           { to: "/page-categories", label: t("Chuyên mục trang"), icon: FolderTreeIcon, permission: "cms.pages.manage" },
-          { to: "/page-groups", label: t("Nhóm trang"), icon: FoldersIcon, permission: "cms.pages.manage" },
         ],
       },
       { to: "/menus", label: "Menu", icon: MenuIcon, permission: "cms.pages.manage" },
       { to: "/media", label: t("Thư viện ảnh"), icon: ImagesIcon },
-      {
-        label: "Widget",
-        icon: BlocksIcon,
-        items: [
-          { to: "/widgets", label: "Widget", icon: BlocksIcon, permission: "cms.widgets.manage" },
-          { to: "/widget-zones", label: t("Vị trí widget"), icon: PanelsTopLeftIcon, permission: "cms.widgets.manage" },
-          { to: "/widget-categories", label: t("Nhóm widget"), icon: FoldersIcon, permission: "cms.widgets.manage" },
-        ],
-      },
+      { to: "/widgets", label: "Widget", icon: BlocksIcon, permission: "cms.widgets.manage" },
     ],
   },
   {
@@ -248,20 +227,22 @@ export const NAV: NavGroup[] = [
           { to: "/comments", label: t("Hỏi đáp"), icon: MessageCircleQuestionIcon, permission: "reviews.view" },
         ],
       },
-      {
-        label: t("Liên hệ"),
-        icon: MailIcon,
-        items: [
-          { to: "/contacts", label: t("Liên hệ"), icon: MailIcon, permission: "contacts.view" },
-          { to: "/contact-areas", label: t("Chủ đề liên hệ"), icon: ListTreeIcon, permission: "contacts.manage" },
-        ],
-      },
+      { to: "/contacts", label: t("Liên hệ"), icon: MailIcon, permission: "contacts.view" },
     ],
   },
+]
+
+/**
+ * Everything that is set up once and rarely opened again, under "Hệ thống": the sidebar shows these sections instead of NAV
+ * (components/app-sidebar.tsx), so the daily menu stays short. Lists of choices (return reasons, attributes, widget groups…)
+ * belong here, next to the store's settings.
+ */
+export const SETTINGS: NavGroup[] = [
   {
-    label: t("Hệ thống"),
-    icon: Settings2Icon,
+    label: t("Cửa hàng"),
+    icon: StoreIcon,
     items: [
+      { to: "/settings", label: t("Cài đặt"), icon: SettingsIcon, permission: "settings.system.manage" },
       { to: "/themes", label: t("Giao diện cửa hàng"), icon: PaletteIcon, permission: "settings.store.manage" },
       { to: "/payments", label: t("Thanh toán"), icon: CreditCardIcon, permission: "settings.store.manage" },
       { to: "/shipping", label: t("Vận chuyển"), icon: TruckIcon, permission: "settings.store.manage" },
@@ -283,21 +264,91 @@ export const NAV: NavGroup[] = [
           { to: "/localization", label: t("Dịch giao diện"), icon: LanguagesIcon, permission: "localization.manage" },
         ],
       },
+    ],
+  },
+  {
+    label: t("Bán hàng"),
+    icon: ShoppingCartIcon,
+    items: [
       {
-        label: t("Nhân sự"),
-        icon: UserCogIcon,
+        label: t("Bán tại quầy"),
+        icon: ScanBarcodeIcon,
         items: [
-          { to: "/staff", label: t("Nhân sự"), icon: UserCogIcon, permission: "staff.view" },
-          { to: "/roles", label: t("Vai trò và quyền"), icon: ShieldCheckIcon, permission: "staff.view" },
-          { to: "/audit-log", label: t("Nhật ký thao tác"), icon: ScrollTextIcon, permission: "audit-log.view" },
+          { to: "/pos-settings", label: t("Cài đặt"), icon: Settings2Icon, permission: "pos.view" },
+          { to: "/pos-kitchen", label: t("Bếp và tuỳ chọn món"), icon: ChefHatIcon, permission: "pos.view" },
         ],
       },
-      { to: "/settings", label: t("Cài đặt"), icon: SettingsIcon, permission: "settings.system.manage" },
+      {
+        label: t("Trả hàng"),
+        icon: Undo2Icon,
+        items: [
+          { to: "/return-request-reasons", label: t("Lý do trả hàng"), icon: MessageSquareWarningIcon, permission: "returns.manage" },
+          { to: "/return-request-actions", label: t("Hướng xử lý"), icon: ListChecksIcon, permission: "returns.manage" },
+        ],
+      },
+      {
+        label: t("Cộng tác viên"),
+        icon: HandshakeIcon,
+        items: [
+          { to: "/affiliate-settings", label: t("Cài đặt"), icon: Settings2Icon, permission: "affiliates.manage" },
+          { to: "/affiliate-tiers", label: t("Hạng"), icon: AwardIcon, permission: "affiliates.view" },
+          { to: "/affiliate-rules", label: t("Quy tắc hoa hồng"), icon: PercentIcon, permission: "affiliates.view" },
+        ],
+      },
+    ],
+  },
+  {
+    label: t("Hàng hoá và nội dung"),
+    icon: PackageIcon,
+    items: [
+      {
+        label: t("Thuộc tính sản phẩm"),
+        icon: TagsIcon,
+        items: [
+          { to: "/product-attributes", label: t("Thuộc tính"), icon: TagsIcon, permission: "catalog.attributes.manage" },
+          { to: "/product-attribute-groups", label: t("Nhóm thuộc tính"), icon: ListTreeIcon, permission: "catalog.attributes.manage" },
+          { to: "/product-options", label: t("Tuỳ chọn (biến thể)"), icon: SlidersHorizontalIcon, permission: "catalog.attributes.manage" },
+          { to: "/product-templates", label: t("Mẫu sản phẩm"), icon: LayoutTemplateIcon, permission: "catalog.attributes.manage" },
+        ],
+      },
+      {
+        label: "Widget",
+        icon: BlocksIcon,
+        items: [
+          { to: "/widget-zones", label: t("Vị trí widget"), icon: PanelsTopLeftIcon, permission: "cms.widgets.manage" },
+          { to: "/widget-categories", label: t("Nhóm widget"), icon: FoldersIcon, permission: "cms.widgets.manage" },
+        ],
+      },
+      { to: "/page-groups", label: t("Nhóm trang"), icon: FoldersIcon, permission: "cms.pages.manage" },
+      { to: "/contact-areas", label: t("Chủ đề liên hệ"), icon: ListTreeIcon, permission: "contacts.manage" },
+    ],
+  },
+  {
+    label: t("Nhân sự"),
+    icon: UserCogIcon,
+    items: [
+      { to: "/staff", label: t("Nhân sự"), icon: UserCogIcon, permission: "staff.view" },
+      { to: "/roles", label: t("Vai trò và quyền"), icon: ShieldCheckIcon, permission: "staff.view" },
+      { to: "/audit-log", label: t("Nhật ký thao tác"), icon: ScrollTextIcon, permission: "audit-log.view" },
+    ],
+  },
+  {
+    label: t("Kết nối và dữ liệu"),
+    icon: WebhookIcon,
+    items: [
+      { to: "/api-keys", label: t("Khoá API"), icon: KeyRoundIcon, permission: "integrations.manage" },
+      { to: "/webhooks", label: "Webhook", icon: WebhookIcon, permission: "integrations.manage" },
       { to: "/sample-data", label: t("Dữ liệu mẫu"), icon: DatabaseIcon, permission: "settings.sample-data" },
       { to: "/setup", label: t("Chạy lại thiết lập"), icon: WandSparklesIcon, adminOnly: true },
     ],
   },
 ]
+
+/** The settings as one group, for the breadcrumb and ⌘K ("Hệ thống > Thuế > Thuế suất"). */
+export const SYSTEM: NavGroup = { label: t("Hệ thống"), icon: Settings2Icon, items: SETTINGS.flatMap((group) => group.items) }
+
+/** The page belongs to the settings. */
+export const isSettingsRoute = (pathname: string) => navLinks(SYSTEM.items).some((item) => isActiveRoute(pathname, item))
 
 /** Shortcuts in the "Thao tác nhanh" group (they open the add dialogs over their list). */
 export const QUICK_ACTIONS: NavItem[] = [
@@ -330,15 +381,16 @@ export function visibleItems<T extends NavEntry>(entries: T[], can: (permission:
 export function locate(pathname: string): { group?: NavGroup; folder?: NavFolder; label: string } {
   if (pathname === "/") return { label: DASHBOARD.label }
   const root = "/" + pathname.split("/")[1]
-  for (const group of NAV) {
+  for (const group of [...NAV, SYSTEM]) {
     for (const entry of group.items) {
       if (!isFolder(entry)) {
         if (entry.to === root) return { group, label: entry.label }
         continue
       }
       const item = entry.items.find((i) => i.to === root)
-      // The folder's main page shows as "Group > Folder"; its other pages as "Group > Folder > Page".
-      if (item) return item === entry.items[0] ? { group, label: entry.label } : { group, folder: entry, label: item.label }
+      // The folder's main page shows as "Group > Folder"; its other pages as "Group > Folder > Page". A settings folder has no
+      // main page ("Hệ thống > Bán tại quầy > Cài đặt").
+      if (item) return item.label === entry.label || (item === entry.items[0] && group !== SYSTEM) ? { group, label: entry.label } : { group, folder: entry, label: item.label }
     }
   }
   if (root === "/account") return { label: t("Bảo mật tài khoản") }

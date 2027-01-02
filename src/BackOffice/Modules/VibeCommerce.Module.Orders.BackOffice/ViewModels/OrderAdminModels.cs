@@ -29,6 +29,9 @@ public record OrderGridItem
     public DateTimeOffset CreatedOn { get; init; }
 }
 
+/// <summary>Orders of a customer: <c>SoldOrders</c> and <c>TotalSpent</c> leave out canceled, refunded and failed ones, and money given back.</summary>
+public record CustomerOrderSummary(int Orders, int SoldOrders, decimal TotalSpent, decimal AverageOrder, DateTimeOffset? FirstOrderOn, DateTimeOffset? LastOrderOn);
+
 public record OrderStatusOption(int Id, string Name);
 
 public record OrderHistoryItem(string OldStatus, string NewStatus, long CreatedById, string CreatedByFullName, string Note, DateTimeOffset CreatedOn);

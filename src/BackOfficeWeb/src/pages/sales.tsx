@@ -1,10 +1,11 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { ArrowLeftIcon, ListPlusIcon, MinusIcon, PlusIcon, Trash2Icon, UserRoundIcon } from "lucide-react"
-import { useEffect, useMemo, useState } from "react"
-import { Link, useNavigate } from "react-router"
+import { ArrowLeftIcon, ListPlusIcon, MinusIcon, PlusIcon, SaveIcon, Trash2Icon, UserRoundIcon } from "lucide-react"
+import { useEffect, useMemo, useState, type ReactNode } from "react"
+import { Link, useNavigate, useParams, useSearchParams } from "react-router"
 import { toast } from "sonner"
 import { api, ApiError, fetchGrid } from "@/lib/api"
 import { formatDateTime, useMoney } from "@/lib/format"
+import { ConfirmAction } from "@/components/confirm"
 import { DataTable, useUrlSort } from "@/components/data-table"
 import { EmptyState, ErrorState, Field, PageHeader, Section, SelectInput } from "@/components/common"
 import { CustomerPickerDialog, type PickedCustomer } from "@/pages/customer-picker"
@@ -16,7 +17,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { Field as UiField, FieldContent, FieldDescription, FieldLabel, FieldTitle } from "@/components/ui/field"
 import { Item, ItemContent, ItemDescription, ItemMedia, ItemTitle } from "@/components/ui/item"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
-import { DialogForm } from "@/components/form-dialog"
+import { DialogForm, DialogLoading, DialogView, useRouteDialog } from "@/components/form-dialog"
 import { usePageSize } from "@/lib/ui-store"
 import { t } from "@/lib/i18n"
 
@@ -26,7 +27,8 @@ type Named = { id: number; name: string }
  * Create order on behalf of a customer
  * ===================================================================== */
 
-type Line = { productId: number; product: ProductLink; quantity: number }
+/** `stopped`: a product of a draft that is no longer on sale. */
+type Line = { productId: number; product: ProductLink; quantity: number; stopped?: boolean }
 type CheckoutItem = { id: number; productId: number; productName: string; productPrice: number; quantity: number }
 type Checkout = {
   id: string
@@ -44,30 +46,122 @@ type NewAddress = { contactName: string; phone: string; addressLine1: string; co
 
 const EMPTY_ADDRESS: NewAddress = { contactName: "", phone: "", addressLine1: "", countryId: "VN", stateOrProvinceId: null, districtId: null, city: "", zipCode: "" }
 
+/** What "Lưu nháp" keeps; every part may be missing. */
+type DraftForm = {
+  customerId: number | null
+  items: { productId: number; quantity: number }[]
+  couponCode: string | null
+  addressId: number | null
+  address: { [K in keyof NewAddress]: NewAddress[K] | null } | null
+  shippingMethod: string | null
+  orderNote: string | null
+}
+type Draft = {
+  id: number
+  form: DraftForm
+  customer: PickedCustomer | null
+  products: { id: number; name: string; sku: string | null; price: number; thumbnailImageUrl: string | null; canOrder: boolean }[]
+  completedOn: string | null
+  orderId: number | null
+}
+
+const newAddressFor = (customer: PickedCustomer): NewAddress => ({ ...EMPTY_ADDRESS, contactName: customer.fullName, phone: customer.phoneNumber ?? "" })
+
+/** /orders/new; ?customer=ID starts with that customer (from the customer detail). */
 export function OrderCreatePage() {
+  const customerId = useSearchParams()[0].get("customer")
+  const customer = useQuery({
+    queryKey: ["user", customerId],
+    queryFn: () => api<{ id: number; fullName: string; email: string | null; phoneNumber: string | null }>(`/api/customers/${customerId}`),
+    enabled: !!customerId,
+  })
+  if (customerId && !customer.data) return <DialogLoading title={t("Tạo đơn hàng")} error={customer.error} />
+  return <OrderCreateForm customer={customer.data} />
+}
+
+/** /draft-orders/:id: the same form filled with what was saved. */
+export function DraftOrderPage() {
+  const { id } = useParams()
+  const { close } = useRouteDialog()
+  const queryClient = useQueryClient()
+  const draft = useQuery({ queryKey: ["draft-order", id], queryFn: () => api<Draft>(`/api/draft-orders/${id}`), gcTime: 0, staleTime: Infinity })
+  const remove = useMutation({
+    mutationFn: () => api(`/api/draft-orders/${id}`, { method: "DELETE" }),
+    onSuccess: () => {
+      toast.success(t("Đã xoá đơn nháp #{0}", [id]))
+      queryClient.invalidateQueries({ queryKey: ["draft-orders"] })
+      close()
+    },
+  })
+  const title = t("Đơn nháp #{0}", [id])
+  if (!draft.data) return <DialogLoading title={title} error={draft.error} />
+  if (draft.data.completedOn)
+    return (
+      <DialogView title={title} actions={draft.data.orderId ? <Button render={<Link to={`/orders/${draft.data.orderId}`} replace />}>{t("Mở đơn hàng #{0}", [draft.data.orderId])}</Button> : undefined}>
+        <EmptyState title={t("Đơn nháp này đã tạo thành đơn hàng.")} description={formatDateTime(draft.data.completedOn)} />
+      </DialogView>
+    )
+  return (
+    <OrderCreateForm
+      draft={draft.data}
+      extra={
+        <ConfirmAction
+          trigger={
+            <Button type="button" variant="ghost" className="text-destructive hover:text-destructive">
+              <Trash2Icon aria-hidden /> {t("Xoá nháp")}
+            </Button>
+          }
+          title={t("Xoá đơn nháp #{0}?", [id])}
+          description={t("Những gì đã nhập trong đơn nháp này sẽ mất.")}
+          confirmLabel={t("Xoá nháp")}
+          onConfirm={() => remove.mutateAsync()}
+        />
+      }
+    />
+  )
+}
+
+function OrderCreateForm({ draft, customer: startCustomer, extra }: { draft?: Draft; customer?: PickedCustomer; extra?: ReactNode }) {
   const money = useMoney()
   const navigate = useNavigate()
+  const { close } = useRouteDialog()
   const queryClient = useQueryClient()
-  const [customer, setCustomer] = useState<PickedCustomer | null>(null)
+  const [customer, setCustomer] = useState<PickedCustomer | null>(draft?.customer ?? startCustomer ?? null)
   const [pickingCustomer, setPickingCustomer] = useState(false)
-  const [lines, setLines] = useState<Line[]>([])
+  const [lines, setLines] = useState<Line[]>(() =>
+    (draft?.products ?? []).map((p) => ({
+      productId: p.id,
+      product: { id: p.id, name: p.name, sku: p.sku, price: p.price, thumbnailImageUrl: p.thumbnailImageUrl, isPublished: p.canOrder },
+      quantity: draft!.form.items.find((i) => i.productId === p.id)?.quantity ?? 1,
+      stopped: !p.canOrder,
+    }))
+  )
   const [picking, setPicking] = useState(false)
-  const [coupon, setCoupon] = useState("")
+  const [coupon, setCoupon] = useState(draft?.form.couponCode ?? "")
   const [checkout, setCheckout] = useState<Checkout | null>(null)
-  const [addressId, setAddressId] = useState<string>("0")
-  const [address, setAddress] = useState<NewAddress>(EMPTY_ADDRESS)
+  const [addressId, setAddressId] = useState<string>(String(draft?.form.addressId ?? 0))
+  const [address, setAddress] = useState<NewAddress>(() => {
+    const saved = draft?.form.address
+    if (!saved) return customer ? newAddressFor(customer) : EMPTY_ADDRESS
+    return { ...EMPTY_ADDRESS, ...(Object.fromEntries(Object.entries(saved).filter(([, value]) => value !== null)) as Partial<NewAddress>) }
+  })
   const [shippingOptions, setShippingOptions] = useState<ShippingPrice[]>([])
-  const [shippingMethod, setShippingMethod] = useState("")
-  const [note, setNote] = useState("")
+  const [shippingMethod, setShippingMethod] = useState(draft?.form.shippingMethod ?? "")
+  const [note, setNote] = useState(draft?.form.orderNote ?? "")
 
   const addresses = useQuery({
     queryKey: ["user-addresses", customer?.id],
     queryFn: () => api<{ addresses: SavedAddress[]; defaultShippingAddressId: number }>(`/api/users/${customer!.id}/addresses`),
     enabled: !!customer,
   })
+  // A draft keeps the address picked in it, as long as the customer still has it.
+  const draftAddress = draft && customer?.id === draft.form.customerId ? (draft.form.addressId ?? 0) : null
   useEffect(() => {
-    if (addresses.data) setAddressId(String(addresses.data.defaultShippingAddressId || addresses.data.addresses[0]?.userAddressId || 0))
-  }, [addresses.data])
+    if (!addresses.data) return
+    const saved = addresses.data.addresses
+    if (draftAddress !== null && (draftAddress === 0 || saved.some((a) => a.userAddressId === draftAddress))) setAddressId(String(draftAddress))
+    else setAddressId(String(addresses.data.defaultShippingAddressId || saved[0]?.userAddressId || 0))
+  }, [addresses.data, draftAddress])
 
   const countries = useQuery({ queryKey: ["countries-shipping"], queryFn: () => api<{ id: string; name: string }[]>("/api/countries?shippingEnabled=true") })
   const states = useQuery({
@@ -120,7 +214,7 @@ export function OrderCreatePage() {
 
   const place = useMutation({
     mutationFn: () =>
-      api<{ id: number }>(`/api/checkout/${checkout!.id}/order`, {
+      api<{ id: number }>(`/api/checkout/${checkout!.id}/order${draft ? `?draftId=${draft.id}` : ""}`, {
         method: "POST",
         json: {
           shippingMethod,
@@ -133,6 +227,7 @@ export function OrderCreatePage() {
     onSuccess: (result) => {
       toast.success(t("Đã tạo đơn hàng #{0}", [result.id]))
       queryClient.invalidateQueries({ queryKey: ["orders"] })
+      queryClient.invalidateQueries({ queryKey: ["draft-orders"] })
       // Open the new order instead of returning to the list.
       navigate(`/orders/${result.id}`, { replace: true })
     },
@@ -142,12 +237,42 @@ export function OrderCreatePage() {
     meta: { silent: true },
   })
 
+  const saveDraft = useMutation({
+    mutationFn: () => {
+      const form: DraftForm = {
+        customerId: customer?.id ?? null,
+        items: lines.map((l) => ({ productId: l.productId, quantity: l.quantity })),
+        couponCode: coupon.trim() || null,
+        addressId: Number(addressId) || null,
+        address: usingNewAddress ? address : null,
+        shippingMethod: shippingMethod || null,
+        orderNote: note.trim() || null,
+      }
+      return draft ? api(`/api/draft-orders/${draft.id}`, { method: "PUT", json: form }) : api("/api/draft-orders", { method: "POST", json: form })
+    },
+    onSuccess: () => {
+      toast.success(t("Đã lưu đơn nháp"))
+      queryClient.invalidateQueries({ queryKey: ["draft-orders"] })
+      // A new draft is found again in the list of drafts.
+      if (draft) close()
+      else navigate("/draft-orders", { replace: true })
+    },
+  })
+
   const productLinks: ProductLink[] = useMemo(() => lines.map((l) => l.product), [lines])
   const setAddr = (patch: Partial<NewAddress>) => setAddress((a) => ({ ...a, ...patch }))
 
   return (
     <DialogForm
-      title={t("Tạo đơn hàng")}
+      title={draft ? t("Đơn nháp #{0}", [draft.id]) : t("Tạo đơn hàng")}
+      extra={
+        <>
+          <Button type="button" variant="outline" disabled={saveDraft.isPending || place.isPending || (!customer && !lines.length)} onClick={() => saveDraft.mutate()}>
+            <SaveIcon aria-hidden /> {saveDraft.isPending ? t("Đang lưu…") : t("Lưu nháp")}
+          </Button>
+          {extra}
+        </>
+      }
       description={t("Đặt hàng thay khách, ví dụ đơn qua điện thoại. Đơn được tạo với hình thức thanh toán khi nhận hàng.")}
       onSubmit={(e) => {
         e.preventDefault()
@@ -176,7 +301,7 @@ export function OrderCreatePage() {
                 setCustomer(picked)
                 // The customer usually receives the order; the address itself never carries over to someone else.
                 setAddressId("0")
-                setAddress({ ...EMPTY_ADDRESS, contactName: picked.fullName, phone: picked.phoneNumber ?? "" })
+                setAddress(newAddressFor(picked))
               }}
             />
             {customer ? (
@@ -225,6 +350,7 @@ export function OrderCreatePage() {
                       <span className="block text-muted-foreground tabular-nums">
                         {[l.product.sku, l.product.price !== undefined ? money(l.product.price) : null].filter(Boolean).join(" · ")}
                       </span>
+                      {l.stopped ? <span className="block text-destructive">{t("Không còn bán: hãy bỏ khỏi đơn")}</span> : null}
                     </span>
                     <span className="flex items-center gap-1">
                       <Button type="button" variant="outline" size="icon-xs" aria-label={t("Bớt {0}", [l.product.name])} disabled={l.quantity <= 1} onClick={() => setLines(lines.map((x) => (x.productId === l.productId ? { ...x, quantity: x.quantity - 1 } : x)))}>
@@ -329,7 +455,7 @@ export function OrderCreatePage() {
 
         <div className="grid content-start gap-6">
           <Section title={t("4. Tạm tính và vận chuyển")}>
-            <Button variant="outline" disabled={!customer || !lines.length || !addressReady || quote.isPending} onClick={() => quote.mutate()}>
+            <Button variant="outline" disabled={!customer || !lines.length || lines.some((l) => l.stopped) || !addressReady || quote.isPending} onClick={() => quote.mutate()}>
               {quote.isPending ? t("Đang tính…") : checkout ? t("Tính lại") : t("Tính tiền và phí vận chuyển")}
             </Button>
             {checkout ? (
@@ -377,13 +503,13 @@ export function OrderCreatePage() {
                     </dd>
                   </div>
                 </dl>
-                <Field label={t("Ghi chú đơn hàng")} htmlFor="note">
-                  <Textarea id="note" rows={2} value={note} onChange={(e) => setNote(e.target.value)} />
-                </Field>
               </>
             ) : (
               <p className="text-sm text-muted-foreground">{t("Chọn khách, sản phẩm và địa chỉ rồi bấm tính tiền để xem phí vận chuyển.")}</p>
             )}
+            <Field label={t("Ghi chú đơn hàng")} htmlFor="note">
+              <Textarea id="note" rows={2} maxLength={1000} value={note} onChange={(e) => setNote(e.target.value)} />
+            </Field>
           </Section>
         </div>
       </div>

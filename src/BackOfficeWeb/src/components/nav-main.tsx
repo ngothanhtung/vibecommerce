@@ -23,18 +23,20 @@ import { isActiveRoute, isFolder, type NavFolder, type NavGroup, type NavItem } 
  * sidebar-07 NavMain: the dashboard link, the quick actions (children), then one sidebar section per group (labelled like "Thao tác nhanh")
  * listing its links and folders; a folder collapses its links below it (sub-menu).
  */
-export function NavMain({ home, groups, children }: { home: NavItem; groups: NavGroup[]; children?: ReactNode }) {
+export function NavMain({ home, groups, children }: { home?: NavItem; groups: NavGroup[]; children?: ReactNode }) {
   const { pathname } = useLocation()
   // Folders the user opened or closed; otherwise the folder holding the current page is open.
   const [toggled, setToggled] = useState<Record<string, boolean>>({})
 
   return (
     <>
-      <SidebarGroup>
-        <SidebarMenu>
-          <NavLink item={home} pathname={pathname} />
-        </SidebarMenu>
-      </SidebarGroup>
+      {home ? (
+        <SidebarGroup>
+          <SidebarMenu>
+            <NavLink item={home} pathname={pathname} />
+          </SidebarMenu>
+        </SidebarGroup>
+      ) : null}
       {children}
       {groups.map((group) => (
         <SidebarGroup key={group.label}>

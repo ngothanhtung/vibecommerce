@@ -45,6 +45,9 @@ public interface IOrderAdminService
 
     Task<Result<OrderDetailVm>> Get(long id);
 
+    /// <summary>What a customer bought so far: number of orders, money spent, first and last order.</summary>
+    Task<CustomerOrderSummary> GetCustomerSummary(long customerId);
+
     /// <summary>Changes the status and publishes <see cref="OrderChanged"/> (order history, emails, stock…).</summary>
     Task<Result> ChangeStatus(long id, OrderStatusForm model);
 
@@ -69,6 +72,9 @@ public interface IOrderAdminService
 
     /// <summary>The invoice of an order as a PDF.</summary>
     Task<Result<byte[]>> RenderInvoice(long id, CancellationToken cancellationToken);
+
+    /// <summary>The invoices of several orders (comma-separated ids, at most 50) in one PDF, in the order given.</summary>
+    Task<Result<byte[]>> RenderInvoices(string ids, CancellationToken cancellationToken);
 
     /// <summary>Stock held / taken out for the order and its stock ledger rows.</summary>
     Task<Result<OrderStockInfo>> GetStock(long id);
@@ -172,6 +178,25 @@ public class OrderAdminService(
             .Distinct()
             .OrderBy(x => x)
             .ToListAsync();
+
+    public async Task<CustomerOrderSummary> GetCustomerSummary(long customerId)
+    {
+        var orders = _orderRepository.Query().Where(x => x.CustomerId == customerId && x.ParentId == null);
+        var sold = orders.Where(x => x.OrderStatus != OrderStatus.Canceled && x.OrderStatus != OrderStatus.Refunded && x.OrderStatus != OrderStatus.PaymentFailed);
+        var total = await sold.SumAsync(x => (decimal?)x.OrderTotal) ?? 0;
+        var refunded = await _refundRepository.Query()
+            .Where(x => x.Status == RefundStatus.Succeeded && sold.Any(o => o.Id == x.OrderId))
+            .SumAsync(x => (decimal?)x.Amount) ?? 0;
+        var count = await sold.CountAsync();
+        var spent = Math.Max(0, total - refunded);
+        return new CustomerOrderSummary(
+            await orders.CountAsync(),
+            count,
+            spent,
+            count == 0 ? 0 : Math.Round(spent / count, 2),
+            await orders.MinAsync(x => (DateTimeOffset?)x.CreatedOn),
+            await orders.MaxAsync(x => (DateTimeOffset?)x.CreatedOn));
+    }
 
     public async Task<Result<OrderDetailVm>> Get(long id)
     {
@@ -580,7 +605,38 @@ public class OrderAdminService(
         return ToCsv(CsvConverter.ExportCsv(orderItems));
     }
 
-    public async Task<Result<byte[]>> RenderInvoice(long id, CancellationToken cancellationToken)
+    public Task<Result<byte[]>> RenderInvoice(long id, CancellationToken cancellationToken) => RenderInvoices([id], cancellationToken);
+
+    public async Task<Result<byte[]>> RenderInvoices(string ids, CancellationToken cancellationToken)
+    {
+        var parsed = (ids ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Select(x => long.TryParse(x, NumberStyles.None, CultureInfo.InvariantCulture, out var id) ? id : 0).Distinct().ToList();
+        return parsed.Count == 0 || parsed.Contains(0) ? Result.Fail<byte[]>("Chọn ít nhất một đơn hàng.")
+            : parsed.Count > MaxInvoices ? Result.Fail<byte[]>("Mỗi lần in tối đa 50 hoá đơn.")
+            : await RenderInvoices(parsed, cancellationToken);
+    }
+
+    private const int MaxInvoices = 50;
+
+    private async Task<Result<byte[]>> RenderInvoices(IReadOnlyList<long> ids, CancellationToken cancellationToken)
+    {
+        var models = new List<OrderDetailVm>();
+        foreach (var id in ids)
+        {
+            var invoice = await Invoice(id, cancellationToken);
+            if (!invoice.Success)
+            {
+                return Result.Fail<byte[]>(invoice.Error);
+            }
+
+            models.Add(invoice.Value);
+        }
+
+        var html = await _templateRenderer.RenderAsync<InvoicePdf>(new Dictionary<string, object> { [nameof(InvoicePdf.Models)] = models });
+        return Result.Ok(await _pdfConverter.ConvertAsync(html, cancellationToken));
+    }
+
+    private async Task<Result<OrderDetailVm>> Invoice(long id, CancellationToken cancellationToken)
     {
         var order = await _orderRepository.Query()
             .Include(x => x.ShippingAddress).ThenInclude(x => x.District)
@@ -594,18 +650,12 @@ public class OrderAdminService(
         var access = await CheckAccess(order);
         if (!access.Success)
         {
-            return Result.Fail<byte[]>(access.Error);
+            return Result.Fail<OrderDetailVm>(access.Error);
         }
 
-        // The affiliate commission is shown to staff who may see affiliates.
-        var commission = await _backOffice.Can(Permissions.AffiliatesView)
-            ? await _commissionRepository.Query().Where(x => x.OrderId == order.Id).Select(x => new { x.Amount, x.Status }).FirstOrDefaultAsync()
-            : null;
         var model = new OrderDetailVm(_currencyService)
         {
             Id = order.Id,
-            AffiliateCommissionAmount = commission?.Amount,
-            AffiliateCommissionStatus = commission == null ? null : (int)commission.Status,
             CreatedOn = order.CreatedOn,
             OrderStatus = (int)order.OrderStatus,
             OrderStatusString = order.OrderStatus.ToString(),
@@ -645,8 +695,7 @@ public class OrderAdminService(
             })]
         };
 
-        var html = await _templateRenderer.RenderAsync<InvoicePdf>(new Dictionary<string, object> { [nameof(InvoicePdf.Model)] = model });
-        return Result.Ok(await _pdfConverter.ConvertAsync(html, cancellationToken));
+        return Result.Ok(model);
     }
 
     private Task<IQueryable<Order>> VisibleOrders() => Task.FromResult(_orderRepository.Query());
@@ -666,6 +715,17 @@ public class OrderAdminService(
         if (filter.Id.HasValue)
         {
             query = query.Where(x => x.Id == filter.Id.Value);
+        }
+
+        if (filter.CustomerId.HasValue)
+        {
+            // The sellers' parts of an order are not orders of their own for the customer.
+            query = query.Where(x => x.CustomerId == filter.CustomerId.Value && x.ParentId == null);
+        }
+
+        if (filter.Ids.Count > 0)
+        {
+            query = query.Where(x => filter.Ids.Contains(x.Id));
         }
 
         if (filter.Status.HasValue)

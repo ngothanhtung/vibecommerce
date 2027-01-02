@@ -34,9 +34,6 @@ public class ProductPriceApiController(IProductPriceAdminService priceService) :
     [RequirePermission(Permissions.ProductsManage)]
     [HttpPut]
     [ProducesResponseType(StatusCodes.Status202Accepted)]
-    public async Task<IActionResult> Put([FromBody] IList<ProductPriceItemForm> productPriceItemForms)
-    {
-        await _priceService.Update(productPriceItemForms);
-        return Accepted();
-    }
+    public async Task<IActionResult> Put([FromBody] IList<ProductPriceItemForm> productPriceItemForms) =>
+        this.ToActionResult(await _priceService.Update(productPriceItemForms ?? []), Accepted);
 }

@@ -16,7 +16,7 @@ namespace VibeCommerce.Module.Pricing.Services;
 /// <summary>
 /// Computes the discounts of a cart like nopCommerce: every active automatic discount plus the one of the
 /// entered coupon, filtered by date, limitation and requirements. Discounts of different groups add up
-/// (product-level = products/categories/brands, order subtotal, shipping, order total); inside a group the shopper gets the best
+/// (product-level = products/categories/brands, buy X get Y, order subtotal, shipping, order total); inside a group the shopper gets the best
 /// of "the single largest discount" and "the sum of the cumulative ones".
 /// </summary>
 public class CouponService(
@@ -76,6 +76,7 @@ public class CouponService(
 
         var rules = await _cartRuleRepository.Query()
             .Include(x => x.Products).Include(x => x.Categories).Include(x => x.Brands).Include(x => x.CustomerGroups)
+            .Include(x => x.GetProducts).Include(x => x.GetCategories)
             .Where(x => x.IsActive && (x.StartOn == null || x.StartOn <= now) && (x.EndOn == null || x.EndOn > now))
             .Where(x => !x.IsCouponRequired || (coupon != null && x.Id == coupon.CartRuleId))
             .AsSplitQuery()
@@ -96,7 +97,7 @@ public class CouponService(
             }
         }
 
-        var subCategories = usable.Any(x => x.DiscountType == DiscountType.AssignedToCategories && x.AppliedToSubCategories) ? await LoadCategoryTree() : null;
+        var subCategories = usable.Any(x => x.DiscountType is DiscountType.AssignedToCategories or DiscountType.BuyXGetY && x.AppliedToSubCategories) ? await LoadCategoryTree() : null;
         var applied = new Dictionary<long, decimal>();
         void Apply(IEnumerable<Candidate> chosen)
         {
@@ -108,8 +109,10 @@ public class CouponService(
 
         // 1. Product-level discounts, line by line (caps apply to each product separately, as in nopCommerce).
         var productRules = usable.Where(x => x.IsProductLevel).ToList();
-        foreach (var line in lines)
+        var lineDiscounts = new decimal[lines.Count];
+        for (var i = 0; i < lines.Count; i++)
         {
+            var line = lines[i];
             var candidates = productRules
                 .Where(rule => Matches(rule, line, subCategories))
                 .Select(rule => new Candidate(rule, ProductDiscount(rule, line)))
@@ -123,9 +126,21 @@ public class CouponService(
             }
 
             Apply(Scale(chosen, amount));
-            result.DiscountedProducts.Add(new DiscountedProduct { Id = line.ProductId, Name = line.Name, Price = line.UnitPrice, Quantity = line.Quantity, DiscountAmount = amount });
+            lineDiscounts[i] = amount;
         }
 
+        // Then "buy X get Y", on prices after those discounts.
+        foreach (var (rule, discounts) in BuyXGetYDiscounts(usable, lines, lineDiscounts, subCategories))
+        {
+            Apply([new Candidate(rule, discounts.Sum())]);
+            for (var i = 0; i < lines.Count; i++)
+            {
+                lineDiscounts[i] += discounts[i];
+            }
+        }
+
+        result.DiscountedProducts = [.. lines.Zip(lineDiscounts).Where(x => x.Second > 0)
+            .Select(x => new DiscountedProduct { Id = x.First.ProductId, Name = x.First.Name, Price = x.First.UnitPrice, Quantity = x.First.Quantity, DiscountAmount = x.Second })];
         result.ProductDiscountAmount = result.DiscountedProducts.Sum(x => x.DiscountAmount);
 
         // 2. Order subtotal: the goods after product discounts.
@@ -177,6 +192,44 @@ public class CouponService(
             .Where(x => applied.ContainsKey(x.Id))
             .Select(x => new AppliedDiscount(x.Id, x.Name, x.DiscountType, x.IsCouponRequired ? result.CouponId : null, applied[x.Id]))];
         result.CouponRuleName = result.AppliedDiscounts.Count == 0 ? null : string.Join(", ", result.AppliedDiscounts.Select(x => x.Name));
+        return result;
+    }
+
+    /// <summary>
+    /// The "buy X get Y" discounts a cart gets, with the amount per line. A unit takes part in one promotion only, so they
+    /// never overlap and all of them may apply: the one worth most goes first, the others share the units left.
+    /// </summary>
+    private static List<(CartRule Rule, decimal[] Discounts)> BuyXGetYDiscounts(List<CartRule> usable, List<Line> lines, decimal[] lineDiscounts, Dictionary<long, long?> tree)
+    {
+        var promotions = usable.Where(x => x.DiscountType == DiscountType.BuyXGetY)
+            .Select(rule => (Rule: rule, Units: lines.Select((line, i) => new BuyXGetY.Units(
+                Math.Max(line.Total - lineDiscounts[i], 0) / line.Quantity,
+                line.Quantity,
+                CartRuleMatching.Buys(rule, line.ProductIds, line.CategoryIds, tree),
+                CartRuleMatching.Gets(rule, line.ProductIds, line.CategoryIds, tree))).ToList()))
+            .Select(x => (x.Rule, x.Units, Alone: BuyXGetY.Allocate(x.Rule, x.Units).Total))
+            .Where(x => x.Alone > 0)
+            .OrderByDescending(x => x.Alone).ThenBy(x => x.Rule.Id)
+            .ToList();
+
+        var used = new int[lines.Count];
+        var result = new List<(CartRule, decimal[])>();
+        foreach (var (rule, units, _) in promotions)
+        {
+            var allocation = BuyXGetY.Allocate(rule, [.. units.Select((x, i) => x with { Quantity = x.Quantity - used[i] })]);
+            if (allocation.Total <= 0)
+            {
+                continue;
+            }
+
+            for (var i = 0; i < used.Length; i++)
+            {
+                used[i] += allocation.Used[i];
+            }
+
+            result.Add((rule, allocation.Discounts));
+        }
+
         return result;
     }
 
@@ -313,6 +366,7 @@ public class CouponService(
         DiscountType.AssignedToOrderSubTotal => subTotalBase > 0,
         DiscountType.AssignedToOrderTotal => totalBase > 0,
         DiscountType.AssignedToShipping => true,
+        DiscountType.BuyXGetY => BuyXGetYDiscounts([rule], lines, new decimal[lines.Count], tree).Count > 0,
         _ => lines.Any(line => Matches(rule, line, tree) && ProductDiscount(rule, line) > 0)
     };
 }

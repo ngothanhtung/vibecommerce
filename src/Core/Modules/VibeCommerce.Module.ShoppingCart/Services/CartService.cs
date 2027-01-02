@@ -163,20 +163,23 @@ public class CartService(IRepository<CartItem> cartItemRepository, ICouponServic
     };
 
     // TODO separate getting product thumbnail, varation options from here
-    private async Task<List<CartItemVm>> LoadItems(long customerId) =>
-        [.. (await _cartItemRepository
+    private async Task<List<CartItemVm>> LoadItems(long customerId)
+    {
+        var items = await _cartItemRepository
             .Query()
             .Include(x => x.Product).ThenInclude(p => p.ThumbnailImage)
             .Include(x => x.Product).ThenInclude(p => p.OptionCombinations).ThenInclude(o => o.Option)
             .Where(x => x.CustomerId == customerId)
-            .ToListAsync())
+            .ToListAsync();
+        var customerPrices = await _productPricingService.GetCustomerPrices(customerId, items.Select(x => x.ProductId));
+        return [.. items
             .Select(x => new CartItemVm(_currencyService)
             {
                 Id = x.Id,
                 ProductId = x.ProductId,
                 ProductName = _contentLocalization.GetLocalizedProperty(nameof(Product), x.ProductId, nameof(Product.Name), x.Product.Name),
                 ProductPrice = x.Product.Price,
-                CalculatedProductPrice = _productPricingService.CalculateProductPrice(x.Product),
+                CalculatedProductPrice = _productPricingService.CalculateProductPrice(x.Product, customerPrices),
                 ProductStockQuantity = x.Product.StockQuantity,
                 ProductStockTrackingIsEnabled = x.Product.StockTrackingIsEnabled,
                 IsProductAvailabeToOrder = x.Product.IsAllowToOrder && x.Product.IsPublished && !x.Product.IsDeleted,
@@ -187,6 +190,7 @@ public class CartService(IRepository<CartItem> cartItemRepository, ICouponServic
                 GiftCard = x.Product.IsGiftCard ? GiftCardInfo.Parse(x.GiftCardInfo) : null,
                 VariationOptions = CartItemVm.GetVariationOption(x.Product)
             })];
+    }
 
     public async Task MigrateCart(long fromUserId, long toUserId)
     {

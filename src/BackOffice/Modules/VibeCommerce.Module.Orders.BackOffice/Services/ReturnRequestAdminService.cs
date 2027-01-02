@@ -89,6 +89,11 @@ public class ReturnRequestAdminService(
             query = query.Where(x => x.OrderId == filter.OrderId.Value);
         }
 
+        if (filter.CustomerId.HasValue)
+        {
+            query = query.Where(x => x.CustomerId == filter.CustomerId.Value);
+        }
+
         if (filter.Statuses.Count > 0)
         {
             var statuses = filter.Statuses.Select(x => (ReturnRequestStatus)x).ToList();

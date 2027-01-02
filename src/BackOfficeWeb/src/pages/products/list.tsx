@@ -1,26 +1,27 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { StatusDot, type StatusTone } from "@/components/status"
-import { DownloadIcon, EyeIcon, EyeOffIcon, ImageIcon, PencilIcon, PlusIcon, Trash2Icon, UploadIcon } from "lucide-react"
+import { ChevronUpIcon, DownloadIcon, EyeIcon, EyeOffIcon, ImageIcon, PencilIcon, PlusIcon, Trash2Icon, UploadIcon } from "lucide-react"
 import { useState } from "react"
 import { Link, useNavigate, useSearchParams } from "react-router"
 import { toast } from "sonner"
 import { api, download, fetchGrid } from "@/lib/api"
 import { useMoney } from "@/lib/format"
 import { ConfirmAction } from "@/components/confirm"
-import { DataTable, formatSort, parseSort } from "@/components/data-table"
+import { DataTable, SelectionBar, formatSort, parseSort, useRowSelection } from "@/components/data-table"
 import { EmptyState, ErrorState, PageHeader } from "@/components/common"
 import { FilterBar, SearchInput } from "@/components/data-filter"
 import { useUrlFilters, type FilterDef } from "@/lib/filters"
+import { BulkOrganizeDialog, type BulkOrganize } from "./bulk"
 import { flattenTree, type Category, type NamedOption } from "./model"
 import { Button } from "@/components/ui/button"
-import { DropdownMenuItem, DropdownMenuSeparator } from "@/components/ui/dropdown-menu"
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { usePageSize } from "@/lib/ui-store"
 import { locale, t } from "@/lib/i18n"
 import { shortLanguage, useContentLanguages, type StoreLanguage } from "@/lib/languages"
 import { SectionMenu } from "@/components/detail-section"
 import { DiscountSummaryCell } from "./product-discounts"
 import { useProductDiscountSummaries } from "./discount-summaries"
-import { Can } from "@/lib/session"
+import { Can, useCan } from "@/lib/session"
 
 type ProductRow = {
   id: number
@@ -126,6 +127,9 @@ export default function ProductListPage() {
     queryFn: () => fetchGrid<ProductRow>("/api/products/grid", { page, pageSize, search, sort }),
     placeholderData: keepPreviousData,
   })
+  const canManage = useCan()("catalog.products.manage")
+  const selection = useRowSelection<ProductRow>(search, (p) => p.name)
+  const [organizing, setOrganizing] = useState<BulkOrganize | null>(null)
   // Discounts reaching the products of this page (admins only): what every shopper gets now.
   const discounts = useProductDiscountSummaries(query.data?.items.map((p) => p.id) ?? [])
 
@@ -153,6 +157,18 @@ export default function ProductListPage() {
     onSuccess: (_, product) => {
       toast.success(product.isPublished ? t("Đã ẩn “{0}”", [product.name]) : t("Đã hiển thị “{0}”", [product.name]))
       queryClient.invalidateQueries({ queryKey: ["products"] })
+    },
+  })
+
+  const bulk = useMutation({
+    mutationFn: (change: Record<string, unknown>) =>
+      api<{ changed: number }>("/api/products/bulk", { method: "POST", json: { ids: [...selection.selected.keys()], ...change } }),
+    onSuccess: ({ changed }) => {
+      toast.success(changed ? t("Đã cập nhật {0} sản phẩm", [changed]) : t("Các sản phẩm đã chọn vốn đã như vậy."))
+      setOrganizing(null)
+      selection.setSelected(new Map())
+      queryClient.invalidateQueries({ queryKey: ["products"] })
+      queryClient.invalidateQueries({ queryKey: ["product"] })
     },
   })
 
@@ -207,6 +223,7 @@ export default function ProductListPage() {
           onPageChange={(next) => update({ page: next })}
           sort={sort}
           onSortChange={(next) => update({ sort: formatSort(next), page: 1 })}
+          selection={canManage ? selection : undefined}
           empty={
             <EmptyState
               title={filtered ? t("Không có sản phẩm khớp bộ lọc") : t("Chưa có sản phẩm nào")}
@@ -323,6 +340,25 @@ export default function ProductListPage() {
           ]}
         />
       )}
+      <SelectionBar selection={selection}>
+        <Button variant="outline" size="sm" disabled={bulk.isPending} onClick={() => bulk.mutate({ isPublished: true })}>
+          <EyeIcon aria-hidden /> {t("Hiện")}
+        </Button>
+        <Button variant="outline" size="sm" disabled={bulk.isPending} onClick={() => bulk.mutate({ isPublished: false })}>
+          <EyeOffIcon aria-hidden /> {t("Ẩn")}
+        </Button>
+        <DropdownMenu>
+          <DropdownMenuTrigger render={<Button variant="outline" size="sm" disabled={bulk.isPending} />}>
+            {t("Phân loại")} <ChevronUpIcon aria-hidden />
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="center" side="top" className="w-56">
+            <DropdownMenuItem onClick={() => setOrganizing("add")}>{t("Thêm vào danh mục…")}</DropdownMenuItem>
+            <DropdownMenuItem onClick={() => setOrganizing("remove")}>{t("Bỏ khỏi danh mục…")}</DropdownMenuItem>
+            <DropdownMenuItem onClick={() => setOrganizing("brand")}>{t("Đổi thương hiệu…")}</DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </SelectionBar>
+      <BulkOrganizeDialog mode={organizing} count={selection.selected.size} saving={bulk.isPending} onClose={() => setOrganizing(null)} onSave={(change) => bulk.mutate(change)} />
       {/* Opened from a row menu, so the confirmation lives outside the (closing) menu. */}
       <ConfirmAction
         open={deleting !== null}

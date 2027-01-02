@@ -12,6 +12,8 @@ public class ReturnRequestGridFilter
 
     public long? OrderId { get; set; }
 
+    public long? CustomerId { get; set; }
+
     public List<int> Statuses { get; set; } = [];
 
     /// <summary>Store-local day range, see <c>GridFilter.WhereInDateRange</c>.</summary>

@@ -183,6 +183,8 @@ public class OrderService(IRepository<Order> orderRepository,
             shippingPrice = validateShippingMethodResult.Value.Price;
         }
 
+        var customerPrices = await _productPricingService.GetCustomerPrices(checkout.CustomerId, checkout.CheckoutItems.Select(x => x.ProductId));
+
         // Discounts at the selling prices and with the chosen shipping fee. An entered coupon that cannot be used
         // stops the order; one beaten by a better automatic discount does not.
         var checkingDiscountResult = await _couponService.Validate(checkout.CustomerId, checkout.CouponCode, new CartInfoForCoupon
@@ -191,7 +193,7 @@ public class OrderService(IRepository<Order> orderRepository,
             {
                 ProductId = x.ProductId,
                 Quantity = x.Quantity,
-                Price = _productPricingService.CalculateProductPrice(x.Product).Price
+                Price = _productPricingService.CalculateProductPrice(x.Product, customerPrices).Price
             })],
             ShippingAmount = shippingPrice
         });
@@ -275,7 +277,7 @@ public class OrderService(IRepository<Order> orderRepository,
         {
             var taxPercent = await _taxService.GetTaxPercent(checkoutItem.Product.TaxClassId, shippingAddress.CountryId, shippingAddress.StateOrProvinceId, shippingAddress.ZipCode);
             
-            var calculatedProductPrice = _productPricingService.CalculateProductPrice(checkoutItem.Product);
+            var calculatedProductPrice = _productPricingService.CalculateProductPrice(checkoutItem.Product, customerPrices);
 
             var productPrice = calculatedProductPrice.OldPrice ?? calculatedProductPrice.Price;
             if (checkout.IsProductPriceIncludeTax)

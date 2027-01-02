@@ -47,7 +47,7 @@ const bankText = (value: string | null) =>
     .replace(/[^A-Z0-9]+/g, " ")
     .trim()
 
-/** "Bán hàng > Bán tại quầy > Cài đặt": VietQR receiving account and receipt texts of the cash registers. */
+/** "Hệ thống > Bán tại quầy > Cài đặt": VietQR receiving account and receipt texts of the cash registers. */
 export function PosSettingsPage() {
   const queryClient = useQueryClient()
   const canManage = useCan()("pos.manage")

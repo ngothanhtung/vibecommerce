@@ -174,6 +174,37 @@ public class RewardPointsService(
         return points;
     }
 
+    public async Task AdjustForOrder(long customerId, long orderId, decimal amountPaid)
+    {
+        var earned = await _historyRepository.Query().FirstOrDefaultAsync(x => x.OrderId == orderId && x.CustomerId == customerId && x.Type == RewardPointsType.Purchase);
+        if (earned == null)
+        {
+            return;
+        }
+
+        var change = Math.Max(0, Settings.PointsForPurchase(amountPaid)) - earned.Points;
+        if (change > 0)
+        {
+            earned.Points += change;
+            earned.RemainingPoints += change;
+        }
+        else if (change < 0)
+        {
+            // Its own points first, then others for what was already spent; what is gone stays with the customer.
+            await ExpirePoints(customerId);
+            var taken = Math.Min(earned.RemainingPoints, -change);
+            earned.RemainingPoints -= taken;
+            if (taken < -change)
+            {
+                taken += await Consume(customerId, -change - taken, earned.Id);
+            }
+
+            earned.Points -= taken;
+        }
+
+        await _historyRepository.SaveChangesAsync();
+    }
+
     public async Task ReverseOrder(long customerId, long orderId)
     {
         var entries = await _historyRepository.Query().Where(x => x.OrderId == orderId && x.CustomerId == customerId).ToListAsync();

@@ -188,13 +188,14 @@ public class CheckoutService(
             .Include(x => x.Product).ThenInclude(p => p.ThumbnailImage)
             .Include(x => x.Product).ThenInclude(p => p.OptionCombinations).ThenInclude(o => o.Option)
             .Where(x => x.CheckoutId == checkout.Id).ToListAsync();
+        var customerPrices = await _productPriceService.GetCustomerPrices(checkout.CustomerId, items.Select(x => x.ProductId));
         checkoutVm.Items = [.. items
             .Select(x => new CheckoutItemVm(_currencyService)
             {
                 Id = x.Id,
                 ProductId = x.ProductId,
                 ProductName = _contentLocalization.GetLocalizedProperty(nameof(Product), x.ProductId, nameof(Product.Name), x.Product.Name),
-                CalculatedProductPrice = _productPriceService.CalculateProductPrice(x.Product),
+                CalculatedProductPrice = _productPriceService.CalculateProductPrice(x.Product, customerPrices),
                 ProductPrice = x.Product.Price,
                 ProductStockQuantity = x.Product.StockQuantity,
                 ProductStockTrackingIsEnabled = x.Product.StockTrackingIsEnabled,
