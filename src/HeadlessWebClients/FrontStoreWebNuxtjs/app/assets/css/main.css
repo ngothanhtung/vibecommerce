@@ -69,6 +69,19 @@ html[data-theme="HomeStore"] {
   --color-stone-100: #efebe0;
 }
 
+html[data-theme="ElectroStore"] {
+  --color-ink: #1b2742;
+  --color-muted: #55607a;
+  --color-line: #d5dcea;
+  --color-paper: #ffffff;
+  --color-brand: #3b66d1;
+  --color-brand-hover: #2b50b0;
+  --color-brand-soft: #fdeee3;
+  --color-accent: #b0461a;
+  --color-stone-50: #f6f8fd;
+  --color-stone-100: #f0f4fc;
+}
+
 @utility btn {
   @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50;
 }

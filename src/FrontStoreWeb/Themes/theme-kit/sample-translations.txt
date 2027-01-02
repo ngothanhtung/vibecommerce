@@ -1,4 +1,4 @@
-# Translations of the sample data sets (GreenStore, FashionStore, BeautyStore, HomeStore, Restaurant), read by sample_translations.py.
+# Translations of the sample data sets (GreenStore, FashionStore, BeautyStore, HomeStore, ElectroStore, Restaurant), read by sample_translations.py.
 # One text per line: Vietnamese | English | Japanese | Korean. HTML and JSON values are translated text by text.
 # "{0}", "{1}" stand for numbers. "= text" keeps a text as it is (names of people, addresses).
 # The URL of a category, brand or product comes from its English name.
@@ -794,6 +794,205 @@ Treo trên bàn ăn, không chói, nhìn đồ ăn ngon hơn hẳn. | It hangs o
 = Khánh Bình, Tân Uyên, Bình Dương
 = Lái Thiêu, Thuận An, Bình Dương
 = Hải Yến
+
+## ElectroStore
+Điện lạnh | Cooling | 冷房・冷蔵 | 냉방·냉장
+Giặt và dọn nhà | Laundry and cleaning | 洗濯・掃除 | 세탁·청소
+Nhà bếp | Kitchen | キッチン | 주방
+Tivi và âm thanh | TV and audio | テレビ・オーディオ | TV·오디오
+Điện thoại và laptop | Phones and laptops | スマホ・パソコン | 휴대폰·노트북
+Máy lạnh | Air conditioners | エアコン | 에어컨
+Tủ lạnh và tủ đông | Fridges and freezers | 冷蔵庫・冷凍庫 | 냉장고·냉동고
+Quạt và lọc khí | Fans and air purifiers | 扇風機・空気清浄機 | 선풍기·공기청정기
+Giặt, sấy và ủi | Washing, drying and ironing | 洗濯機・乾燥機・アイロン | 세탁기·건조기·다리미
+Máy hút bụi | Vacuum cleaners | 掃除機 | 청소기
+Tivi | TVs | テレビ | TV
+Loa và tai nghe | Speakers and headphones | スピーカー・ヘッドホン | 스피커·헤드폰
+Gió Nam | South Wind | 南風 | 남풍
+Bắc Cực | Arctic | 北極 | 북극
+Nhà Sạch | Clean House | クリーンハウス | 깨끗한집
+Bếp Vui | Merry Kitchen | たのしい台所 | 즐거운부엌
+Sóng Xanh | Blue Wave | ブルーウェーブ | 블루웨이브
+Trắng kem | Cream | クリーム | 크림
+Xanh dương | Blue | ブルー | 블루
+Cam cháy | Orange | オレンジ | 오렌지
+Xanh đen | Navy | ネイビー | 네이비
+Phòng phù hợp | Room size | 部屋の広さ | 권장 면적
+Đến {0} m² | Up to {0} m² | {0} m²まで | 최대 {0} m²
+Công suất điện | Power | 消費電力 | 소비 전력
+Công suất loa | Speaker power | スピーカー出力 | 스피커 출력
+Độ ồn | Noise | 運転音 | 소음
+Bảo hành | Warranty | 保証期間 | 보증 기간
+{0} tháng | {0} months | {0}か月 | {0}개월
+Rộng {0} x sâu {1} x cao {2} cm | W {0} x D {1} x H {2} cm | 幅{0} x 奥行{1} x 高さ{2} cm | 너비 {0} x 깊이 {1} x 높이 {2} cm
+Đường kính {0} x cao {1} cm | Ø {0} x H {1} cm | 直径{0} x 高さ{1} cm | 지름 {0} x 높이 {1} cm
+Dung tích | Capacity | 容量 | 용량
+Dung tích hộp bụi | Dust container | ダストカップ容量 | 먼지통 용량
+Dung tích bình nước | Water tank | 水タンク容量 | 물통 용량
+Điện năng tiêu thụ | Energy use | 年間消費電力量 | 연간 전력 소비량
+{0} kWh/năm | {0} kWh a year | {0} kWh/年 | 연 {0} kWh
+Tốc độ vắt | Spin speed | 脱水回転数 | 탈수 속도
+{0} vòng/phút | {0} rpm | {0}回転/分 | {0} rpm
+Nước mỗi lần giặt | Water per wash | 1回の使用水量 | 1회 물 사용량
+Khối lượng sấy | Drying load | 乾燥容量 | 건조 용량
+Khối lượng | Weight | 重さ | 무게
+Thời gian chạy | Running time | 連続使用時間 | 사용 시간
+{0} phút | {0} minutes | {0}分 | {0}분
+Thời gian phát | Playing time | 連続再生時間 | 재생 시간
+{0} giờ | {0} hours | {0}時間 | {0}시간
+Dây điện | Power cord | 電源コード | 전원 코드
+Lỗ khoét đá | Worktop cut-out | 天板の開口 | 상판 타공
+Độ phân giải | Resolution | 解像度 | 해상도
+Cổng HDMI | HDMI ports | HDMI端子 | HDMI 단자
+Treo tường | Wall mount | 壁掛け | 벽걸이
+Kết nối | Connection | 接続 | 연결
+Chống nước | Water resistance | 防水 | 방수
+Màn hình | Screen | 画面 | 화면
+{0},{1} inch, {2} Hz | {0}.{1} inch, {2} Hz | {0}.{1}インチ、{2} Hz | {0}.{1}인치, {2} Hz
+Bộ nhớ | Memory | メモリ / 保存容量 | 메모리 / 저장 공간
+Pin | Battery | バッテリー | 배터리
+{0},{1} l | {0}.{1} l | {0}.{1} L | {0}.{1} L
+{0},{1} kg | {0}.{1} kg | {0}.{1} kg | {0}.{1} kg
+{0},{1} m | {0}.{1} m | {0}.{1} m | {0}.{1} m
+Máy lạnh Inverter 9000 BTU | Inverter air conditioner 9000 BTU | インバーターエアコン 9000 BTU | 인버터 에어컨 9000 BTU
+Cho phòng ngủ đến 15 m². | For bedrooms up to 15 m². | 15 m²までの寝室に。 | 15 m² 이하 침실용.
+Máy nén biến tần giữ nhiệt độ đều nên không bật tắt liên tục, đỡ tốn điện và đỡ ồn. Chế độ ngủ tự tăng dần nhiệt độ về sáng. | The inverter compressor holds the temperature instead of switching on and off, which saves power and noise. Sleep mode lets the room warm up slowly towards the morning. | インバーター式コンプレッサーが温度を一定に保つので、入り切りをくり返さず、電気代も音も抑えられます。おやすみモードは朝に向けて少しずつ温度を上げます。 | 인버터 압축기가 온도를 일정하게 유지해 켜졌다 꺼지기를 반복하지 않으니 전기와 소음이 줄어듭니다. 취침 모드는 아침까지 온도를 조금씩 올립니다.
+Máy lạnh Inverter 12000 BTU | Inverter air conditioner 12000 BTU | インバーターエアコン 12000 BTU | 인버터 에어컨 12000 BTU
+Cho phòng ngủ lớn hoặc phòng làm việc đến 20 m². | For a large bedroom or an office up to 20 m². | 20 m²までの広い寝室や仕事部屋に。 | 20 m² 이하 큰 침실이나 작업실용.
+Cánh gió đảo bốn hướng, không thổi thẳng vào người. Lưới lọc tháo ra rửa bằng nước, hai tuần một lần là đủ. | The louvres swing four ways, so the air does not blow straight at you. The filter comes out to rinse under the tap; every two weeks is enough. | 風向きは上下左右に動き、体に直接当たりません。フィルターは外して水洗いでき、2週間に1度で十分です。 | 바람이 네 방향으로 움직여 몸에 바로 닿지 않습니다. 필터는 꺼내 물로 씻으며 2주에 한 번이면 충분합니다.
+Máy lạnh Inverter 18000 BTU | Inverter air conditioner 18000 BTU | インバーターエアコン 18000 BTU | 인버터 에어컨 18000 BTU
+Cho phòng khách đến 30 m². | For living rooms up to 30 m². | 30 m²までのリビングに。 | 30 m² 이하 거실용.
+Luồng gió xa 12 m, mát đều cả phòng khách liền bếp. Nên dùng đường điện riêng và aptomat 20 A. | The air reaches 12 m and cools a living room with an open kitchen. Give it a line of its own with a 20 A breaker. | 風が12 m先まで届き、キッチンとつながったリビングもむらなく冷やします。専用回路と20 Aのブレーカーをおすすめします。 | 바람이 12 m까지 닿아 주방과 이어진 거실도 고르게 시원합니다. 전용 회로와 20 A 차단기를 권합니다.
+Máy lạnh tủ đứng 24000 BTU | Floor-standing air conditioner 24000 BTU | 床置きエアコン 24000 BTU | 스탠드 에어컨 24000 BTU
+Cho phòng khách lớn, quán nhỏ đến 40 m². | For a large living room or a small café up to 40 m². | 40 m²までの広いリビングや小さなお店に。 | 40 m² 이하 넓은 거실이나 작은 가게용.
+Đặt ở góc phòng, không cần khoan treo lên tường. Gió thổi từ độ cao 1,5 m nên không lạnh chân. | It stands in a corner, with nothing to hang on the wall. The air leaves at 1.5 m, so your feet stay warm. | 部屋の隅に置くだけで、壁に掛ける必要はありません。高さ1.5 mから風が出るので足元が冷えません。 | 구석에 세워 두면 되고 벽에 걸 필요가 없습니다. 바람이 1.5 m 높이에서 나와 발이 시리지 않습니다.
+Máy lạnh di động 9000 BTU | Portable air conditioner 9000 BTU | 移動式エアコン 9000 BTU | 이동식 에어컨 9000 BTU
+Đẩy từ phòng này sang phòng khác, hợp nhà thuê. | Rolls from room to room; good for rented homes. | 部屋から部屋へ移動でき、賃貸にもぴったり。 | 방에서 방으로 옮길 수 있어 셋집에 좋습니다.
+Không cần khoan tường: ống xả nóng gài vào khe cửa sổ bằng tấm chắn có sẵn. Bốn bánh xe khoá được. | No drilling: the hot air hose fits a window with the panel in the box. All four wheels lock. | 壁の穴あけは不要。付属のパネルで排気ホースを窓に取り付けます。4つのキャスターはロックできます。 | 벽을 뚫지 않습니다. 함께 든 패널로 배기 호스를 창문에 끼웁니다. 바퀴 네 개 모두 잠글 수 있습니다.
+Tủ lạnh hai cửa 260 lít | Two-door fridge 260 litres | 2ドア冷蔵庫 260 L | 2도어 냉장고 260 L
+Ngăn đá trên, đủ cho gia đình ba đến bốn người. | Freezer on top, enough for three or four people. | 上が冷凍室。3〜4人の家庭にちょうどよい容量。 | 위쪽이 냉동실, 3~4인 가족에게 알맞습니다.
+Khay kính chịu lực 100 kg, ngăn rau chỉnh được độ ẩm. Cần chừa 5 cm mỗi bên để tủ thoát nhiệt. | The glass shelves hold 100 kg and the vegetable drawer has a humidity control. Leave 5 cm on each side for the heat. | ガラス棚は100 kgまで耐え、野菜室は湿度を調節できます。放熱のため左右に5 cmずつ空けてください。 | 유리 선반은 100 kg까지 견디고 채소칸은 습도를 조절할 수 있습니다. 열이 빠지도록 양옆을 5 cm씩 비워 두세요.
+Tủ lạnh bốn cửa 500 lít | Four-door fridge 500 litres | 4ドア冷蔵庫 500 L | 4도어 냉장고 500 L
+Lấy nước lạnh bên ngoài, không phải mở cửa. | Cold water from the front, without opening a door. | 扉を開けずに冷たい水が出せます。 | 문을 열지 않고 찬물을 받습니다.
+Bốn cửa nên mở phần nào chỉ phần đó mất lạnh. Một ngăn dưới chuyển được giữa làm đông và làm mát. | With four doors, only the part you open loses its cold. One lower compartment switches between freezer and fridge. | 4つの扉で、開けた部分だけ冷気が逃げます。下の1室は冷凍と冷蔵を切り替えられます。 | 문이 네 개라 연 칸만 냉기가 빠집니다. 아래 한 칸은 냉동과 냉장을 바꿀 수 있습니다.
+Tủ lạnh mini 90 lít | Mini fridge 90 litres | ミニ冷蔵庫 90 L | 미니 냉장고 90 L
+Dáng tròn, bốn màu, vừa dưới mặt bàn. | Rounded, in four colours, and it fits under a worktop. | 丸みのある形で4色。カウンターの下に収まります。 | 둥근 모양, 네 가지 색, 조리대 아래에 들어갑니다.
+Cho phòng trọ, phòng làm việc hay quầy nước. Cửa đổi chiều mở được, có một ngăn đá nhỏ. | For a studio, an office or a drinks corner. The door can open either way, and there is a small ice box. | ワンルーム、仕事部屋、ドリンクコーナーに。扉の開く向きを変えられ、小さな製氷室もあります。 | 원룸, 사무실, 음료 코너에. 문 여는 방향을 바꿀 수 있고 작은 냉동칸이 있습니다.
+Tủ đông 200 lít | Chest freezer 200 litres | 冷凍ストッカー 200 L | 냉동고 200 L
+Trữ thịt cá cho cả tháng hoặc cho quán ăn. | Meat and fish for a month, or for a restaurant. | 1か月分の肉や魚、飲食店の食材の保存に。 | 한 달 치 고기와 생선, 또는 식당 재료 보관용.
+Nắp mở lên nên hơi lạnh ở lại trong tủ. Mất điện 24 giờ thực phẩm vẫn còn đông nếu không mở nắp. | The lid opens upwards, so the cold stays in. Food stays frozen through a 24-hour power cut if the lid stays shut. | 上開きのふたなので冷気が逃げません。停電しても、ふたを開けなければ24時間は凍ったままです。 | 뚜껑이 위로 열려 냉기가 남습니다. 정전되어도 뚜껑을 열지 않으면 24시간 동안 얼어 있습니다.
+Quạt đứng ba tốc độ | Three-speed stand fan | 3段階の扇風機 | 3단 스탠드 선풍기
+Chỉnh được độ cao, quay 90 độ. | Adjustable height, turns through 90 degrees. | 高さ調節、90度の首振り。 | 높이 조절, 90도 회전.
+Lồng quạt tháo được bằng tay để lau cánh. Dùng cùng máy lạnh, có thể để máy cao hơn 2 độ mà vẫn thấy mát. | The guard comes off by hand to wipe the blades. Next to an air conditioner you can set that 2 degrees higher and feel as cool. | ガードは手で外せて羽根を拭けます。エアコンと一緒に使えば、設定を2度上げても涼しく感じます。 | 안전망은 손으로 빼서 날개를 닦을 수 있습니다. 에어컨과 함께 쓰면 온도를 2도 높여도 시원합니다.
+Máy lọc không khí 360 độ | 360-degree air purifier | 360度空気清浄機 | 360도 공기청정기
+Hút không khí từ mọi phía, vòng sáng báo mức bụi. | Draws air from every side; a ring of light shows the dust level. | 全方向から吸い込み、光の輪が空気の汚れを知らせます。 | 모든 방향에서 빨아들이고 빛의 고리가 먼지 농도를 알려 줍니다.
+Màng lọc HEPA và than hoạt tính trong cùng một lõi, thay sáu đến mười hai tháng một lần. Vòng sáng đổi màu theo bụi mịn trong phòng. | A HEPA filter and activated carbon in one cartridge, changed every six to twelve months. The ring changes colour with the fine dust in the room. | HEPAフィルターと活性炭が一体になり、交換は6〜12か月に1度。光の輪は部屋の微粒子に合わせて色が変わります。 | HEPA 필터와 활성탄이 한 카트리지에 들어 있고 6~12개월마다 교체합니다. 빛의 고리는 방의 미세먼지에 따라 색이 바뀝니다.
+Máy giặt cửa trước | Front-loading washing machine | ドラム式洗濯機 | 드럼 세탁기
+Giặt nhanh 15 phút, vắt kiệt, ít rung. | A 15-minute quick wash, a dry spin and little shaking. | 15分の時短コース、しっかり脱水、振動は控えめ。 | 15분 급속 세탁, 강한 탈수, 적은 진동.
+Cỡ 9 kg cho ba đến bốn người, 11 kg cho nhà đông hoặc hay giặt chăn. Cửa mở lại được trong những phút đầu để bỏ thêm đồ. | 9 kg for three or four people, 11 kg for a big family or for blankets. The door opens again in the first minutes to add what you forgot. | 9 kgは3〜4人、11 kgは大家族や毛布を洗う家庭に。最初の数分間は扉を開けて洗濯物を足せます。 | 9 kg는 3~4인, 11 kg는 식구가 많거나 이불을 자주 빠는 집에. 처음 몇 분 동안은 문을 열어 빨래를 더 넣을 수 있습니다.
+Máy sấy bơm nhiệt 9 kg | Heat pump dryer 9 kg | ヒートポンプ乾燥機 9 kg | 히트펌프 건조기 9 kg
+Sấy ở nhiệt độ thấp, quần áo ít co. | Dries at a low temperature, so clothes shrink less. | 低温乾燥で衣類が縮みにくい。 | 저온 건조로 옷이 덜 줄어듭니다.
+Bơm nhiệt dùng lại hơi nóng nên tốn khoảng một nửa điện so với máy sấy thông hơi. Không cần ống xả, chỉ cần đổ khay nước. | The heat pump uses its warm air again and needs about half the power of a vented dryer. No hose to the outside: just empty the water tray. | ヒートポンプが温風を再利用し、排気式の約半分の電気で乾かします。排気ダクトは不要で、水のトレイを捨てるだけです。 | 히트펌프가 따뜻한 공기를 다시 써서 배기식의 절반 정도 전기로 말립니다. 배기관 없이 물받이만 비우면 됩니다.
+Robot hút bụi tự đổ rác | Self-emptying robot vacuum | 自動ゴミ収集ロボット掃除機 | 자동 비움 로봇청소기
+Hút và lau, hai tháng mới phải thay túi rác. | Vacuums and mops; the bag lasts two months. | 吸引と水拭き。紙パックの交換は2か月に1度。 | 흡입과 물걸레, 먼지봉투는 두 달에 한 번 교체.
+Vẽ bản đồ nhà bằng laser, đặt được vùng cấm trên điện thoại. Chui lọt gầm tủ cao từ 11 cm. | It maps your home by laser, and you mark no-go areas on your phone. It fits under furniture from 11 cm high. | レーザーで家の地図を作り、立入禁止エリアはスマホで設定。高さ11 cmのすき間に入ります。 | 레이저로 집 지도를 그리고 금지 구역은 휴대폰으로 정합니다. 높이 11 cm부터 가구 밑에 들어갑니다.
+Máy hút bụi cầm tay không dây | Cordless stick vacuum | コードレススティック掃除機 | 무선 스틱 청소기
+Nhẹ 2,6 kg, pin tháo rời. | Only 2.6 kg, with a battery that comes out. | 軽さ2.6 kg、バッテリーは着脱式。 | 2.6 kg로 가볍고 배터리를 뺄 수 있습니다.
+Tháo ống dài ra là thành máy hút giường và ghế xe. Đầu hút có đèn nên thấy rõ bụi dưới gầm. | Take off the long tube and it cleans beds and car seats. A light on the head shows the dust under furniture. | 延長管を外せば、ベッドや車のシートにも。ヘッドのライトで家具の下のほこりが見えます。 | 긴 관을 빼면 침대와 차 시트도 청소합니다. 헤드의 조명으로 가구 밑 먼지가 잘 보입니다.
+Bàn ủi hơi nước | Steam iron | スチームアイロン | 스팀 다리미
+Mặt đế inox, nóng trong 30 giây. | Stainless steel soleplate, hot in 30 seconds. | ステンレスのかけ面、30秒で使えます。 | 스테인리스 열판, 30초면 뜨거워집니다.
+Hơi phun đều ra mũi bàn ủi nên ủi cổ áo và kẽ cúc dễ. Tự ngắt khi để yên 8 phút. | Steam reaches the tip, which helps with collars and between buttons. It switches off after 8 minutes without moving. | 先端までスチームが出るので、襟やボタンの間もかけやすい。8分動かさないと自動で切れます。 | 앞코까지 스팀이 나와 옷깃과 단추 사이를 다리기 쉽습니다. 8분 동안 움직이지 않으면 꺼집니다.
+Nồi cơm điện 1,8 lít | Rice cooker 1.8 litres | 炊飯器 1.8 L | 전기밥솥 1.8 L
+Nấu cho bốn đến sáu người, hẹn giờ được. | For four to six people, with a timer. | 4〜6人分、タイマー付き。 | 4~6인분, 예약 취사.
+Lòng nồi dày 3 mm phủ chống dính, có nấc cháo và nấc gạo lứt. Nắp trong tháo ra rửa được. | A 3 mm non-stick pot, with settings for porridge and brown rice. The inner lid comes off to wash. | 厚さ3 mmのこびりつきにくい内釜。おかゆと玄米のコース付き。内ぶたは外して洗えます。 | 두께 3 mm 코팅 내솥, 죽과 현미 코스. 속뚜껑은 분리해 씻을 수 있습니다.
+Lò vi sóng 25 lít | Microwave oven 25 litres | 電子レンジ 25 L | 전자레인지 25 L
+Hai núm vặn, không phải đọc hướng dẫn. | Two knobs, no manual needed. | つまみは2つ。説明書いらず。 | 다이얼 두 개, 설명서가 필요 없습니다.
+Đĩa xoay 27 cm vừa một đĩa cơm lớn. Chế độ rã đông theo khối lượng, từ 100 g đến 1 kg. | The 27 cm turntable takes a large dinner plate. Defrosts by weight, from 100 g to 1 kg. | 27 cmのターンテーブルに大皿が入ります。解凍は100 gから1 kgまで重さで設定。 | 27 cm 회전판에 큰 접시가 들어갑니다. 100 g부터 1 kg까지 무게로 해동합니다.
+Nồi chiên không dầu 5 lít | Air fryer 5 litres | ノンフライヤー 5 L | 에어프라이어 5 L
+Đủ một con gà 1,2 kg. | Takes a 1.2 kg chicken. | 1.2 kgの丸鶏が入ります。 | 1.2 kg 닭 한 마리가 들어갑니다.
+Giỏ vuông xếp được nhiều hơn giỏ tròn cùng cỡ, phủ chống dính và cho vào máy rửa bát được. | The square basket holds more than a round one of the same size. It is non-stick and goes in the dishwasher. | 四角いかごは同じ大きさの丸形よりたくさん入ります。こびりつきにくく、食洗機で洗えます。 | 사각 바스켓은 같은 크기의 원형보다 많이 들어갑니다. 눌어붙지 않는 코팅이며 식기세척기에 넣을 수 있습니다.
+Ấm siêu tốc 1,7 lít | Electric kettle 1.7 litres | 電気ケトル 1.7 L | 전기포트 1.7 L
+Sôi đầy ấm trong 5 phút, ba màu. | A full kettle boils in 5 minutes; three colours. | 満水でも5分で沸騰。3色。 | 가득 채워도 5분이면 끓습니다. 세 가지 색.
+Lòng ấm inox liền khối, vỏ ngoài không nóng tay. Tự ngắt khi sôi hoặc khi cạn nước. | Seamless stainless steel inside, and the outside stays cool. It switches off when it boils or runs dry. | 内側は継ぎ目のないステンレス、外側は熱くなりません。沸騰や空だきで自動的に切れます。 | 안쪽은 이음매 없는 스테인리스, 바깥은 뜨겁지 않습니다. 끓거나 물이 없으면 꺼집니다.
+Bếp từ đôi | Double induction hob | 2口IHクッキングヒーター | 2구 인덕션
+Hai vùng nấu, đặt nổi hoặc âm mặt đá. | Two zones, on the worktop or set into it. | 2口。置き型でも天板への埋め込みでも。 | 화구 두 개, 올려 두거나 상판에 매립합니다.
+Mặt kính chịu nhiệt, chín mức lửa và khoá trẻ em. Nồi phải có đáy nhiễm từ: thử bằng một cục nam châm. | Heat-proof glass, nine power levels and a child lock. Pans need a magnetic base: try yours with a magnet. | 耐熱ガラス、火力9段階、チャイルドロック。鍋は磁石が底に付くものを使ってください。 | 내열 유리, 9단계 화력, 어린이 잠금. 바닥에 자석이 붙는 냄비를 쓰세요.
+Máy xay sinh tố | Blender | ブレンダー | 블렌더
+Xay đá được, cối thuỷ tinh. | Crushes ice; glass jar. | 氷も砕けるガラス容器。 | 얼음도 가는 유리 용기.
+Cối thuỷ tinh dày không ám mùi, lưỡi sáu cánh tháo ra rửa được. Một núm vặn với hai tốc độ và nấc nhồi. | The thick glass jar keeps no smells, and the six blades come out to wash. One knob: two speeds and pulse. | 厚いガラス容器はにおいが移らず、6枚刃は外して洗えます。つまみ1つで2段階の速度とパルス。 | 두꺼운 유리 용기는 냄새가 배지 않고 6중 칼날은 분리해 씻습니다. 다이얼 하나로 2단 속도와 순간 작동.
+Tivi 4K | 4K TV | 4Kテレビ | 4K TV
+Ba cỡ màn hình, viền mỏng. | Three screen sizes, thin edges. | 3つの画面サイズ、細いふち。 | 세 가지 화면 크기, 얇은 테두리.
+Ngồi cách 1,5 m chọn 43 inch, 2 m chọn 55 inch, từ 2,5 m chọn 65 inch. Xem YouTube, Netflix không cần đầu thu. | Sitting 1.5 m away, take 43 inches; at 2 m, 55 inches; from 2.5 m, 65 inches. YouTube and Netflix work without a box. | 1.5 mの距離なら43インチ、2 mなら55インチ、2.5 m以上なら65インチ。YouTubeもNetflixも外部機器なしで見られます。 | 1.5 m 거리에서는 43인치, 2 m면 55인치, 2.5 m부터는 65인치. 유튜브와 넷플릭스를 셋톱박스 없이 봅니다.
+Loa thanh kèm loa trầm | Soundbar with subwoofer | サブウーファー付きサウンドバー | 서브우퍼 사운드바
+Tiếng thoại rõ, loa trầm không dây. | Clear voices, wireless subwoofer. | 聞き取りやすいセリフ、ワイヤレスのサブウーファー。 | 또렷한 대사, 무선 서브우퍼.
+Một dây HDMI tới tivi, chỉnh âm lượng bằng điều khiển tivi. Loa trầm đặt ở đâu trong phòng cũng được. | One HDMI cable to the TV, and the TV remote sets the volume. The subwoofer can stand anywhere in the room. | テレビとはHDMIケーブル1本。音量はテレビのリモコンで。サブウーファーは部屋のどこにでも置けます。 | HDMI 케이블 하나로 TV에 연결하고 TV 리모컨으로 음량을 조절합니다. 서브우퍼는 방 어디에나 둘 수 있습니다.
+Loa Bluetooth chống nước | Waterproof Bluetooth speaker | 防水Bluetoothスピーカー | 방수 블루투스 스피커
+Mang ra bãi biển hay để trong phòng tắm. | For the beach or the bathroom. | 海辺にも、浴室にも。 | 해변에도, 욕실에도.
+Ngâm nước 1 m trong 30 phút vẫn chạy. Ghép hai loa thành trái và phải bằng một nút. | It survives 30 minutes under 1 m of water. One button pairs two speakers as left and right. | 水深1 mに30分沈めても動きます。ボタン1つで2台を左右のペアに。 | 수심 1 m에서 30분을 견딥니다. 버튼 하나로 두 대를 좌우로 연결합니다.
+Tai nghe chống ồn | Noise-cancelling headphones | ノイズキャンセリングヘッドホン | 노이즈 캔슬링 헤드폰
+Đeo cả ngày không nóng tai. | Comfortable to wear all day. | 一日中つけても蒸れません。 | 하루 종일 써도 귀가 덥지 않습니다.
+Đệm tai thay được, gập gọn vào hộp. Sạc 10 phút nghe thêm 4 giờ. | The ear pads can be replaced, and it folds into its case. A 10-minute charge gives 4 more hours. | イヤーパッドは交換でき、折りたたんでケースに入ります。10分の充電で4時間使えます。 | 이어패드를 교체할 수 있고 접어서 케이스에 넣습니다. 10분 충전으로 4시간 더 듣습니다.
+Điện thoại 6,5 inch | 6.5-inch smartphone | 6.5インチスマートフォン | 6.5인치 스마트폰
+Hai ngày một lần sạc. | Two days on one charge. | 1回の充電で2日間。 | 한 번 충전으로 이틀.
+Ba ống kính sau, chụp tối có chống rung. Hai khe SIM và được cập nhật phần mềm năm năm. | Three cameras on the back, with stabilised night shots. Two SIM slots and five years of software updates. | 背面に3つのカメラ、夜景は手ぶれ補正付き。デュアルSIM、ソフトウェア更新は5年間。 | 후면 카메라 세 개, 흔들림을 잡아 주는 야간 촬영. 듀얼 SIM, 5년간 소프트웨어 업데이트.
+Laptop 14 inch | 14-inch laptop | 14インチノートパソコン | 14인치 노트북
+Nhẹ 1,3 kg, pin đủ một ngày làm việc. | 1.3 kg, with a battery for a working day. | 1.3 kg、バッテリーは一日の仕事に十分。 | 1.3 kg, 하루 일할 만큼의 배터리.
+Hai cổng USB-C, một cổng USB-A và HDMI nên không cần mang đầu chuyển. Thêm được bộ nhớ và ổ cứng. | Two USB-C ports, one USB-A and HDMI, so you can leave the adapters at home. Memory and storage can be added later. | USB-C 2つ、USB-A、HDMIを備え、変換アダプターは不要。メモリとストレージは後から増やせます。 | USB-C 두 개, USB-A와 HDMI가 있어 어댑터가 필요 없습니다. 메모리와 저장 장치를 나중에 늘릴 수 있습니다.
+Máy tính bảng 11 inch | 11-inch tablet | 11インチタブレット | 11인치 태블릿
+Kèm bút và bao da dựng được. | With a pen and a cover that stands up. | ペンとスタンドになるカバー付き。 | 펜과 세울 수 있는 커버 포함.
+Viết tay, đọc sách, xem phim. Bao da gập thành giá đỡ hai góc nghiêng. | Write by hand, read, watch films. The cover folds into a stand with two angles. | 手書きにも、読書にも、映画にも。カバーは2つの角度のスタンドになります。 | 손글씨, 독서, 영화 감상에. 커버는 두 가지 각도의 받침대로 접힙니다.
+Bộ giặt sấy xếp chồng | Stacked washer and dryer | 洗濯機・乾燥機の積み重ねセット | 세탁기·건조기 타워 세트
+Máy giặt 9 kg, máy sấy 9 kg và khung xếp. | A 9 kg washing machine, a 9 kg dryer and the stacking frame. | 9 kgの洗濯機と9 kgの乾燥機、積み重ね用フレーム。 | 9 kg 세탁기, 9 kg 건조기, 적층 프레임.
+Máy sấy đặt trên máy giặt nên chỉ chiếm một ô 60 x 60 cm. Khung xếp có ngăn kéo để tạm giỏ đồ. | The dryer stands on the washing machine, so both take 60 x 60 cm of floor. The frame has a pull-out shelf for the basket. | 洗濯機の上に乾燥機を置くので、床は60 x 60 cmだけ。フレームには洗濯かごを置ける引き出し棚があります。 | 세탁기 위에 건조기를 올려 바닥은 60 x 60 cm만 차지합니다. 프레임에는 바구니를 올려 둘 서랍 선반이 있습니다.
+Góc xem phim | Film corner | 映画コーナー | 영화 코너
+Tivi 4K 55 inch và loa thanh có loa trầm. | A 55-inch 4K TV and a soundbar with subwoofer. | 55インチの4Kテレビとサブウーファー付きサウンドバー。 | 55인치 4K TV와 서브우퍼 사운드바.
+Nối bằng một dây HDMI có sẵn trong hộp, chỉnh cả hai bằng một điều khiển. | They connect with the HDMI cable in the box, and one remote runs both. | 付属のHDMIケーブル1本でつなぎ、リモコン1つで両方を操作します。 | 함께 든 HDMI 케이블 하나로 연결하고 리모컨 하나로 둘 다 조절합니다.
+Kéo thử trên trang chủ rồi đặt | I tried the slider, then ordered | トップページのスライダーで決めました | 첫 화면 슬라이더로 골랐어요
+Phòng 18 m², máy 12000 BTU vừa đủ. Thợ tới đúng giờ, lắp mất hai tiếng. | An 18 m² room, and 12000 BTU is just right. The fitters came on time and took two hours. | 18 m²の部屋に12000 BTUでちょうどよかったです。工事の方は時間どおりで、2時間で終わりました。 | 18 m² 방에 12000 BTU가 딱 맞습니다. 기사님이 제시간에 오셔서 두 시간 만에 끝났어요.
+Êm hơn máy cũ | Quieter than my old one | 前の洗濯機より静か | 예전 것보다 조용해요
+Vắt 1400 vòng mà gần như không rung. Chỉ tiếc ống thoát nước hơi ngắn. | It hardly shakes at 1400 rpm. I only wish the drain hose were longer. | 1400回転でもほとんど揺れません。排水ホースが少し短いのだけ残念。 | 1400 rpm에서도 거의 흔들리지 않아요. 배수 호스가 조금 짧은 점만 아쉽습니다.
+Đi máy bay rất đáng | Worth it on a plane | 飛行機で大活躍 | 비행기에서 값을 합니다
+Bật chống ồn là hết tiếng động cơ, đeo bốn tiếng không đau tai. | The engine noise is gone at once, and my ears did not hurt after four hours. | ノイズキャンセリングでエンジン音が消え、4時間つけても耳が痛くなりません。 | 켜는 순간 엔진 소리가 사라지고 네 시간을 써도 귀가 아프지 않아요.
+Mát cả nhà | Cool in every room | 家じゅう涼しく | 온 집이 시원하게
+Máy lạnh, quạt, lọc không khí | Air conditioners, fans, purifiers | エアコン、扇風機、空気清浄機 | 에어컨, 선풍기, 공기청정기
+Xem đồ điện lạnh | See cooling | 冷房・冷蔵を見る | 냉방·냉장 보기
+Giặt xong, khô ngay | Washed, then dry | 洗ってすぐ乾く | 빨고 바로 말리기
+Máy giặt và máy sấy | Washing machines and dryers | 洗濯機と乾燥機 | 세탁기와 건조기
+Xem máy giặt, máy sấy | See washers and dryers | 洗濯機・乾燥機を見る | 세탁기·건조기 보기
+Bếp nhỏ, nấu đủ món | Small kitchen, full menu | 小さな台所で何品でも | 작은 부엌, 온갖 요리
+Nồi cơm, ấm, máy xay | Rice cookers, kettles, blenders | 炊飯器、ケトル、ブレンダー | 밥솥, 전기포트, 블렌더
+Xem đồ bếp | See kitchen | キッチン家電を見る | 주방 가전 보기
+Tối nay xem phim | Film tonight | 今夜は映画 | 오늘 밤은 영화
+Tivi, loa thanh, loa Bluetooth | TVs, soundbars, Bluetooth speakers | テレビ、サウンドバー、Bluetoothスピーカー | TV, 사운드바, 블루투스 스피커
+Xem tivi và loa | See TVs and speakers | テレビ・スピーカーを見る | TV·스피커 보기
+Cho gian bếp | For the kitchen | キッチンに | 주방을 위해
+Cho những ngày nóng | For hot days | 暑い日に | 더운 날을 위해
+Chưa chắc phòng cần máy bao nhiêu BTU hay bếp có đủ điện không? Gửi cửa hàng diện tích phòng và ảnh tủ điện, chúng tôi sẽ chọn giúp bạn. | Not sure how many BTU a room needs, or whether the kitchen has enough power? Send us the floor area and a photo of the fuse box, and we will help you choose. | 部屋に必要なBTUや、キッチンの電気容量が分からないときは、部屋の広さと分電盤の写真をお送りください。一緒にお選びします。 | 방에 몇 BTU가 필요한지, 부엌 전기 용량이 충분한지 모르시겠나요? 방 면적과 분전반 사진을 보내 주시면 골라 드립니다.
+Về Electro Store | About Electro Store | Electro Storeについて | Electro Store 소개
+Electro Store bán đồ điện lạnh, điện máy và điện tử cho gia đình. Trang nào cũng ghi công suất, kích thước và thời hạn bảo hành để bạn so sánh được trước khi mua. | Electro Store sells cooling, household appliances and electronics for the home. Every page gives the power, the size and the warranty, so you can compare before you buy. | Electro Storeは家庭用の冷房・冷蔵機器、家電、電子機器のお店です。どのページにも消費電力、サイズ、保証期間を載せているので、買う前に比べられます。 | Electro Store는 가정용 냉방·냉장 기기, 생활 가전, 전자제품을 판매합니다. 모든 페이지에 소비 전력, 크기, 보증 기간이 있어 사기 전에 비교할 수 있습니다.
+Công ty Điện lạnh Gió Nam | South Wind Cooling Co. | 南風冷熱株式会社 | 남풍 냉방 주식회사
+Nhà máy tủ lạnh Bắc Cực | Arctic Fridge Factory | 北極冷蔵庫工場 | 북극 냉장고 공장
+Công ty Gia dụng Nhà Sạch | Clean House Appliances Co. | クリーンハウス家電株式会社 | 깨끗한집 가전 주식회사
+Xưởng đồ bếp Bếp Vui | Merry Kitchen Workshop | たのしい台所工房 | 즐거운부엌 공방
+Công ty Điện tử Sóng Xanh | Blue Wave Electronics Co. | ブルーウェーブ電子株式会社 | 블루웨이브 전자 주식회사
+Đại lý điện máy Kim Thoa | Kim Thoa appliance dealer | キム・トア家電代理店 | 낌토아 가전 대리점
+Đặt trước 10 ngày; công nợ 30 ngày. | Order 10 days ahead; 30 days to pay. | 10日前までに注文、支払いは30日以内。 | 10일 전 주문, 30일 내 결제.
+Máy lạnh cho mùa nóng | Air conditioners for the hot season | 暑い季節に向けたエアコン | 더운 철을 위한 에어컨
+Vỡ cối khi vận chuyển | Jar broken in transport | 輸送中に容器が破損 | 운송 중 용기 파손
+Nứt màn hình | Cracked screen | 画面のひび | 화면 균열
+Màu lệch so với mẫu | Color differs from the sample | 見本と色が違う | 견본과 색이 다름
+Quà tặng khách mua máy giặt | Gift for washing machine buyers | 洗濯機ご購入のお客様へのプレゼント | 세탁기 구매 고객 선물
+Gãy chân đế | Broken base | 台座の破損 | 받침대 파손
+Giá nhập tăng 10% | Purchase prices up 10% | 仕入れ価格が10%上昇 | 매입가 10% 인상
+Mất đệm tai | Ear pads missing | イヤーパッドなし | 이어패드 없음
+Thiếu 1 máy, nghi nhầm cỡ | 1 machine short, sizes probably mixed up | 1台不足、サイズの取り違えの可能性 | 1대 부족, 크기 혼동 의심
+Thừa 1 máy | 1 machine too many | 1台多い | 1대 초과
+Móp cửa, chuyển hàng lỗi | Dented door, moved to faulty goods | 扉のへこみ、不良品へ移動 | 문 찌그러짐, 불량품으로 이동
+= KCN Tân Bình, Tân Phú, TP.HCM
+= KCN Thăng Long, Đông Anh, Hà Nội
+= VSIP 1, Thuận An, Bình Dương
+= Tân Kỳ Tân Quý, Tân Phú, TP.HCM
+= Khu Công nghệ cao, Thủ Đức, TP.HCM
 
 ## Restaurant
 Kho quán | Restaurant stockroom | 店舗倉庫 | 식당 창고

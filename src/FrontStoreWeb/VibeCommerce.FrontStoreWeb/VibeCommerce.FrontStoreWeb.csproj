@@ -24,6 +24,7 @@
     <ProjectReference Include="..\Themes\VibeCommerce.Theme.FashionStore\VibeCommerce.Theme.FashionStore.csproj" />
     <ProjectReference Include="..\Themes\VibeCommerce.Theme.GreenStore\VibeCommerce.Theme.GreenStore.csproj" />
     <ProjectReference Include="..\Themes\VibeCommerce.Theme.HomeStore\VibeCommerce.Theme.HomeStore.csproj" />
+    <ProjectReference Include="..\Themes\VibeCommerce.Theme.ElectroStore\VibeCommerce.Theme.ElectroStore.csproj" />
     <ProjectReference Include="..\Themes\VibeCommerce.Theme.Vibe\VibeCommerce.Theme.Vibe.csproj" />
   </ItemGroup>
 

@@ -1,0 +1,31 @@
+@model VibeCommerce.Module.Cms.FrontStoreWeb.ViewModels.CarouselWidgetViewComponentVm
+
+@* A checkerboard of flat colour and square pictures in one round panel. The words stand on the colour, never on the picture, so
+   they can be read whatever the picture is; the colours follow each other in the order of the theme (site.css, .es-board). *@
+@if (Model.Items.Any())
+{
+    <section class="es-container tw:pt-10 tw:lg:py-16" aria-label="@Localizer["Collections"]">
+        <ul class="es-board @(Model.Items.Count is 2 or 4 ? "es-board-4" : "")" role="list">
+            @foreach (var item in Model.Items)
+            {
+                <li>
+                    <div class="es-board-text">
+                        @if (!string.IsNullOrWhiteSpace(item.Caption))
+                        {
+                            <h2 class="tw:m-0 tw:text-[clamp(1.25rem,2.1vw,1.9rem)]">@item.Caption</h2>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(item.SubCaption))
+                        {
+                            <p class="tw:m-0 tw:mt-2 tw:text-sm tw:sm:text-base">@item.SubCaption</p>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(item.TargetUrl))
+                        {
+                            <a href="@item.TargetUrl" class="tw:mt-auto tw:pt-3 tw:text-sm tw:font-bold tw:underline tw:hover:no-underline tw:sm:text-base">@(string.IsNullOrWhiteSpace(item.LinkText) ? Localizer["See the collection"].Value : item.LinkText)</a>
+                        }
+                    </div>
+                    <img src="@item.Image" alt="" loading="lazy" />
+                </li>
+            }
+        </ul>
+    </section>
+}

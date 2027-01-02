@@ -23,7 +23,9 @@ import { Input } from "@/components/ui/input"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Field as UiField, FieldContent, FieldDescription, FieldLabel } from "@/components/ui/field"
 import { t } from "@/lib/i18n"
+import { useCan } from "@/lib/session"
 import { buildVariation, nextSkuNumber, variantSku } from "./model"
+import { NewAttributeDialog, NewOptionDialog, type AttributeRow } from "./quick-create"
 import { NumberInput } from "@/components/number-input"
 
 /* ---------- Types mirroring the Catalog view models ---------- */
@@ -166,11 +168,15 @@ export function VariationsEditor({
   const available = (allOptions.data ?? []).filter((o) => !options.some((p) => p.id === o.id))
   const [adding, setAdding] = useState("")
   const [manual, setManual] = useState<Record<string, string>>({})
+  const canCreate = useCan()("catalog.attributes.manage")
+  const [creating, setCreating] = useState(false)
+
+  const appendOption = (option: Named) => onChange({ options: [...options, { id: option.id, name: option.name, displayType: "text", values: [] }], variations: [] })
 
   const addOption = () => {
     const option = available.find((o) => String(o.id) === adding)
     if (!option || !confirmReset(variations.length > 0)) return
-    onChange({ options: [...options, { id: option.id, name: option.name, displayType: "text", values: [] }], variations: [] })
+    appendOption(option)
     setAdding("")
   }
 
@@ -264,12 +270,19 @@ export function VariationsEditor({
           <Button type="button" variant="outline" size="sm" disabled={!adding} onClick={addOption}>
             <PlusIcon aria-hidden /> {t("Add option")}
           </Button>
+          {canCreate ? (
+            // Asked before the dialog opens: once created, the option is added right away.
+            <Button type="button" variant="ghost" size="sm" onClick={() => confirmReset(variations.length > 0) && setCreating(true)}>
+              {t("Create new…")}
+            </Button>
+          ) : null}
           {options.length ? (
             <Button type="button" size="sm" onClick={generate}>
               <SparklesIcon aria-hidden /> {t("Create all variations")}
             </Button>
           ) : null}
         </div>
+        <NewOptionDialog open={creating} onOpenChange={setCreating} onCreated={appendOption} />
       </div>
 
       {options.length && mode === "options" ? (
@@ -383,8 +396,6 @@ export function VariationsEditor({
 
 /* ---------- Attributes ---------- */
 
-type AttributeRow = { id: number; name: string; groupName: string }
-
 export function AttributesEditor({ attributes, onChange }: { attributes: ProductAttribute[]; onChange: (next: ProductAttribute[]) => void }) {
   const all = useQuery({ queryKey: ["product-attributes"], queryFn: () => api<AttributeRow[]>("/api/product-attributes") })
   const templates = useQuery({ queryKey: ["product-templates"], queryFn: () => api<Named[]>("/api/product-templates") })
@@ -393,10 +404,15 @@ export function AttributesEditor({ attributes, onChange }: { attributes: Product
   const available = (all.data ?? []).filter((a) => !attributes.some((x) => x.id === a.id))
   const groups = [...new Set(available.map((a) => a.groupName))]
 
+  const canCreate = useCan()("catalog.attributes.manage")
+  const [creating, setCreating] = useState(false)
+
+  const append = (a: AttributeRow) => onChange([...attributes, { id: a.id, attributeValueId: 0, name: a.name, groupName: a.groupName, value: "" }])
+
   const add = () => {
     const a = available.find((x) => String(x.id) === adding)
     if (!a) return
-    onChange([...attributes, { id: a.id, attributeValueId: 0, name: a.name, groupName: a.groupName, value: "" }])
+    append(a)
     setAdding("")
   }
 
@@ -441,6 +457,11 @@ export function AttributesEditor({ attributes, onChange }: { attributes: Product
         <Button type="button" variant="outline" size="sm" disabled={!adding} onClick={add}>
           <PlusIcon aria-hidden /> {t("Add")}
         </Button>
+        {canCreate ? (
+          <Button type="button" variant="ghost" size="sm" onClick={() => setCreating(true)}>
+            {t("Create new…")}
+          </Button>
+        ) : null}
         {templates.data?.length ? (
           <>
             <SelectInput
@@ -457,6 +478,7 @@ export function AttributesEditor({ attributes, onChange }: { attributes: Product
           </>
         ) : null}
       </div>
+      <NewAttributeDialog open={creating} onOpenChange={setCreating} onCreated={append} />
     </div>
   )
 }

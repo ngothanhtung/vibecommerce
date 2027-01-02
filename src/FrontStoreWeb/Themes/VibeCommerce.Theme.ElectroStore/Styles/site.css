@@ -1,0 +1,599 @@
+/*
+  Electro Store theme for VibeCommerce.
+  Build: `npm run build` in src/FrontStoreWeb/Themes/VibeCommerce.Theme.ElectroStore (outputs wwwroot/site.css,
+  served at /_content/VibeCommerce.Theme.ElectroStore/site.css); dotnet build runs it when the npm workspace is installed.
+
+  Module pages (cart, checkout, account, reviews…) use Tailwind utilities and the shared ui-*
+  components from ../../theme-kit/ui.css, coloured by the semantic tokens below. Layers:
+  vendor (third-party CSS) < theme < base (shared reboot + theme base) < components < utilities.
+*/
+@layer vendor, theme, base, components, utilities;
+
+@import "animate.css/animate.css" layer(vendor);
+/* Module styles every theme compiles in (storefront base, product page, gallery, price slider). */
+@import "../../theme-kit/storefront.css" layer(vendor);
+@import "../../theme-kit/reboot.css" layer(base);
+@import "../../theme-kit/ui.css" layer(components);
+@import "tailwindcss/theme.css" layer(theme) prefix(tw);
+@import "tailwindcss/utilities.css" layer(utilities) prefix(tw);
+
+@source "../Themes/ElectroStore";
+/* Module views and scripts, and the host partials, also use tw: utilities. */
+@source "../../../Modules";
+@source "../../../VibeCommerce.FrontStoreWeb/Views";
+
+@theme {
+  /* Graphic design: blue against orange on light grounds. Blue = headlines and links, orange = the button that buys
+     (always under the dark navy "on-orange": white on it is too weak), navy = text, top strip and footer, peach = blocks. */
+  --color-blue: #3b66d1;
+  --color-blue-deep: #2b50b0;
+  --color-orange: #e0692e;
+  --color-orange-light: #ee7d44;
+  --color-orange-deep: #b0461a;
+  --color-on-orange: #10182b;
+  --color-peach: #fdeee3;
+  --color-sky: #c9d8f8;
+  --color-mist: #f0f4fc;
+  --color-paper: #ffffff;
+  --color-ink: #1b2742;
+  --color-ink-soft: #55607a;
+  --color-line: #d5dcea;
+
+  --font-sans: "Public Sans", "Hiragino Sans", "Noto Sans CJK JP", "Apple SD Gothic Neo", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Epilogue", "Hiragino Sans", "Noto Sans CJK JP", "Apple SD Gothic Neo", ui-sans-serif, system-ui, sans-serif;
+
+  --text-xs: 0.8125rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.375rem;
+  --text-2xl: 1.75rem;
+  --text-3xl: 2.125rem;
+  --text-4xl: 2.75rem;
+
+  /* Like the swatch: round outer corners, straight joints inside. */
+  --radius-cut: 0.625rem;
+  --radius-panel: 1.75rem;
+
+  /* Semantic tokens used by the shared module UI (../../theme-kit/ui.css) and module views. */
+  --color-action: #3b66d1;
+  --color-action-hover: #2b50b0;
+  --color-accent: #3b66d1;
+  --color-tint: #f0f4fc;
+  --color-page: #ffffff;
+  --color-danger: #b3261e;
+  --radius-control: 0.625rem;
+  --radius-field: 0.625rem;
+  --radius-box: 1rem;
+}
+
+/* ---------- Base (applies to theme and module pages alike) ---------- */
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    font-family: var(--tw-font-sans);
+    font-size: 1rem;
+    line-height: 1.6;
+    color: var(--tw-color-ink);
+    background-color: var(--tw-color-paper);
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--tw-font-display);
+    color: var(--tw-color-blue);
+    font-weight: 800;
+    line-height: 1.14;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+    overflow-wrap: anywhere; /* long Japanese names on phones */
+  }
+
+  /* Small headings (module pages: cart lines, dialogs) read better in the text face. */
+  h4, h5, h6 {
+    font-family: var(--tw-font-sans);
+    font-weight: 700;
+    line-height: 1.3;
+    letter-spacing: 0;
+    color: var(--tw-color-ink);
+  }
+
+  h1 { font-size: var(--tw-text-4xl); }
+  h2 { font-size: var(--tw-text-3xl); }
+  h3 { font-size: var(--tw-text-2xl); }
+  h4 { font-size: var(--tw-text-xl); }
+
+  a {
+    color: var(--tw-color-action);
+    text-underline-offset: 0.2em;
+  }
+
+  a:hover {
+    color: var(--tw-color-action-hover);
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--tw-color-action);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: var(--tw-color-orange);
+    color: var(--tw-color-on-orange);
+  }
+
+  [data-lucide] {
+    width: 1.25em;
+    height: 1.25em;
+    stroke-width: 1.9;
+    flex-shrink: 0;
+  }
+}
+
+/* ---------- Components ---------- */
+@layer components {
+  .es-display {
+    font-family: var(--tw-font-display);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+  }
+
+  /* The one bold idea: a slider for the size of the room. The drawing (electrostore.js) grows a tile per square metre and
+     the air conditioner that cools it is named below. */
+  .es-hero { background: var(--tw-color-peach); }
+
+  .es-range {
+    --es-fill: 37.5%;
+    display: block;
+    width: 100%;
+    max-width: none;
+    height: 2.75rem;
+    margin: 0;
+    background: none;
+    appearance: none;
+    cursor: grab;
+  }
+
+  .es-range:active { cursor: grabbing; }
+
+  .es-range::-webkit-slider-runnable-track {
+    height: 0.75rem;
+    border-radius: 999px;
+    background: linear-gradient(to right, var(--tw-color-blue) var(--es-fill), #fff var(--es-fill));
+  }
+
+  .es-range::-moz-range-track {
+    height: 0.75rem;
+    border-radius: 999px;
+    background: linear-gradient(to right, var(--tw-color-blue) var(--es-fill), #fff var(--es-fill));
+  }
+
+  .es-range::-webkit-slider-thumb {
+    appearance: none;
+    width: 2.25rem;
+    height: 2.25rem;
+    margin-top: -0.75rem;
+    border: 0.375rem solid #fff;
+    border-radius: 999px;
+    background: var(--tw-color-orange);
+    box-shadow: 0 2px 8px rgb(27 39 66 / 0.35);
+  }
+
+  .es-range::-moz-range-thumb {
+    box-sizing: border-box;
+    width: 2.25rem;
+    height: 2.25rem;
+    border: 0.375rem solid #fff;
+    border-radius: 999px;
+    background: var(--tw-color-orange);
+    box-shadow: 0 2px 8px rgb(27 39 66 / 0.35);
+  }
+
+  .es-range:focus-visible {
+    outline: 3px solid var(--tw-color-ink);
+    outline-offset: 2px;
+    border-radius: 999px;
+  }
+
+  .es-room {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  /* Collections: a checkerboard of flat colour and pictures in one round panel, like the swatch. Every picture stands beside
+     its own words. */
+  .es-board {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    list-style: none;
+    border-radius: var(--tw-radius-panel);
+  }
+
+  .es-board > li { display: contents; }
+
+  .es-board > li > * { aspect-ratio: 1; min-width: 0; }
+
+  .es-board img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .es-board-text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: clamp(1rem, 2vw, 1.75rem);
+    background: var(--tw-color-ink);
+    color: #fff;
+  }
+
+  .es-board > li:nth-child(4n + 1) > .es-board-text { background: var(--tw-color-blue); }
+  .es-board > li:nth-child(4n + 3) > .es-board-text { background: var(--tw-color-orange); color: var(--tw-color-on-orange); }
+
+  .es-board h2, .es-board a { color: inherit; }
+
+  /* Long words on narrow phones: the text square may grow, the picture follows. */
+  @media (max-width: 639px) {
+    .es-board > li > * { aspect-ratio: auto; min-height: 11.5rem; }
+  }
+
+  /* Explicit places, so words and pictures alternate like a checkerboard: two per row on phones, four on wide screens. */
+  .es-board > li:nth-child(odd) > .es-board-text { grid-column: 1; }
+  .es-board > li:nth-child(odd) > img { grid-column: 2; }
+  .es-board > li:nth-child(even) > .es-board-text { grid-column: 2; }
+  .es-board > li:nth-child(even) > img { grid-column: 1; }
+  .es-board > li:nth-child(1) > * { grid-row: 1; }
+  .es-board > li:nth-child(2) > * { grid-row: 2; }
+  .es-board > li:nth-child(3) > * { grid-row: 3; }
+  .es-board > li:nth-child(4) > * { grid-row: 4; }
+
+  @media (min-width: 1024px) {
+    .es-board-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .es-board-4 > li:nth-child(1) > .es-board-text { grid-area: 1 / 1; }
+    .es-board-4 > li:nth-child(1) > img { grid-area: 1 / 2; }
+    .es-board-4 > li:nth-child(2) > .es-board-text { grid-area: 1 / 3; }
+    .es-board-4 > li:nth-child(2) > img { grid-area: 1 / 4; }
+    .es-board-4 > li:nth-child(3) > img { grid-area: 2 / 1; }
+    .es-board-4 > li:nth-child(3) > .es-board-text { grid-area: 2 / 2; }
+    .es-board-4 > li:nth-child(4) > img { grid-area: 2 / 3; }
+    .es-board-4 > li:nth-child(4) > .es-board-text { grid-area: 2 / 4; }
+  }
+
+  /* "Before it arrives": four drawings standing on one floor line. */
+  .es-arrive {
+    display: grid;
+    gap: 2.5rem 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .es-arrive svg {
+    display: block;
+    width: 100%;
+    height: 11rem;
+    border-bottom: 3px solid var(--tw-color-ink);
+  }
+
+  .es-arrive > li > :not(svg) { padding-right: 1.5rem; }
+
+  @media (min-width: 640px) { .es-arrive { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 1024px) { .es-arrive { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+  /* Label (sale badge on product images): a plain solid tag. */
+  .es-label {
+    display: inline-flex;
+    align-items: baseline;
+    padding: 0.35em 0.8em;
+    border-radius: var(--tw-radius-cut);
+    background: var(--tw-color-action);
+    color: #fff;
+    font-weight: 700;
+    line-height: 1.1;
+    white-space: nowrap;
+  }
+
+  .es-label-sale {
+    background: var(--tw-color-orange-deep);
+  }
+
+  /* Price: just the number, in the text face (no box). */
+  .es-price {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.1;
+    color: var(--tw-color-ink);
+    white-space: nowrap;
+  }
+
+  .es-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0.6rem 1.35rem;
+    border-radius: var(--tw-radius-cut);
+    border: 2px solid var(--tw-color-action);
+    background: var(--tw-color-action);
+    color: #fff;
+    font-weight: 700;
+    line-height: 1.2;
+    text-decoration: none;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .es-btn:hover {
+    background: var(--tw-color-action-hover);
+    border-color: var(--tw-color-action-hover);
+    color: #fff;
+    text-decoration: none;
+  }
+
+  .es-btn-ghost {
+    background: #fff;
+    color: var(--tw-color-action);
+  }
+
+  .es-btn-ghost:hover {
+    background: var(--tw-color-mist);
+    border-color: var(--tw-color-action-hover);
+    color: var(--tw-color-action-hover);
+  }
+
+  /* The button that buys or goes to the goods: orange under navy words. */
+  .es-btn-buy {
+    border-color: var(--tw-color-orange);
+    background: var(--tw-color-orange);
+    color: var(--tw-color-on-orange);
+  }
+
+  .es-btn-buy:hover {
+    border-color: var(--tw-color-orange-light);
+    background: var(--tw-color-orange-light);
+    color: var(--tw-color-on-orange);
+  }
+
+  .es-container {
+    width: 100%;
+    max-width: 84rem;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+  }
+
+  @media (min-width: 768px) {
+    .es-container { padding-inline: 2rem; }
+  }
+
+  /* Header category menu: children open on hover or keyboard focus. */
+  .es-nav-item { position: relative; }
+
+  .es-nav-item > .es-submenu {
+    display: none;
+  }
+
+  @media (min-width: 1024px) {
+    .es-nav-item:hover > .es-submenu,
+    .es-nav-item:focus-within > .es-submenu {
+      display: block;
+    }
+  }
+
+  .es-nav[data-open="true"] .es-submenu {
+    display: block;
+  }
+
+  /* Undo Core/site.css rules written for the generic header. */
+  .cart-badge {
+    top: auto;
+    right: auto;
+    margin-left: 0;
+    padding: 0;
+  }
+
+  /* Product detail hooks kept from the Catalog module markup */
+  .product-quantity {
+    display: inline-flex;
+    align-items: center;
+    border: 2px solid var(--tw-color-line);
+    border-radius: var(--tw-radius-cut);
+    background: #fff;
+    overflow: hidden;
+  }
+
+  .product-quantity .quantity-button {
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 0;
+    background: transparent;
+    color: var(--tw-color-ink);
+    font-size: 1.25rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .product-quantity .quantity-button:hover {
+    background: var(--tw-color-mist);
+  }
+
+  .product-quantity .quantity-field {
+    width: 3rem;
+    border: 0;
+    text-align: center;
+    font-weight: 600;
+    background: transparent;
+    color: var(--tw-color-ink);
+  }
+
+  /* Category price filter (noUiSlider) */
+  .noUi-target {
+    border-color: var(--tw-color-line);
+    box-shadow: none;
+    background: var(--tw-color-mist);
+  }
+
+  .noUi-connect {
+    background: var(--tw-color-action);
+  }
+
+  .noUi-handle {
+    border-color: var(--tw-color-line);
+    box-shadow: none;
+    border-radius: var(--tw-radius-cut);
+  }
+
+  .noUi-handle:focus-visible {
+    outline: 3px solid var(--tw-color-action);
+    outline-offset: 2px;
+  }
+
+  /* Neutralise the generic product-detail.css look */
+  .product-price {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    overflow: visible;
+  }
+
+  .product-price .product-price-regular {
+    padding-top: 0;
+    font-size: var(--tw-text-base);
+  }
+
+  .product-price .product-price-saving {
+    color: #fff;
+  }
+
+  .product-detail .product-quantity {
+    float: none;
+    margin-right: 0;
+  }
+
+  .product-detail .quantity-button {
+    background: transparent;
+    color: var(--tw-color-ink);
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+
+  .product-detail .quantity-field {
+    height: 2.75rem;
+    margin: 0;
+    border: 0;
+    font-size: var(--tw-text-base);
+  }
+
+  .product-detail .btn-add-cart {
+    border-radius: var(--tw-radius-cut);
+    border: 2px solid var(--tw-color-orange);
+    background: var(--tw-color-orange);
+    color: var(--tw-color-on-orange);
+    font-size: var(--tw-text-base);
+    padding: 0.6rem 1.75rem;
+  }
+
+  .product-detail .btn-add-cart:hover:not(:disabled) {
+    background: var(--tw-color-orange-light);
+    border-color: var(--tw-color-orange-light);
+    color: var(--tw-color-on-orange);
+  }
+
+  .product-attrs label {
+    float: none;
+    width: auto;
+    height: auto;
+    font-size: var(--tw-text-sm);
+  }
+
+  .product-attrs label:hover {
+    border-color: var(--tw-color-ink);
+  }
+
+  .product-attr-options input[type="radio"] {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* Size chips and color chips (a dot of the colour and its name). */
+  .product-attr-options label {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-width: 3rem;
+    min-height: 2.75rem;
+    padding: 0.35rem 1.1rem;
+    border: 2px solid var(--tw-color-line);
+    border-radius: var(--tw-radius-cut);
+    background: #fff;
+    color: var(--tw-color-ink);
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .es-shade-dot {
+    width: 1.5rem;
+    height: 1.5rem;
+    margin-left: -0.5rem;
+    border-radius: 999px;
+    box-shadow: inset 0 0 0 1px rgb(27 39 66 / 0.25);
+  }
+
+  .product-attr-options input[type="radio"]:checked + label {
+    background: var(--tw-color-mist);
+    border-color: var(--tw-color-action);
+  }
+
+  .product-attr-options input[type="radio"]:focus-visible + label {
+    outline: 3px solid var(--tw-color-action);
+    outline-offset: 2px;
+  }
+
+  .es-prose img {
+    max-width: 100%;
+    height: auto;
+    border-radius: var(--tw-radius-panel);
+  }
+
+  .es-prose { overflow-wrap: anywhere; }
+
+  .es-prose p {
+    max-width: 70ch;
+  }
+
+  /* Specifications: what it is on the left, the figure on the right, in even figures. */
+  .es-prose table {
+    width: 100%;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .es-prose td {
+    padding: 0.7rem 0;
+    border-bottom: 1px solid var(--tw-color-line);
+    vertical-align: top;
+  }
+
+  .es-prose tr:last-child td { border-bottom: 0; }
+
+  .es-prose td:first-child {
+    width: 42%;
+    padding-right: 1.25rem;
+    color: var(--tw-color-ink-soft);
+  }
+
+  .es-prose td:last-child { font-weight: 600; }
+}

@@ -19,6 +19,7 @@ public class SampleDataTests
     [InlineData("FashionStore")]
     [InlineData("BeautyStore")]
     [InlineData("HomeStore")]
+    [InlineData("ElectroStore")]
     [InlineData("Restaurant")]
     public void Every_set_has_up_to_date_translations(string set)
     {
@@ -61,6 +62,7 @@ public class SampleDataTests
     [InlineData("FashionStore")]
     [InlineData("BeautyStore")]
     [InlineData("HomeStore")]
+    [InlineData("ElectroStore")]
     [InlineData("Restaurant")]
     public void Records_get_content_translations_in_the_other_languages(string set)
     {
@@ -105,6 +107,7 @@ public class SampleDataTests
     [InlineData("FashionStore")]
     [InlineData("BeautyStore")]
     [InlineData("HomeStore")]
+    [InlineData("ElectroStore")]
     [InlineData("Vibe")]
     public void Every_theme_ships_the_pictures_it_declares(string name)
     {

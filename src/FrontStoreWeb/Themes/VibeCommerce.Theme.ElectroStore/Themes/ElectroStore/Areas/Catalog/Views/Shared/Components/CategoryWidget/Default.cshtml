@@ -1,0 +1,15 @@
+@model VibeCommerce.Module.Catalog.FrontStoreWeb.ViewModels.CategoryWidgetComponentVm
+
+@* Nothing to show when the category was deleted or unpublished. *@
+@if (Model.Category != null)
+{
+    <section class="tw:mb-14" aria-label="@Model.WidgetName">
+        <h2 class="tw:mt-0 tw:mb-6 tw:text-3xl tw:lg:text-4xl">@Model.WidgetName</h2>
+        <a href="~/@Model.Category.Slug" class="tw:group tw:relative tw:block tw:overflow-hidden tw:rounded-box tw:bg-mist tw:no-underline">
+            <img src="@Model.Category.ThumbnailUrl" alt="" loading="lazy" class="tw:aspect-[16/7] tw:w-full tw:object-cover" />
+            <span class="tw:absolute tw:bottom-5 tw:left-5 tw:inline-flex tw:items-center tw:gap-2 tw:rounded-cut tw:bg-white tw:px-5 tw:py-2.5 tw:font-semibold tw:text-ink tw:group-hover:bg-peach">
+                @Model.Category.Name
+            </span>
+        </a>
+    </section>
+}

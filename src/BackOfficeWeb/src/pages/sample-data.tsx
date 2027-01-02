@@ -17,6 +17,7 @@ export const SAMPLE_LABELS: Record<string, string> = {
   FashionStore: t("Fashion (Fashion Store)"),
   BeautyStore: t("Cosmetics (Beauty Store)"),
   HomeStore: t("Furniture (Home Store)"),
+  ElectroStore: t("Appliances and electronics (Electro Store)"),
   Restaurant: t("Restaurant (Quán Mộc)"),
 }
 

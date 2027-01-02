@@ -8,7 +8,7 @@
 **English** · [Tiếng Việt](#tiếng-việt)
 
 An online store you run yourself: a shop for your customers, an admin site for you and a cash register app for the counter.
-It comes with five themes, **Green Store** (fresh produce), **Fashion Store** (clothing), **Beauty Store** (cosmetics), **Home Store** (furniture) and **Vibe**, in Vietnamese, English, Japanese and Korean. Prices are in USD by default; the setup wizard offers ten currencies, and shoppers can view prices in any of them at the rates you set.
+It comes with six themes, **Green Store** (fresh produce), **Fashion Store** (clothing), **Beauty Store** (cosmetics), **Home Store** (furniture), **Electro Store** (appliances and electronics) and **Vibe**, in Vietnamese, English, Japanese and Korean. Prices are in USD by default; the setup wizard offers ten currencies, and shoppers can view prices in any of them at the rates you set.
 
 ## What's inside
 
@@ -70,7 +70,7 @@ Ask the assistant to read it first.
 
 - When you pass the source or a modified version on to others, include [LICENSE](LICENSE), keep the copyright notices and state which files you changed.
 - The software comes as is, without warranty.
-- The sample photos have their own licenses, listed in `CREDITS.md` for each set: [GreenStore](src/Core/Modules/VibeCommerce.Module.SampleData/SampleContent/GreenStore/CREDITS.md), [FashionStore](src/Core/Modules/VibeCommerce.Module.SampleData/SampleContent/FashionStore/CREDITS.md), [BeautyStore](src/Core/Modules/VibeCommerce.Module.SampleData/SampleContent/BeautyStore/CREDITS.md), [HomeStore](src/Core/Modules/VibeCommerce.Module.SampleData/SampleContent/HomeStore/CREDITS.md), [Restaurant](src/Core/Modules/VibeCommerce.Module.SampleData/SampleContent/Restaurant/CREDITS.md). Use your own photos for a real store.
+- The sample photos have their own licenses, listed in `CREDITS.md` for each set: [GreenStore](src/Core/Modules/VibeCommerce.Module.SampleData/SampleContent/GreenStore/CREDITS.md), [FashionStore](src/Core/Modules/VibeCommerce.Module.SampleData/SampleContent/FashionStore/CREDITS.md), [BeautyStore](src/Core/Modules/VibeCommerce.Module.SampleData/SampleContent/BeautyStore/CREDITS.md), [HomeStore](src/Core/Modules/VibeCommerce.Module.SampleData/SampleContent/HomeStore/CREDITS.md), [ElectroStore](src/Core/Modules/VibeCommerce.Module.SampleData/SampleContent/ElectroStore/CREDITS.md), [Restaurant](src/Core/Modules/VibeCommerce.Module.SampleData/SampleContent/Restaurant/CREDITS.md). Use your own photos for a real store.
 
 Copyright 2026 Ngô Thanh Tùng (Tony Woo). VibeCommerce is a heavily modified version of an open-source project, Copyright 2016 Nguyễn Lê Quỳnh Thiện, also under the Apache License 2.0.
 
@@ -81,7 +81,7 @@ Copyright 2026 Ngô Thanh Tùng (Tony Woo). VibeCommerce is a heavily modified v
 [English](#vibecommerce) · **Tiếng Việt**
 
 Phần mềm cửa hàng online bạn tự vận hành: trang bán hàng cho khách, trang quản trị cho bạn và app máy bán hàng cho quầy.
-Có sẵn năm giao diện, **Green Store** (rau củ quả), **Fashion Store** (thời trang), **Beauty Store** (mỹ phẩm), **Home Store** (nội thất) và **Vibe**, bằng tiếng Việt, Anh, Nhật và Hàn. Giá mặc định tính bằng USD; trang thiết lập lần đầu cho chọn 10 loại tiền tệ, và khách có thể xem giá bằng các tiền tệ khác theo tỷ giá bạn đặt.
+Có sẵn sáu giao diện, **Green Store** (rau củ quả), **Fashion Store** (thời trang), **Beauty Store** (mỹ phẩm), **Home Store** (nội thất), **Electro Store** (điện máy, điện tử) và **Vibe**, bằng tiếng Việt, Anh, Nhật và Hàn. Giá mặc định tính bằng USD; trang thiết lập lần đầu cho chọn 10 loại tiền tệ, và khách có thể xem giá bằng các tiền tệ khác theo tỷ giá bạn đặt.
 
 ### Gồm những gì
 
@@ -141,6 +141,6 @@ Hãy bảo trợ lý đọc file này trước.
 
 - Khi đưa mã nguồn hoặc bản đã sửa cho người khác, hãy gửi kèm [LICENSE](LICENSE), giữ các ghi chú bản quyền và ghi rõ những file đã sửa.
 - Phần mềm được cung cấp nguyên trạng, không có bảo hành.
-- Ảnh mẫu có giấy phép riêng, ghi trong `CREDITS.md` của từng bộ: [GreenStore](src/Core/Modules/VibeCommerce.Module.SampleData/SampleContent/GreenStore/CREDITS.md), [FashionStore](src/Core/Modules/VibeCommerce.Module.SampleData/SampleContent/FashionStore/CREDITS.md), [BeautyStore](src/Core/Modules/VibeCommerce.Module.SampleData/SampleContent/BeautyStore/CREDITS.md), [HomeStore](src/Core/Modules/VibeCommerce.Module.SampleData/SampleContent/HomeStore/CREDITS.md), [Restaurant](src/Core/Modules/VibeCommerce.Module.SampleData/SampleContent/Restaurant/CREDITS.md). Cửa hàng thật nên dùng ảnh của mình.
+- Ảnh mẫu có giấy phép riêng, ghi trong `CREDITS.md` của từng bộ: [GreenStore](src/Core/Modules/VibeCommerce.Module.SampleData/SampleContent/GreenStore/CREDITS.md), [FashionStore](src/Core/Modules/VibeCommerce.Module.SampleData/SampleContent/FashionStore/CREDITS.md), [BeautyStore](src/Core/Modules/VibeCommerce.Module.SampleData/SampleContent/BeautyStore/CREDITS.md), [HomeStore](src/Core/Modules/VibeCommerce.Module.SampleData/SampleContent/HomeStore/CREDITS.md), [ElectroStore](src/Core/Modules/VibeCommerce.Module.SampleData/SampleContent/ElectroStore/CREDITS.md), [Restaurant](src/Core/Modules/VibeCommerce.Module.SampleData/SampleContent/Restaurant/CREDITS.md). Cửa hàng thật nên dùng ảnh của mình.
 
 Bản quyền 2026 Ngô Thanh Tùng (Tony Woo). VibeCommerce được sửa đổi nhiều từ một dự án mã nguồn mở, bản quyền 2016 Nguyễn Lê Quỳnh Thiện, cũng theo Giấy phép Apache 2.0.

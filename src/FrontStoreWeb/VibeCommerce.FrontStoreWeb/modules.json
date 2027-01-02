@@ -400,6 +400,11 @@
     "version": "1.0.0"
   },
   {
+    "id": "VibeCommerce.Theme.ElectroStore",
+    "isBundledWithHost": true,
+    "version": "1.0.0"
+  },
+  {
     "id": "VibeCommerce.Theme.HomeStore",
     "isBundledWithHost": true,
     "version": "1.0.0"

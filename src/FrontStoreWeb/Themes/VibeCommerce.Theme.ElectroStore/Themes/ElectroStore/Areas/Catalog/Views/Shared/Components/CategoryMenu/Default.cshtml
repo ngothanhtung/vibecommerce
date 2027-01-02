@@ -1,0 +1,26 @@
+@model IEnumerable<VibeCommerce.Module.Catalog.FrontStoreWeb.ViewModels.CategoryMenuItem>
+
+@* Rendered inside the <ul> of the header nav in _Layout. *@
+@foreach (var item in Model)
+{
+    <li class="es-nav-item">
+        <a href="@Url.Content("~/" + item.Slug)" class="tw:flex tw:items-center tw:gap-1 tw:rounded-cut tw:px-3 tw:py-2.5 tw:lg:whitespace-nowrap tw:lg:px-1.5 tw:lg:max-[72rem]:text-sm tw:xl:px-3 tw:font-medium tw:text-ink tw:no-underline tw:hover:bg-mist tw:hover:text-ink tw:hover:no-underline">
+            @item.Name
+            @if (item.ChildItems.Any())
+            {
+                <i data-lucide="chevron-down" class="tw:text-ink-soft" aria-hidden="true"></i>
+            }
+        </a>
+        @if (item.ChildItems.Any())
+        {
+            <ul class="es-submenu tw:m-0 tw:list-none tw:py-1 tw:pl-4 tw:lg:absolute tw:lg:left-0 tw:lg:top-full tw:lg:z-40 tw:lg:min-w-56 tw:lg:rounded-box tw:lg:border tw:lg:border-line tw:lg:bg-white tw:lg:p-2 tw:lg:shadow-lg">
+                @foreach (var childItem in item.ChildItems)
+                {
+                    <li>
+                        <a href="@Url.Content("~/" + childItem.Slug)" class="tw:block tw:rounded-full tw:px-4 tw:py-2 tw:text-ink tw:no-underline tw:hover:bg-mist tw:hover:text-ink">@childItem.Name</a>
+                    </li>
+                }
+            </ul>
+        }
+    </li>
+}

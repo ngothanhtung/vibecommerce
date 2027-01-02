@@ -1,0 +1,101 @@
+@model VibeCommerce.Module.Core.FrontStoreWeb.ViewModels.HomeViewModel
+
+@{
+    // A published HeroWidget in a home zone replaces the built-in hero; it shows where the admin placed it
+    // (zone + display order), like every widget.
+    var hasHeroWidget = Model.WidgetInstances.Any(x => x.WidgetId == "HeroWidget");
+    ViewData["Title"] = Localizer["Appliances and electronics for the home"].Value;
+}
+
+@section featured {
+    @if (!hasHeroWidget)
+    {
+        // The drawing is the room of 20 m²; electrostore.js redraws it for the slider (roomLayout). Without scripts the
+        // button still leads to the air conditioners for 20 m². Products are found by the "12000 BTU" in their names.
+        <section class="es-hero" data-es-hero data-wall="@Localizer["Wall-mounted air conditioner"]" data-standing="@Localizer["Floor-standing air conditioner"]" aria-labelledby="es-hero-title">
+            <div class="es-container tw:grid tw:items-center tw:gap-x-12 tw:gap-y-8 tw:py-10 tw:lg:grid-cols-2 tw:lg:py-14">
+                <div>
+                    <h1 id="es-hero-title" class="tw:m-0 tw:max-w-[15ch] tw:text-[clamp(2.6rem,5.6vw,5rem)] tw:leading-[1.08]">@Localizer["How big is your room?"]</h1>
+                    <p class="tw:mt-5 tw:mb-0 tw:max-w-[38ch] tw:text-lg">@Localizer["Drag to see how much cooling it needs."]</p>
+                    <div class="tw:mt-8 tw:max-w-lg">
+                        <label for="es-room-size" class="tw:flex tw:items-baseline tw:justify-between tw:gap-4">
+                            <span>@Localizer["Floor area"]</span>
+                            <span class="es-display tw:text-3xl tw:tabular-nums"><span data-es-area>20</span> m²</span>
+                        </label>
+                        <input id="es-room-size" type="range" class="es-range tw:mt-2" min="8" max="40" step="1" value="20" aria-valuetext="20 m², 12000 BTU" />
+                    </div>
+                    <div class="tw:mt-6 tw:flex tw:max-w-lg tw:flex-wrap tw:items-end tw:justify-between tw:gap-x-6 tw:gap-y-5">
+                        <p class="tw:m-0">
+                            <span class="tw:block" data-es-kind>@Localizer["Wall-mounted air conditioner"]</span>
+                            <span class="es-display tw:block tw:text-4xl tw:tabular-nums tw:text-blue"><span data-es-btu>12000</span> BTU</span>
+                        </p>
+                        <a href="~/search?query=12000%20BTU" class="es-btn es-btn-buy tw:min-h-12 tw:px-6" data-es-link="@Url.Content("~/search")">@Localizer["See the models"]</a>
+                    </div>
+                </div>
+                <svg class="es-room" viewBox="0 0 640 520" fill="none" aria-hidden="true">
+                    <polygon data-es-part="left" fill="#2b50b0" points="296.6 257.0 109.6 365.0 109.6 219.2 296.6 111.2" />
+                    <polygon data-es-part="right" fill="#3b66d1" points="296.6 257.0 530.4 392.0 530.4 246.2 296.6 111.2" />
+                    <polygon data-es-part="floor" fill="#fff" points="296.6 257.0 530.4 392.0 343.4 500.0 109.6 365.0" />
+                    <path data-es-part="grid" stroke="#c9d8f8" stroke-width="2" d="M343.4 284.0L156.3 392.0M390.1 311.0L203.1 419.0M436.9 338.0L249.9 446.0M483.7 365.0L296.6 473.0M249.9 284.0L483.7 419.0M203.1 311.0L436.9 446.0M156.3 338.0L390.1 473.0" />
+                    <g data-es-part="window" transform="translate(203.1 251.6)"><path fill="#fff" d="M30.4 -17.6L-30.4 17.6L-30.4 -44.5L30.4 -79.6z"/><path fill="#c9d8f8" d="M26.7 -19.7L1.4 -5.1L1.4 -58.6L26.7 -73.2z"/><path fill="#c9d8f8" d="M-1.4 -3.5L-26.7 11.1L-26.7 -42.4L-1.4 -57.0z"/></g>
+                    <g data-es-part="rug" transform="translate(324.7 381.2)"><ellipse rx="69.4" ry="40.1" fill="#fdeee3"/><path fill="#141d33" d="M-2 0h4v-20h-4z"/><ellipse cy="-20" rx="25.1" ry="14.5" fill="#1b2742"/><ellipse cy="-23" rx="25.1" ry="14.5" fill="#33446e"/></g>
+                    <g data-es-part="sofa" transform="translate(207.8 313.7)"><path fill="#f08a55" d="M44.4 -71.5L56.6 -64.5L-32.3 -13.2L-44.4 -20.3z"/><path fill="#e0692e" d="M56.6 -22.9L-32.3 28.4L-32.3 -13.2L56.6 -64.5z"/><path fill="#c95a22" d="M-44.4 21.3L-32.3 28.4L-32.3 -13.2L-44.4 -20.3z"/><path fill="#f08a55" d="M56.6 -51.0L85.6 -34.3L76.2 -28.9L47.2 -45.6z"/><path fill="#e0692e" d="M85.6 -6.2L76.2 -0.8L76.2 -28.9L85.6 -34.3z"/><path fill="#c95a22" d="M47.2 -17.6L76.2 -0.8L76.2 -28.9L47.2 -45.6z"/><path fill="#f08a55" d="M47.2 -35.9L76.2 -19.2L6.1 21.3L-22.9 4.6z"/><path fill="#e0692e" d="M76.2 -0.8L6.1 39.7L6.1 21.3L76.2 -19.2z"/><path fill="#c95a22" d="M-22.9 22.9L6.1 39.7L6.1 21.3L-22.9 4.6z"/><path fill="#f08a55" d="M-22.9 -5.1L6.1 11.6L-3.3 17.0L-32.3 0.3z"/><path fill="#e0692e" d="M6.1 39.7L-3.3 45.1L-3.3 17.0L6.1 11.6z"/><path fill="#c95a22" d="M-32.3 28.4L-3.3 45.1L-3.3 17.0L-32.3 0.3z"/></g>
+                    <g data-es-part="wall" transform="translate(420.5 220.6)"><path fill="#ffffff" d="M-23.4 -30.8L23.4 -3.8L13.1 2.2L-33.7 -24.8z"/><path fill="#dfe6f6" d="M23.4 13.5L13.1 19.4L13.1 2.2L23.4 -3.8z"/><path fill="#f4f7fd" d="M-33.7 -7.6L13.1 19.4L13.1 2.2L-33.7 -24.8z"/><path fill="#1b2742" d="M-30.9 -8.1L10.3 15.7L10.3 13.0L-30.9 -10.8z"/><path fill="#e0692e" d="M2.8 2.7L9.4 6.5L9.4 4.9L2.8 1.1z"/></g>
+                    <g data-es-part="tower" transform="translate(420.5 328.6)" style="display:none"><path fill="#ffffff" d="M-14.0 -103.7L11.2 -89.1L-5.6 -79.4L-30.9 -94.0z"/><path fill="#dfe6f6" d="M11.2 8.1L-5.6 17.8L-5.6 -79.4L11.2 -89.1z"/><path fill="#f4f7fd" d="M-30.9 3.2L-5.6 17.8L-5.6 -79.4L-30.9 -94.0z"/><path fill="#1b2742" d="M-27.6 -65.1L-8.9 -54.3L-8.9 -73.7L-27.6 -84.5z"/><path fill="#e0692e" d="M-27.6 -11.1L-8.9 -0.3L-8.9 -2.4L-27.6 -13.2z"/></g>
+                    <g data-es-part="plant" transform="translate(488.4 392.0)"><path fill="#2b50b0" d="M0 -16Q-31.2 -34.1 -26 -62Q-2.6 -43.4 0 -16z"/><path fill="#2b50b0" d="M0 -16Q33.6 -31.900000000000002 28 -58Q2.8000000000000003 -40.599999999999994 0 -16z"/><path fill="#3b66d1" d="M0 -16Q-14.399999999999999 -44 -12 -80Q-1.2000000000000002 -56 0 -16z"/><path fill="#8fabec" d="M0 -16Q18 -42.900000000000006 15 -78Q1.5 -54.599999999999994 0 -16z"/><path fill="#8fabec" d="M0 -16Q-38.4 -22 -32 -40Q-3.2 -28 0 -16z"/><path fill="#3b66d1" d="M0 -16Q39.6 -20.900000000000002 33 -38Q3.3000000000000003 -26.599999999999998 0 -16z"/><path fill="#e0692e" d="M-13 -19h26l-4 24q-9 5 -18 0z"/><ellipse cy="-19" rx="13" ry="5" fill="#c95a22"/></g>
+                </svg>
+            </div>
+        </section>
+    }
+
+    <partial name="_WidgetInstances" model="Model.WidgetInstances.Where(x => x.WidgetZoneKey == WidgetZoneKeys.HomeFeatured)" />
+}
+
+<partial name="_WidgetInstances" model="Model.WidgetInstances.Where(x => x.WidgetZoneKey == WidgetZoneKeys.HomeMain)" />
+
+<section class="tw:rounded-panel tw:bg-peach tw:px-6 tw:py-10 tw:sm:px-10 tw:lg:px-14 tw:lg:py-14" aria-labelledby="es-arrive-title">
+    <h2 id="es-arrive-title" class="tw:mt-0 tw:mb-8 tw:text-[clamp(1.9rem,4vw,2.75rem)]">@Localizer["Before it arrives"]</h2>
+    <ul class="es-arrive" role="list">
+        <li>
+            <svg viewBox="0 0 260 176" fill="none" preserveAspectRatio="xMinYMax meet" aria-hidden="true">
+                <path fill="#3b66d1" d="M20 8h150v168H20z" /><path fill="#1b2742" d="M32 20h126v156H32z" />
+                <path fill="#fff" d="M52 46h86v122H52z" /><path stroke="#c9d8f8" stroke-width="3" d="M52 86h86" /><path stroke="#1b2742" stroke-width="5" stroke-linecap="round" d="M62 62v14M62 98v24" />
+                <path fill="#c9d8f8" d="M58 168h12v8H58zM120 168h12v8h-12z" />
+                <path stroke="#e0692e" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M33 33h124M40 26l-7 7 7 7M150 26l7 7-7 7" />
+            </svg>
+            <h3 class="tw:mt-5 tw:mb-1 tw:font-sans tw:text-lg tw:tracking-normal tw:text-ink">@Localizer["Door and stairs"]</h3>
+            <p class="tw:m-0">@Localizer["At least 5 cm wider than the appliance in its box."]</p>
+        </li>
+        <li>
+            <svg viewBox="0 0 260 176" fill="none" preserveAspectRatio="xMinYMax meet" aria-hidden="true">
+                <rect x="26" y="40" width="92" height="92" rx="16" fill="#fff" /><circle cx="72" cy="86" r="31" fill="#c9d8f8" />
+                <circle cx="60" cy="86" r="5" fill="#1b2742" /><circle cx="84" cy="86" r="5" fill="#1b2742" /><path fill="#1b2742" d="M68 60h8v7h-8zM68 105h8v7h-8z" />
+                <path fill="#e0692e" d="M152 66h34a16 16 0 0 1 16 16v8a16 16 0 0 1-16 16h-34z" /><path stroke="#1b2742" stroke-width="6" stroke-linecap="round" d="M136 76h14M136 96h14" />
+                <path stroke="#e0692e" stroke-width="7" d="M202 86h10q18 0 18 18v72" />
+            </svg>
+            <h3 class="tw:mt-5 tw:mb-1 tw:font-sans tw:text-lg tw:tracking-normal tw:text-ink">@Localizer["A socket of its own"]</h3>
+            <p class="tw:m-0">@Localizer["Air conditioners, washing machines and hobs each need an earthed socket they do not share."]</p>
+        </li>
+        <li>
+            <svg viewBox="0 0 260 176" fill="none" preserveAspectRatio="xMinYMax meet" aria-hidden="true">
+                <rect x="20" y="56" width="110" height="120" rx="8" fill="#fff" /><path fill="#1b2742" d="M30 66h90v14H30z" /><circle cx="75" cy="128" r="33" fill="#c9d8f8" /><circle cx="75" cy="128" r="23" fill="#3b66d1" /><circle cx="110" cy="73" r="4" fill="#e0692e" />
+                <path stroke="#3b66d1" stroke-width="7" stroke-linecap="round" d="M130 92h14q16 0 16-16V52" /><path fill="#1b2742" d="M160 24h42a4 4 0 0 1 4 4v12a4 4 0 0 1-4 4h-34v10h-16V32a8 8 0 0 1 8-8zM178 14h8v10h-8z" /><rect x="164" y="6" width="36" height="9" rx="4.5" fill="#e0692e" />
+                <path stroke="#e0692e" stroke-width="7" stroke-linecap="round" d="M130 148h60" /><path fill="#1b2742" d="M190 134h20v42h-20z" />
+            </svg>
+            <h3 class="tw:mt-5 tw:mb-1 tw:font-sans tw:text-lg tw:tracking-normal tw:text-ink">@Localizer["Water in, water out"]</h3>
+            <p class="tw:m-0">@Localizer["The tap and the drain no more than 1.5 m from the washing machine."]</p>
+        </li>
+        <li>
+            <svg viewBox="0 0 260 176" fill="none" preserveAspectRatio="xMinYMax meet" aria-hidden="true">
+                <path fill="#3b66d1" d="M20 8h26v168H20z" /><path fill="#1b2742" d="M72 166h18v10H72zM146 166h18v10h-18z" />
+                <rect x="62" y="70" width="112" height="96" rx="8" fill="#fff" /><circle cx="110" cy="118" r="35" fill="#c9d8f8" />
+                <path fill="#1b2742" d="M110 118q-6-22 8-30 10 14-8 30zM110 118q22-6 30 8-14 10-30-8zM110 118q6 22-8 30-10-14 8-30zM110 118q-22 6-30-8 14-10 30 8z" /><circle cx="110" cy="118" r="6" fill="#e0692e" />
+                <path stroke="#e0692e" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" d="M188 96h42M222 88l8 8-8 8M188 120h42M222 112l8 8-8 8M188 144h42M222 136l8 8-8 8" />
+            </svg>
+            <h3 class="tw:mt-5 tw:mb-1 tw:font-sans tw:text-lg tw:tracking-normal tw:text-ink">@Localizer["Room for the outdoor unit"]</h3>
+            <p class="tw:m-0">@Localizer["Leave 10 cm behind it and 60 cm in front, so the warm air can get away."]</p>
+        </li>
+    </ul>
+</section>
+
+<partial name="_WidgetInstances" model="Model.WidgetInstances.Where(x => x.WidgetZoneKey == WidgetZoneKeys.HomeAfterMain)" />

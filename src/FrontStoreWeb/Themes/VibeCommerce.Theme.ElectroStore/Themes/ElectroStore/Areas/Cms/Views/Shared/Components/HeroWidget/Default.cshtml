@@ -1,0 +1,30 @@
+@model VibeCommerce.Module.Cms.FrontStoreWeb.ViewModels.HeroWidgetViewComponentVm
+
+@* Hero from the back office, in place of the built-in one with the room slider: the words on peach, the picture beside
+   them. *@
+<section class="tw:grid tw:bg-peach tw:text-ink @(Model.ImageUrl != null ? "tw:lg:grid-cols-2" : "")" aria-labelledby="es-hero-@Model.Id">
+    <div class="tw:mx-auto tw:flex tw:w-full tw:max-w-2xl tw:flex-col tw:items-start tw:justify-center tw:px-5 tw:py-14 tw:md:px-8 tw:lg:py-24">
+        @if (!string.IsNullOrWhiteSpace(Model.Kicker))
+        {
+            <p class="tw:m-0 tw:mb-3 tw:font-semibold">@Model.Kicker</p>
+        }
+        <h1 id="es-hero-@Model.Id" class="tw:m-0 tw:max-w-[13ch] tw:text-[clamp(2.6rem,5.4vw,5rem)] tw:leading-[1.08]">@Model.Title</h1>
+        @if (!string.IsNullOrWhiteSpace(Model.Description))
+        {
+            <p class="tw:mt-5 tw:mb-0 tw:max-w-[44ch] tw:whitespace-pre-line tw:text-lg">@Model.Description</p>
+        }
+        @if (Model.Buttons.Any())
+        {
+            <div class="tw:mt-8 tw:flex tw:flex-wrap tw:gap-3">
+                @for (var i = 0; i < Model.Buttons.Count; i++)
+                {
+                    <a href="@Model.Buttons[i].Url" class="es-btn @(i == 0 ? "es-btn-buy" : "es-btn-ghost")">@Model.Buttons[i].Text</a>
+                }
+            </div>
+        }
+    </div>
+    @if (Model.ImageUrl != null)
+    {
+        <img src="@Model.ImageUrl" alt="" class="tw:aspect-[4/3] tw:size-full tw:object-cover tw:lg:aspect-auto tw:lg:min-h-[34rem]" />
+    }
+</section>

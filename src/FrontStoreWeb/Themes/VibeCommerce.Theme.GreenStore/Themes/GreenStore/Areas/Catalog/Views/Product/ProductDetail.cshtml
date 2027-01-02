@@ -26,13 +26,13 @@
     {
         if (isCallForPricing)
         {
-            return new Microsoft.AspNetCore.Html.HtmlString($"<span class=\"gs-kraft gs-tag gs-hand tw:text-2xl\">{System.Net.WebUtility.HtmlEncode(Localizer["Call for price"].Value)}</span>");
+            return new Microsoft.AspNetCore.Html.HtmlString($"<span class=\"gs-tag tw:text-2xl\">{System.Net.WebUtility.HtmlEncode(Localizer["Call for price"].Value)}</span>");
         }
 
-        var html = $"<span class=\"gs-kraft gs-tag gs-hand tw:text-3xl tw:px-5\">{System.Net.WebUtility.HtmlEncode(price.PriceString)}</span>";
+        var html = $"<span class=\"gs-tag tw:mr-4 tw:align-middle tw:text-3xl\">{System.Net.WebUtility.HtmlEncode(price.PriceString)}</span>";
         if (price.PercentOfSaving > 0)
         {
-            html += $"<span class=\"tw:ml-4 tw:inline-flex tw:items-baseline tw:gap-2\"><s class=\"product-price-regular tw:text-ink-soft\">{System.Net.WebUtility.HtmlEncode(price.OldPriceString)}</s>"
+            html += $"<span class=\"tw:my-2 tw:inline-flex tw:items-center tw:gap-2 tw:align-middle\"><s class=\"product-price-regular tw:text-ink-soft\">{System.Net.WebUtility.HtmlEncode(price.OldPriceString)}</s>"
                   + $"<span class=\"product-price-saving tw:rounded-full tw:bg-chili tw:px-2.5 tw:py-0.5 tw:text-sm tw:font-semibold tw:text-white\">{System.Net.WebUtility.HtmlEncode(Localizer.GetString("Save {0}%", price.PercentOfSaving).Value)}</span></span>";
         }
 

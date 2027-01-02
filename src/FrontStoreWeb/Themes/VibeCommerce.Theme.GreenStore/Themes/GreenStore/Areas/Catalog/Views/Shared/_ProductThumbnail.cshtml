@@ -1,6 +1,6 @@
 @model VibeCommerce.Module.Catalog.ViewModels.ProductThumbnail
 
-@* The card is a size container: its price tag shrinks when the card is narrow (two per row on phones, three beside the search filters). *@
+@* The card is a size container: its price label shrinks when the card is narrow (two per row on phones, three beside the search filters). *@
 <article class="tw:group tw:@@container tw:relative tw:flex tw:h-full tw:flex-col">
     <a href="~/@Model.Slug" class="tw:block tw:overflow-hidden tw:rounded-2xl tw:bg-cabbage" tabindex="-1" aria-hidden="true">
         <img src="@Model.ThumbnailUrl" alt="" loading="lazy"
@@ -27,14 +27,15 @@
             </ul>
         }
 
-        <div class="tw:mt-auto tw:flex tw:flex-wrap tw:items-end tw:gap-x-3 tw:gap-y-1 tw:pt-3">
+        @* wrap-reverse: an old price without room beside the label goes above it, so the labels of a row stay level. *@
+        <div class="tw:mt-auto tw:flex tw:flex-wrap-reverse tw:items-center tw:gap-x-3 tw:gap-y-1 tw:pt-3">
             @if (Model.IsCallForPricing)
             {
-                <span class="gs-kraft gs-tag gs-hand tw:text-base tw:@@max-[11rem]:pr-2 tw:@@max-[11rem]:pl-5 tw:@@min-[11rem]:text-lg">@Localizer["Call for price"]</span>
+                <span class="gs-tag tw:text-base tw:@@min-[11rem]:text-lg">@Localizer["Call for price"]</span>
             }
             else
             {
-                <span class="gs-kraft gs-tag gs-hand tw:text-base tw:@@max-[11rem]:pr-2 tw:@@max-[11rem]:pl-5 tw:@@min-[11rem]:text-xl">@Model.CalculatedProductPrice.PriceString</span>
+                <span class="gs-tag tw:text-base tw:@@min-[11rem]:text-xl">@Model.CalculatedProductPrice.PriceString</span>
                 if (Model.CalculatedProductPrice.PercentOfSaving > 0)
                 {
                     <s class="tw:text-sm tw:text-ink-soft">@Model.CalculatedProductPrice.OldPriceString</s>

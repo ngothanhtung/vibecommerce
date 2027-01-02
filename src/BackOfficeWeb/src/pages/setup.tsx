@@ -332,6 +332,7 @@ const SAMPLE_DESCRIPTION: Record<string, string> = {
   FashionStore: t("A clothing store: products with sizes, collections and warehouses."),
   BeautyStore: t("A beauty store: lipstick, skincare, perfume and tools, with shades and volumes."),
   HomeStore: t("A furniture store: sofas, tables, shelves and lamps, with fabrics and sizes."),
+  ElectroStore: t("An appliance store: air conditioners, washing machines, TVs and phones, with colors and sizes."),
   Restaurant: t("A menu, add-ons, a floor plan and kitchen stations for the cash register."),
 }
 
@@ -427,13 +428,14 @@ function DataStep({ state, onNext, onBack, pickedCurrency, onLoaded }: StepProps
 /* ---- 3. Storefront theme ---- */
 
 /** The theme that suits each sample set. */
-const SAMPLE_THEME: Record<string, string> = { GreenStore: "GreenStore", FashionStore: "FashionStore", BeautyStore: "BeautyStore", HomeStore: "HomeStore", Restaurant: "Vibe" }
+const SAMPLE_THEME: Record<string, string> = { GreenStore: "GreenStore", FashionStore: "FashionStore", BeautyStore: "BeautyStore", HomeStore: "HomeStore", ElectroStore: "ElectroStore", Restaurant: "Vibe" }
 
 const THEME_DESCRIPTION: Record<string, string> = {
   GreenStore: t("Fresh and green. Suits food and farm produce."),
   FashionStore: t("Large type in bright blue and midnight, with a size chart. Suits clothing and shoes."),
   BeautyStore: t("Pink and rounded, with a shade picker at the top. Suits cosmetics and beauty products."),
   HomeStore: t("Calm greens, powder blue and terracotta, with a wall to paint at the top. Suits furniture and homeware."),
+  ElectroStore: t("Blue and orange on white, with a slider that finds the right air conditioner. Suits appliances and electronics."),
   Vibe: t("Clean, with plenty of white space. Suits restaurants, gifts and most other stores."),
 }
 
