@@ -44896,6 +44896,10 @@
               "string"
             ],
             "description": "Empty = keep the saved password."
+          },
+          "smtpAllowInsecure": {
+            "type": "boolean",
+            "description": "Also send without TLS or to a server whose certificate cannot be trusted."
           }
         }
       },
@@ -44904,7 +44908,8 @@
           "smtpServer",
           "smtpPort",
           "smtpUsername",
-          "hasPassword"
+          "hasPassword",
+          "smtpAllowInsecure"
         ],
         "type": "object",
         "properties": {
@@ -44929,6 +44934,9 @@
             ]
           },
           "hasPassword": {
+            "type": "boolean"
+          },
+          "smtpAllowInsecure": {
             "type": "boolean"
           }
         }
@@ -45852,8 +45860,7 @@
           "sku",
           "orderId",
           "expected",
-          "actual",
-          "message"
+          "actual"
         ],
         "type": "object",
         "properties": {
@@ -45930,7 +45937,8 @@
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "description": "The English sentence; the daily email localizes string InventoryIssue.MessageFormat instead."
           }
         },
         "description": "A problem found by the inventory checks."

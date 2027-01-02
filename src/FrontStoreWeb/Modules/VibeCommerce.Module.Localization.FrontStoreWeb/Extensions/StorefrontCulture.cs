@@ -41,12 +41,15 @@ public static class StorefrontCulture
         context.Items[CultureItem] as string ?? GlobalConfiguration.DefaultCulture;
 
     /// <summary>URL of the current page in <paramref name="cultureId"/> (path + query, under the app's own PathBase).</summary>
-    public static string UrlFor(HttpContext context, string cultureId)
+    public static string UrlFor(HttpContext context, string cultureId) =>
+        UrlFor(context, cultureId, context.Request.Path.Value) + context.Request.QueryString;
+
+    /// <summary>URL of <paramref name="path"/> (without any language prefix) in <paramref name="cultureId"/>, under the app's own PathBase.</summary>
+    public static string UrlFor(HttpContext context, string cultureId, string path)
     {
         var root = context.Items[RootPathBaseItem] as PathString? ?? context.Request.PathBase;
         var ids = GlobalConfiguration.Cultures.Select(c => c.Id).ToList();
-        var path = CulturePrefix.PathFor(cultureId, GlobalConfiguration.DefaultCulture, ids, context.Request.Path.Value);
-        return root.Add(path) + context.Request.QueryString;
+        return root.Add(CulturePrefix.PathFor(cultureId, GlobalConfiguration.DefaultCulture, ids, path)).ToUriComponent();
     }
 
     private static bool Resolve(HttpContext context)

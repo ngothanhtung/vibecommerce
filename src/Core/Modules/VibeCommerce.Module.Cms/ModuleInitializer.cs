@@ -17,6 +17,7 @@ public class ModuleInitializer : IModuleInitializer
         services.AddTransient<IDomainEventHandler<EntityDeleting>, EntityDeletingHandler>();
         services.AddTransient<IPageService, PageService>();
         services.AddTransient<VibeCommerce.Module.Core.Services.IMediaUsageProvider, CmsMediaUsageProvider>();
+        services.AddTransient<VibeCommerce.Module.Core.Services.ISitemapSource, CmsSitemapSource>();
         services.AddTransient<IPageCategoryService, PageCategoryService>();
     }
 

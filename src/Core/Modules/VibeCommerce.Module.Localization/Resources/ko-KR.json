@@ -955,5 +955,6 @@
   "Gift / promotion": "증정 / 판촉",
   "Other issue": "기타 출고",
   "Transfers": "창고 이동",
-  "Own delivery / manual": "스토어 직접 배송"
+  "Own delivery / manual": "스토어 직접 배송",
+  "We received your payment, but the order had already been canceled. The store will contact you about the order or a refund.": "결제는 확인되었지만 주문이 이미 취소된 상태였습니다. 주문 처리 또는 환불에 대해 스토어에서 연락드리겠습니다."
 }

@@ -4,9 +4,9 @@ using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using VibeCommerce.Infrastructure.Data;
 using VibeCommerce.Module.Catalog.Models;
-using VibeCommerce.Module.Core.FrontStoreApi.Sitemap;
+using VibeCommerce.Module.Core.Services;
 
-namespace VibeCommerce.Module.Catalog.FrontStoreApi.Sitemap;
+namespace VibeCommerce.Module.Catalog.Services;
 
 public class CatalogSitemapSource(IRepository<Product> productRepository, IRepository<Category> categoryRepository, IRepository<Brand> brandRepository) : ISitemapSource
 {

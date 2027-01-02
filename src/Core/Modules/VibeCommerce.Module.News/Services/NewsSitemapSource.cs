@@ -3,10 +3,10 @@ using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using VibeCommerce.Infrastructure.Data;
-using VibeCommerce.Module.Core.FrontStoreApi.Sitemap;
+using VibeCommerce.Module.Core.Services;
 using VibeCommerce.Module.News.Models;
 
-namespace VibeCommerce.Module.News.FrontStoreApi.Sitemap;
+namespace VibeCommerce.Module.News.Services;
 
 public class NewsSitemapSource(IRepository<NewsItem> newsItemRepository, IRepository<NewsCategory> newsCategoryRepository) : ISitemapSource
 {

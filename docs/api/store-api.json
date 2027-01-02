@@ -8859,7 +8859,7 @@
               "null",
               "string"
             ],
-            "description": "placed | paid | redirect | failed | pending"
+            "description": "placed | paid | redirect | failed | pending | late (paid after the order was canceled: staff decide about the order or a refund)"
           },
           "redirectUrl": {
             "type": [
@@ -8873,7 +8873,7 @@
               "null",
               "string"
             ],
-            "description": "Gateway message when the payment failed."
+            "description": "Why the payment failed, or what happens next when it came late."
           }
         }
       },

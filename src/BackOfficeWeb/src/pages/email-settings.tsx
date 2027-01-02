@@ -4,22 +4,23 @@ import { useState } from "react"
 import { toast } from "sonner"
 import { api } from "@/lib/api"
 import { t } from "@/lib/i18n"
-import { Field, Section } from "@/components/common"
+import { Field, Section, SwitchField } from "@/components/common"
 import { DialogForm, DialogLoading } from "@/components/form-dialog"
 import { NumberInput } from "@/components/number-input"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 
-type EmailSettings = { smtpServer: string | null; smtpPort: number; smtpUsername: string | null; hasPassword: boolean }
+type EmailSettings = { smtpServer: string | null; smtpPort: number; smtpUsername: string | null; hasPassword: boolean; smtpAllowInsecure: boolean }
 
-type EmailForm = { smtpServer: string; smtpPort: number | null; smtpUsername: string; smtpPassword: string }
+type EmailForm = { smtpServer: string; smtpPort: number | null; smtpUsername: string; smtpPassword: string; smtpAllowInsecure: boolean }
 
 const toForm = (settings: EmailSettings): EmailForm => ({
   smtpServer: settings.smtpServer ?? "",
   smtpPort: settings.smtpPort,
   smtpUsername: settings.smtpUsername ?? "",
   smtpPassword: "",
+  smtpAllowInsecure: settings.smtpAllowInsecure,
 })
 
 /** The SMTP form with its save and test actions; `form` is null until the saved settings are loaded. */
@@ -97,6 +98,13 @@ export function EmailSettingsFields({ email }: { email: ReturnType<typeof useEma
         >
           <Input id="smtp-password" type="password" autoComplete="new-password" value={form.smtpPassword} onChange={(e) => set("smtpPassword", e.target.value)} />
         </Field>
+        <SwitchField
+          id="smtp-insecure"
+          label={t("Allow an insecure connection")}
+          description={t("Only for a mail server of your own without TLS or with a self-signed certificate: others could read the password on the way.")}
+          checked={form.smtpAllowInsecure}
+          onCheckedChange={(checked) => set("smtpAllowInsecure", checked)}
+        />
       </Section>
       <Section title={t("Send a test")} description={t("Uses the saved settings.")} className="mt-4">
         <Field label={t("Send to")} htmlFor="smtp-test">

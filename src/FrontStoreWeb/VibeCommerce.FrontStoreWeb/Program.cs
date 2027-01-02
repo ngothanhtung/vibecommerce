@@ -89,6 +89,7 @@ app.UseCookiePolicy();
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseVibeRequestLocalization(new StorefrontCultureProvider());
+app.MapStorefrontSeo();
 app.MapDynamicControllerRoute<SlugRouteValueTransformer>("/{**slug}");
 app.MapControllerRoute(name: "areas", pattern: "{area:exists}/{controller=Home}/{action=Index}/{id?}");
 app.MapControllerRoute(name: "default", pattern: "{controller=Home}/{action=Index}/{id?}");

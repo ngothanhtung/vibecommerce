@@ -23,6 +23,7 @@ public class ModuleInitializer : IModuleInitializer
         serviceCollection.AddTransient<IMediaService, MediaService>();
         serviceCollection.AddTransient<IMediaUsageProvider, CoreMediaUsageProvider>();
         serviceCollection.AddTransient<IThemeService, ThemeService>();
+        serviceCollection.AddTransient<ISitemapService, SitemapService>();
         if (GlobalConfiguration.HostKind == ModuleKind.FrontStoreWeb)
         {
             serviceCollection.AddHostedService<ThemeCatalogPublisher>();

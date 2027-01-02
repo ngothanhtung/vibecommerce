@@ -3850,5 +3850,11 @@
   "The Attribute Group field is required.": "Cần chọn nhóm thuộc tính.",
   "A system menu cannot be deleted.": "Không xoá được menu của hệ thống.",
   "Unknown sample data set.": "Không có bộ dữ liệu mẫu này.",
-  "Theme is not installed.": "Giao diện này chưa được cài đặt."
+  "Theme is not installed.": "Giao diện này chưa được cài đặt.",
+  "Allow an insecure connection": "Cho phép kết nối không an toàn",
+  "Only for a mail server of your own without TLS or with a self-signed certificate: others could read the password on the way.": "Chỉ dùng cho máy chủ mail riêng không có TLS hoặc dùng chứng chỉ tự ký: người khác có thể đọc được mật khẩu trên đường truyền.",
+  "Minutes to wait for an online payment": "Số phút chờ thanh toán online",
+  "An order still unpaid after this is canceled and its stock can be sold again; 0 = never. Keep it longer than the payment page of MoMo or Ngân Lượng stays open.": "Quá thời gian này mà chưa trả tiền thì đơn bị huỷ và hàng được bán lại; 0 = không bao giờ huỷ. Nên để lâu hơn thời gian trang thanh toán của MoMo hoặc Ngân Lượng còn mở.",
+  "Paid after it was canceled: order #{0}": "Đơn #{0} đã huỷ nhưng khách vừa trả tiền",
+  "Reopen the order or refund the payment": "Hãy mở lại đơn hoặc hoàn tiền"
 }

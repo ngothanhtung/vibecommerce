@@ -447,13 +447,6 @@ public class OrderService(IRepository<Order> orderRepository,
         return settings.Redemption(balance.Balance, totalBeforePoints);
     }
 
-    /// <summary>Marks the order canceled; the stock held for it is released by OrderStockHandler on the OrderChanged event.</summary>
-    public void CancelOrder(Order order)
-    {
-        order.OrderStatus = OrderStatus.Canceled;
-        order.LatestUpdatedOn = DateTimeOffset.UtcNow;
-    }
-
     public async Task<decimal> GetTax(Guid checkoutId, string countryId, long stateOrProvinceId, string zipCode)
     {
         decimal taxAmount = 0;

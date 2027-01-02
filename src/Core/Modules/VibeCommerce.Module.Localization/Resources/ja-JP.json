@@ -955,5 +955,6 @@
   "Gift / promotion": "贈答／販促",
   "Other issue": "その他の出庫",
   "Transfers": "倉庫間移動",
-  "Own delivery / manual": "ストアが配達"
+  "Own delivery / manual": "ストアが配達",
+  "We received your payment, but the order had already been canceled. The store will contact you about the order or a refund.": "お支払いを受け取りましたが、ご注文はすでにキャンセルされていました。ご注文または返金について、ストアからご連絡します。"
 }

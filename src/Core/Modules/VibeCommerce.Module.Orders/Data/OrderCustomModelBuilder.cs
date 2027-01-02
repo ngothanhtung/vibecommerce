@@ -1,8 +1,10 @@
+using System.Globalization;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata;
 using VibeCommerce.Infrastructure.Data;
 using VibeCommerce.Module.Core.Models;
 using VibeCommerce.Module.Orders.Models;
+using VibeCommerce.Module.Orders.Services;
 using VibeCommerce.Module.Pricing.Models;
 
 namespace VibeCommerce.Module.Orders.Data;
@@ -139,6 +141,7 @@ public class OrderCustomModelBuilder : ICustomModelBuilder
 
         // Return requests (Sales > Return requests). Days = 0: no time limit; the mask accepts {ID}, {YYYY}, {YY}, {MM}, {DD}.
         modelBuilder.Entity<AppSetting>().HasData(
+            new AppSetting(OrderCancellationBackgroundService.PendingMinutesSetting) { Module = "Orders", IsVisibleInCommonSettingPage = true, Value = OrderCancellationBackgroundService.DefaultPendingMinutes.ToString(CultureInfo.InvariantCulture) },
             new AppSetting("Orders.ReturnRequestsEnabled") { Module = "Orders", IsVisibleInCommonSettingPage = true, Value = "true" },
             new AppSetting("Orders.ReturnRequestDays") { Module = "Orders", IsVisibleInCommonSettingPage = true, Value = "30" },
             new AppSetting("Orders.ReturnRequestNumberMask") { Module = "Orders", IsVisibleInCommonSettingPage = true, Value = "{ID}" },

@@ -12,6 +12,7 @@ using VibeCommerce.Infrastructure.Json;
 using VibeCommerce.Module.Checkouts.Models;
 using VibeCommerce.Module.Checkouts.Services;
 using VibeCommerce.Module.Checkouts.ViewModels;
+using VibeCommerce.Module.Core.Services;
 using VibeCommerce.Module.Orders.Events;
 using VibeCommerce.Module.Orders.Models;
 using VibeCommerce.Module.Orders.Services;
@@ -19,7 +20,7 @@ using VibeCommerce.Module.Payments.Models;
 
 namespace VibeCommerce.Module.Payments.FrontStore.Services;
 
-/// <summary>Repositories and services every gateway needs (one constructor argument instead of seven).</summary>
+/// <summary>Repositories and services every gateway needs (one constructor argument instead of eight).</summary>
 public class PaymentGatewayServices(
     IRepositoryWithTypedId<PaymentProvider, string> providers,
     IRepositoryWithTypedId<Checkout, Guid> checkouts,
@@ -27,7 +28,8 @@ public class PaymentGatewayServices(
     IOrderService orderService,
     IRepository<Order> orders,
     IRepository<Payment> payments,
-    IDomainEventPublisher events)
+    IDomainEventPublisher events,
+    IStaffNotifier notifier)
 {
     public IRepositoryWithTypedId<PaymentProvider, string> Providers { get; } = providers;
 
@@ -42,6 +44,8 @@ public class PaymentGatewayServices(
     public IRepository<Payment> Payments { get; } = payments;
 
     public IDomainEventPublisher Events { get; } = events;
+
+    public IStaffNotifier Notifier { get; } = notifier;
 }
 
 /// <summary>Checks and bookkeeping shared by the gateways.</summary>
@@ -140,62 +144,97 @@ public abstract class PaymentGatewayBase(PaymentGatewayServices services) : IPay
         => Services.Orders.Query().FirstOrDefaultAsync(x => x.Id == orderId && (customerId == null || x.CustomerId == customerId));
 
     /// <summary>
-    /// Records the gateway's answer for an order waiting for payment: a Payment row and the order status
-    /// (PaymentReceived / PaymentFailed). Only the first answer counts (return URL and notification may both
-    /// arrive): later ones return the order's current state.
+    /// Records the gateway's answer: a Payment row and the order status (PaymentReceived / PaymentFailed). The return URL
+    /// and the notification may both bring the same answer: it is recorded once, later ones return the order's current state.
+    /// Money that comes in late is never lost: it still pays an order whose payment had failed, and for an order canceled
+    /// meanwhile it is recorded (so it can be refunded) and shown on the bell, while the order stays canceled: its stock,
+    /// points and gift cards were given back, so staff decide what to do with it.
     /// </summary>
     protected async Task<PaymentOutcome> RecordPayment(Order order, bool succeeded, string transactionId, string failureMessage = null)
     {
-        var status = succeeded ? OrderStatus.PaymentReceived : OrderStatus.PaymentFailed;
         var now = DateTimeOffset.UtcNow;
-        var claimed = await Services.Orders.Query()
-            .Where(x => x.Id == order.Id && x.OrderStatus == OrderStatus.PendingPayment)
-            .ExecuteUpdateAsync(s => s.SetProperty(x => x.OrderStatus, status).SetProperty(x => x.LatestUpdatedOn, now));
-        if (claimed == 0)
+        OrderStatus oldStatus;
+        OrderStatus status;
+        using (var transaction = Services.Payments.BeginTransaction())
         {
-            return CurrentOutcome(await Services.Orders.Query().AsNoTracking().FirstAsync(x => x.Id == order.Id));
+            // Locks the order row: answers (and the automatic cancellation) coming together are handled one after the other.
+            await Services.Orders.Query().Where(x => x.Id == order.Id)
+                .ExecuteUpdateAsync(s => s.SetProperty(x => x.LatestUpdatedOn, x => x.LatestUpdatedOn));
+            oldStatus = await Services.Orders.Query().Where(x => x.Id == order.Id).Select(x => x.OrderStatus).FirstAsync();
+            if (succeeded ? await IsRecorded(order.Id, transactionId) : oldStatus != OrderStatus.PendingPayment)
+            {
+                return await CurrentOutcome(order.Id);
+            }
+
+            status = !succeeded ? OrderStatus.PaymentFailed
+                : oldStatus is OrderStatus.PendingPayment or OrderStatus.PaymentFailed ? OrderStatus.PaymentReceived
+                : oldStatus;
+            await Services.Orders.Query().Where(x => x.Id == order.Id)
+                .ExecuteUpdateAsync(s => s.SetProperty(x => x.OrderStatus, status).SetProperty(x => x.LatestUpdatedOn, now));
+            Services.Payments.Add(new Payment
+            {
+                OrderId = order.Id,
+                Amount = order.OrderTotal,
+                PaymentFee = order.PaymentFeeAmount,
+                PaymentMethod = PaymentMethodName,
+                GatewayTransactionId = transactionId,
+                Status = succeeded ? PaymentStatus.Succeeded : PaymentStatus.Failed,
+                FailureMessage = succeeded ? null : failureMessage,
+                CreatedOn = now
+            });
+            // Keep the tracked instance in line with the row (callers return it).
+            order.OrderStatus = status;
+            order.LatestUpdatedOn = now;
+            await Services.Payments.SaveChangesAsync();
+            if (succeeded && IsLost(status))
+            {
+                await Services.Notifier.Notify(StaffNotificationKinds.LatePayment, order.Id, new { Total = order.OrderTotal, Method = PaymentMethodName });
+            }
+
+            transaction.Commit();
         }
 
-        // Keep the tracked instance in line with the row (callers return it).
-        order.OrderStatus = status;
-        order.LatestUpdatedOn = now;
-        Services.Payments.Add(new Payment
-        {
-            OrderId = order.Id,
-            Amount = order.OrderTotal,
-            PaymentFee = order.PaymentFeeAmount,
-            PaymentMethod = PaymentMethodName,
-            GatewayTransactionId = transactionId,
-            Status = succeeded ? PaymentStatus.Succeeded : PaymentStatus.Failed,
-            FailureMessage = succeeded ? null : failureMessage,
-            CreatedOn = now
-        });
-        await Services.Payments.SaveChangesAsync();
         // Order history, reward points (an order may earn its points once paid).
         await Services.Events.Publish(new OrderChanged
         {
             OrderId = order.Id,
             Order = order,
-            OldStatus = OrderStatus.PendingPayment,
+            OldStatus = oldStatus,
             NewStatus = status,
             UserId = order.CustomerId,
-            Note = succeeded ? null : failureMessage
+            Note = !succeeded ? failureMessage
+                : IsLost(status) ? $"{PaymentMethodName}: payment received after the order was canceled, transaction {transactionId}"
+                : null
         });
-        return new PaymentOutcome { Order = order, Status = succeeded ? PaymentOutcomeStatus.Paid : PaymentOutcomeStatus.Failed, Message = succeeded ? null : failureMessage };
+        return succeeded
+            ? Paid(order)
+            : new PaymentOutcome { Order = order, Status = PaymentOutcomeStatus.Failed, Message = failureMessage };
     }
 
-    /// <summary>The outcome matching an order's status (for repeated confirmations).</summary>
-    protected static PaymentOutcome CurrentOutcome(Order order) => new()
+    /// <summary>The outcome matching an order's status now (for repeated confirmations).</summary>
+    protected async Task<PaymentOutcome> CurrentOutcome(long orderId)
     {
-        Order = order,
-        Status = order.OrderStatus switch
+        var order = await Services.Orders.Query().AsNoTracking().FirstAsync(x => x.Id == orderId);
+        return order.OrderStatus switch
         {
-            OrderStatus.PendingPayment => PaymentOutcomeStatus.Pending,
-            OrderStatus.PaymentFailed => PaymentOutcomeStatus.Failed,
-            OrderStatus.New => PaymentOutcomeStatus.Placed,
-            _ => PaymentOutcomeStatus.Paid
-        }
-    };
+            OrderStatus.PendingPayment => new PaymentOutcome { Order = order, Status = PaymentOutcomeStatus.Pending },
+            OrderStatus.PaymentFailed => new PaymentOutcome { Order = order, Status = PaymentOutcomeStatus.Failed },
+            OrderStatus.New => new PaymentOutcome { Order = order, Status = PaymentOutcomeStatus.Placed },
+            OrderStatus.Canceled when !await IsRecorded(orderId, null) => new PaymentOutcome { Order = order, Status = PaymentOutcomeStatus.Failed, Message = "The order was canceled." },
+            _ => Paid(order)
+        };
+    }
+
+    private static PaymentOutcome Paid(Order order) => order.OrderStatus == OrderStatus.Canceled
+        ? new PaymentOutcome { Order = order, Status = PaymentOutcomeStatus.Late, Message = "We received your payment, but the order had already been canceled. The store will contact you about the order or a refund." }
+        : new PaymentOutcome { Order = order, Status = PaymentOutcomeStatus.Paid };
+
+    private static bool IsLost(OrderStatus status) => status is OrderStatus.Canceled or OrderStatus.Refunded;
+
+    /// <summary>Whether the order has this successful payment (any, without a transaction id).</summary>
+    private Task<bool> IsRecorded(long orderId, string transactionId) =>
+        Services.Payments.Query().AnyAsync(x => x.OrderId == orderId && x.Status == PaymentStatus.Succeeded
+            && (string.IsNullOrEmpty(transactionId) || x.GatewayTransactionId == transactionId));
 }
 
 public class PaymentGatewayRegistry(IEnumerable<IPaymentGateway> gateways) : IPaymentGatewayRegistry

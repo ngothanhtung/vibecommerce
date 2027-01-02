@@ -4,9 +4,9 @@ using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using VibeCommerce.Infrastructure.Data;
 using VibeCommerce.Module.Cms.Models;
-using VibeCommerce.Module.Core.FrontStoreApi.Sitemap;
+using VibeCommerce.Module.Core.Services;
 
-namespace VibeCommerce.Module.Cms.FrontStoreApi.Sitemap;
+namespace VibeCommerce.Module.Cms.Services;
 
 public class CmsSitemapSource(IRepository<Page> pageRepository, IRepository<PageCategory> pageCategoryRepository) : ISitemapSource
 {

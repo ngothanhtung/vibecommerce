@@ -41,7 +41,7 @@ public class EmailSettingsAdminService(IRepositoryWithTypedId<AppSetting, string
     public EmailSettingsVm Get()
     {
         var settings = EmailSettings.Read(_configuration);
-        return new EmailSettingsVm(settings.SmtpServer, settings.SmtpPort, settings.SmtpUsername, !string.IsNullOrEmpty(settings.SmtpPassword));
+        return new EmailSettingsVm(settings.SmtpServer, settings.SmtpPort, settings.SmtpUsername, !string.IsNullOrEmpty(settings.SmtpPassword), settings.SmtpAllowInsecure);
     }
 
     public async Task<Result> Save(EmailSettingsForm form)
@@ -83,7 +83,7 @@ public class EmailSettingsAdminService(IRepositoryWithTypedId<AppSetting, string
             password = current.SmtpPassword;
         }
 
-        var values = new EmailSettings { SmtpServer = server, SmtpPort = form.SmtpPort, SmtpUsername = username, SmtpPassword = password }.ToAppSettings();
+        var values = new EmailSettings { SmtpServer = server, SmtpPort = form.SmtpPort, SmtpUsername = username, SmtpPassword = password, SmtpAllowInsecure = form.SmtpAllowInsecure }.ToAppSettings();
         var keys = values.Keys.ToList();
         var existing = await _appSettingRepository.Query().Where(x => keys.Contains(x.Id)).ToDictionaryAsync(x => x.Id);
         foreach (var (key, value) in values)

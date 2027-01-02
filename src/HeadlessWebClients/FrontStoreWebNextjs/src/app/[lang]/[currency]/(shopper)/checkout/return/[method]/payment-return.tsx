@@ -43,15 +43,19 @@ export function PaymentReturn({ method, data }: { method: string; data: Record<s
 
   const { orderId, payment } = result.data;
   const paid = payment.status === "paid" || payment.status === "placed";
-  const Icon = paid ? CircleCheck : payment.status === "pending" ? Clock : CircleX;
+  // Paid after the order was canceled: the money is there, the store decides about the order or a refund.
+  const late = payment.status === "late";
+  const waiting = late || payment.status === "pending";
+  const Icon = paid ? CircleCheck : waiting ? Clock : CircleX;
+  const message = late ? t("We received your payment, but the order had already been canceled. The store will contact you about the order or a refund.") : payment.message;
 
   return (
     <>
-      <Icon className={`size-16 ${paid ? "text-brand" : payment.status === "pending" ? "text-amber-500" : "text-danger"}`} strokeWidth={1.5} />
+      <Icon className={`size-16 ${paid ? "text-brand" : waiting ? "text-amber-500" : "text-danger"}`} strokeWidth={1.5} />
       <h1 className="mt-6 text-3xl font-semibold">
-        {paid ? t("Payment successful") : payment.status === "pending" ? t("Waiting for the payment gateway to confirm") : t("The payment did not go through.")}
+        {paid ? t("Payment successful") : late ? t("Your payment came in late") : payment.status === "pending" ? t("Waiting for the payment gateway to confirm") : t("The payment did not go through.")}
       </h1>
-      {payment.message && <p className="mt-4 text-muted">{payment.message}</p>}
+      {message && <p className="mt-4 text-muted">{message}</p>}
       <Link href={`/account/orders/${orderId}`} className="btn-primary mt-8">
         {t("View order")}
       </Link>

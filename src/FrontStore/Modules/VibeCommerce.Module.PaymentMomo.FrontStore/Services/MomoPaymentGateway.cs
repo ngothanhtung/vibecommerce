@@ -125,11 +125,6 @@ public class MomoPaymentGateway(PaymentGatewayServices services, IHttpClientFact
             return Result.Fail<PaymentOutcome>("order-not-found");
         }
 
-        if (order.OrderStatus != OrderStatus.PendingPayment)
-        {
-            return Result.Ok(CurrentOutcome(order));
-        }
-
         var amountMatches = result.Amount == decimal.ToInt64(decimal.Round(order.OrderTotal)).ToString(CultureInfo.InvariantCulture);
         var succeeded = result.ResultCode == "0" && amountMatches;
         var message = succeeded ? null : result.ResultCode == "0" ? "Paid amount does not match the order total." : $"{result.ResultCode} - {result.Message}";

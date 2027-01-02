@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { BellIcon, PackageXIcon, ShoppingBagIcon, TruckIcon, Undo2Icon, WebhookIcon, type LucideIcon } from "lucide-react"
+import { BanknoteXIcon, BellIcon, PackageXIcon, ShoppingBagIcon, TruckIcon, Undo2Icon, WebhookIcon, type LucideIcon } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
 import { Link, useNavigate } from "react-router"
 import { toast } from "sonner"
@@ -58,6 +58,8 @@ function describe(n: Notification, money: (value: number) => string): Line | nul
       }
     case "webhook-failed":
       return { icon: WebhookIcon, title: t("Webhook could not be delivered: {0}", [d.name]), detail: join(d.event, d.responseStatus ? `HTTP ${d.responseStatus}` : t("No answer")), to: `/webhooks/${n.entityId}` }
+    case "late-payment":
+      return { icon: BanknoteXIcon, title: t("Paid after it was canceled: order #{0}", [n.entityId]), detail: join(d.total === undefined ? null : money(d.total), t("Reopen the order or refund the payment")), to: `/orders/${n.entityId}` }
     default:
       return null
   }

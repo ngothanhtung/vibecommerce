@@ -22,6 +22,7 @@ public class ModuleInitializer : IModuleInitializer
         services.AddTransient<IProductPricingService, ProductPricingService>();
         services.AddTransient<IProductService, ProductService>();
         services.AddTransient<VibeCommerce.Module.Core.Services.IMediaUsageProvider, CatalogMediaUsageProvider>();
+        services.AddTransient<VibeCommerce.Module.Core.Services.ISitemapSource, CatalogSitemapSource>();
     }
 
     public void Configure(IApplicationBuilder app, IWebHostEnvironment env)

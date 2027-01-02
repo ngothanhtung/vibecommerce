@@ -356,6 +356,7 @@ sudo nano /etc/vibecommerce/vibecommerce.env</code></pre></div>
       <tr><td><code>FrontStoreApi__AllowedOrigins__0</code></td><td>Để giới hạn web được gọi API, ví dụ <code>https://www.example.vn</code></td></tr>
       <tr><td><code>FrontStoreApi__StorefrontKey</code></td><td>Khi dùng Next.js hoặc Nuxt: khoá tạo bằng <code>openssl rand -hex 32</code></td></tr>
       <tr><td><code>FrontStoreApi__StorefrontUrl</code></td><td>Khi dùng Next.js (<code>http://127.0.0.1:3000</code>) hoặc Nuxt (<code>http://127.0.0.1:3001</code>), để thay đổi trong trang quản trị hiện ngay trên web. Chạy cả hai thì ngăn cách bằng dấu <code>;</code></td></tr>
+      <tr><td><code>FrontStore__AllowIndexing</code></td><td>Khi dùng Next.js hoặc Nuxt làm cửa hàng chính: <code>false</code>, để Google không lập chỉ mục trùng cửa hàng có sẵn</td></tr>
       <tr><td><code>FrontStoreApi__PasswordResetUrl</code></td><td>Khi dùng Next.js hoặc Nuxt: <code>https://www.example.vn/reset-password</code></td></tr>
       <tr><td><code>Authentication__Google__…</code>, <code>Authentication__Facebook__…</code></td><td>Khi cho khách đăng nhập bằng Google, Facebook</td></tr>
     </tbody>
@@ -410,6 +411,7 @@ curl https://pos.example.vn/pos/v1/health            <i># nếu dùng POS: "stat
   <ul>
     <li>Tên đăng nhập cũng là địa chỉ người gửi, nên phải là một email.</li>
     <li>Gmail: máy chủ <code>smtp.gmail.com</code>, cổng 587, dùng mật khẩu ứng dụng.</li>
+    <li>Kết nối được mã hoá và chứng chỉ của máy chủ được kiểm tra. Chỉ bật <b>Cho phép kết nối không an toàn</b> cho máy chủ mail riêng chưa có chứng chỉ hợp lệ.</li>
   </ul>
   <h3>Cửa hàng</h3>
   <p>Trong nhóm <b>Hệ thống</b>, kiểm tra giao diện, thanh toán, vận chuyển, thuế, quốc gia và ngôn ngữ. Mọi cổng thanh toán đang bật phải dùng khoá thật, không phải khoá thử nghiệm. Hãng vận chuyển: xem <a href="#carriers">GHN, GrabExpress và bản đồ</a>.</p>
@@ -1521,6 +1523,8 @@ const EN = {
 "Vào <b>Hệ thống &gt; Cài đặt &gt; Email gửi đi</b>, điền máy chủ SMTP, lưu, rồi bấm <b>Gửi thử</b>. Có hiệu lực ngay, không cần khởi động lại.": "Go to <b>System &gt; Settings &gt; Outgoing email</b>, fill in the SMTP server, save, then click <b>Send a test</b>. It takes effect at once, without a restart.",
 "Tên đăng nhập cũng là địa chỉ người gửi, nên phải là một email.": "The user name is also the sender's address, so it must be an email address.",
 "Gmail: máy chủ <code>smtp.gmail.com</code>, cổng 587, dùng mật khẩu ứng dụng.": "Gmail: server <code>smtp.gmail.com</code>, port 587, with an app password.",
+"Khi dùng Next.js hoặc Nuxt làm cửa hàng chính: <code>false</code>, để Google không lập chỉ mục trùng cửa hàng có sẵn": "With Next.js or Nuxt as the main shop: <code>false</code>, so Google does not index the built-in shop as a duplicate",
+"Kết nối được mã hoá và chứng chỉ của máy chủ được kiểm tra. Chỉ bật <b>Cho phép kết nối không an toàn</b> cho máy chủ mail riêng chưa có chứng chỉ hợp lệ.": "The connection is encrypted and the server's certificate is checked. Only turn on <b>Allow an insecure connection</b> for a mail server of your own without a valid certificate.",
 "Trong nhóm <b>Hệ thống</b>, kiểm tra giao diện, thanh toán, vận chuyển, thuế, quốc gia và ngôn ngữ. Mọi cổng thanh toán đang bật phải dùng khoá thật, không phải khoá thử nghiệm. Hãng vận chuyển: xem <a href=\"#carriers\">GHN, GrabExpress và bản đồ</a>.": "Under <b>System</b>, check the theme, payments, shipping, taxes, countries and languages. Every payment gateway that is on must use live keys, not test keys. For carriers, see <a href=\"#carriers\">GHN, GrabExpress and maps</a>.",
 "<b>Không nạp \"Dữ liệu mẫu\" khi cửa hàng đã có dữ liệu thật.</b> Chức năng này xoá và thay dữ liệu hiện có.": "<b>Never load \"Sample data\" into a store with real data.</b> It deletes and replaces what is there.",
 "Cập nhật và quay lại bản cũ": "Update and roll back",

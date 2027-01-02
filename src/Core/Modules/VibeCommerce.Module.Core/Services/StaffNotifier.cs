@@ -19,6 +19,9 @@ public static class StaffNotificationKinds
     public const string LowStock = "low-stock";
     public const string WebhookFailed = "webhook-failed";
 
+    /// <summary>Money came in for an order that was canceled before.</summary>
+    public const string LatePayment = "late-payment";
+
     /// <summary>Kind → permission (names of the back office's Permissions class).</summary>
     public static readonly IReadOnlyDictionary<string, string> Permissions = new Dictionary<string, string>
     {
@@ -26,7 +29,8 @@ public static class StaffNotificationKinds
         [ReturnRequest] = "returns.view",
         [ShipmentProblem] = "shipments.view",
         [LowStock] = "inventory.view",
-        [WebhookFailed] = "integrations.manage"
+        [WebhookFailed] = "integrations.manage",
+        [LatePayment] = "orders.view"
     };
 }
 

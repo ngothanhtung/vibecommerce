@@ -11,6 +11,9 @@ namespace VibeCommerce.Module.Core.FrontStoreWeb.Extensions;
 
 public class SlugRouteValueTransformer(IRepository<Entity> entityRepository) : DynamicRouteValueTransformer
 {
+    /// <summary>In <c>HttpContext.Items</c> when the address is the slug of a product, category, page…</summary>
+    public const string SlugItem = "vibe.slug";
+
     private readonly IRepository<Entity> _entityRepository = entityRepository;
 
     public override async ValueTask<RouteValueDictionary> TransformAsync(HttpContext httpContext, RouteValueDictionary values)
@@ -34,6 +37,8 @@ public class SlugRouteValueTransformer(IRepository<Entity> entityRepository) : D
         {
             return null;
         }
+
+        httpContext.Items[SlugItem] = entity.Slug;
 
         return new RouteValueDictionary
         {

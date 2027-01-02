@@ -61,7 +61,10 @@ public enum PaymentOutcomeStatus
     Failed,
 
     /// <summary>Waiting for the gateway (the order is still PendingPayment).</summary>
-    Pending
+    Pending,
+
+    /// <summary>The money came in after the order was canceled: it is recorded, and staff decide about the order or a refund.</summary>
+    Late
 }
 
 public class PaymentOutcome

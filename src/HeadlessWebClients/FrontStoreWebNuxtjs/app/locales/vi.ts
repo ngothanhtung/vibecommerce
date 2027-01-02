@@ -98,6 +98,8 @@ const vi: Record<string, string> = {
   "The payment did not go through.": "Thanh toán không thành công.",
   "Payment failed": "Thanh toán lỗi",
   "Payment successful": "Thanh toán thành công",
+  "Your payment came in late": "Khoản thanh toán đến muộn",
+  "We received your payment, but the order had already been canceled. The store will contact you about the order or a refund.": "Chúng tôi đã nhận được tiền của bạn, nhưng đơn hàng đã bị huỷ trước đó. Cửa hàng sẽ liên hệ với bạn để giao lại đơn hoặc hoàn tiền.",
   "Track your orders in your account": "Theo dõi đơn hàng trong tài khoản của bạn",
   "Tax": "Thuế",
   "City": "Thành phố",

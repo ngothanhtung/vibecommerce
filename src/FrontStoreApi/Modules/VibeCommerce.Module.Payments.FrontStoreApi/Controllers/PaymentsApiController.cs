@@ -93,13 +93,13 @@ public class PaymentsApiController(
 
     public class PaymentResultDto
     {
-        /// <summary>placed | paid | redirect | failed | pending</summary>
+        /// <summary>placed | paid | redirect | failed | pending | late (paid after the order was canceled: staff decide about the order or a refund)</summary>
         public string Status { get; set; }
 
         /// <summary>Send the shopper here when status is redirect.</summary>
         public string RedirectUrl { get; set; }
 
-        /// <summary>Gateway message when the payment failed.</summary>
+        /// <summary>Why the payment failed, or what happens next when it came late.</summary>
         public string Message { get; set; }
     }
 

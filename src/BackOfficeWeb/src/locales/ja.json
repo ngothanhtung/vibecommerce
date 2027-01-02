@@ -3850,5 +3850,11 @@
   "The Attribute Group field is required.": "属性グループを選択してください。",
   "A system menu cannot be deleted.": "システムのメニューは削除できません。",
   "Unknown sample data set.": "このサンプルデータセットはありません。",
-  "Theme is not installed.": "このテーマはインストールされていません。"
+  "Theme is not installed.": "このテーマはインストールされていません。",
+  "Allow an insecure connection": "安全でない接続を許可",
+  "Only for a mail server of your own without TLS or with a self-signed certificate: others could read the password on the way.": "TLS のない、または自己署名証明書を使う自社のメールサーバー専用です。通信の途中でパスワードを読み取られるおそれがあります。",
+  "Minutes to wait for an online payment": "オンライン決済を待つ時間(分)",
+  "An order still unpaid after this is canceled and its stock can be sold again; 0 = never. Keep it longer than the payment page of MoMo or Ngân Lượng stays open.": "この時間を過ぎても未払いの注文はキャンセルされ、在庫は再び販売できます。0 = キャンセルしない。MoMo や Ngân Lượng の決済ページの有効時間より長くしてください。",
+  "Paid after it was canceled: order #{0}": "キャンセル後に入金: 注文 #{0}",
+  "Reopen the order or refund the payment": "注文を再開するか返金してください"
 }

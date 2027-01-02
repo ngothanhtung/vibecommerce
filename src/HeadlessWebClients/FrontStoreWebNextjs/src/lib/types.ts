@@ -392,7 +392,7 @@ export type OrderPayment = {
   orderId: number;
   status: string;
   orderTotal: number;
-  payment: { status: "placed" | "paid" | "redirect" | "failed" | "pending"; redirectUrl: string | null; message: string | null };
+  payment: { status: "placed" | "paid" | "redirect" | "failed" | "pending" | "late"; redirectUrl: string | null; message: string | null };
 };
 
 export type OrderSummary = {

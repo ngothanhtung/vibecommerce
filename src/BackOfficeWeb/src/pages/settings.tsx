@@ -27,6 +27,7 @@ const KNOWN: Record<string, { label: string; hint?: string; type?: "bool" | "num
   "Catalog.IsProductPriceIncludeTax": { label: t("Product prices include tax"), type: "bool" },
   "Catalog.IsCommentsRequireApproval": { label: t("Comments must be approved before they appear"), type: "bool" },
   "Catalog.MinimumProductQuantityForHighlighting": { label: t("Low stock warning threshold"), type: "number" },
+  "Orders.PendingPaymentMinutes": { label: t("Minutes to wait for an online payment"), hint: t("An order still unpaid after this is canceled and its stock can be sold again; 0 = never. Keep it longer than the payment page of MoMo or Ngân Lượng stays open."), type: "number" },
   "Orders.ReturnRequestsEnabled": { label: t("Customers can request returns"), type: "bool" },
   "Orders.ReturnRequestDays": { label: t("Days to request a return"), hint: t("Counted from the order date; 0 = no limit. Only shipped or completed orders can be returned."), type: "number" },
   "Orders.ReturnRequestNumberMask": { label: t("Return request number format"), hint: t("For example RMA-{YYYY}{MM}-{ID}. You can use {ID}, {YYYY}, {YY}, {MM}, {DD}.") },

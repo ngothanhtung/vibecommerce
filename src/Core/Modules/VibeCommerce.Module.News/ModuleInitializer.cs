@@ -13,6 +13,7 @@ public class ModuleInitializer : IModuleInitializer
     {
         services.AddTransient<INewsItemService, NewsItemService>();
         services.AddTransient<VibeCommerce.Module.Core.Services.IMediaUsageProvider, NewsMediaUsageProvider>();
+        services.AddTransient<VibeCommerce.Module.Core.Services.ISitemapSource, NewsSitemapSource>();
         services.AddTransient<INewsCategoryService, NewsCategoryService>();
     }
 

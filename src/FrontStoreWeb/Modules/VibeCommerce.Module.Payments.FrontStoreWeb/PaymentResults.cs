@@ -68,6 +68,9 @@ public static class PaymentResults
             case PaymentOutcomeStatus.Failed:
                 controller.TempData["Error"] = outcome.Message;
                 return controller.Redirect($"~/checkout/error?orderId={outcome.Order.Id}");
+            case PaymentOutcomeStatus.Late:
+                controller.TempData["PaidAfterCancel"] = true;
+                return controller.Redirect($"~/user/orders/{outcome.Order.Id}");
             case PaymentOutcomeStatus.Pending:
                 return controller.Redirect($"~/user/orders/{outcome.Order.Id}");
             default:
@@ -84,7 +87,7 @@ public static class PaymentResults
         }
 
         var outcome = result.Value;
-        return outcome.Status == PaymentOutcomeStatus.Failed
+        return outcome.Status is PaymentOutcomeStatus.Failed or PaymentOutcomeStatus.Late
             ? controller.BadRequest(outcome.Message)
             : controller.Ok(new { Status = "success", OrderId = outcome.Order.Id });
     }

@@ -23,10 +23,13 @@ public class EmailSettingsAdminServiceTests
         new("SmtpUsername") { Value = "shop@example.com" }, new("SmtpPassword") { Value = "saved" }
     ];
 
+    private readonly List<AppSetting> _added = [];
+
     private EmailSettingsAdminService Service()
     {
         var repository = new Mock<IRepositoryWithTypedId<AppSetting, string>>();
         repository.Setup(x => x.Query()).Returns(_rows.BuildMock());
+        repository.Setup(x => x.Add(It.IsAny<AppSetting>())).Callback<AppSetting>(_added.Add);
         var configuration = new ConfigurationBuilder().AddInMemoryCollection(_rows.ToDictionary(x => x.Id, x => x.Value)).Build();
         return new EmailSettingsAdminService(repository.Object, configuration, Mock.Of<IEmailSender>(), Mock.Of<IStringLocalizerFactory>(), NullLogger<EmailSettingsAdminService>.Instance);
     }
@@ -59,5 +62,16 @@ public class EmailSettingsAdminServiceTests
     public async Task The_user_name_must_be_an_email_address()
     {
         Assert.False((await Service().Save(Form(username: "apikey", password: "x"))).Success);
+    }
+
+    [Fact]
+    public async Task An_insecure_connection_has_to_be_allowed()
+    {
+        Assert.False(Service().Get().SmtpAllowInsecure);
+        var form = Form();
+        form.SmtpAllowInsecure = true;
+        Assert.True((await Service().Save(form)).Success);
+        // A new row: stores from before have none.
+        _added.Single(x => x.Id == "SmtpAllowInsecure" && x.Value == "true");
     }
 }

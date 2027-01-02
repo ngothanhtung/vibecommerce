@@ -127,9 +127,10 @@ public class NganLuongPaymentGateway(PaymentGatewayServices services, IHttpClien
             return Result.Fail<PaymentOutcome>("order-not-found");
         }
 
-        if (order.OrderStatus != OrderStatus.PendingPayment)
+        // A failed or canceled order may still get its money: only a settled one needs no check.
+        if (order.OrderStatus is not (OrderStatus.PendingPayment or OrderStatus.PaymentFailed or OrderStatus.Canceled))
         {
-            return Result.Ok(CurrentOutcome(order));
+            return Result.Ok(await CurrentOutcome(order.Id));
         }
 
         if (string.Equals(PaymentData.Get(data, "cancel"), "true", StringComparison.OrdinalIgnoreCase))
@@ -147,7 +148,7 @@ public class NganLuongPaymentGateway(PaymentGatewayServices services, IHttpClien
         var status = await GetPaymentStatus(token);
         if (status == null)
         {
-            return Result.Ok(CurrentOutcome(order));
+            return Result.Ok(await CurrentOutcome(order.Id));
         }
 
         var succeeded = status.ErrorCode == "00"

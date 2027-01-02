@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using VibeCommerce.Infrastructure.Templates;
 using VibeCommerce.Module.Core.Models;
@@ -21,7 +22,7 @@ public class OrderEmailServiceTests
     {
         var sender = new Mock<IEmailSender>();
         var renderer = new Mock<ITemplateRenderer>();
-        var service = new OrderEmailService(sender.Object, renderer.Object);
+        var service = new OrderEmailService(sender.Object, renderer.Object, NullLogger<OrderEmailService>.Instance);
 
         await service.SendEmailToUser(new User { Email = email }, new Order());
 
@@ -35,10 +36,22 @@ public class OrderEmailServiceTests
         var sender = new Mock<IEmailSender>();
         var renderer = new Mock<ITemplateRenderer>();
         renderer.Setup(x => x.RenderAsync<OrderEmailToCustomer>(It.IsAny<IDictionary<string, object>>())).ReturnsAsync("<p>ok</p>");
-        var service = new OrderEmailService(sender.Object, renderer.Object);
+        var service = new OrderEmailService(sender.Object, renderer.Object, NullLogger<OrderEmailService>.Instance);
 
         await service.SendEmailToUser(new User { Email = "a@example.com" }, new Order());
 
         sender.Verify(x => x.SendEmailAsync("a@example.com", It.IsAny<string>(), "<p>ok</p>", true), Times.Once);
+    }
+
+    [Fact]
+    public async Task A_mail_server_that_is_down_does_not_fail_the_placed_order()
+    {
+        var sender = new Mock<IEmailSender>();
+        sender.Setup(x => x.SendEmailAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>())).ThrowsAsync(new System.IO.IOException("connection refused"));
+        var service = new OrderEmailService(sender.Object, Mock.Of<ITemplateRenderer>(), NullLogger<OrderEmailService>.Instance);
+
+        await service.SendEmailToUser(new User { Email = "a@example.com" }, new Order());
+
+        sender.VerifyAll();
     }
 }

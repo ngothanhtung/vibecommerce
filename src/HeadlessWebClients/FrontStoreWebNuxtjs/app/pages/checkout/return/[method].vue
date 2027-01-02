@@ -18,7 +18,10 @@ onMounted(async () => {
 
 const payment = computed(() => (result.value?.ok ? result.value.data.payment : null));
 const paid = computed(() => payment.value?.status === "paid" || payment.value?.status === "placed");
-const waiting = computed(() => payment.value?.status === "pending");
+/** Paid after the order was canceled: the money is there, the store decides about the order or a refund. */
+const late = computed(() => payment.value?.status === "late");
+const waiting = computed(() => late.value || payment.value?.status === "pending");
+const message = computed(() => (late.value ? t("We received your payment, but the order had already been canceled. The store will contact you about the order or a refund.") : payment.value?.message));
 </script>
 
 <template>
@@ -36,9 +39,9 @@ const waiting = computed(() => payment.value?.status === "pending");
     <template v-else>
       <component :is="paid ? CircleCheck : waiting ? Clock : CircleX" class="size-16" :class="paid ? 'text-brand' : waiting ? 'text-amber-500' : 'text-danger'" :stroke-width="1.5" />
       <h1 class="mt-6 text-3xl font-semibold">
-        {{ paid ? t("Payment successful") : waiting ? t("Waiting for the payment gateway to confirm") : t("The payment did not go through.") }}
+        {{ paid ? t("Payment successful") : late ? t("Your payment came in late") : waiting ? t("Waiting for the payment gateway to confirm") : t("The payment did not go through.") }}
       </h1>
-      <p v-if="payment?.message" class="mt-4 text-muted">{{ payment.message }}</p>
+      <p v-if="message" class="mt-4 text-muted">{{ message }}</p>
       <NuxtLink :to="`/account/orders/${result.data.orderId}`" class="btn-primary mt-8">{{ t("View order") }}</NuxtLink>
     </template>
   </div>

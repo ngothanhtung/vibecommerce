@@ -1,6 +1,7 @@
 ﻿using System.Threading.Tasks; 
 using MailKit;
 using MailKit.Net.Smtp;
+using MailKit.Security;
 using Microsoft.Extensions.Configuration;
 using MimeKit;
 using MimeKit.Text;
@@ -31,10 +32,19 @@ public class EmailSender : IEmailSender
         };
 
         using var client = new SmtpClient { Timeout = 30_000 };
-        // Port 465 is TLS from the start; the others (587) switch with STARTTLS when the server offers it.
-        // Accept all SSL certificates (in case the server supports STARTTLS)
-        client.ServerCertificateValidationCallback = (s, c, h, e) => true;
-        await client.ConnectAsync(_emailConfig.SmtpServer, _emailConfig.SmtpPort, useSsl: _emailConfig.SmtpPort == 465);
+        // The certificate is checked, but not whether it was revoked: that needs another server to answer, like HttpClient's default.
+        client.CheckCertificateRevocation = false;
+        if (_emailConfig.SmtpAllowInsecure)
+        {
+            client.ServerCertificateValidationCallback = (s, c, h, e) => true;
+        }
+
+        // Port 465 is TLS from the start; the others (587) switch with STARTTLS. The password is only sent over TLS, unless
+        // the store allows otherwise: "TLS when offered" would let anyone in between hide the offer.
+        var security = _emailConfig.SmtpPort == 465 ? SecureSocketOptions.SslOnConnect
+            : _emailConfig.SmtpAllowInsecure ? SecureSocketOptions.StartTlsWhenAvailable
+            : SecureSocketOptions.StartTls;
+        await client.ConnectAsync(_emailConfig.SmtpServer, _emailConfig.SmtpPort, security);
 
         // Note: since we don't have an OAuth2 token, disable
         // the XOAUTH2 authentication mechanism.

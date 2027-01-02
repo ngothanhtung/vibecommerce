@@ -17,7 +17,5 @@ public interface IOrderService
     /// </summary>
     Task<Result<Order>> CreateOrder(Guid checkoutId, string paymentMethod, decimal paymentFeeAmount, string shippingMethod, Address billingAddress, Address shippingAddress, OrderStatus orderStatus = OrderStatus.New, OrderCreateOptions options = null);
 
-    void CancelOrder(Order order);
-
     Task<decimal> GetTax(Guid checkoutId, string countryId, long stateOrProvinceId, string zipCode);
 }

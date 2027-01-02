@@ -1,11 +1,26 @@
 @using VibeCommerce.Module.Localization.FrontStoreWeb.Extensions
-@* hreflang links for search engines: the same page in every enabled language, x-default = default language. *@
-@if (GlobalConfiguration.Cultures.Count > 1)
+@using Microsoft.Extensions.Configuration
+@inject IConfiguration Configuration
+@*
+    For search engines: the one address of a public page (without filters, paging or affiliate parameters) and the same page in
+    every enabled language, x-default = default language. Cart, account, search and error pages are not to be listed.
+*@
+@if (StorefrontSeo.IsPublicPage(Context))
 {
-    var origin = $"{Context.Request.Scheme}://{Context.Request.Host}";
-    foreach (var culture in GlobalConfiguration.Cultures)
+    var origin = StorefrontSeo.Origin(Context, Configuration);
+    var path = Context.Items[VibeCommerce.Module.Core.FrontStoreWeb.Extensions.SlugRouteValueTransformer.SlugItem] is string slug ? "/" + slug : Context.Request.Path.Value;
+    string Address(string culture) => origin + StorefrontCulture.UrlFor(Context, culture, path);
+    <link rel="canonical" href="@Address(StorefrontCulture.CurrentCulture(Context))" />
+    @if (GlobalConfiguration.Cultures.Count > 1)
     {
-        <link rel="alternate" hreflang="@culture.Id" href="@(origin + StorefrontCulture.UrlFor(Context, culture.Id))" />
+        foreach (var culture in GlobalConfiguration.Cultures)
+        {
+            <link rel="alternate" hreflang="@culture.Id" href="@Address(culture.Id)" />
+        }
+        <link rel="alternate" hreflang="x-default" href="@Address(GlobalConfiguration.DefaultCulture)" />
     }
-    <link rel="alternate" hreflang="x-default" href="@(origin + StorefrontCulture.UrlFor(Context, GlobalConfiguration.DefaultCulture))" />
+}
+else
+{
+    <meta name="robots" content="noindex" />
 }
