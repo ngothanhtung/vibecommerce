@@ -94,7 +94,7 @@ const productEdit = (section: string, name: ProductEditor, size: "md" | "lg" | "
 function Splash() {
   return (
     <div className="grid min-h-svh place-items-center text-sm text-muted-foreground" role="status">
-      {t("Đang tải trang quản trị…")}
+      {t("Loading the admin…")}
     </div>
   )
 }

@@ -3,7 +3,7 @@ import { ArrowRight } from "@lucide/vue";
 import type { HeroContent } from "#shared/types/store";
 
 /**
- * Home page banner managed in the back office ("Banner đầu trang (hero)"). The home page shows it instead of its
+ * Home page banner managed in the back office ("Top banner (hero)"). The home page shows it instead of its
  * built-in hero; the first one on the page gets the h1 and the image loaded first.
  */
 defineProps<{ hero: HeroContent; first?: boolean; wrap?: string }>();

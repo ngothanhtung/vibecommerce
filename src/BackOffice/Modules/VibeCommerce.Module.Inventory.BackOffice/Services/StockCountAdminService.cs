@@ -130,12 +130,12 @@ public class StockCountAdminService(
         var warehouse = await _warehouseRepository.Query().FirstOrDefaultAsync(x => x.Id == form.WarehouseId);
         if (warehouse == null)
         {
-            return Result.Fail<long>("Chọn kho.");
+            return Result.Fail<long>("Choose a warehouse.");
         }
 
         if (await _countRepository.Query().AnyAsync(x => x.WarehouseId == form.WarehouseId && (x.Status == StockCountStatus.Counting || x.Status == StockCountStatus.Pending)))
         {
-            return Result.Fail<long>($"Kho {warehouse.Name} đang có một đợt kiểm kê chưa xong.");
+            return Result.Fail<long>($"Warehouse {warehouse.Name} has an unfinished stock count.");
         }
 
         var kits = _componentRepository.Query().Select(c => c.ProductId);
@@ -148,7 +148,7 @@ public class StockCountAdminService(
         var snapshot = await stocks.Select(x => new { x.ProductId, x.Quantity }).ToListAsync();
         if (snapshot.Count == 0)
         {
-            return Result.Fail<long>("Kho chưa có sản phẩm để kiểm kê.");
+            return Result.Fail<long>("The warehouse has no products to count yet.");
         }
 
         var count = new StockCount
@@ -181,12 +181,12 @@ public class StockCountAdminService(
 
         if (count.Status is not (StockCountStatus.Counting or StockCountStatus.Pending))
         {
-            return Result.Fail("Đợt kiểm kê đã kết thúc.");
+            return Result.Fail("This count has already ended.");
         }
 
         if (form.Items.Any(x => x.CountedQuantity < 0))
         {
-            return Result.Fail("Số đếm được không được âm.");
+            return Result.Fail("The counted quantity cannot be negative.");
         }
 
         foreach (var line in form.Items)
@@ -204,7 +204,7 @@ public class StockCountAdminService(
         {
             if (!count.Items.Any(x => x.CountedQuantity != null))
             {
-                return Result.Fail("Chưa nhập số đếm được của sản phẩm nào.");
+                return Result.Fail("No counted quantity has been entered for any product.");
             }
 
             count.Status = StockCountStatus.Pending;
@@ -225,7 +225,7 @@ public class StockCountAdminService(
 
         if (count.Status is not (StockCountStatus.Counting or StockCountStatus.Pending))
         {
-            return Result.Fail("Đợt kiểm kê đã kết thúc.");
+            return Result.Fail("This count has already ended.");
         }
 
         var user = await _backOffice.GetUser();
@@ -237,7 +237,7 @@ public class StockCountAdminService(
         var counted = count.Items.Where(x => x.CountedQuantity != null).ToList();
         if (counted.Count == 0)
         {
-            return Result.Fail("Chưa nhập số đếm được của sản phẩm nào.");
+            return Result.Fail("No counted quantity has been entered for any product.");
         }
 
         await using var batch = await _inventory.Begin(counted.Select(x => x.ProductId));
@@ -289,7 +289,7 @@ public class StockCountAdminService(
 
         if (count.Status is not (StockCountStatus.Counting or StockCountStatus.Pending))
         {
-            return Result.Fail("Đợt kiểm kê đã kết thúc.");
+            return Result.Fail("This count has already ended.");
         }
 
         count.Status = StockCountStatus.Cancelled;
@@ -300,7 +300,7 @@ public class StockCountAdminService(
 
     private string ApproveBlocked(StockCount count, long userId) =>
         InventorySettings.Read(_configuration).RequireSeparateApprover && count.CreatedById == userId
-            ? "Cửa hàng yêu cầu người duyệt khác người lập phiếu."
+            ? "The store requires someone other than the document's author to approve it."
             : null;
 
     private Task<StockCount> Load(long id) => _countRepository.Query()

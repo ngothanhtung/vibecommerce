@@ -7,7 +7,7 @@ import { LoginForm } from "./login-form";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getT();
-  return { title: t("Đăng nhập"), robots: { index: false } };
+  return { title: t("Sign in"), robots: { index: false } };
 }
 
 export default async function LoginPage({ searchParams }: PageProps<"/[lang]/[currency]/login">) {

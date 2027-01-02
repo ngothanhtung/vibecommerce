@@ -88,7 +88,7 @@ function DayPopover({
 
 function ClearButton({ onClick }: { onClick: () => void }) {
   return (
-    <Button type="button" variant="ghost" size="icon" aria-label={t("Xoá ngày")} title={t("Xoá ngày")} onClick={onClick}>
+    <Button type="button" variant="ghost" size="icon" aria-label={t("Clear date")} title={t("Clear date")} onClick={onClick}>
       <XIcon />
     </Button>
   )
@@ -99,7 +99,7 @@ export function DatePicker({
   id,
   value,
   onChange,
-  placeholder = t("Chọn ngày"),
+  placeholder = t("Pick a date"),
   clearable = true,
   invalid,
   className,
@@ -129,7 +129,7 @@ export function DateTimePicker({
   id,
   value,
   onChange,
-  placeholder = t("Chọn ngày"),
+  placeholder = t("Pick a date"),
   defaultTime = "00:00",
   clearable = true,
   invalid,
@@ -158,7 +158,7 @@ export function DateTimePicker({
       />
       <Input
         type="time"
-        aria-label={t("Giờ")}
+        aria-label={t("Time of day")}
         aria-invalid={invalid || undefined}
         value={time}
         onChange={(e) => {

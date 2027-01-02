@@ -1,4 +1,4 @@
-import { t } from "@/lib/i18n"
+import { t, translateMessage } from "@/lib/i18n"
 // Thin client for the VibeCommerce JSON APIs.
 // - Cookie auth: the frontend proxy keeps API requests same-origin, so the
 //   .Vibe.BackOffice cookie travels automatically.
@@ -34,7 +34,7 @@ export function loginUrl() {
 
 const UNREACHABLE = "server-unreachable"
 
-const unreachable = (status: number) => new ApiError(t("Chưa kết nối được máy chủ. Hãy thử lại sau ít phút."), status, {}, UNREACHABLE)
+const unreachable = (status: number) => new ApiError(t("Can't reach the server. Try again in a few minutes."), status, {}, UNREACHABLE)
 
 /** The API did not answer at all: it is starting, stopped, or the network is down. */
 export const isUnreachable = (error: unknown) => error instanceof ApiError && error.code === UNREACHABLE
@@ -71,8 +71,8 @@ async function parseError(res: Response): Promise<ApiError> {
 
   const code = body && typeof body === "object" ? ((body as Record<string, unknown>).code as string | undefined) : undefined
   if (res.status === 403) {
-    if (code === TWO_FACTOR_REQUIRED) return new ApiError(t("Cửa hàng yêu cầu bật xác thực hai bước trước khi dùng trang quản trị."), 403, {}, code)
-    return new ApiError(t("Tài khoản của bạn không có quyền thực hiện thao tác này."), 403)
+    if (code === TWO_FACTOR_REQUIRED) return new ApiError(t("The store requires two-step sign-in before you can use the back office."), 403, {}, code)
+    return new ApiError(t("Your account is not allowed to do this."), 403)
   }
 
   if (body && typeof body === "object") {
@@ -87,13 +87,13 @@ async function parseError(res: Response): Promise<ApiError> {
     }
     const single = (record.error ?? record.Error ?? record.message) as string | undefined
     const firstField = Object.values(fieldErrors)[0]?.[0]
-    // The server writes its messages in Vietnamese, the keys of the admin's translations.
+    // The server writes its messages in English, the keys of the admin's translations.
     const own = single ?? firstField
-    const message = (own ? t(own) : undefined) ?? (record.title as string | undefined) ?? t("Yêu cầu thất bại ({0}).", [res.status])
+    const message = (own ? translateMessage(own) : undefined) ?? (record.title as string | undefined) ?? t("Request failed ({0}).", [res.status])
     return new ApiError(message, res.status, fieldErrors, code)
   }
 
-  return new ApiError(typeof body === "string" && body.length < 200 && body ? body : t("Yêu cầu thất bại ({0}).", [res.status]), res.status)
+  return new ApiError(typeof body === "string" && body.length < 200 && body ? body : t("Request failed ({0}).", [res.status]), res.status)
 }
 
 export async function api<T = unknown>(path: string, options: RequestOptions = {}): Promise<T> {
@@ -120,7 +120,7 @@ export async function api<T = unknown>(path: string, options: RequestOptions = {
 
   if (res.status === 401 && options.on401 !== "throw") {
     window.location.assign(loginUrl())
-    throw new ApiError(t("Phiên đăng nhập đã hết hạn."), 401)
+    throw new ApiError(t("Your session has expired."), 401)
   }
 
   if (!res.ok) {

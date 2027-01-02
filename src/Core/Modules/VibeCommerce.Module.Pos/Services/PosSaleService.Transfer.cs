@@ -21,10 +21,10 @@ public partial class PosSaleService
     public IList<PosPaymentMethodOption> GetPaymentMethods()
     {
         var settings = PosSettings.Read(_configuration);
-        List<PosPaymentMethodOption> methods = [new("cash", "Tiền mặt")];
+        List<PosPaymentMethodOption> methods = [new("cash", "Cash")];
         if (settings.VietQrConfigured)
         {
-            methods.Add(new("vietqr", "Chuyển khoản VietQR",
+            methods.Add(new("vietqr", "VietQR transfer",
                 VietQrBanks.Find(settings.VietQrBankBin)?.ShortName ?? settings.VietQrBankBin,
                 settings.VietQrAccountNumber,
                 settings.VietQrAccountName));

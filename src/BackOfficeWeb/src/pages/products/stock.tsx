@@ -44,15 +44,15 @@ export function ProductStockSection({ productId }: { productId: number }) {
   const rows = query.data ?? []
   const cost = can("inventory.cost")
   return (
-    <DetailSection title={t("Tồn theo kho")} description={t("Có thể bán = tồn thực tế trừ phần đang giữ cho đơn chưa giao.")}>
+    <DetailSection title={t("Stock by warehouse")} description={t("Available = on hand minus what is held for orders not shipped yet.")}>
       {rows.length ? (
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead className="pl-4">{t("Kho")}</TableHead>
-              <TableHead className="text-right">{t("Tồn")}</TableHead>
-              <TableHead className="text-right">{t("Giữ")}</TableHead>
-              <TableHead className="pr-4 text-right">{t("Có thể bán")}</TableHead>
+              <TableHead className="pl-4">{t("Inventory")}</TableHead>
+              <TableHead className="text-right">{t("On hand")}</TableHead>
+              <TableHead className="text-right">{t("Held")}</TableHead>
+              <TableHead className="pr-4 text-right">{t("Available")}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -63,8 +63,8 @@ export function ProductStockSection({ productId }: { productId: number }) {
                     <Link to={`/inventory/card/${r.warehouseId}/${productId}`} className="hover:underline">
                       {r.warehouseName}
                     </Link>
-                    {!r.isActive ? <span className="text-xs text-muted-foreground">{t("Ngừng dùng")}</span> : null}
-                    {cost && r.averageCost !== null ? <span className="text-xs text-muted-foreground">{t("Giá vốn {0}", [money(r.averageCost)])}</span> : null}
+                    {!r.isActive ? <span className="text-xs text-muted-foreground">{t("Inactive")}</span> : null}
+                    {cost && r.averageCost !== null ? <span className="text-xs text-muted-foreground">{t("Cost {0}", [money(r.averageCost)])}</span> : null}
                   </span>
                 </TableCell>
                 <TableCell className="text-right tabular-nums">{qty(r.quantity)}</TableCell>
@@ -77,7 +77,7 @@ export function ProductStockSection({ productId }: { productId: number }) {
           </TableBody>
         </Table>
       ) : (
-        <p className="px-4 py-3 text-sm text-muted-foreground">{query.isLoading ? t("Đang tải…") : t("Chưa có trong kho nào. Nhập hàng bằng phiếu nhập kho.")}</p>
+        <p className="px-4 py-3 text-sm text-muted-foreground">{query.isLoading ? t("Loading…") : t("Not in any warehouse yet. Receive it with a stock receipt.")}</p>
       )}
     </DetailSection>
   )
@@ -96,16 +96,16 @@ export function ProductComponentsSection({ productId }: { productId: number }) {
   const canEdit = can("inventory.manage") || can("catalog.products.manage")
   return (
     <DetailSection
-      title={t("Combo")}
+      title={t("Bundle")}
       description={
         c.items.length
-          ? t("Bán kèm nhiều sản phẩm: mỗi đơn trừ tồn của từng thành phần. Hiện có thể bán {0} combo.", [qty(c.availableQuantity)])
-          : t("Biến sản phẩm này thành combo: khi bán, tồn kho của các thành phần được trừ tự động.")
+          ? t("Several products sold together: each order takes stock from every component. {0} bundles can be sold now.", [qty(c.availableQuantity)])
+          : t("Turn this product into a bundle: selling it takes the stock of its components automatically.")
       }
       menu={
         canEdit && !c.blocked ? (
           <DropdownMenuItem onClick={() => navigate("edit/components")}>
-            <PencilIcon aria-hidden /> {c.items.length ? t("Sửa thành phần") : t("Thêm thành phần")}
+            <PencilIcon aria-hidden /> {c.items.length ? t("Edit components") : t("Add components")}
           </DropdownMenuItem>
         ) : undefined
       }
@@ -114,9 +114,9 @@ export function ProductComponentsSection({ productId }: { productId: number }) {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead className="pl-4">{t("Thành phần")}</TableHead>
-              <TableHead className="text-right">{t("Số lượng / combo")}</TableHead>
-              <TableHead className="pr-4 text-right">{t("Có thể bán")}</TableHead>
+              <TableHead className="pl-4">{t("Components")}</TableHead>
+              <TableHead className="text-right">{t("Quantity per bundle")}</TableHead>
+              <TableHead className="pr-4 text-right">{t("Available")}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -129,7 +129,7 @@ export function ProductComponentsSection({ productId }: { productId: number }) {
                   </span>
                 </TableCell>
                 <TableCell className="text-right tabular-nums">{qty(i.quantity)}</TableCell>
-                <TableCell className="pr-4 text-right tabular-nums">{i.stockTrackingIsEnabled ? qty(i.stockQuantity) : t("Không theo dõi")}</TableCell>
+                <TableCell className="pr-4 text-right tabular-nums">{i.stockTrackingIsEnabled ? qty(i.stockQuantity) : t("Not tracked")}</TableCell>
               </TableRow>
             ))}
           </TableBody>
@@ -149,7 +149,7 @@ type Line = { componentId: number; name: string; sku: string | null; quantity: n
 export function EditComponentsPage() {
   const { id } = useParams()
   const query = useQuery({ queryKey: componentsQueryKey(id!), queryFn: () => api<Components>(`/api/products/${id}/components`) })
-  if (!query.data) return <DialogLoading title={t("Thành phần combo")} error={query.error} />
+  if (!query.data) return <DialogLoading title={t("Bundle components")} error={query.error} />
   return <ComponentsEditor productId={Number(id)} components={query.data} />
 }
 
@@ -161,7 +161,7 @@ function ComponentsEditor({ productId, components }: { productId: number; compon
   const save = useMutation({
     mutationFn: () => api(`/api/products/${productId}/components`, { method: "PUT", json: { items: lines.map((l) => ({ componentId: l.componentId, quantity: l.quantity ?? 0 })) } }),
     onSuccess: () => {
-      toast.success(lines.length ? t("Đã lưu thành phần combo") : t("Sản phẩm không còn là combo"))
+      toast.success(lines.length ? t("Bundle components saved") : t("The product is no longer a bundle"))
       queryClient.invalidateQueries({ queryKey: componentsQueryKey(productId) })
       queryClient.invalidateQueries({ queryKey: ["product", String(productId)] })
       queryClient.invalidateQueries({ queryKey: ["products"] })
@@ -173,8 +173,8 @@ function ComponentsEditor({ productId, components }: { productId: number; compon
     : 0
   return (
     <DialogForm
-      title={t("Thành phần combo")}
-      description={t("Combo không có tồn riêng: số bán được tính từ thành phần khan hiếm nhất. Xoá hết thành phần để sản phẩm thành sản phẩm thường.")}
+      title={t("Bundle components")}
+      description={t("A bundle has no stock of its own: what can be sold comes from its scarcest component. Remove every component to make it a normal product again.")}
       onSubmit={(event) => {
         event.preventDefault()
         save.mutate()
@@ -183,11 +183,11 @@ function ComponentsEditor({ productId, components }: { productId: number; compon
       submitDisabled={lines.some((l) => !l.quantity || l.quantity <= 0)}
     >
       <Section
-        title={t("Thành phần")}
-        description={lines.length ? t("Với tồn hiện tại bán được khoảng {0} combo.", [qty(kit === Number.MAX_SAFE_INTEGER ? 0 : kit)]) : undefined}
+        title={t("Components")}
+        description={lines.length ? t("With the current stock about {0} bundles can be sold.", [qty(kit === Number.MAX_SAFE_INTEGER ? 0 : kit)]) : undefined}
         actions={
           <Button type="button" variant="outline" size="sm" onClick={() => setPicking(true)}>
-            <PlusIcon aria-hidden /> {t("Thêm thành phần")}
+            <PlusIcon aria-hidden /> {t("Add components")}
           </Button>
         }
       >
@@ -200,11 +200,11 @@ function ComponentsEditor({ productId, components }: { productId: number; compon
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>{t("Sản phẩm")}</TableHead>
-                <TableHead className="text-right">{t("Có thể bán")}</TableHead>
-                <TableHead className="w-32 text-right">{t("Số lượng / combo")}</TableHead>
+                <TableHead>{t("Products")}</TableHead>
+                <TableHead className="text-right">{t("Available")}</TableHead>
+                <TableHead className="w-32 text-right">{t("Quantity per bundle")}</TableHead>
                 <TableHead className="w-10">
-                  <span className="sr-only">{t("Bỏ")}</span>
+                  <span className="sr-only">{t("Remove")}</span>
                 </TableHead>
               </TableRow>
             </TableHeader>
@@ -217,18 +217,18 @@ function ComponentsEditor({ productId, components }: { productId: number; compon
                       {l.sku ? <span className="text-xs text-muted-foreground">{l.sku}</span> : null}
                     </span>
                   </TableCell>
-                  <TableCell className="text-right tabular-nums">{l.stockTrackingIsEnabled ? qty(l.stockQuantity) : t("Không theo dõi")}</TableCell>
+                  <TableCell className="text-right tabular-nums">{l.stockTrackingIsEnabled ? qty(l.stockQuantity) : t("Not tracked")}</TableCell>
                   <TableCell>
                     <NumberInput
                       decimals={0}
                       min={1}
-                      aria-label={t("Số lượng {0}", [l.name])}
+                      aria-label={t("Quantity of {0}", [l.name])}
                       value={l.quantity}
                       onValueChange={(v) => setLines(lines.map((x) => (x.componentId === l.componentId ? { ...x, quantity: v } : x)))}
                     />
                   </TableCell>
                   <TableCell>
-                    <Button type="button" variant="ghost" size="icon-sm" aria-label={t("Bỏ {0}", [l.name])} onClick={() => setLines(lines.filter((x) => x.componentId !== l.componentId))}>
+                    <Button type="button" variant="ghost" size="icon-sm" aria-label={t("Remove {0}", [l.name])} onClick={() => setLines(lines.filter((x) => x.componentId !== l.componentId))}>
                       <XIcon aria-hidden />
                     </Button>
                   </TableCell>
@@ -237,7 +237,7 @@ function ComponentsEditor({ productId, components }: { productId: number; compon
             </TableBody>
           </Table>
         ) : (
-          <EmptyState title={t("Chưa có thành phần")} description={t("Thêm các sản phẩm (hoặc biến thể) được bán chung trong combo.")} />
+          <EmptyState title={t("No components yet")} description={t("Add the products (or variants) sold together in the bundle.")} />
         )}
       </Section>
       <ComponentPicker
@@ -291,22 +291,22 @@ function ComponentPicker({ open, onOpenChange, exclude, onConfirm }: { open: boo
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[calc(100svh-2rem)] grid-rows-[auto_minmax(0,1fr)_auto] sm:max-w-3xl">
         <DialogHeader className={dialogHeaderBar}>
-          <DialogTitle>{t("Thêm thành phần")}</DialogTitle>
-          <DialogDescription>{t("Sản phẩm đơn hoặc biến thể; không chọn được combo khác.")}</DialogDescription>
+          <DialogTitle>{t("Add components")}</DialogTitle>
+          <DialogDescription>{t("Simple products or variants; other bundles cannot be picked.")}</DialogDescription>
         </DialogHeader>
         <div className={`${dialogBody} grid content-start gap-3`}>
           <InputGroup>
-            <InputGroupInput autoFocus aria-label={t("Tìm theo tên, SKU hoặc mã vạch")} placeholder={t("Tên, SKU, mã vạch…")} value={term} onChange={(e) => setTerm(e.target.value)} />
+            <InputGroupInput autoFocus aria-label={t("Search by name, SKU or barcode")} placeholder={t("Name, SKU, barcode…")} value={term} onChange={(e) => setTerm(e.target.value)} />
             <InputGroupAddon>
               <SearchIcon />
             </InputGroupAddon>
           </InputGroup>
           <DataTable
-            caption={t("Kết quả tìm sản phẩm")}
+            caption={t("Product search results")}
             rows={query.data?.items}
             isLoading={query.isLoading}
             getRowKey={(r) => r.id}
-            empty={<EmptyState title={t("Không tìm thấy sản phẩm phù hợp.")} />}
+            empty={<EmptyState title={t("No matching products found.")} />}
             page={page}
             pageCount={query.data?.numberOfPages}
             total={query.data?.totalRecord}
@@ -314,12 +314,12 @@ function ComponentPicker({ open, onOpenChange, exclude, onConfirm }: { open: boo
             columns={[
               {
                 key: "pick",
-                header: <span className="sr-only">{t("Chọn")}</span>,
+                header: <span className="sr-only">{t("Select")}</span>,
                 className: "w-10",
                 cell: (r) => (
                   <Checkbox
                     id={`component-${r.id}`}
-                    aria-label={t("Chọn {0}", [r.name])}
+                    aria-label={t("Choose {0}", [r.name])}
                     disabled={exclude.includes(r.id)}
                     checked={exclude.includes(r.id) || isPicked(r.id)}
                     onCheckedChange={(on) =>
@@ -334,7 +334,7 @@ function ComponentPicker({ open, onOpenChange, exclude, onConfirm }: { open: boo
               },
               {
                 key: "name",
-                header: t("Sản phẩm"),
+                header: t("Products"),
                 cell: (r) => (
                   <label htmlFor={`component-${r.id}`} className="grid cursor-pointer">
                     <span className="font-medium">{r.name}</span>
@@ -342,18 +342,18 @@ function ComponentPicker({ open, onOpenChange, exclude, onConfirm }: { open: boo
                   </label>
                 ),
               },
-              { key: "stock", header: t("Có thể bán"), className: "text-right tabular-nums", cell: (r) => (r.stockQuantity === null ? t("Không theo dõi") : qty(r.stockQuantity)) },
-              { key: "status", header: t("Trạng thái"), cell: (r) => <FlagDot on={r.isPublished} onLabel={t("Đang bán")} offLabel={t("Đang ẩn")} /> },
+              { key: "stock", header: t("Available"), className: "text-right tabular-nums", cell: (r) => (r.stockQuantity === null ? t("Not tracked") : qty(r.stockQuantity)) },
+              { key: "status", header: t("Status"), cell: (r) => <FlagDot on={r.isPublished} onLabel={t("For sale")} offLabel={t("Hidden")} /> },
             ]}
           />
         </div>
         <DialogFooter>
-          <p className="text-sm text-muted-foreground sm:mr-auto sm:self-center">{t("Đã chọn {0} sản phẩm", [picked.length])}</p>
+          <p className="text-sm text-muted-foreground sm:mr-auto sm:self-center">{t("{0} products selected", [picked.length])}</p>
           <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-            {t("Huỷ")}
+            {t("Cancel")}
           </Button>
           <Button type="button" disabled={!picked.length} onClick={() => onConfirm(picked)}>
-            {t("Thêm")}
+            {t("Add")}
           </Button>
         </DialogFooter>
       </DialogContent>

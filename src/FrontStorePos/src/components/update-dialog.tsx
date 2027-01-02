@@ -14,18 +14,18 @@ export function UpdateDialog() {
     <Dialog open={!!update} onOpenChange={(open) => !open && !installing && postponeUpdate()}>
       <DialogContent showCloseButton={!installing} className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>{t("Có phiên bản mới {0}", [update?.version])}</DialogTitle>
-          <DialogDescription>{t("Đang dùng {0}. Cập nhật mất khoảng một phút, ứng dụng sẽ tự khởi động lại.", [update?.currentVersion])}</DialogDescription>
+          <DialogTitle>{t("Version {0} is available", [update?.version])}</DialogTitle>
+          <DialogDescription>{t("You are on {0}. Updating takes about a minute; the app restarts by itself.", [update?.currentVersion])}</DialogDescription>
         </DialogHeader>
         {update?.body ? <p className="max-h-48 overflow-auto text-sm whitespace-pre-line text-muted-foreground">{update.body}</p> : null}
         {error ? <ErrorAlert error={error} /> : null}
         <DialogFooter>
           <Button variant="outline" size="lg" disabled={installing} onClick={postponeUpdate}>
-            {t("Để sau")}
+            {t("Later")}
           </Button>
           <Button size="lg" disabled={installing} onClick={() => void installUpdate()}>
             {installing ? <Spinner data-icon="inline-start" /> : <DownloadIcon data-icon="inline-start" />}
-            {installing ? (percent != null ? t("Đang tải {0}%", [percent]) : t("Đang cập nhật…")) : t("Cập nhật và khởi động lại")}
+            {installing ? (percent != null ? t("Downloading {0}%", [percent]) : t("Updating…")) : t("Update and restart")}
           </Button>
         </DialogFooter>
       </DialogContent>

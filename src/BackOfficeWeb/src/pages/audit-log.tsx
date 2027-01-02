@@ -28,20 +28,20 @@ type AuditRow = {
 
 /** Sign-in events (written by AccountApiController). */
 const AUTH_ACTIONS: Record<string, string> = {
-  "auth.login": t("Đăng nhập"),
-  "auth.login-failed": t("Đăng nhập thất bại"),
-  "auth.locked-out": t("Tài khoản bị tạm khoá"),
-  "auth.two-factor-failed": t("Sai mã xác thực hai bước"),
-  "auth.logout": t("Đăng xuất"),
-  "auth.password-reset-requested": t("Yêu cầu đặt lại mật khẩu"),
-  "auth.password-reset": t("Đặt lại mật khẩu"),
-  "auth.password-changed": t("Đổi mật khẩu"),
-  "auth.two-factor-enabled": t("Bật xác thực hai bước"),
-  "auth.two-factor-disabled": t("Tắt xác thực hai bước"),
-  "auth.recovery-codes-renewed": t("Tạo lại mã khôi phục"),
+  "auth.login": t("Sign in"),
+  "auth.login-failed": t("Sign-in failed"),
+  "auth.locked-out": t("Account locked out"),
+  "auth.two-factor-failed": t("Wrong two-step code"),
+  "auth.logout": t("Log out"),
+  "auth.password-reset-requested": t("Password reset requested"),
+  "auth.password-reset": t("Reset password"),
+  "auth.password-changed": t("Change password"),
+  "auth.two-factor-enabled": t("Turn on two-step sign-in"),
+  "auth.two-factor-disabled": t("Turn off two-step sign-in"),
+  "auth.recovery-codes-renewed": t("New recovery codes"),
 }
 
-const METHOD_LABEL: Record<string, string> = { POST: t("Thêm / thao tác"), PUT: t("Sửa"), DELETE: t("Xoá"), PATCH: t("Sửa") }
+const METHOD_LABEL: Record<string, string> = { POST: t("Create / action"), PUT: t("Edit"), DELETE: t("Delete"), PATCH: t("Edit") }
 
 const failed = (r: AuditRow) => (r.statusCode ?? 0) >= 400 || r.action.endsWith("-failed") || r.action === "auth.locked-out"
 
@@ -55,24 +55,24 @@ const AUDIT_FILTERS: FilterDef[] = [
   {
     key: "kind",
     field: "Kind",
-    label: t("Loại"),
+    label: t("Type"),
     type: "multi",
     options: [
-      { value: "auth", label: t("Đăng nhập và bảo mật") },
-      { value: "changes", label: t("Thay đổi dữ liệu") },
+      { value: "auth", label: t("Sign-in & security") },
+      { value: "changes", label: t("Data changes") },
     ],
   },
   {
     key: "result",
     field: "Result",
-    label: t("Kết quả"),
+    label: t("Result"),
     type: "multi",
     options: [
-      { value: "ok", label: t("Thành công") },
-      { value: "failed", label: t("Thất bại / bị từ chối") },
+      { value: "ok", label: t("Succeeded") },
+      { value: "failed", label: t("Failed / refused") },
     ],
   },
-  { key: "created", field: "Created", label: t("Thời gian"), type: "date" },
+  { key: "created", field: "Created", label: t("Time"), type: "date" },
 ]
 
 export function AuditLogPage() {
@@ -101,19 +101,19 @@ export function AuditLogPage() {
   return (
     <>
       <PageHeader
-        title={t("Nhật ký thao tác")}
-        description={t("Đăng nhập (cả lần thất bại), đổi mật khẩu, xác thực hai bước và mọi thay đổi dữ liệu trong trang quản trị. Nội dung dữ liệu gửi lên không được lưu.")}
+        title={t("Audit log")}
+        description={t("Sign-ins (failed ones too), password and two-step sign-in changes, and every data change in the back office. Submitted data itself is not stored.")}
       />
       <div className="mb-4">
         <FilterBar defs={AUDIT_FILTERS} filters={filters}>
-          <SearchInput label={t("Tìm theo email, địa chỉ hoặc ghi chú")} placeholder={t("Email, /api/…, ghi chú…")} value={q} onChange={(value) => update({ q: value, page: 1 })} />
+          <SearchInput label={t("Search by email, path or note")} placeholder={t("Email, /api/…, note…")} value={q} onChange={(value) => update({ q: value, page: 1 })} />
         </FilterBar>
       </div>
       {query.error ? (
         <ErrorState error={query.error} />
       ) : (
         <DataTable
-          caption={t("Nhật ký thao tác")}
+          caption={t("Audit log")}
           sort={sort}
           onSortChange={setSort}
           rows={query.data?.items}
@@ -123,13 +123,13 @@ export function AuditLogPage() {
           pageCount={query.data?.numberOfPages ?? 1}
           total={query.data?.totalRecord}
           onPageChange={(next) => update({ page: next })}
-          empty={<EmptyState title={t("Không có mục nào")} description={t("Thử bộ lọc khác hoặc xoá từ khoá tìm kiếm.")} />}
+          empty={<EmptyState title={t("No entries")} description={t("Try other filters or clear the search.")} />}
           columns={[
-            { key: "time", sortKey: "Id", header: t("Thời gian"), className: "whitespace-nowrap text-muted-foreground", cell: (r) => formatDateTime(r.createdOn) },
-            { key: "user", sortKey: "UserEmail", header: t("Người thực hiện"), cell: (r) => r.userEmail ?? <span className="text-muted-foreground">—</span> },
+            { key: "time", sortKey: "Id", header: t("Time"), className: "whitespace-nowrap text-muted-foreground", cell: (r) => formatDateTime(r.createdOn) },
+            { key: "user", sortKey: "UserEmail", header: t("Done by"), cell: (r) => r.userEmail ?? <span className="text-muted-foreground">—</span> },
             {
               key: "action",
-              header: t("Thao tác"),
+              header: t("Actions"),
               cell: (r) => (
                 <div className="grid">
                   <span>{actionLabel(r)}</span>
@@ -137,14 +137,14 @@ export function AuditLogPage() {
                 </div>
               ),
             },
-            { key: "request", header: t("Yêu cầu"), cell: (r) => (r.request ? <code className="font-mono text-xs">{r.request}</code> : null) },
+            { key: "request", header: t("Request"), cell: (r) => (r.request ? <code className="font-mono text-xs">{r.request}</code> : null) },
             {
               key: "result",
               sortKey: "StatusCode",
-              header: t("Kết quả"),
+              header: t("Result"),
               cell: (r) => (
                 <StatusDot tone={failed(r) ? "red" : "green"}>
-                  {failed(r) ? t("Thất bại") : t("Thành công")}
+                  {failed(r) ? t("Failed") : t("Succeeded")}
                   {r.statusCode ? <span className="text-muted-foreground tabular-nums"> ({r.statusCode})</span> : null}
                 </StatusDot>
               ),

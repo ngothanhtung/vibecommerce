@@ -145,7 +145,7 @@ public class PageCategoryAdminService(
 
         if (await _categoryRepository.Query().AnyAsync(x => x.ParentId == id))
         {
-            return Result.Fail("Chuyên mục còn chuyên mục con: hãy chuyển hoặc xoá các chuyên mục con trước.");
+            return Result.Fail("The category still has subcategories: move or delete them first.");
         }
 
         await _categoryService.Delete(category);
@@ -213,7 +213,7 @@ public class PageCategoryAdminService(
         var parents = await _categoryRepository.Query().AsNoTracking().ToDictionaryAsync(x => x.Id, x => x.ParentId);
         if (!parents.ContainsKey(parentId.Value))
         {
-            return "Chuyên mục cha không tồn tại.";
+            return "The parent category does not exist.";
         }
 
         var seen = new HashSet<long>();
@@ -221,7 +221,7 @@ public class PageCategoryAdminService(
         {
             if (c == id)
             {
-                return "Không thể đặt chuyên mục vào chính nó hoặc vào chuyên mục con của nó.";
+                return "A category cannot be placed inside itself or one of its subcategories.";
             }
         }
 

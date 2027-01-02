@@ -357,7 +357,7 @@ public class OrderAdminService(
         // Older orders may use one row for both addresses; it must not be changed twice with different texts.
         if (model.Billing != null && order.BillingAddressId == order.ShippingAddressId)
         {
-            return Result.Fail("Đơn này dùng chung một địa chỉ cho giao hàng và thanh toán.");
+            return Result.Fail("This order uses one address for both delivery and billing.");
         }
 
         var before = AddressText(order.ShippingAddress);
@@ -391,28 +391,28 @@ public class OrderAdminService(
     {
         if (order.SalesChannel == SalesChannel.Pos)
         {
-            return "Đơn bán tại quầy không có địa chỉ giao hàng để sửa.";
+            return "An order sold at the counter has no delivery address to edit.";
         }
 
         if (order.OrderStatus is OrderStatus.Shipping or OrderStatus.Shipped or OrderStatus.Complete or OrderStatus.Canceled or OrderStatus.Refunded or OrderStatus.Closed)
         {
-            return "Đơn đã giao hoặc đã kết thúc nên không sửa được địa chỉ.";
+            return "The order has shipped or is finished, so its address cannot change.";
         }
 
         // The sellers' parts of an order share its addresses: a parcel of any of them counts.
         var mainId = order.ParentId ?? order.Id;
         return await _shipmentItemRepository.Query().AnyAsync(x => (x.Shipment.OrderId == mainId || x.Shipment.Order.ParentId == mainId)
                 && x.Shipment.Status != ShipmentStatus.Cancelled && x.Shipment.Status != ShipmentStatus.Returned)
-            ? "Đơn đã có vận đơn. Hãy huỷ vận đơn trước khi sửa địa chỉ."
+            ? "The order already has a shipment. Cancel it before editing the address."
             : null;
     }
 
     private static string AddressError(string code) => code switch
     {
-        LocationErrors.CountryNotShippable => "Cửa hàng không giao hàng tới quốc gia này.",
-        LocationErrors.CountryNotFound => "Chọn quốc gia.",
-        LocationErrors.StateNotInCountry => "Chọn tỉnh / thành thuộc quốc gia đã chọn.",
-        LocationErrors.DistrictNotInState => "Chọn phường / xã thuộc tỉnh / thành đã chọn.",
+        LocationErrors.CountryNotShippable => "The store does not ship to this country.",
+        LocationErrors.CountryNotFound => "Choose a country.",
+        LocationErrors.StateNotInCountry => "Choose a state / province of the selected country.",
+        LocationErrors.DistrictNotInState => "Choose a district / ward of the selected state / province.",
         _ => code
     };
 
@@ -611,8 +611,8 @@ public class OrderAdminService(
     {
         var parsed = (ids ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
             .Select(x => long.TryParse(x, NumberStyles.None, CultureInfo.InvariantCulture, out var id) ? id : 0).Distinct().ToList();
-        return parsed.Count == 0 || parsed.Contains(0) ? Result.Fail<byte[]>("Chọn ít nhất một đơn hàng.")
-            : parsed.Count > MaxInvoices ? Result.Fail<byte[]>("Mỗi lần in tối đa 50 hoá đơn.")
+        return parsed.Count == 0 || parsed.Contains(0) ? Result.Fail<byte[]>("Select at least one order.")
+            : parsed.Count > MaxInvoices ? Result.Fail<byte[]>("At most 50 invoices can be printed at a time.")
             : await RenderInvoices(parsed, cancellationToken);
     }
 

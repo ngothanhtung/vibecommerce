@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
+using System.Text.Json.Serialization;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using VibeCommerce.Infrastructure.Data;
@@ -11,7 +13,12 @@ namespace VibeCommerce.Module.Inventory.Services;
 
 /// <summary>A problem found by the inventory checks.</summary>
 public record InventoryIssue(string Kind, long? WarehouseId, string WarehouseName, long? ProductId, string ProductName, string Sku,
-    long? OrderId, int? Expected, int? Actual, string Message);
+    long? OrderId, int? Expected, int? Actual,
+    [property: JsonIgnore] string MessageFormat, [property: JsonIgnore] params object[] MessageArgs)
+{
+    /// <summary>The English sentence; the daily email localizes <see cref="MessageFormat"/> instead.</summary>
+    public string Message => string.Format(CultureInfo.InvariantCulture, MessageFormat, MessageArgs);
+}
 
 public static class InventoryIssueKinds
 {
@@ -97,32 +104,32 @@ public class InventoryMonitor(
             if (inLedger != stock.Quantity)
             {
                 issues.Add(new InventoryIssue(InventoryIssueKinds.Ledger, stock.WarehouseId, warehouse, stock.ProductId, stock.Name, stock.Sku, null,
-                    inLedger, stock.Quantity, $"Tồn thực tế {stock.Quantity} nhưng sổ kho cộng lại là {inLedger}."));
+                    inLedger, stock.Quantity, "On hand is {0} but the ledger adds up to {1}.", stock.Quantity, inLedger));
             }
 
             var reserved = held.GetValueOrDefault(key);
             if (reserved != stock.ReservedQuantity)
             {
                 issues.Add(new InventoryIssue(InventoryIssueKinds.Reserved, stock.WarehouseId, warehouse, stock.ProductId, stock.Name, stock.Sku, null,
-                    reserved, stock.ReservedQuantity, $"Đang giữ {stock.ReservedQuantity} nhưng các đơn giữ {reserved}."));
+                    reserved, stock.ReservedQuantity, "{0} held but the orders hold {1}.", stock.ReservedQuantity, reserved));
             }
 
             if (stock.Quantity < 0 || stock.ReservedQuantity < 0)
             {
                 issues.Add(new InventoryIssue(InventoryIssueKinds.Negative, stock.WarehouseId, warehouse, stock.ProductId, stock.Name, stock.Sku, null,
-                    null, stock.Quantity, "Tồn hoặc số đang giữ bị âm."));
+                    null, stock.Quantity, "Stock or held quantity is negative."));
             }
             else if (stock.ReservedQuantity > stock.Quantity)
             {
                 issues.Add(new InventoryIssue(InventoryIssueKinds.Negative, stock.WarehouseId, warehouse, stock.ProductId, stock.Name, stock.Sku, null,
-                    stock.ReservedQuantity, stock.Quantity, $"Đang giữ {stock.ReservedQuantity} cho đơn nhưng chỉ còn {stock.Quantity} trong kho."));
+                    stock.ReservedQuantity, stock.Quantity, "{0} held for orders but only {1} in the warehouse.", stock.ReservedQuantity, stock.Quantity));
             }
         }
 
         foreach (var (product, expected) in await DriftedProducts())
         {
             issues.Add(new InventoryIssue(InventoryIssueKinds.Available, null, null, product.Id, product.Name, product.Sku, null,
-                expected, product.StockQuantity, $"Số có thể bán đang là {product.StockQuantity}, theo kho phải là {expected}."));
+                expected, product.StockQuantity, "The sellable quantity is {0} but should be {1} according to the warehouses.", product.StockQuantity, expected));
         }
 
         foreach (var provider in _providers)

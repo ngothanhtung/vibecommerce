@@ -12,7 +12,7 @@ import { CartView } from "./cart-view";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getT();
-  return { title: t("Giỏ hàng"), robots: { index: false } };
+  return { title: t("Cart"), robots: { index: false } };
 }
 
 export default async function CartPage() {
@@ -20,14 +20,14 @@ export default async function CartPage() {
 
   return (
     <div className="container-page py-10">
-      <h1 className="text-4xl font-semibold">{t("Giỏ hàng")}</h1>
+      <h1 className="text-4xl font-semibold">{t("Cart")}</h1>
       <WidgetSlot zone={ZONE.cartTop} inset />
       {cart.items.length === 0 ? (
         <div className="card mt-8 flex flex-col items-center gap-4 px-6 py-20 text-center">
           <ShoppingBag className="size-12 text-stone-300" />
-          <p className="text-muted">{t("Giỏ hàng của bạn đang trống.")}</p>
+          <p className="text-muted">{t("Your cart is empty.")}</p>
           <Link href="/search" className="btn-primary">
-            {t("Tiếp tục mua sắm")}
+            {t("Continue shopping")}
           </Link>
         </div>
       ) : (

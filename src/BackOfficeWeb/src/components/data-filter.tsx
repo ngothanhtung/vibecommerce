@@ -36,7 +36,7 @@ function useOptions(def: FilterDef): { options: FilterOption[]; loading: boolean
 function summary(def: FilterDef, raw: string, options: FilterOption[]): string {
   if (def.type === "multi") {
     const labels = raw.split(",").map((v) => options.find((o) => o.value === v)?.label ?? v)
-    return labels.length > 2 ? t("{0} + {1}", [labels.slice(0, 2).join(", "), labels.length - 2]) : labels.join(", ")
+    return labels.length > 2 ? t("{0} + {1} more", [labels.slice(0, 2).join(", "), labels.length - 2]) : labels.join(", ")
   }
   if (def.type === "date") {
     const preset = DATE_PRESETS.find((p) => p.value === raw)
@@ -60,9 +60,9 @@ function MultiEditor({ def, raw, onChange }: { def: FilterDef; raw: string; onCh
   }
   return (
     <Command>
-      {options.length > 7 ? <CommandInput placeholder={t("Tìm {0}…", [def.label.toLowerCase()])} /> : null}
+      {options.length > 7 ? <CommandInput placeholder={t("Search {0}…", [def.label.toLowerCase()])} /> : null}
       <CommandList>
-        <CommandEmpty>{loading ? t("Đang tải…") : t("Không có kết quả.")}</CommandEmpty>
+        <CommandEmpty>{loading ? t("Loading…") : t("No results.")}</CommandEmpty>
         <CommandGroup>
           {options.map((o) => (
             <CommandItem key={o.value} value={`${o.label} ${o.value}`} data-checked={picked.has(o.value)} onSelect={() => toggle(o.value)}>
@@ -90,18 +90,18 @@ function DateEditor({ raw, onChange }: { raw: string; onChange: (value: string |
           {...calendarLocale}
           defaultMonth={range?.from}
           selected={range}
-          // react-day-picker reports the first click as a one-day range, so nothing applies until "Áp dụng".
+          // react-day-picker reports the first click as a one-day range, so nothing applies until "Apply".
           onSelect={setRange}
         />
         <div className="flex items-center justify-between gap-2">
           <Button type="button" variant="ghost" size="sm" onClick={() => setCustom(false)}>
-            {t("Chọn nhanh")}
+            {t("Presets")}
           </Button>
           <span className="text-sm text-muted-foreground">
-            {range?.from ? `${dayFormat.format(range.from)} – ${range.to ? dayFormat.format(range.to) : "…"}` : t("Chọn ngày bắt đầu và kết thúc")}
+            {range?.from ? `${dayFormat.format(range.from)} – ${range.to ? dayFormat.format(range.to) : "…"}` : t("Pick a start and end day")}
           </span>
           <Button type="button" size="sm" disabled={!range?.from} onClick={() => range?.from && onChange(`${toIsoDay(range.from)}..${toIsoDay(range.to ?? range.from)}`)}>
-            {t("Áp dụng")}
+            {t("Apply")}
           </Button>
         </div>
       </div>
@@ -120,7 +120,7 @@ function DateEditor({ raw, onChange }: { raw: string; onChange: (value: string |
         <CommandSeparator />
         <CommandGroup>
           <CommandItem value="custom" data-checked={!!raw && !isPreset} onSelect={() => setCustom(true)}>
-            <CalendarIcon aria-hidden /> {t("Tuỳ chọn…")}
+            <CalendarIcon aria-hidden /> {t("Custom…")}
           </CommandItem>
         </CommandGroup>
       </CommandList>
@@ -141,21 +141,21 @@ function RangeEditor({ def, raw, onChange }: { def: FilterDef; raw: string; onCh
       }}
     >
       <Field>
-        <FieldLabel htmlFor={`${def.key}-min`}>{t("Từ")}</FieldLabel>
+        <FieldLabel htmlFor={`${def.key}-min`}>{t("From")}</FieldLabel>
         <NumberInput id={`${def.key}-min`} decimals={4} value={min === "" ? null : Number(min)} onValueChange={(v) => setMin(v === null ? "" : String(v))} />
       </Field>
       <Field>
-        <FieldLabel htmlFor={`${def.key}-max`}>{t("Đến")}</FieldLabel>
+        <FieldLabel htmlFor={`${def.key}-max`}>{t("To")}</FieldLabel>
         <NumberInput id={`${def.key}-max`} decimals={4} value={max === "" ? null : Number(max)} onValueChange={(v) => setMax(v === null ? "" : String(v))} />
       </Field>
       <Button type="submit" size="sm">
-        {t("Áp dụng")}
+        {t("Apply")}
       </Button>
     </form>
   )
 }
 
-/** One chip. A chip just added from "Thêm bộ lọc" opens its picker and disappears if closed without a value. */
+/** One chip. A chip just added from "Add filter" opens its picker and disappears if closed without a value. */
 function FilterChip({ def, raw, autoOpen, onChange, onDismiss }: { def: FilterDef; raw: string; autoOpen: boolean; onChange: (value: string | undefined) => void; onDismiss: () => void }) {
   const [open, setOpen] = useState(autoOpen)
   const { options } = useOptions(def)
@@ -168,7 +168,7 @@ function FilterChip({ def, raw, autoOpen, onChange, onDismiss }: { def: FilterDe
     <ButtonGroup>
       <ButtonGroupText>
         {def.label}
-        {raw ? <span className="font-normal text-muted-foreground">{t("là")}</span> : null}
+        {raw ? <span className="font-normal text-muted-foreground">{t("is")}</span> : null}
       </ButtonGroupText>
       <Popover
         open={open}
@@ -178,7 +178,7 @@ function FilterChip({ def, raw, autoOpen, onChange, onDismiss }: { def: FilterDe
           if (!next) onDismiss()
         }}
       >
-        <PopoverTrigger render={<Button variant="outline" />}>{raw ? summary(def, raw, options) : t("Chọn…")}</PopoverTrigger>
+        <PopoverTrigger render={<Button variant="outline" />}>{raw ? summary(def, raw, options) : t("Choose…")}</PopoverTrigger>
         <PopoverContent align="start" className="w-auto min-w-56 p-0">
           {def.type === "multi" ? (
             <MultiEditor def={def} raw={raw} onChange={change} />
@@ -189,14 +189,14 @@ function FilterChip({ def, raw, autoOpen, onChange, onDismiss }: { def: FilterDe
           )}
         </PopoverContent>
       </Popover>
-      <Button variant="outline" size="icon" aria-label={t("Bỏ bộ lọc {0}", [def.label])} onClick={() => (raw ? onChange(undefined) : onDismiss())}>
+      <Button variant="outline" size="icon" aria-label={t("Remove filter {0}", [def.label])} onClick={() => (raw ? onChange(undefined) : onDismiss())}>
         <XIcon />
       </Button>
     </ButtonGroup>
   )
 }
 
-/** Chips + "Thêm bộ lọc" + "Xoá tất cả"; `children` (e.g. the search box) goes to the right. */
+/** Chips + "Add filter" + "Clear all"; `children` (e.g. the search box) goes to the right. */
 export function FilterBar({ defs, filters, children }: { defs: FilterDef[]; filters: UrlFilters; children?: ReactNode }) {
   const [adding, setAdding] = useState<string | null>(null)
   const active = defs.filter((d) => filters.values[d.key] || d.key === adding)
@@ -220,7 +220,7 @@ export function FilterBar({ defs, filters, children }: { defs: FilterDef[]; filt
       {available.length ? (
         <DropdownMenu>
           <DropdownMenuTrigger render={<Button variant="outline" />}>
-            <ListFilterIcon data-icon="inline-start" /> {t("Thêm bộ lọc")}
+            <ListFilterIcon data-icon="inline-start" /> {t("Add filter")}
           </DropdownMenuTrigger>
           <DropdownMenuContent align="start" className="w-48">
             {available.map((def) => (
@@ -233,7 +233,7 @@ export function FilterBar({ defs, filters, children }: { defs: FilterDef[]; filt
       ) : null}
       {any ? (
         <Button variant="ghost" onClick={filters.clear}>
-          {t("Xoá tất cả")}
+          {t("Clear all")}
         </Button>
       ) : null}
       {children ? <div className="ml-auto flex flex-wrap items-center gap-2">{children}</div> : null}
@@ -256,7 +256,7 @@ export function SearchInput({ value, onChange, label, placeholder }: { value: st
   }, [draft, value, onChange])
   return (
     <InputGroup className="w-64">
-      <InputGroupInput type="search" aria-label={label} placeholder={placeholder ?? t("Tìm kiếm")} value={draft} onChange={(e) => setDraft(e.target.value)} />
+      <InputGroupInput type="search" aria-label={label} placeholder={placeholder ?? t("Search")} value={draft} onChange={(e) => setDraft(e.target.value)} />
       <InputGroupAddon>
         <SearchIcon />
       </InputGroupAddon>

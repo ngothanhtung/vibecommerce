@@ -63,23 +63,23 @@ type Dashboard = {
 }
 
 const RANGES = [
-  { value: "7", label: t("7 ngày") },
-  { value: "30", label: t("30 ngày") },
-  { value: "90", label: t("90 ngày") },
+  { value: "7", label: t("7 days") },
+  { value: "30", label: t("30 days") },
+  { value: "90", label: t("90 days") },
 ]
 
 type Metric = "sales" | "commission" | "clicks" | "orders"
 
 const METRICS: { value: Metric; label: string }[] = [
-  { value: "sales", label: t("Doanh số") },
-  { value: "commission", label: t("Hoa hồng") },
-  { value: "clicks", label: t("Lượt truy cập") },
-  { value: "orders", label: t("Đơn hàng") },
+  { value: "sales", label: t("Sales amount") },
+  { value: "commission", label: t("Commission") },
+  { value: "clicks", label: t("Visits") },
+  { value: "orders", label: t("Orders") },
 ]
 
-const sourceLabel = (source: string) => (source === "direct" ? t("Trực tiếp / không rõ") : source)
+const sourceLabel = (source: string) => (source === "direct" ? t("Direct / unknown") : source)
 
-/** "Cộng tác viên > Tổng quan": what the affiliates brought in the last days, money owed and what needs attention. */
+/** "Affiliates > Overview": what the affiliates brought in the last days, money owed and what needs attention. */
 export function AffiliateOverviewPage() {
   const money = useMoney()
   const [params, setParams] = useSearchParams()
@@ -92,7 +92,7 @@ export function AffiliateOverviewPage() {
   })
   const d = dashboard.data
   const kpi = (key: keyof PeriodKpis) => (d ? { current: d.current[key], previous: d.previous[key] } : undefined)
-  const note = t("{0} ngày gần nhất so với {0} ngày trước đó", [days])
+  const note = t("Last {0} days vs the {0} days before", [days])
   const metricLabel = METRICS.find((m) => m.value === metric)?.label ?? ""
   const chartConfig = { [metric]: { label: metricLabel, color: "var(--primary)" } } satisfies ChartConfig
   const formatMetric = (value: number) => (metric === "sales" || metric === "commission" ? money(value) : count(value))
@@ -102,8 +102,8 @@ export function AffiliateOverviewPage() {
   return (
     <div className="@container/main grid gap-6">
       <PageHeader
-        title={t("Tổng quan cộng tác viên")}
-        description={t("Lượt truy cập qua liên kết giới thiệu, đơn hàng và hoa hồng phát sinh (không tính hoa hồng đã huỷ).")}
+        title={t("Affiliate overview")}
+        description={t("Visits through affiliate links, referred orders and commissions (canceled commissions excluded).")}
         actions={
           <ToggleGroup
             multiple={false}
@@ -128,19 +128,19 @@ export function AffiliateOverviewPage() {
       <SectionCards
         periodDays={days}
         cards={[
-          { label: t("Lượt truy cập"), kpi: kpi("clicks"), format: count, note },
-          { label: t("Đơn hàng được giới thiệu"), kpi: kpi("orders"), format: count, note: d ? t("Tỉ lệ chuyển đổi {0}", [rate(d.current.conversionRate)]) : note },
-          { label: t("Doanh số"), kpi: kpi("sales"), format: money, note: t("Tiền hàng tính hoa hồng (sau giảm giá, không gồm phí vận chuyển)") },
-          { label: t("Hoa hồng"), kpi: kpi("commission"), format: money, note },
+          { label: t("Visits"), kpi: kpi("clicks"), format: count, note },
+          { label: t("Referred orders"), kpi: kpi("orders"), format: count, note: d ? t("Conversion rate {0}", [rate(d.current.conversionRate)]) : note },
+          { label: t("Sales amount"), kpi: kpi("sales"), format: money, note: t("Goods the commission is based on (after discounts, without shipping)") },
+          { label: t("Commission"), kpi: kpi("commission"), format: money, note },
         ]}
       />
 
       <Card className="@container/card">
         <CardHeader>
-          <CardTitle>{t("Theo ngày")}</CardTitle>
+          <CardTitle>{t("By day")}</CardTitle>
           <CardDescription>{d ? t("{0}: {1}", [metricLabel, formatMetric(d.series.reduce((sum, x) => sum + x[metric], 0))]) : <Skeleton className="h-4 w-48" />}</CardDescription>
           <CardAction>
-            <SelectInput size="sm" className="w-40" aria-label={t("Chỉ số")} value={metric} onValueChange={(value) => setMetric(value as Metric)} options={METRICS} />
+            <SelectInput size="sm" className="w-40" aria-label={t("Metric")} value={metric} onValueChange={(value) => setMetric(value as Metric)} options={METRICS} />
           </CardAction>
         </CardHeader>
         <CardContent className="px-2 pt-4 sm:px-6 sm:pt-6">
@@ -183,48 +183,48 @@ export function AffiliateOverviewPage() {
       </Card>
 
       <div className="grid items-start gap-6 xl:grid-cols-2">
-        <DetailSection title={t("Hoa hồng")} description={t("Tất cả thời gian, theo trạng thái.")}>
+        <DetailSection title={t("Commission")} description={t("All time, by status.")}>
           <DetailList>
-            <DetailRow label={t("Chờ duyệt")} hint={t("Đơn chưa hoàn tất hoặc chưa hết thời gian chờ đổi trả.")}>
+            <DetailRow label={t("Pending approval")} hint={t("Orders not complete yet or still inside the return window.")}>
               <Link className="tabular-nums hover:underline" to="/affiliate-commissions?status=10">{d ? money(d.pendingCommission) : "…"}</Link>
             </DetailRow>
-            <DetailRow label={t("Đã duyệt, chưa chi trả")}>
+            <DetailRow label={t("Approved, not paid out")}>
               <Link className="tabular-nums hover:underline" to="/affiliate-commissions?status=20">{d ? money(d.availableCommission) : "…"}</Link>
             </DetailRow>
-            <DetailRow label={t("Trong yêu cầu chi trả")}>
+            <DetailRow label={t("In a payout request")}>
               <span className="tabular-nums">{d ? money(d.inPayoutCommission) : "…"}</span>
             </DetailRow>
-            <DetailRow label={t("Đã chi trả")}>
+            <DetailRow label={t("Paid out")}>
               <Link className="tabular-nums hover:underline" to="/affiliate-commissions?status=30">{d ? money(d.paidCommission) : "…"}</Link>
             </DetailRow>
           </DetailList>
         </DetailSection>
 
-        <DetailSection title={t("Cần xử lý")}>
+        <DetailSection title={t("Needs attention")}>
           <DetailList>
-            <DetailRow label={t("Đơn đăng ký chờ duyệt")}>
+            <DetailRow label={t("Applications waiting for approval")}>
               <Link className="tabular-nums hover:underline" to="/affiliates?status=10">{d ? count(d.pendingApplications) : "…"}</Link>
             </DetailRow>
-            <DetailRow label={t("Yêu cầu chi trả đang mở")} hint={d && d.openPayouts ? money(d.openPayoutAmount) : undefined}>
+            <DetailRow label={t("Open payout requests")} hint={d && d.openPayouts ? money(d.openPayoutAmount) : undefined}>
               <Link className="tabular-nums hover:underline" to="/affiliate-payouts?status=10,20">{d ? count(d.openPayouts) : "…"}</Link>
             </DetailRow>
-            <DetailRow label={t("Cộng tác viên đang hoạt động")}>
+            <DetailRow label={t("Active affiliates")}>
               <Link className="tabular-nums hover:underline" to="/affiliates?status=20">{d ? count(d.activeAffiliates) : "…"}</Link>
             </DetailRow>
           </DetailList>
         </DetailSection>
 
-        <Section title={t("Cộng tác viên hiệu quả nhất")} description={t("Theo hoa hồng trong {0} ngày gần nhất.", [days])}>
+        <Section title={t("Top affiliates")} description={t("By commission over the last {0} days.", [days])}>
           {d && d.top.length === 0 ? (
-            <EmptyState title={t("Chưa có đơn hàng được giới thiệu")} />
+            <EmptyState title={t("No referred orders yet")} />
           ) : (
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>{t("Cộng tác viên")}</TableHead>
-                  <TableHead className="text-right">{t("Đơn")}</TableHead>
-                  <TableHead className="text-right">{t("Doanh số")}</TableHead>
-                  <TableHead className="text-right">{t("Hoa hồng")}</TableHead>
+                  <TableHead>{t("Affiliates")}</TableHead>
+                  <TableHead className="text-right">{t("Order count")}</TableHead>
+                  <TableHead className="text-right">{t("Sales amount")}</TableHead>
+                  <TableHead className="text-right">{t("Commission")}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -245,15 +245,15 @@ export function AffiliateOverviewPage() {
           )}
         </Section>
 
-        <Section title={t("Nguồn truy cập")} description={t("Nơi khách mở liên kết giới thiệu (theo trang giới thiệu hoặc utm_source).")}>
+        <Section title={t("Traffic sources")} description={t("Where visitors opened affiliate links (referring site or utm_source).")}>
           {d && d.sources.length === 0 ? (
-            <EmptyState title={t("Chưa có lượt truy cập")} />
+            <EmptyState title={t("No visits yet")} />
           ) : (
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>{t("Nguồn")}</TableHead>
-                  <TableHead className="text-right">{t("Lượt truy cập")}</TableHead>
+                  <TableHead>{t("Source")}</TableHead>
+                  <TableHead className="text-right">{t("Visits")}</TableHead>
                   <TableHead className="text-right">%</TableHead>
                 </TableRow>
               </TableHeader>
@@ -333,7 +333,7 @@ function NoteForm({
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const submit = async () => {
-    if (required && !note.trim()) return setError(t("Nhập {0}.", [label.toLowerCase()]))
+    if (required && !note.trim()) return setError(t("Enter {0}.", [label.toLowerCase()]))
     setBusy(true)
     try {
       await onConfirm(note.trim())
@@ -362,10 +362,10 @@ function NoteForm({
       </div>
       <DialogFooter>
         <Button type="button" variant="outline" onClick={onClose}>
-          {t("Huỷ")}
+          {t("Cancel")}
         </Button>
         <Button type="button" variant={destructive ? "destructive" : "default"} disabled={busy} onClick={submit}>
-          {busy ? t("Đang lưu…") : confirmLabel}
+          {busy ? t("Saving…") : confirmLabel}
         </Button>
       </DialogFooter>
     </>
@@ -436,7 +436,7 @@ export function CommissionTable({
   const action = useMutation({
     mutationFn: ({ id, verb }: { id: number; verb: "approve" | "restore" }) => api(`/api/affiliate-commissions/${id}/${verb}`, { method: "POST" }),
     onSuccess: (_, { verb }) => {
-      toast.success(verb === "approve" ? t("Đã duyệt hoa hồng") : t("Đã khôi phục hoa hồng"))
+      toast.success(verb === "approve" ? t("Commission approved") : t("Commission restored"))
       invalidateAffiliateMoney(queryClient)
     },
   })
@@ -445,7 +445,7 @@ export function CommissionTable({
   return (
     <>
       <DataTable
-        caption={t("Hoa hồng")}
+        caption={t("Commission")}
         rows={query.data?.items}
         isLoading={query.isLoading}
         getRowKey={(r) => r.id}
@@ -460,7 +460,7 @@ export function CommissionTable({
           {
             key: "order",
             sortKey: "OrderId",
-            header: t("Đơn hàng"),
+            header: t("Orders"),
             cell: (r) => (
               <span className="grid">
                 <Link className="font-medium hover:underline" to={`/orders/${r.orderId}`}>
@@ -478,7 +478,7 @@ export function CommissionTable({
                 {
                   key: "affiliate",
                   sortKey: "Affiliate.Address.ContactName",
-                  header: t("Cộng tác viên"),
+                  header: t("Affiliates"),
                   cell: (r: CommissionRow) => (
                     <Link className="hover:underline" to={`/affiliates/${r.affiliateId}`}>
                       {r.affiliateName}
@@ -488,24 +488,24 @@ export function CommissionTable({
               ]),
           {
             key: "customer",
-            header: t("Khách hàng"),
+            header: t("Customers"),
             cell: (r) => (
               <Link className="hover:underline" to={`/customers/${r.customerId}`}>
                 {r.customerName}
               </Link>
             ),
           },
-          { key: "base", sortKey: "BaseAmount", header: t("Tiền hàng"), className: "text-right tabular-nums", cell: (r) => money(r.baseAmount) },
+          { key: "base", sortKey: "BaseAmount", header: t("Goods"), className: "text-right tabular-nums", cell: (r) => money(r.baseAmount) },
           {
             key: "amount",
             sortKey: "Amount",
-            header: t("Hoa hồng"),
+            header: t("Commission"),
             className: "text-right tabular-nums",
             cell: (r) => (
               <span className="grid">
                 <span className={r.amount < 0 ? "font-medium text-destructive" : "font-medium"}>{money(r.amount)}</span>
                 <span className="text-muted-foreground">
-                  {r.kind === 1 ? (r.amount < 0 ? t("Thu hồi sau chi trả") : t("Bù sau chi trả")) : r.isAmountAdjusted ? t("đã điều chỉnh") : rate(r.rate)}
+                  {r.kind === 1 ? (r.amount < 0 ? t("Taken back after payout") : t("Added after payout")) : r.isAmountAdjusted ? t("adjusted") : rate(r.rate)}
                 </span>
               </span>
             ),
@@ -513,15 +513,15 @@ export function CommissionTable({
           {
             key: "status",
             sortKey: "Status",
-            header: t("Trạng thái"),
+            header: t("Status"),
             cell: (r) => (
               <span className="grid">
                 <StatusDot tone={COMMISSION_STATUS[r.status]?.tone ?? "grey"}>{COMMISSION_STATUS[r.status]?.label ?? r.status}</StatusDot>
-                {r.status === 10 && r.eligibleOn ? <span className="text-muted-foreground">{t("Tự duyệt ngày {0}", [formatDate(r.eligibleOn)])}</span> : null}
-                {r.status === 10 && !r.eligibleOn ? <span className="text-muted-foreground">{t("Chờ đơn hoàn tất")}</span> : null}
+                {r.status === 10 && r.eligibleOn ? <span className="text-muted-foreground">{t("Approved automatically on {0}", [formatDate(r.eligibleOn)])}</span> : null}
+                {r.status === 10 && !r.eligibleOn ? <span className="text-muted-foreground">{t("Waiting for the order to complete")}</span> : null}
                 {r.payoutId ? (
                   <Link className="text-muted-foreground hover:underline" to={`/affiliate-payouts/${r.payoutId}`}>
-                    {t("Chi trả #{0}", [r.payoutId])}
+                    {t("Payout #{0}", [r.payoutId])}
                   </Link>
                 ) : null}
                 {r.note ? <span className="max-w-64 truncate text-muted-foreground" title={r.note}>{r.note}</span> : null}
@@ -530,33 +530,33 @@ export function CommissionTable({
           },
           {
             key: "actions",
-            header: <span className="sr-only">{t("Thao tác")}</span>,
+            header: <span className="sr-only">{t("Actions")}</span>,
             className: "w-10",
             cell: (r) => (
-              <SectionMenu label={t("Hoa hồng đơn #{0}", [r.orderId])}>
+              <SectionMenu label={t("Commission of order #{0}", [r.orderId])}>
                 <DropdownMenuItem onClick={() => setViewing(r)}>
-                  <ListIcon aria-hidden /> {t("Xem chi tiết")}
+                  <ListIcon aria-hidden /> {t("View details")}
                 </DropdownMenuItem>
                 {r.status === 10 ? (
                   <DropdownMenuItem onClick={() => action.mutate({ id: r.id, verb: "approve" })}>
-                    <CheckIcon aria-hidden /> {t("Duyệt ngay")}
+                    <CheckIcon aria-hidden /> {t("Approve now")}
                   </DropdownMenuItem>
                 ) : null}
                 {r.kind === 0 && (r.status === 10 || r.status === 20) ? (
                   <DropdownMenuItem onClick={() => setAdjusting(r)}>
-                    <PencilIcon aria-hidden /> {t("Điều chỉnh số tiền")}
+                    <PencilIcon aria-hidden /> {t("Adjust amount")}
                   </DropdownMenuItem>
                 ) : null}
                 {r.isRejectedByStore ? (
                   <DropdownMenuItem onClick={() => action.mutate({ id: r.id, verb: "restore" })}>
-                    <RotateCcwIcon aria-hidden /> {t("Khôi phục")}
+                    <RotateCcwIcon aria-hidden /> {t("Restore")}
                   </DropdownMenuItem>
                 ) : null}
                 {r.status !== 30 && r.status !== 40 ? (
                   <>
                     <DropdownMenuSeparator />
                     <DropdownMenuItem variant="destructive" onClick={() => setRejecting(r)}>
-                      <BanIcon aria-hidden /> {r.kind === 1 ? t("Bỏ qua khoản này") : t("Huỷ hoa hồng")}
+                      <BanIcon aria-hidden /> {r.kind === 1 ? t("Waive this") : t("Cancel commission")}
                     </DropdownMenuItem>
                   </>
                 ) : null}
@@ -569,18 +569,18 @@ export function CommissionTable({
       <NoteDialog
         open={rejecting !== null}
         onOpenChange={(open) => !open && setRejecting(null)}
-        title={rejecting?.kind === 1 ? t("Bỏ qua khoản điều chỉnh của đơn #{0}?", [rejecting.orderId]) : t("Huỷ hoa hồng đơn #{0}?", [rejecting?.orderId ?? ""])}
+        title={rejecting?.kind === 1 ? t("Waive the adjustment of order #{0}?", [rejecting.orderId]) : t("Cancel the commission of order #{0}?", [rejecting?.orderId ?? ""])}
         description={
           rejecting?.kind === 1
-            ? t("Khoản này không được trừ / cộng vào lần chi trả sau, và đơn hàng thay đổi về sau cũng không điều chỉnh nữa; dùng “Khôi phục” để tính lại.")
-            : t("Hoa hồng không được tính nữa, kể cả khi đơn hàng tiếp tục; dùng “Khôi phục” để tính lại. Nếu hoa hồng nằm trong một yêu cầu chi trả, yêu cầu đó được tính lại số tiền.")
+            ? t("It will not be netted in the next payout, and later order changes will not adjust it again; use “Restore” to recompute.")
+            : t("The commission no longer counts, even if the order goes on; use “Restore” to count it again. If it is part of a payout request, the request amount is recalculated.")
         }
-        label={t("Lý do (cộng tác viên thấy)")}
-        confirmLabel={rejecting?.kind === 1 ? t("Bỏ qua khoản này") : t("Huỷ hoa hồng")}
+        label={t("Reason (shown to the affiliate)")}
+        confirmLabel={rejecting?.kind === 1 ? t("Waive this") : t("Cancel commission")}
         destructive
         onConfirm={async (note) => {
           await api(`/api/affiliate-commissions/${rejecting?.id}/reject`, { method: "POST", json: { note } })
-          toast.success(rejecting?.kind === 1 ? t("Đã bỏ qua khoản điều chỉnh") : t("Đã huỷ hoa hồng"))
+          toast.success(rejecting?.kind === 1 ? t("Adjustment waived") : t("Commission canceled"))
           invalidateAffiliateMoney(queryClient)
         }}
       />
@@ -620,7 +620,7 @@ function CommissionDetailDialog({ row, onClose }: { row: CommissionRow | null; o
     <Dialog open={row !== null} onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="max-h-[calc(100svh-2rem)] grid-rows-[auto_minmax(0,1fr)_auto] sm:max-w-3xl">
         <DialogHeader className={dialogHeaderBar}>
-          <DialogTitle>{t("Hoa hồng đơn #{0}", [row?.orderId ?? ""])}</DialogTitle>
+          <DialogTitle>{t("Commission of order #{0}", [row?.orderId ?? ""])}</DialogTitle>
           <DialogDescription>{row ? `${row.affiliateName} · ${row.customerName}` : null}</DialogDescription>
         </DialogHeader>
         <div className={`${dialogBody} grid content-start gap-4`}>
@@ -629,16 +629,16 @@ function CommissionDetailDialog({ row, onClose }: { row: CommissionRow | null; o
             <Skeleton className="h-40" />
           ) : (
             <>
-              <DetailSection title={t("Theo sản phẩm")} description={t("Tỉ lệ được chốt lúc đặt hàng; hàng trả lại chỉ làm giảm tiền hàng.")}>
+              <DetailSection title={t("By product")} description={t("Rates are fixed when the order is placed; returns only lower the amounts.")}>
                 {data.items.length ? (
-                  <Table aria-label={t("Theo sản phẩm")}>
+                  <Table aria-label={t("By product")}>
                     <TableHeader>
                       <TableRow className="bg-muted/50 hover:bg-muted/50">
-                        <TableHead className="pl-4">{t("Sản phẩm")}</TableHead>
-                        <TableHead className="text-right">{t("SL")}</TableHead>
-                        <TableHead className="text-right">{t("Tiền hàng")}</TableHead>
-                        <TableHead>{t("Tỉ lệ")}</TableHead>
-                        <TableHead className="pr-4 text-right">{t("Hoa hồng")}</TableHead>
+                        <TableHead className="pl-4">{t("Products")}</TableHead>
+                        <TableHead className="text-right">{t("Qty")}</TableHead>
+                        <TableHead className="text-right">{t("Goods")}</TableHead>
+                        <TableHead>{t("Rate")}</TableHead>
+                        <TableHead className="pr-4 text-right">{t("Commission")}</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -664,23 +664,23 @@ function CommissionDetailDialog({ row, onClose }: { row: CommissionRow | null; o
                   </Table>
                 ) : (
                   <DetailList>
-                    <DetailRow label={t("Tỉ lệ")}>{data.commission.kind === 1 ? t("Điều chỉnh sau chi trả") : rate(data.commission.rate)}</DetailRow>
+                    <DetailRow label={t("Rate")}>{data.commission.kind === 1 ? t("Adjustment after payout") : rate(data.commission.rate)}</DetailRow>
                   </DetailList>
                 )}
                 <DetailList>
-                  <DetailRow label={t("Tổng tiền hàng")}>{money(data.commission.baseAmount)}</DetailRow>
-                  <DetailRow label={t("Hoa hồng")} hint={data.commission.isAmountAdjusted ? t("Số tiền do cửa hàng điều chỉnh") : undefined}>
+                  <DetailRow label={t("Goods total")}>{money(data.commission.baseAmount)}</DetailRow>
+                  <DetailRow label={t("Commission")} hint={data.commission.isAmountAdjusted ? t("Amount set by the store") : undefined}>
                     <span className="font-medium">{money(data.commission.amount)}</span>
                   </DetailRow>
                 </DetailList>
               </DetailSection>
               {data.related.length ? (
-                <DetailSection title={t("Các dòng khác của đơn")}>
+                <DetailSection title={t("Other rows of the order")}>
                   <DetailList>
                     {data.related.map((other) => (
                       <DetailRow
                         key={other.id}
-                        label={other.kind === 1 ? (other.amount < 0 ? t("Thu hồi sau chi trả") : t("Bù sau chi trả")) : t("Hoa hồng")}
+                        label={other.kind === 1 ? (other.amount < 0 ? t("Taken back after payout") : t("Added after payout")) : t("Commission")}
                         hint={formatDate(other.orderedOn)}
                       >
                         <span className="flex items-center justify-end gap-3">
@@ -697,7 +697,7 @@ function CommissionDetailDialog({ row, onClose }: { row: CommissionRow | null; o
         </div>
         <DialogFooter>
           <Button type="button" variant="outline" onClick={onClose}>
-            {t("Đóng")}
+            {t("Close")}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -715,23 +715,23 @@ function AdjustCommissionForm({ row, onClose }: { row: CommissionRow; onClose: (
     mutationFn: () => api(`/api/affiliate-commissions/${row.id}/adjust`, { method: "POST", json: { amount, note } }),
     meta: { silent: true },
     onSuccess: () => {
-      toast.success(t("Đã điều chỉnh hoa hồng"))
+      toast.success(t("Commission adjusted"))
       invalidateAffiliateMoney(queryClient)
       onClose()
     },
     onError: (e) => setError(e instanceof Error ? e.message : String(e)),
   })
   const submit = () => {
-    if (!amount || amount <= 0) return setError(t("Nhập số tiền hoa hồng lớn hơn 0."))
-    if (!note.trim()) return setError(t("Nhập lý do điều chỉnh."))
+    if (!amount || amount <= 0) return setError(t("Enter a commission greater than 0."))
+    if (!note.trim()) return setError(t("Enter the reason for the adjustment."))
     save.mutate()
   }
   return (
     <>
       <DialogHeader className={dialogHeaderBar}>
-        <DialogTitle>{t("Điều chỉnh hoa hồng đơn #{0}", [row.orderId])}</DialogTitle>
+        <DialogTitle>{t("Adjust the commission of order #{0}", [row.orderId])}</DialogTitle>
         <DialogDescription>
-          {t("Tính theo tỉ lệ: {0} × {1} = {2}. Số tiền điều chỉnh được giữ cố định kể cả khi đơn hàng thay đổi.", [money(row.baseAmount), rate(row.rate), money((row.baseAmount * row.rate) / 100)])}
+          {t("By rate: {0} × {1} = {2}. An adjusted amount stays fixed even if the order changes.", [money(row.baseAmount), rate(row.rate), money((row.baseAmount * row.rate) / 100)])}
         </DialogDescription>
       </DialogHeader>
       <div className={`${dialogBody} grid gap-4`}>
@@ -740,19 +740,19 @@ function AdjustCommissionForm({ row, onClose }: { row: CommissionRow; onClose: (
             <AlertDescription>{error}</AlertDescription>
           </Alert>
         ) : null}
-        <Field label={t("Hoa hồng")} htmlFor="adjust-amount" required>
+        <Field label={t("Commission")} htmlFor="adjust-amount" required>
           <NumberInput id="adjust-amount" autoFocus money min={0} value={amount} onValueChange={setAmount} />
         </Field>
-        <Field label={t("Lý do (cộng tác viên thấy)")} htmlFor="adjust-note" required>
+        <Field label={t("Reason (shown to the affiliate)")} htmlFor="adjust-note" required>
           <Textarea id="adjust-note" rows={2} maxLength={1000} value={note} onChange={(e) => setNote(e.target.value)} />
         </Field>
       </div>
       <DialogFooter>
         <Button type="button" variant="outline" onClick={onClose}>
-          {t("Huỷ")}
+          {t("Cancel")}
         </Button>
         <Button type="button" disabled={save.isPending} onClick={submit}>
-          {save.isPending ? t("Đang lưu…") : t("Lưu")}
+          {save.isPending ? t("Saving…") : t("Save")}
         </Button>
       </DialogFooter>
     </>
@@ -760,8 +760,8 @@ function AdjustCommissionForm({ row, onClose }: { row: CommissionRow; onClose: (
 }
 
 const COMMISSION_FILTERS: FilterDef[] = [
-  { key: "status", field: "Statuses", label: t("Trạng thái"), type: "multi", numeric: true, options: statusOptions(COMMISSION_STATUS) },
-  { key: "created", field: "Created", label: t("Ngày đặt hàng"), type: "date" },
+  { key: "status", field: "Statuses", label: t("Status"), type: "multi", numeric: true, options: statusOptions(COMMISSION_STATUS) },
+  { key: "created", field: "Created", label: t("Order date"), type: "date" },
 ]
 
 /** Search params helper of the list pages: unset defaults are removed, page 1 is implied. */
@@ -778,7 +778,7 @@ function useListParams() {
   return { params, setParams, update }
 }
 
-/** "Cộng tác viên > Hoa hồng": one line per referred order. */
+/** "Affiliates > Commission": one line per referred order. */
 export function AffiliateCommissionListPage() {
   const { params, setParams, update } = useListParams()
   const page = Number(params.get("page") ?? 1)
@@ -793,18 +793,18 @@ export function AffiliateCommissionListPage() {
   return (
     <>
       <PageHeader
-        title={t("Hoa hồng")}
-        description={t("Mỗi đơn của khách được giới thiệu tạo một dòng hoa hồng. Hoa hồng tự duyệt sau khi đơn hoàn tất và hết thời gian chờ đổi trả; đơn huỷ, hoàn tiền thì hoa hồng bị huỷ.")}
+        title={t("Commission")}
+        description={t("Every order of a referred customer creates a commission. It is approved automatically once the order is complete and the return window has passed; canceled or refunded orders cancel it.")}
       />
       <div className="mb-4">
         <FilterBar defs={COMMISSION_FILTERS} filters={filters}>
-          <SearchInput label={t("Tìm theo mã đơn")} placeholder={t("Mã đơn hàng")} value={q} onChange={(value) => update({ q: value, page: 1 })} />
+          <SearchInput label={t("Search by order number")} placeholder={t("Order number")} value={q} onChange={(value) => update({ q: value, page: 1 })} />
           <SelectInput
-            aria-label={t("Cộng tác viên")}
+            aria-label={t("Affiliates")}
             className="w-56"
             value={affiliate}
             onValueChange={(value) => update({ affiliate: value, page: 1 })}
-            clearLabel={t("Tất cả cộng tác viên")}
+            clearLabel={t("All affiliates")}
             options={(affiliates.data ?? []).map((a) => ({ value: a.id, label: affiliateOptionLabel(a) }))}
           />
         </FilterBar>
@@ -817,12 +817,12 @@ export function AffiliateCommissionListPage() {
         onSortChange={(next) => update({ sort: formatSort(next), page: 1 })}
         empty={
           <EmptyState
-            title={filtered ? t("Không có hoa hồng nào khớp bộ lọc") : t("Chưa có hoa hồng nào")}
-            description={filtered ? undefined : t("Hoa hồng xuất hiện khi khách được cộng tác viên giới thiệu đặt hàng.")}
+            title={filtered ? t("No commissions match the filters") : t("No commissions yet")}
+            description={filtered ? undefined : t("Commissions appear when customers referred by affiliates place orders.")}
             action={
               filtered ? (
                 <Button variant="outline" onClick={() => setParams(new URLSearchParams())}>
-                  {t("Xoá bộ lọc")}
+                  {t("Clear filters")}
                 </Button>
               ) : undefined
             }
@@ -853,8 +853,8 @@ type PayoutRow = {
 }
 
 const PAYOUT_FILTERS: FilterDef[] = [
-  { key: "status", field: "Statuses", label: t("Trạng thái"), type: "multi", numeric: true, options: statusOptions(PAYOUT_STATUS) },
-  { key: "created", field: "Created", label: t("Ngày tạo"), type: "date" },
+  { key: "status", field: "Statuses", label: t("Status"), type: "multi", numeric: true, options: statusOptions(PAYOUT_STATUS) },
+  { key: "created", field: "Created", label: t("Created"), type: "date" },
 ]
 
 /** Payouts grid; rows open the payout dialog. */
@@ -885,7 +885,7 @@ export function PayoutTable({
   if (query.error) return <ErrorState error={query.error} />
   return (
     <DataTable
-      caption={t("Chi trả")}
+      caption={t("Payouts")}
       rows={query.data?.items}
       isLoading={query.isLoading}
       getRowKey={(r) => r.id}
@@ -901,14 +901,14 @@ export function PayoutTable({
         {
           key: "id",
           sortKey: "Id",
-          header: t("Yêu cầu"),
+          header: t("Request"),
           cell: (r) => (
             <span className="grid">
               <Link className="font-medium hover:underline" to={`/affiliate-payouts/${r.id}`}>
                 #{r.id}
               </Link>
               <span className="text-muted-foreground" title={formatDateTime(r.createdOn)}>
-                {formatDate(r.createdOn)} · {r.createdByStore ? t("cửa hàng tạo") : t("cộng tác viên yêu cầu")}
+                {formatDate(r.createdOn)} · {r.createdByStore ? t("created by the store") : t("requested by the affiliate")}
               </span>
             </span>
           ),
@@ -919,13 +919,13 @@ export function PayoutTable({
               {
                 key: "affiliate",
                 sortKey: "Affiliate.Address.ContactName",
-                header: t("Cộng tác viên"),
+                header: t("Affiliates"),
                 cell: (r: PayoutRow) => r.affiliateName,
               },
             ]),
         {
           key: "bank",
-          header: t("Tài khoản nhận"),
+          header: t("Payee account"),
           cell: (r) => (
             <span className="grid">
               <span>{r.bankName ?? "—"}</span>
@@ -935,12 +935,12 @@ export function PayoutTable({
             </span>
           ),
         },
-        { key: "count", header: t("Số đơn"), className: "text-right tabular-nums", cell: (r) => count(r.commissionCount) },
-        { key: "amount", sortKey: "Amount", header: t("Số tiền"), className: "text-right tabular-nums font-medium", cell: (r) => money(r.amount) },
+        { key: "count", header: t("Order count"), className: "text-right tabular-nums", cell: (r) => count(r.commissionCount) },
+        { key: "amount", sortKey: "Amount", header: t("Amount"), className: "text-right tabular-nums font-medium", cell: (r) => money(r.amount) },
         {
           key: "status",
           sortKey: "Status",
-          header: t("Trạng thái"),
+          header: t("Status"),
           cell: (r) => (
             <span className="grid">
               <StatusDot tone={PAYOUT_STATUS[r.status]?.tone ?? "grey"}>{PAYOUT_STATUS[r.status]?.label ?? r.status}</StatusDot>
@@ -953,7 +953,7 @@ export function PayoutTable({
   )
 }
 
-/** "Cộng tác viên > Chi trả": payout requests of the affiliates and payouts created by the store. */
+/** "Affiliates > Payouts": payout requests of the affiliates and payouts created by the store. */
 export function AffiliatePayoutListPage() {
   const { params, setParams, update } = useListParams()
   const page = Number(params.get("page") ?? 1)
@@ -965,12 +965,12 @@ export function AffiliatePayoutListPage() {
   return (
     <>
       <PageHeader
-        title={t("Chi trả hoa hồng")}
-        description={t("Cộng tác viên yêu cầu rút hoa hồng đã duyệt khi đạt mức tối thiểu; cửa hàng chuyển khoản rồi ghi nhận ở đây. Có thể tạo yêu cầu thay cộng tác viên trong hồ sơ của họ.")}
+        title={t("Commission payouts")}
+        description={t("Affiliates request their approved commissions once they reach the minimum; the store transfers the money and records it here. You can also create a request for an affiliate from their profile.")}
       />
       <div className="mb-4">
         <FilterBar defs={PAYOUT_FILTERS} filters={filters}>
-          <SearchInput label={t("Tìm yêu cầu chi trả")} placeholder={t("Mã yêu cầu, tên cộng tác viên…")} value={q} onChange={(value) => update({ q: value, page: 1 })} />
+          <SearchInput label={t("Search payouts")} placeholder={t("Payout number, affiliate name…")} value={q} onChange={(value) => update({ q: value, page: 1 })} />
         </FilterBar>
       </div>
       <PayoutTable
@@ -981,11 +981,11 @@ export function AffiliatePayoutListPage() {
         onSortChange={(next) => update({ sort: formatSort(next), page: 1 })}
         empty={
           <EmptyState
-            title={filtered ? t("Không có yêu cầu nào khớp bộ lọc") : t("Chưa có yêu cầu chi trả nào")}
+            title={filtered ? t("No requests match the filters") : t("No payout requests yet")}
             action={
               filtered ? (
                 <Button variant="outline" onClick={() => setParams(new URLSearchParams())}>
-                  {t("Xoá bộ lọc")}
+                  {t("Clear filters")}
                 </Button>
               ) : undefined
             }
@@ -1009,71 +1009,71 @@ export function AffiliatePayoutPage() {
   const processing = useMutation({
     mutationFn: () => api(`/api/affiliate-payouts/${id}/processing`, { method: "POST" }),
     onSuccess: () => {
-      toast.success(t("Đã chuyển sang đang chuyển khoản"))
+      toast.success(t("Marked as transfer in progress"))
       invalidateAffiliateMoney(queryClient)
     },
   })
 
   const p = payout.data
-  if (!p) return <DialogLoading title={t("Yêu cầu chi trả")} error={payout.error} />
+  if (!p) return <DialogLoading title={t("Payout request")} error={payout.error} />
   const open = p.status === 10 || p.status === 20
 
   return (
     <DialogView
       title={
         <span className="flex flex-wrap items-center gap-3">
-          {t("Yêu cầu chi trả #{0}", [p.id])}
+          {t("Payout request #{0}", [p.id])}
           <StatusChip tone={PAYOUT_STATUS[p.status]?.tone ?? "grey"}>{PAYOUT_STATUS[p.status]?.label ?? p.status}</StatusChip>
         </span>
       }
-      description={t("Tạo lúc {0}", [formatDateTime(p.createdOn)])}
+      description={t("Created {0}", [formatDateTime(p.createdOn)])}
       actions={
         open ? (
           <>
             <Button type="button" variant="ghost" className="text-destructive hover:text-destructive" onClick={() => setRejecting(true)}>
-              {t("Từ chối")}
+              {t("Reject")}
             </Button>
             {p.status === 10 ? (
               <Button type="button" variant="outline" disabled={processing.isPending} onClick={() => processing.mutate()}>
-                {t("Đang chuyển khoản")}
+                {t("Transfer in progress")}
               </Button>
             ) : null}
             <Button type="button" onClick={() => setPaying(true)}>
-              {t("Đã chuyển khoản")}
+              {t("Transferred")}
             </Button>
           </>
         ) : undefined
       }
     >
       <div className="grid items-start gap-4 lg:grid-cols-2">
-        <DetailSection title={t("Chuyển khoản")}>
+        <DetailSection title={t("Transfer")}>
           <DetailList>
-            <DetailRow label={t("Cộng tác viên")}>
+            <DetailRow label={t("Affiliates")}>
               <Link className="font-medium hover:underline" to={`/affiliates/${p.affiliateId}`}>
                 {p.affiliateName}
               </Link>
             </DetailRow>
-            <DetailRow label={t("Số tiền")}>
+            <DetailRow label={t("Amount")}>
               <span className="font-medium tabular-nums">{money(p.amount)}</span>
             </DetailRow>
-            <DetailRow label={t("Ngân hàng")}>{p.bankName}</DetailRow>
-            <DetailRow label={t("Số tài khoản")}>
+            <DetailRow label={t("Bank")}>{p.bankName}</DetailRow>
+            <DetailRow label={t("Account number")}>
               <span className="font-mono">{p.accountNumber}</span>
             </DetailRow>
-            <DetailRow label={t("Chủ tài khoản")}>{p.accountHolder}</DetailRow>
+            <DetailRow label={t("Account holder")}>{p.accountHolder}</DetailRow>
           </DetailList>
         </DetailSection>
-        <DetailSection title={t("Xử lý")}>
+        <DetailSection title={t("Handling")}>
           <DetailList>
-            <DetailRow label={t("Người tạo")}>{p.createdByStore ? t("Cửa hàng") : t("Cộng tác viên")}</DetailRow>
-            <DetailRow label={t("Ngày chuyển khoản")}>{p.paidOn ? formatDateTime(p.paidOn) : null}</DetailRow>
-            <DetailRow label={t("Mã giao dịch")}>{p.transactionReference}</DetailRow>
-            <DetailRow label={t("Ghi chú")}>{p.note}</DetailRow>
+            <DetailRow label={t("Created by")}>{p.createdByStore ? t("Store") : t("Affiliates")}</DetailRow>
+            <DetailRow label={t("Transfer date")}>{p.paidOn ? formatDateTime(p.paidOn) : null}</DetailRow>
+            <DetailRow label={t("Transaction reference")}>{p.transactionReference}</DetailRow>
+            <DetailRow label={t("Note")}>{p.note}</DetailRow>
           </DetailList>
         </DetailSection>
       </div>
       <div className="mt-4">
-        <Section title={t("Hoa hồng trong yêu cầu")} description={open ? t("Huỷ một hoa hồng sẽ bớt nó khỏi yêu cầu và tính lại số tiền.") : undefined}>
+        <Section title={t("Commissions in this request")} description={open ? t("Canceling a commission removes it from the request and recalculates the amount.") : undefined}>
           <CommissionTable
             search={{ PayoutId: p.id }}
             hideAffiliate
@@ -1081,7 +1081,7 @@ export function AffiliatePayoutPage() {
             onPageChange={grid.setPage}
             sort={grid.sort}
             onSortChange={grid.setSort}
-            empty={<EmptyState title={t("Không còn hoa hồng nào")} />}
+            empty={<EmptyState title={t("No commissions left")} />}
           />
         </Section>
       </div>
@@ -1091,14 +1091,14 @@ export function AffiliatePayoutPage() {
       <NoteDialog
         open={rejecting}
         onOpenChange={setRejecting}
-        title={t("Từ chối yêu cầu chi trả #{0}?", [p.id])}
-        description={t("Các hoa hồng trở lại trạng thái đã duyệt, cộng tác viên có thể yêu cầu lại. Cộng tác viên nhận email kèm lý do.")}
-        label={t("Lý do (cộng tác viên thấy)")}
-        confirmLabel={t("Từ chối")}
+        title={t("Decline payout request #{0}?", [p.id])}
+        description={t("The commissions go back to approved and the affiliate can request them again. The affiliate gets an email with the reason.")}
+        label={t("Reason (shown to the affiliate)")}
+        confirmLabel={t("Reject")}
         destructive
         onConfirm={async (note) => {
           await api(`/api/affiliate-payouts/${p.id}/reject`, { method: "POST", json: { note } })
-          toast.success(t("Đã từ chối yêu cầu chi trả"))
+          toast.success(t("Payout request declined"))
           invalidateAffiliateMoney(queryClient)
           close()
         }}
@@ -1115,7 +1115,7 @@ function PayoutPaidForm({ payout, onClose }: { payout: PayoutRow; onClose: () =>
   const save = useMutation({
     mutationFn: () => api(`/api/affiliate-payouts/${payout.id}/paid`, { method: "POST", json: { transactionReference: reference, note } }),
     onSuccess: () => {
-      toast.success(t("Đã ghi nhận chi trả"))
+      toast.success(t("Payout recorded"))
       invalidateAffiliateMoney(queryClient)
       onClose()
     },
@@ -1123,25 +1123,25 @@ function PayoutPaidForm({ payout, onClose }: { payout: PayoutRow; onClose: () =>
   return (
     <>
       <DialogHeader className={dialogHeaderBar}>
-        <DialogTitle>{t("Ghi nhận đã chuyển khoản")}</DialogTitle>
+        <DialogTitle>{t("Record the transfer")}</DialogTitle>
         <DialogDescription>
-          {t("{0} tới {1} · {2} · {3}. Các hoa hồng chuyển sang đã trả và cộng tác viên nhận email.", [money(payout.amount), payout.accountHolder ?? "", payout.bankName ?? "", payout.accountNumber ?? ""])}
+          {t("{0} to {1} · {2} · {3}. The commissions become paid and the affiliate gets an email.", [money(payout.amount), payout.accountHolder ?? "", payout.bankName ?? "", payout.accountNumber ?? ""])}
         </DialogDescription>
       </DialogHeader>
       <div className={`${dialogBody} grid gap-4`}>
-        <Field label={t("Mã giao dịch")} htmlFor="paid-reference" hint={t("Mã trên sao kê ngân hàng, cộng tác viên thấy mã này.")}>
+        <Field label={t("Transaction reference")} htmlFor="paid-reference" hint={t("The reference on the bank statement, shown to the affiliate.")}>
           <Input id="paid-reference" autoFocus maxLength={450} value={reference} onChange={(e) => setReference(e.target.value)} />
         </Field>
-        <Field label={t("Ghi chú")} htmlFor="paid-note">
+        <Field label={t("Note")} htmlFor="paid-note">
           <Textarea id="paid-note" rows={2} maxLength={1000} value={note} onChange={(e) => setNote(e.target.value)} />
         </Field>
       </div>
       <DialogFooter>
         <Button type="button" variant="outline" onClick={onClose}>
-          {t("Huỷ")}
+          {t("Cancel")}
         </Button>
         <Button type="button" disabled={save.isPending} onClick={() => save.mutate()}>
-          {save.isPending ? t("Đang lưu…") : t("Đã chuyển khoản")}
+          {save.isPending ? t("Saving…") : t("Transferred")}
         </Button>
       </DialogFooter>
     </>
@@ -1150,7 +1150,7 @@ function PayoutPaidForm({ payout, onClose }: { payout: PayoutRow; onClose: () =>
 
 /* ---------- Settings ---------- */
 
-/** "Cộng tác viên > Cài đặt". */
+/** "Affiliates > Settings". */
 export function AffiliateSettingsPage() {
   const queryClient = useQueryClient()
   const money = useMoney()
@@ -1169,7 +1169,7 @@ export function AffiliateSettingsPage() {
     meta: { silent: true },
     onSuccess: () => {
       setError(null)
-      toast.success(t("Đã lưu cài đặt cộng tác viên"))
+      toast.success(t("Affiliate settings saved"))
       queryClient.invalidateQueries({ queryKey: ["affiliate-settings"] })
     },
     onError: (e) => setError(e instanceof Error ? e.message : String(e)),
@@ -1185,11 +1185,11 @@ export function AffiliateSettingsPage() {
   return (
     <>
       <PageHeader
-        title={t("Cài đặt cộng tác viên")}
-        description={t("Khách hàng có tài khoản đăng ký làm cộng tác viên ở trang tài khoản, chia sẻ liên kết và nhận hoa hồng trên đơn của khách mình giới thiệu.")}
+        title={t("Affiliate settings")}
+        description={t("Registered customers apply from their account page, share their links and earn a commission on the orders of the customers they bring.")}
         actions={
           <Button disabled={!dirty || save.isPending} onClick={() => save.mutate(form)}>
-            {save.isPending ? t("Đang lưu…") : t("Lưu cài đặt")}
+            {save.isPending ? t("Saving…") : t("Save settings")}
           </Button>
         }
       />
@@ -1199,71 +1199,71 @@ export function AffiliateSettingsPage() {
         </Alert>
       ) : null}
       <div className="grid items-start gap-6 xl:grid-cols-2">
-        <Section title={t("Chương trình")}>
+        <Section title={t("Program")}>
           <SwitchField
             id="af-enabled"
-            label={t("Mở chương trình cộng tác viên")}
-            description={t("Tắt: khách không đăng ký được, liên kết vẫn ghi nhận cho cộng tác viên đang hoạt động.")}
+            label={t("Open the affiliate program")}
+            description={t("Off: customers cannot apply; links of active affiliates still count.")}
             checked={form.enabled}
             onCheckedChange={(value) => set("enabled", value)}
           />
           <SwitchField
             id="af-auto"
-            label={t("Tự động duyệt đơn đăng ký")}
-            description={t("Bật: khách đăng ký xong là thành cộng tác viên ngay. Tắt: chờ quản trị viên duyệt.")}
+            label={t("Approve applications automatically")}
+            description={t("On: applicants become affiliates right away. Off: an administrator approves them.")}
             checked={form.autoApprove}
             onCheckedChange={(value) => set("autoApprove", value)}
           />
         </Section>
 
         <Section
-          title={t("Hoa hồng")}
-          description={t("Ví dụ: đơn có {0} tiền hàng (sau giảm giá, không gồm phí vận chuyển) cho {1} hoa hồng.", [money(example), money((example * form.defaultCommissionRate) / 100)])}
+          title={t("Commission")}
+          description={t("Example: an order with {0} of goods (after discounts, without shipping) earns {1}.", [money(example), money((example * form.defaultCommissionRate) / 100)])}
         >
-          <Field label={t("Tỉ lệ hoa hồng mặc định (%)")} htmlFor="af-rate" hint={t("Dùng khi cộng tác viên không có tỉ lệ riêng hay hạng; sản phẩm có quy tắc hoa hồng thì theo quy tắc.")}>
+          <Field label={t("Default commission rate (%)")} htmlFor="af-rate" hint={t("Used when the affiliate has no own rate or tier; products with a commission rule use the rule.")}>
             <NumberInput id="af-rate" decimals={2} min={0} max={100} value={form.defaultCommissionRate} onValueChange={(value) => set("defaultCommissionRate", value ?? 0)} />
           </Field>
-          <Field label={t("Thời gian ghi nhận (ngày)")} htmlFor="af-window" hint={t("Khách được tính cho cộng tác viên trong số ngày này kể từ lần mở liên kết gần nhất. 0 = mãi mãi.")}>
+          <Field label={t("Attribution window (days)")} htmlFor="af-window" hint={t("A customer counts for the affiliate for this many days after the latest link they followed. 0 = forever.")}>
             <NumberInput id="af-window" decimals={0} min={0} value={form.attributionDays} onValueChange={(value) => set("attributionDays", value ?? 0)} />
           </Field>
           <SwitchField
             id="af-first"
-            label={t("Chỉ tính đơn đầu tiên")}
-            description={t("Bật: chỉ đơn đầu tiên của mỗi khách được tính hoa hồng. Tắt: mọi đơn trong thời gian ghi nhận.")}
+            label={t("First order only")}
+            description={t("On: only the first order of each customer earns a commission. Off: every order inside the window.")}
             checked={form.firstOrderOnly}
             onCheckedChange={(value) => set("firstOrderOnly", value)}
           />
-          <Field label={t("Thời gian chờ duyệt (ngày)")} htmlFor="af-hold" hint={t("Hoa hồng tự duyệt sau số ngày này kể từ khi đơn hoàn tất, để trừ hàng bị trả.")}>
+          <Field label={t("Holding period (days)")} htmlFor="af-hold" hint={t("Commissions are approved this many days after the order is complete, so returns can be taken off.")}>
             <NumberInput id="af-hold" decimals={0} min={0} value={form.holdDays} onValueChange={(value) => set("holdDays", value ?? 0)} />
           </Field>
-          <Field label={t("Mức chi trả tối thiểu")} htmlFor="af-min" hint={t("Cộng tác viên chỉ yêu cầu rút được khi hoa hồng đã duyệt đạt mức này.")}>
+          <Field label={t("Minimum payout")} htmlFor="af-min" hint={t("Affiliates can request a payout once their approved commissions reach this amount.")}>
             <NumberInput id="af-min" money min={0} value={form.minimumPayout} onValueChange={(value) => set("minimumPayout", value ?? 0)} />
           </Field>
           <SwitchField
             id="af-clawback"
-            label={t("Thu hồi hoa hồng sau chi trả")}
-            description={t("Bật: đơn đã chi hoa hồng mà bị huỷ, hoàn tiền hoặc trả hàng thì phần chênh lệch được trừ vào lần chi trả sau.")}
+            label={t("Claw back paid commissions")}
+            description={t("On: when an order whose commission was paid is canceled, refunded or returned, the difference is deducted from the next payout.")}
             checked={form.clawbackAfterPayout}
             onCheckedChange={(value) => set("clawbackAfterPayout", value)}
           />
         </Section>
 
         <Section
-          title={t("Hạng cộng tác viên")}
-          description={t("Cộng tác viên tự lên hoặc xuống hạng theo doanh số đã duyệt.")}
+          title={t("Affiliate tiers")}
+          description={t("Affiliates move up or down tiers by their approved sales.")}
           actions={
             <Button variant="outline" size="sm" render={<Link to="/affiliate-tiers" />} nativeButton={false}>
-              {t("Quản lý hạng")}
+              {t("Manage tiers")}
             </Button>
           }
         >
-          <Field label={t("Doanh số xét hạng (ngày)")} htmlFor="af-tier-days" hint={t("Tính doanh số đã duyệt của số ngày gần nhất này. 0 = toàn bộ thời gian.")}>
+          <Field label={t("Tier sales period (days)")} htmlFor="af-tier-days" hint={t("Counts approved sales over this many recent days. 0 = all time.")}>
             <NumberInput id="af-tier-days" decimals={0} min={0} value={form.tierPeriodDays} onValueChange={(value) => set("tierPeriodDays", value ?? 0)} />
           </Field>
         </Section>
 
-        <Section title={t("Điều khoản")} description={t("Khách phải đồng ý điều khoản khi đăng ký. Để trống thì không hỏi.")} className="xl:col-span-2">
-          <Field label={t("Điều khoản chương trình")} htmlFor="af-terms">
+        <Section title={t("Terms")} description={t("Applicants must accept the terms. Leave empty to skip.")} className="xl:col-span-2">
+          <Field label={t("Program terms")} htmlFor="af-terms">
             <RichTextEditor id="af-terms" mediaSource="affiliates" minHeight="12rem" value={form.terms} onChange={(value) => set("terms", value)} />
           </Field>
         </Section>

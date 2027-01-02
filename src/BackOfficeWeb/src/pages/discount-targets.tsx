@@ -29,7 +29,7 @@ type Named = { id: number; name: string }
 
 const fold = (text: string) => text.normalize("NFD").replace(/\p{Diacritic}/gu, "").replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase()
 const status = (published: boolean | undefined) =>
-  published === undefined ? <span className="text-muted-foreground">—</span> : <FlagDot on={published} onLabel={t("Đang hiện")} offLabel={t("Đang ẩn")} />
+  published === undefined ? <span className="text-muted-foreground">—</span> : <FlagDot on={published} onLabel={t("Shown")} offLabel={t("Hidden")} />
 
 export function TargetPickerDialog({
   open,
@@ -76,7 +76,7 @@ export function TargetPickerDialog({
         </DialogHeader>
         <div className={`${dialogBody} grid content-start gap-3`}>
           <InputGroup>
-            <InputGroupInput autoFocus aria-label={t("Tìm theo tên")} placeholder={t("Tìm theo tên…")} value={term} onChange={(e) => setTerm(e.target.value)} />
+            <InputGroupInput autoFocus aria-label={t("Search by name")} placeholder={t("Search by name…")} value={term} onChange={(e) => setTerm(e.target.value)} />
             <InputGroupAddon>
               <SearchIcon />
             </InputGroupAddon>
@@ -87,10 +87,10 @@ export function TargetPickerDialog({
                 <TableHeader>
                   <TableRow className="bg-muted/50 hover:bg-muted/50">
                     <TableHead className="w-10 pl-4">
-                      <span className="sr-only">{t("Chọn")}</span>
+                      <span className="sr-only">{t("Select")}</span>
                     </TableHead>
                     <TableHead>{column}</TableHead>
-                    <TableHead className="w-32 pr-4">{t("Trạng thái")}</TableHead>
+                    <TableHead className="w-32 pr-4">{t("Status")}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -99,7 +99,7 @@ export function TargetPickerDialog({
                       <TableCell className="pl-4">
                         <Checkbox
                           id={`target-${row.id}`}
-                          aria-label={t("Chọn {0}", [row.name])}
+                          aria-label={t("Choose {0}", [row.name])}
                           checked={picked.includes(row.id)}
                           onCheckedChange={(on) => toggle(row.id, Boolean(on))}
                         />
@@ -116,17 +116,17 @@ export function TargetPickerDialog({
                 </TableBody>
               </Table>
             ) : (
-              <EmptyState title={t("Không tìm thấy.")} description={term ? t("Thử từ khoá khác.") : undefined} />
+              <EmptyState title={t("Nothing found.")} description={term ? t("Try another search term.") : undefined} />
             )}
           </div>
         </div>
         <DialogFooter>
-          <p className="text-sm text-muted-foreground sm:mr-auto sm:self-center">{t("Đã chọn {0}", [picked.length])}</p>
+          <p className="text-sm text-muted-foreground sm:mr-auto sm:self-center">{t("{0} selected", [picked.length])}</p>
           <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-            {t("Huỷ")}
+            {t("Cancel")}
           </Button>
           <Button type="button" onClick={() => onConfirm(options.filter((o) => picked.includes(o.id)).map(({ id, name }) => ({ id, name })))}>
-            {t("Lưu lựa chọn")}
+            {t("Save selection")}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -148,7 +148,7 @@ export function TargetsPanel({
 }: {
   title: string
   description: string
-  /** Column header of the item name ("Danh mục", "Thương hiệu"). */
+  /** Column header of the item name ("Category", "Brands"). */
   column: string
   pickLabel: string
   emptyText: string
@@ -177,9 +177,9 @@ export function TargetsPanel({
           <TableHeader>
             <TableRow className="bg-muted/50 hover:bg-muted/50">
               <TableHead className="pl-4">{column}</TableHead>
-              <TableHead className="w-32">{t("Trạng thái")}</TableHead>
+              <TableHead className="w-32">{t("Status")}</TableHead>
               <TableHead className="w-12 pr-4">
-                <span className="sr-only">{t("Thao tác")}</span>
+                <span className="sr-only">{t("Actions")}</span>
               </TableHead>
             </TableRow>
           </TableHeader>
@@ -191,7 +191,7 @@ export function TargetsPanel({
                 <TableCell className="pr-4">
                   <SectionMenu label={row.name}>
                     <DropdownMenuItem variant="destructive" onClick={() => onChange(items.filter((x) => x.id !== row.id))}>
-                      <Trash2Icon aria-hidden /> {t("Bỏ khỏi danh sách")}
+                      <Trash2Icon aria-hidden /> {t("Remove from list")}
                     </DropdownMenuItem>
                   </SectionMenu>
                 </TableCell>
@@ -272,26 +272,26 @@ export function DiscountProductsPanel({ items, rule, onChange }: { items: Produc
     placeholderData: keepPreviousData,
   })
   const priceOf = new Map((prices.data ?? []).map((x) => [x.id, x]))
-  const title = t("Sản phẩm được giảm giá")
+  const title = t("Discounted products")
   const pending = <span className="text-muted-foreground">—</span>
 
   const summary = [
     rule.usePercentage
       ? rule.maxDiscountAmount !== null
-        ? t("Giảm {0} giá bán, tối đa {1} cho mỗi sản phẩm trong đơn.", [percent(rule.discountPercentage), money(rule.maxDiscountAmount)])
-        : t("Giảm {0} giá bán của mỗi sản phẩm.", [percent(rule.discountPercentage)])
-      : t("Giảm {0} trên mỗi đơn vị (không quá giá bán).", [money(rule.discountAmount)]),
-    rule.maxDiscountedQuantity ? t("Mỗi sản phẩm chỉ giảm tối đa {0} đơn vị trong một đơn.", [rule.maxDiscountedQuantity]) : null,
-    t("Bảng tính cho 1 đơn vị theo giá bán hiện tại (đã áp giá khuyến mãi nếu có), như ở giỏ hàng."),
+        ? t("{0} off the selling price, at most {1} per product in the order.", [percent(rule.discountPercentage), money(rule.maxDiscountAmount)])
+        : t("{0} off the selling price of each product.", [percent(rule.discountPercentage)])
+      : t("{0} off each unit (never more than the selling price).", [money(rule.discountAmount)]),
+    rule.maxDiscountedQuantity ? t("At most {0} units of each product are discounted per order.", [rule.maxDiscountedQuantity]) : null,
+    t("Figures are for one unit at the current selling price (special price applied), as in the cart."),
   ].filter(Boolean)
 
   return (
     <DetailSection
       title={title}
-      description={t("Gồm mọi biến thể của các sản phẩm này.")}
+      description={t("Includes every variant of these products.")}
       actions={
         <Button type="button" variant="outline" size="sm" onClick={() => setPicking(true)}>
-          <ListPlusIcon aria-hidden /> {t("Chọn sản phẩm")}
+          <ListPlusIcon aria-hidden /> {t("Choose products")}
         </Button>
       }
     >
@@ -307,16 +307,16 @@ export function DiscountProductsPanel({ items, rule, onChange }: { items: Produc
           <TableHeader>
             <TableRow className="bg-muted/50 hover:bg-muted/50">
               <TableHead className="w-14 pl-4">
-                <span className="sr-only">{t("Ảnh")}</span>
+                <span className="sr-only">{t("Image")}</span>
               </TableHead>
-              <TableHead>{t("Sản phẩm")}</TableHead>
-              <TableHead className="w-44 text-right">{t("Giá bán")}</TableHead>
-              <TableHead className="w-24 text-right">{t("% giảm")}</TableHead>
-              <TableHead className="w-44 text-right">{t("Tiền giảm")}</TableHead>
-              <TableHead className="w-44 text-right">{t("Giá sau giảm")}</TableHead>
-              <TableHead className="w-32">{t("Trạng thái")}</TableHead>
+              <TableHead>{t("Products")}</TableHead>
+              <TableHead className="w-44 text-right">{t("Price")}</TableHead>
+              <TableHead className="w-24 text-right">{t("% off")}</TableHead>
+              <TableHead className="w-44 text-right">{t("Discount amount")}</TableHead>
+              <TableHead className="w-44 text-right">{t("Price after discount")}</TableHead>
+              <TableHead className="w-32">{t("Status")}</TableHead>
               <TableHead className="w-12 pr-4">
-                <span className="sr-only">{t("Thao tác")}</span>
+                <span className="sr-only">{t("Actions")}</span>
               </TableHead>
             </TableRow>
           </TableHeader>
@@ -325,7 +325,7 @@ export function DiscountProductsPanel({ items, rule, onChange }: { items: Produc
               const price = priceOf.get(item.id)
               const low = price ? unitDiscount(rule, price.minPrice) : null
               const high = price ? unitDiscount(rule, price.maxPrice) : null
-              const details = [item.sku, price?.variantCount ? t("{0} biến thể", [price.variantCount]) : null].filter(Boolean).join(" · ")
+              const details = [item.sku, price?.variantCount ? t("{0} variants", [price.variantCount]) : null].filter(Boolean).join(" · ")
               return (
                 <TableRow key={item.id}>
                   <TableCell className="pl-4">
@@ -339,28 +339,28 @@ export function DiscountProductsPanel({ items, rule, onChange }: { items: Produc
                   </TableCell>
                   <TableCell className="text-right tabular-nums">
                     {price ? range(price.minPrice, price.maxPrice, money) : pending}
-                    {price?.onSale ? <span className="block text-xs text-muted-foreground">{t("Đang có giá khuyến mãi")}</span> : null}
+                    {price?.onSale ? <span className="block text-xs text-muted-foreground">{t("Special price active")}</span> : null}
                   </TableCell>
                   <TableCell className="text-right tabular-nums">{low && high ? range(low.percent, high.percent, percent) : pending}</TableCell>
                   <TableCell className="text-right tabular-nums">
                     {low && high ? range(low.amount, high.amount, money) : pending}
-                    {low?.limit === "max" || high?.limit === "max" ? <span className="block text-xs text-muted-foreground">{t("Đã chạm mức tối đa")}</span> : null}
-                    {low?.limit === "price" || high?.limit === "price" ? <span className="block text-xs text-muted-foreground">{t("Bằng giá bán (miễn phí)")}</span> : null}
+                    {low?.limit === "max" || high?.limit === "max" ? <span className="block text-xs text-muted-foreground">{t("Capped at the maximum")}</span> : null}
+                    {low?.limit === "price" || high?.limit === "price" ? <span className="block text-xs text-muted-foreground">{t("Whole selling price (free)")}</span> : null}
                   </TableCell>
                   <TableCell className="text-right font-medium tabular-nums">
                     {price && low && high ? range(price.minPrice - low.amount, price.maxPrice - high.amount, money) : pending}
                   </TableCell>
                   <TableCell>
-                    <FlagDot on={item.isPublished} onLabel={t("Đang bán")} offLabel={t("Đang ẩn")} />
+                    <FlagDot on={item.isPublished} onLabel={t("For sale")} offLabel={t("Hidden")} />
                   </TableCell>
                   <TableCell className="pr-4">
                     <SectionMenu label={item.name}>
                       <DropdownMenuItem onClick={() => navigate(`/products/${item.id}`)}>
-                        <ExternalLinkIcon aria-hidden /> {t("Mở sản phẩm")}
+                        <ExternalLinkIcon aria-hidden /> {t("Open product")}
                       </DropdownMenuItem>
                       <DropdownMenuSeparator />
                       <DropdownMenuItem variant="destructive" onClick={() => onChange(items.filter((x) => x.id !== item.id))}>
-                        <Trash2Icon aria-hidden /> {t("Bỏ khỏi danh sách")}
+                        <Trash2Icon aria-hidden /> {t("Remove from list")}
                       </DropdownMenuItem>
                     </SectionMenu>
                   </TableCell>
@@ -371,14 +371,14 @@ export function DiscountProductsPanel({ items, rule, onChange }: { items: Produc
         </Table>
       ) : (
         <DetailBody>
-          <p className="text-sm text-muted-foreground">{t("Chưa có sản phẩm nào. Bấm “Chọn sản phẩm” để tìm và thêm.")}</p>
+          <p className="text-sm text-muted-foreground">{t("No products yet. Click “Choose products” to search and add.")}</p>
         </DetailBody>
       )}
       <ProductPickerDialog
         open={picking}
         onOpenChange={setPicking}
         title={title}
-        description={t("Gồm mọi biến thể của các sản phẩm này.")}
+        description={t("Includes every variant of these products.")}
         value={items}
         onConfirm={(next) => {
           onChange(next)

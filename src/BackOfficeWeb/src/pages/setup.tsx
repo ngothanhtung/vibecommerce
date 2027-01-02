@@ -50,14 +50,14 @@ const languageCurrency = (culture: string) => CURRENCIES.find((c) => c.culture.s
 type StepKey = "language" | "data" | "theme" | "timezone" | "password" | "payments" | "email" | "done"
 
 const STEPS: { key: StepKey; label: string; optional?: boolean }[] = [
-  { key: "language", label: t("Ngôn ngữ và tiền tệ") },
-  { key: "data", label: t("Dữ liệu ban đầu"), optional: true },
-  { key: "theme", label: t("Giao diện cửa hàng"), optional: true },
-  { key: "timezone", label: t("Múi giờ") },
-  { key: "password", label: t("Mật khẩu quản trị"), optional: true },
-  { key: "payments", label: t("Thanh toán"), optional: true },
-  { key: "email", label: t("Email gửi đi"), optional: true },
-  { key: "done", label: t("Hoàn tất") },
+  { key: "language", label: t("Language and currency") },
+  { key: "data", label: t("Starting data"), optional: true },
+  { key: "theme", label: t("Store theme"), optional: true },
+  { key: "timezone", label: t("Time zone") },
+  { key: "password", label: t("Administrator password"), optional: true },
+  { key: "payments", label: t("Payment"), optional: true },
+  { key: "email", label: t("Outgoing email"), optional: true },
+  { key: "done", label: t("Complete") },
 ]
 
 type StepProps = { state: SetupState; onNext: () => void; onBack?: () => void }
@@ -93,11 +93,11 @@ export default function SetupPage() {
           <div className="flex items-center gap-3">
             <BrandMark className="size-10" />
             <div className="min-w-0 leading-tight">
-              <h1 className="font-medium">{t("Thiết lập cửa hàng")}</h1>
-              <p className="text-sm text-muted-foreground">{t("Bước {0}/{1}: {2}", [index + 1, steps.length, step.label])}</p>
+              <h1 className="font-medium">{t("Store setup")}</h1>
+              <p className="text-sm text-muted-foreground">{t("Step {0} of {1}: {2}", [index + 1, steps.length, step.label])}</p>
             </div>
           </div>
-          <nav aria-label={t("Các bước thiết lập")} className="hidden lg:block">
+          <nav aria-label={t("Setup steps")} className="hidden lg:block">
             <ol className="grid gap-1">
               {steps.map((s, i) => (
                 <li key={s.key}>
@@ -117,7 +117,7 @@ export default function SetupPage() {
           </nav>
           {rerun ? (
             <Button variant="outline" className="justify-self-start" disabled={saving} nativeButton={false} render={<Link to="/" />}>
-              <XIcon aria-hidden /> {t("Thoát thiết lập")}
+              <XIcon aria-hidden /> {t("Exit setup")}
             </Button>
           ) : null}
         </aside>
@@ -145,13 +145,13 @@ function StepFooter({ onBack, onSkip, disabled, children }: { onBack?: () => voi
     <div className="mt-6 flex flex-wrap items-center gap-2">
       {onBack ? (
         <Button type="button" variant="ghost" disabled={disabled} onClick={onBack}>
-          <ArrowLeftIcon aria-hidden /> {t("Quay lại")}
+          <ArrowLeftIcon aria-hidden /> {t("Back")}
         </Button>
       ) : null}
       <div className="ml-auto flex flex-wrap gap-2">
         {onSkip ? (
           <Button type="button" variant="outline" disabled={disabled} onClick={onSkip}>
-            {t("Bỏ qua")}
+            {t("Skip")}
           </Button>
         ) : null}
         {children}
@@ -163,7 +163,7 @@ function StepFooter({ onBack, onSkip, disabled, children }: { onBack?: () => voi
 function NextButton({ pending, pendingLabel, disabled }: { pending: boolean; pendingLabel?: string; disabled?: boolean }) {
   return (
     <Button type="submit" disabled={pending || disabled}>
-      {pending ? (pendingLabel ?? t("Đang lưu…")) : t("Tiếp tục")}
+      {pending ? (pendingLabel ?? t("Saving…")) : t("Continue")}
       {pending ? null : <ArrowRightIcon aria-hidden />}
     </Button>
   )
@@ -244,18 +244,18 @@ function LanguageStep({ state, onNext, pickedCurrency, onPickCurrency }: Languag
 
   return (
     <form onSubmit={submit} className="grid gap-6">
-      <Section title={t("Ngôn ngữ trang quản trị")} description={t("Áp dụng ngay, chỉ cho trình duyệt này.")}>
-        <RadioGroup aria-label={t("Ngôn ngữ trang quản trị")} className="sm:grid-cols-2" value={language} onValueChange={(next) => setLanguage(next as AdminLanguage)}>
+      <Section title={t("Admin language")} description={t("Applies right away, in this browser only.")}>
+        <RadioGroup aria-label={t("Admin language")} className="sm:grid-cols-2" value={language} onValueChange={(next) => setLanguage(next as AdminLanguage)}>
           {ADMIN_LANGUAGES.map((l) => (
             <Choice key={l.id} id={`admin-${l.id}`} value={l.id} title={l.label} />
           ))}
         </RadioGroup>
       </Section>
-      <Section title={t("Ngôn ngữ cửa hàng")} description={t("Chọn một hoặc nhiều ngôn ngữ khách xem được. Chọn một thì cửa hàng và dữ liệu mẫu chỉ có ngôn ngữ đó. Có thể bật thêm sau ở Hệ thống > Ngôn ngữ.")}>
+      <Section title={t("Store language")} description={t("Pick one or more languages shoppers can use. With one, the store and the sample data only have that language. You can switch on more later in System > Languages.")}>
         {languages.error ? <ErrorState error={languages.error} /> : null}
         {languages.isPending ? <Skeleton className="h-32 w-full" /> : null}
         {languages.data ? (
-          <FieldGroup role="group" aria-label={t("Ngôn ngữ cửa hàng")} className="grid gap-3 sm:grid-cols-2">
+          <FieldGroup role="group" aria-label={t("Store language")} className="grid gap-3 sm:grid-cols-2">
             {all.map((l) => (
               <FieldLabel key={l.id} htmlFor={`store-${l.id}`}>
                 <UiField orientation="horizontal">
@@ -275,7 +275,7 @@ function LanguageStep({ state, onNext, pickedCurrency, onPickCurrency }: Languag
           </FieldGroup>
         ) : null}
         {languages.data ? (
-          <Field label={t("Ngôn ngữ mặc định")} htmlFor="store-default" hint={t("Ngôn ngữ mặc định khách nhìn thấy và là ngôn ngữ bạn nhập sản phẩm, bài viết.")}>
+          <Field label={t("Default language")} htmlFor="store-default" hint={t("The default language shoppers see, and the language you write products and articles in.")}>
             <SelectInput
               id="store-default"
               className="w-full"
@@ -287,20 +287,20 @@ function LanguageStep({ state, onNext, pickedCurrency, onPickCurrency }: Languag
           </Field>
         ) : null}
       </Section>
-      <Section title={t("Tiền tệ và định dạng")} description={t("Đơn vị của giá bán, đơn hàng và báo cáo.")}>
-        <Field label={t("Tiền tệ của cửa hàng")} htmlFor="currency">
+      <Section title={t("Currency and format")} description={t("Used for prices, orders and reports.")}>
+        <Field label={t("Store currency")} htmlFor="currency">
           <SelectInput
             id="currency"
             className="w-full"
             value={pick.code}
             onValueChange={(code) => onPickCurrency(CURRENCIES.find((c) => c.code === code)!)}
-            placeholder={t("Chọn tiền tệ")}
+            placeholder={t("Choose a currency")}
             disabled={save.isPending || languages.isPending}
             options={CURRENCIES.map((c) => ({ value: c.code, label: currencyLabel(c) }))}
           />
         </Field>
         {currency ? (
-          <Field label={t("Định dạng số tiền")} htmlFor="currency-format">
+          <Field label={t("Amount format")} htmlFor="currency-format">
             <SelectInput
               id="currency-format"
               className="w-full"
@@ -309,13 +309,13 @@ function LanguageStep({ state, onNext, pickedCurrency, onPickCurrency }: Languag
               disabled={save.isPending || languages.isPending}
               options={[...new Set([0, 2, pick.decimals])].map((decimals) => ({
                 value: decimals,
-                label: [moneySample(currency, decimals), decimals ? t("{0} chữ số thập phân", [decimals]) : t("không có phần thập phân")].join(" · "),
+                label: [moneySample(currency, decimals), decimals ? t("{0} decimals", [decimals]) : t("no decimals")].join(" · "),
               }))}
             />
           </Field>
         ) : null}
         {state.hasProducts && pick.code !== saved?.code ? (
-          <Notice warning>{t("Giá sản phẩm hiện có giữ nguyên con số, không được quy đổi sang tiền mới.")}</Notice>
+          <Notice warning>{t("Existing product prices keep their numbers; they are not converted to the new currency.")}</Notice>
         ) : null}
       </Section>
       <StepFooter>
@@ -328,10 +328,10 @@ function LanguageStep({ state, onNext, pickedCurrency, onPickCurrency }: Languag
 /* ---- 2. Sample data (loaded in the languages and currency of step 1) ---- */
 
 const SAMPLE_DESCRIPTION: Record<string, string> = {
-  GreenStore: t("Cửa hàng thực phẩm: rau, củ, trái cây, combo, kho hàng."),
-  FashionStore: t("Cửa hàng quần áo: sản phẩm có size, bộ sưu tập, kho hàng."),
-  BeautyStore: t("Cửa hàng mỹ phẩm: son, dưỡng da, nước hoa, dụng cụ làm đẹp, có màu và dung tích."),
-  Restaurant: t("Thực đơn, món thêm, sơ đồ bàn và bếp cho máy bán hàng."),
+  GreenStore: t("A grocery store: vegetables, fruit, bundles and warehouses."),
+  FashionStore: t("A clothing store: products with sizes, collections and warehouses."),
+  BeautyStore: t("A beauty store: lipstick, skincare, perfume and tools, with shades and volumes."),
+  Restaurant: t("A menu, add-ons, a floor plan and kitchen stations for the cash register."),
 }
 
 const EMPTY = "none"
@@ -356,7 +356,7 @@ function DataStep({ state, onNext, onBack, pickedCurrency, onLoaded }: StepProps
   const load = useMutation({
     mutationFn: () => api("/api/sample-data/reset", { method: "POST", json: { industry: value, currencyCode: asksCurrency ? currency : undefined } }),
     onSuccess: async () => {
-      toast.success(t("Đã nạp dữ liệu mẫu."))
+      toast.success(t("Sample data loaded."))
       onLoaded(value)
       await queryClient.invalidateQueries()
       onNext()
@@ -371,18 +371,18 @@ function DataStep({ state, onNext, onBack, pickedCurrency, onLoaded }: StepProps
 
   return (
     <form onSubmit={submit}>
-      <Section title={t("Dữ liệu ban đầu")} description={t("Dữ liệu mẫu giúp bạn xem thử một cửa hàng hoàn chỉnh. Có thể nạp sau ở Hệ thống > Dữ liệu mẫu.")}>
-        {state.hasProducts ? <Notice warning>{t("Cửa hàng đã có sản phẩm. Nạp dữ liệu mẫu sẽ xoá toàn bộ sản phẩm, đơn hàng, khách hàng và nội dung hiện có.")}</Notice> : null}
+      <Section title={t("Starting data")} description={t("Sample data lets you try a complete store. You can also load it later in System > Sample data.")}>
+        {state.hasProducts ? <Notice warning>{t("The store already has products. Loading sample data deletes all current products, orders, customers and content.")}</Notice> : null}
         {sets.error ? <ErrorState error={sets.error} /> : null}
         {sets.isPending ? (
           <Skeleton className="h-64 w-full" />
         ) : (
-          <RadioGroup aria-label={t("Dữ liệu ban đầu")} value={value} disabled={load.isPending} onValueChange={(next) => setValue(String(next))}>
+          <RadioGroup aria-label={t("Starting data")} value={value} disabled={load.isPending} onValueChange={(next) => setValue(String(next))}>
             <Choice
               id="sample-none"
               value={EMPTY}
-              title={state.hasProducts ? t("Giữ dữ liệu hiện có") : t("Cửa hàng trống")}
-              description={state.hasProducts ? undefined : t("Bắt đầu nhập sản phẩm của bạn.")}
+              title={state.hasProducts ? t("Keep the current data") : t("Empty store")}
+              description={state.hasProducts ? undefined : t("Start adding your own products.")}
             />
             {(sets.data?.industries ?? []).map((name) => (
               <Choice key={name} id={`sample-${name}`} value={name} title={SAMPLE_LABELS[name] ?? name} description={SAMPLE_DESCRIPTION[name]} />
@@ -390,7 +390,7 @@ function DataStep({ state, onNext, onBack, pickedCurrency, onLoaded }: StepProps
           </RadioGroup>
         )}
         {asksCurrency ? (
-          <Field label={t("Tiền tệ của cửa hàng")} htmlFor="sample-currency" hint={t("Cửa hàng đang dùng {0}. Dữ liệu mẫu thay toàn bộ giá nên có thể đổi tiền tệ cùng lúc.", [state.currencyCode ?? "—"])}>
+          <Field label={t("Store currency")} htmlFor="sample-currency" hint={t("The store uses {0}. Sample data replaces every price, so the currency can change with it.", [state.currencyCode ?? "—"])}>
             <SelectInput
               id="sample-currency"
               className="w-full"
@@ -403,20 +403,20 @@ function DataStep({ state, onNext, onBack, pickedCurrency, onLoaded }: StepProps
         ) : null}
         {defaultLanguage ? (
           <Notice>
-            {t("Dữ liệu mẫu được nạp bằng ngôn ngữ {0}, giá đổi sang {1} theo tỷ giá tham khảo.", [hasSample(defaultLanguage) ? defaultLanguage.name : "English", currency])}
-            {translated.length ? ` ${t("Kèm bản dịch: {0}.", [translated.map((l) => l.name).join(", ")])}` : null}
+            {t("Sample data is loaded in {0}, with prices in {1} at a reference rate.", [hasSample(defaultLanguage) ? defaultLanguage.name : "English", currency])}
+            {translated.length ? ` ${t("Translations included: {0}.", [translated.map((l) => l.name).join(", ")])}` : null}
           </Notice>
         ) : null}
       </Section>
       <StepFooter onBack={onBack} onSkip={onNext} disabled={load.isPending}>
-        <NextButton pending={load.isPending} pendingLabel={t("Đang nạp…")} />
+        <NextButton pending={load.isPending} pendingLabel={t("Loading…")} />
       </StepFooter>
       <ConfirmAction
         open={confirming}
         onOpenChange={setConfirming}
-        title={t("Xoá dữ liệu hiện tại?")}
-        description={t("Toàn bộ sản phẩm, danh mục, đơn hàng, khách hàng và nội dung sẽ bị xoá và thay bằng dữ liệu mẫu. Không hoàn tác được.")}
-        confirmLabel={t("Xoá và nạp dữ liệu mẫu")}
+        title={t("Delete the current data?")}
+        description={t("All products, categories, orders, customers and content will be deleted and replaced with sample data. This cannot be undone.")}
+        confirmLabel={t("Delete and load sample data")}
         onConfirm={() => load.mutateAsync()}
       />
     </form>
@@ -429,10 +429,10 @@ function DataStep({ state, onNext, onBack, pickedCurrency, onLoaded }: StepProps
 const SAMPLE_THEME: Record<string, string> = { GreenStore: "GreenStore", FashionStore: "FashionStore", BeautyStore: "BeautyStore", Restaurant: "Vibe" }
 
 const THEME_DESCRIPTION: Record<string, string> = {
-  GreenStore: t("Tươi sáng, tông xanh lá. Hợp với thực phẩm và nông sản."),
-  FashionStore: t("Chữ lớn, tông xanh chàm, có bảng size. Hợp với quần áo và giày dép."),
-  BeautyStore: t("Tông hồng, bo tròn, chọn màu son ngay đầu trang. Hợp với mỹ phẩm và đồ làm đẹp."),
-  Vibe: t("Gọn, nhiều khoảng trắng. Hợp với nhà hàng, quà tặng và hầu hết ngành hàng."),
+  GreenStore: t("Fresh and green. Suits food and farm produce."),
+  FashionStore: t("Large type and indigo tones, with a size chart. Suits clothing and shoes."),
+  BeautyStore: t("Pink and rounded, with a shade picker at the top. Suits cosmetics and beauty products."),
+  Vibe: t("Clean, with plenty of white space. Suits restaurants, gifts and most other stores."),
 }
 
 function ThemeStep({ onNext, onBack, sample }: StepProps & { sample: string | null }) {
@@ -460,22 +460,22 @@ function ThemeStep({ onNext, onBack, sample }: StepProps & { sample: string | nu
 
   return (
     <form onSubmit={submit}>
-      <Section title={t("Giao diện cửa hàng")} description={t("Có thể đổi bất cứ lúc nào, dữ liệu giữ nguyên.")}>
+      <Section title={t("Store theme")} description={t("You can change it at any time without losing data.")}>
         {themes.error ? <ErrorState error={themes.error} /> : null}
         {themes.isPending ? <Skeleton className="h-64 w-full" /> : null}
         {themes.data?.length === 0 ? (
           <EmptyState
-            title={t("Chưa thấy giao diện nào")}
-            description={t("Danh sách giao diện do cửa hàng (FrontStoreWeb) gửi lên khi khởi động. Hãy chạy cửa hàng rồi tải lại.")}
+            title={t("No themes found yet")}
+            description={t("The storefront (FrontStoreWeb) publishes its themes when it starts. Start it, then reload.")}
             action={
               <Button type="button" variant="outline" disabled={themes.isFetching} onClick={() => themes.refetch()}>
-                {t("Tải lại")}
+                {t("Reload")}
               </Button>
             }
           />
         ) : null}
         {themes.data?.length ? (
-          <RadioGroup aria-label={t("Giao diện cửa hàng")} value={value} onValueChange={(next) => setPicked(String(next))}>
+          <RadioGroup aria-label={t("Store theme")} value={value} onValueChange={(next) => setPicked(String(next))}>
             {themes.data.map((theme) => (
               <FieldLabel
                 key={theme.name}
@@ -488,8 +488,8 @@ function ThemeStep({ onNext, onBack, sample }: StepProps & { sample: string | nu
                     <div className="flex flex-col items-start gap-2 sm:py-1">
                       <div className="flex flex-wrap items-center gap-2">
                         <FieldTitle className="text-base">{theme.displayName}</FieldTitle>
-                        {theme.isCurrent ? <Badge variant="secondary">{t("Đang dùng")}</Badge> : null}
-                        {theme.name === suggested ? <Badge>{t("Hợp với dữ liệu mẫu")}</Badge> : null}
+                        {theme.isCurrent ? <Badge variant="secondary">{t("In use")}</Badge> : null}
+                        {theme.name === suggested ? <Badge>{t("Matches the sample data")}</Badge> : null}
                       </div>
                       {THEME_DESCRIPTION[theme.name] ? <FieldDescription>{THEME_DESCRIPTION[theme.name]}</FieldDescription> : null}
                       <Button
@@ -499,7 +499,7 @@ function ThemeStep({ onNext, onBack, sample }: StepProps & { sample: string | nu
                         render={<a href={`${storefront}/?previewTheme=${encodeURIComponent(theme.name)}`} target="_blank" rel="noreferrer" />}
                         nativeButton={false}
                       >
-                        <EyeIcon aria-hidden /> {t("Xem thử")}
+                        <EyeIcon aria-hidden /> {t("Preview")}
                       </Button>
                     </div>
                   </div>
@@ -529,7 +529,7 @@ const browserZone = () => {
 
 /** Capitals of the bundled languages. */
 const CAPITALS = [
-  { zone: "Asia/Ho_Chi_Minh", city: t("Hà Nội") },
+  { zone: "Asia/Ho_Chi_Minh", city: t("Hanoi") },
   { zone: "America/New_York", city: t("Washington, D.C.") },
   { zone: "Asia/Tokyo", city: t("Tokyo") },
   { zone: "Asia/Seoul", city: t("Seoul") },
@@ -583,17 +583,17 @@ function TimeZoneStep({ state, onNext, onBack }: StepProps) {
 
   return (
     <form onSubmit={submit}>
-      <Section title={t("Múi giờ")} description={t("Dùng cho đơn hàng, hoá đơn và báo cáo theo ngày.")}>
-        <RadioGroup aria-label={t("Múi giờ")} value={value} onValueChange={(next) => setValue(String(next))}>
+      <Section title={t("Time zone")} description={t("Used for orders, invoices and daily reports.")}>
+        <RadioGroup aria-label={t("Time zone")} value={value} onValueChange={(next) => setValue(String(next))}>
           {zones.map(({ zone, city }) => (
-            <Choice key={zone} id={`zone-${zone}`} value={zone} title={zone === machine ? t("{0} (giờ của máy này)", [city]) : city} description={zoneDetails(zone)} />
+            <Choice key={zone} id={`zone-${zone}`} value={zone} title={zone === machine ? t("{0} (this computer's time)", [city]) : city} description={zoneDetails(zone)} />
           ))}
         </RadioGroup>
-        <Field label={t("Múi giờ khác")} htmlFor="time-zone" hint={t("Đủ mọi múi giờ theo chuẩn IANA.")}>
+        <Field label={t("Other time zone")} htmlFor="time-zone" hint={t("Every time zone of the IANA standard.")}>
           <Combobox items={list} value={list.find((zone) => zone.value === value) ?? null} onValueChange={(next: ZoneOption | null) => next && setValue(next.value)}>
-            <ComboboxInput id="time-zone" className="w-full" placeholder={t("Gõ thành phố hoặc GMT, ví dụ Singapore, GMT+8…")} onFocus={(event) => event.currentTarget.select()} />
+            <ComboboxInput id="time-zone" className="w-full" placeholder={t("Type a city or GMT, such as Singapore, GMT+8…")} onFocus={(event) => event.currentTarget.select()} />
             <ComboboxContent>
-              <ComboboxEmpty>{t("Không có múi giờ phù hợp.")}</ComboboxEmpty>
+              <ComboboxEmpty>{t("No matching time zone.")}</ComboboxEmpty>
               <ComboboxList>
                 {(zone: ZoneOption) => (
                   <ComboboxItem key={zone.value} value={zone}>
@@ -622,7 +622,7 @@ function PasswordStep({ onNext, onBack }: StepProps) {
   }
   return (
     <div className="grid gap-4">
-      <Notice warning>{t("Bạn đang dùng mật khẩu mặc định, ai cũng biết vì nó nằm trong mã nguồn. Trên máy dev có thể giữ lại; nên đổi nếu người khác truy cập được trang này.")}</Notice>
+      <Notice warning>{t("You are using the default password, which is public because it is in the source code. Keeping it is fine on a development machine; change it if other people can reach this page.")}</Notice>
       <ChangePasswordSection onChanged={changed} />
       <StepFooter onBack={onBack} onSkip={onNext} />
     </div>
@@ -658,8 +658,8 @@ function PaymentsStep({ state, onNext, onBack }: StepProps) {
 
   return (
     <form onSubmit={submit}>
-      <Section title={t("Thanh toán")} description={t("Các hình thức khách được chọn khi đặt hàng.")}>
-        <Notice>{t("Cổng thanh toán trực tuyến cần khoá thật của bạn mới nhận được tiền. Nhập khoá ở Hệ thống > Thanh toán sau khi thiết lập xong rồi hãy bật. Nếu bỏ qua, các cổng giữ nguyên trạng thái hiện tại.")}</Notice>
+      <Section title={t("Payment")} description={t("The payment methods shoppers can choose at checkout.")}>
+        <Notice>{t("Online gateways need your own live keys to receive money. Finish setup, enter the keys in System > Payments, then turn them on. If you skip this step, every gateway stays as it is now.")}</Notice>
         {providers.error ? <ErrorState error={providers.error} /> : null}
         {providers.isPending ? <Skeleton className="h-64 w-full" /> : null}
         {providers.data?.map((p) => (
@@ -686,13 +686,13 @@ function EmailStep({ onNext, onBack }: StepProps) {
   }
   return (
     <form onSubmit={submit} noValidate>
-      <p className="mb-4 text-sm text-muted-foreground">{t("Hộp thư dùng để gửi mọi email của cửa hàng: đơn hàng, đặt lại mật khẩu, lời mời nhân sự.")}</p>
+      <p className="mb-4 text-sm text-muted-foreground">{t("The mailbox that sends every email of the store: orders, password resets, staff invitations.")}</p>
       {email.loadError ? <ErrorState error={email.loadError} /> : null}
       {form ? <EmailSettingsFields email={email} /> : email.loadError ? null : <Skeleton className="h-64 w-full" />}
       <StepFooter onBack={onBack} onSkip={email.hasPassword && !dirty ? undefined : onNext} disabled={save.isPending}>
         {dirty ? (
           <Button type="submit" disabled={save.isPending}>
-            {save.isPending ? t("Đang lưu…") : t("Lưu cấu hình")}
+            {save.isPending ? t("Saving…") : t("Save configuration")}
           </Button>
         ) : (
           <NextButton pending={false} disabled={!email.hasPassword} />
@@ -705,11 +705,11 @@ function EmailStep({ onNext, onBack }: StepProps) {
 /* ---- 8. Finish ---- */
 
 const NEXT_THINGS = [
-  { to: "/products", label: t("Thêm sản phẩm") },
-  { to: "/payments", label: t("Nhập khoá cổng thanh toán") },
-  { to: "/shipping", label: t("Phí và đơn vị vận chuyển") },
-  { to: "/warehouses", label: t("Địa chỉ kho hàng") },
-  { to: "/account/security", label: t("Bật xác thực hai bước") },
+  { to: "/products", label: t("Add product") },
+  { to: "/payments", label: t("Enter payment gateway keys") },
+  { to: "/shipping", label: t("Shipping fees and carriers") },
+  { to: "/warehouses", label: t("Warehouse address") },
+  { to: "/account/security", label: t("Turn on two-step sign-in") },
 ]
 
 function DoneStep({ onBack }: StepProps) {
@@ -726,14 +726,14 @@ function DoneStep({ onBack }: StepProps) {
   })
   return (
     <>
-      <Section title={t("Cửa hàng đã sẵn sàng")} description={t("Mọi lựa chọn đều sửa được sau trong nhóm Hệ thống.")}>
+      <Section title={t("Your store is ready")} description={t("You can change every choice later in the System section.")}>
         <div>
           <Button variant="outline" nativeButton={false} render={<a href={session.storefrontUrl} target="_blank" rel="noreferrer" />}>
-            <StoreIcon aria-hidden /> {t("Mở cửa hàng")}
+            <StoreIcon aria-hidden /> {t("Open the store")}
           </Button>
         </div>
         <div className="grid gap-2">
-          <p className="font-medium">{t("Việc nên làm tiếp")}</p>
+          <p className="font-medium">{t("What to do next")}</p>
           <div className="flex flex-wrap gap-2">
             {NEXT_THINGS.map((item) => (
               <Button key={item.to} variant="secondary" size="sm" disabled={finish.isPending} onClick={() => finish.mutate(item.to)}>
@@ -745,7 +745,7 @@ function DoneStep({ onBack }: StepProps) {
       </Section>
       <StepFooter onBack={onBack} disabled={finish.isPending}>
         <Button disabled={finish.isPending} onClick={() => finish.mutate("/")}>
-          <CheckIcon aria-hidden /> {t("Vào trang quản trị")}
+          <CheckIcon aria-hidden /> {t("Go to the admin")}
         </Button>
       </StepFooter>
     </>

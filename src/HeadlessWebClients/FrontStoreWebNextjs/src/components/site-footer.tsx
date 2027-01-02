@@ -25,10 +25,10 @@ export async function SiteFooter() {
         <div className="lg:col-span-2">
           <p className="font-display text-2xl font-semibold text-brand">{SITE_NAME}</p>
           <p className="mt-3 max-w-sm text-sm leading-6 text-muted">
-            {t("Mua sắm dễ dàng, giao hàng tận nơi trên toàn quốc.")}
+            {t("Easy shopping, delivered to your door anywhere in the country.")}
           </p>
           <Link href="/news" className="mt-4 inline-block text-sm font-medium text-brand hover:underline">
-            {t("Tin tức")}
+            {t("News")}
           </Link>
         </div>
         {menus.map((menu) => (

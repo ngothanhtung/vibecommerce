@@ -74,9 +74,9 @@ type CountDetail = {
 }
 
 const FILTERS: FilterDef[] = [
-  { key: "status", field: "Status", label: t("Trạng thái"), type: "multi", numeric: true, options: Object.entries(COUNT_STATUS).map(([value, s]) => ({ value, label: s.label })) },
-  { key: "warehouse", field: "Warehouse", label: t("Kho"), type: "multi", numeric: true, load: warehouseFilterOptions },
-  { key: "created", field: "Created", label: t("Ngày tạo"), type: "date" },
+  { key: "status", field: "Status", label: t("Status"), type: "multi", numeric: true, options: Object.entries(COUNT_STATUS).map(([value, s]) => ({ value, label: s.label })) },
+  { key: "warehouse", field: "Warehouse", label: t("Inventory"), type: "multi", numeric: true, load: warehouseFilterOptions },
+  { key: "created", field: "Created", label: t("Created"), type: "date" },
 ]
 
 export function StockCountListPage() {
@@ -105,26 +105,26 @@ export function StockCountListPage() {
   return (
     <>
       <PageHeader
-        title={t("Kiểm kê kho")}
-        description={t("Chốt số sổ sách khi bắt đầu, nhập số đếm thực tế, rồi duyệt: chênh lệch được ghi sổ kho (loại Kiểm kê) theo giá vốn bình quân.")}
+        title={t("Stock counts")}
+        description={t("The book quantities are frozen when the count starts; enter what you counted, then approve: the differences are posted to the stock ledger (type Count) at average cost.")}
         actions={
           <Can permission="inventory.manage">
             <Button render={<Link to="/stock-counts/new" />} nativeButton={false}>
-              <PlusIcon aria-hidden /> {t("Tạo đợt kiểm kê")}
+              <PlusIcon aria-hidden /> {t("New stock count")}
             </Button>
           </Can>
         }
       />
       <div className="mb-4">
         <FilterBar defs={FILTERS} filters={filters}>
-          <SearchInput label={t("Tìm đợt kiểm kê")} placeholder={t("Số phiếu, ghi chú…")} value={q} onChange={(value) => update({ q: value, page: 1 })} />
+          <SearchInput label={t("Search stock counts")} placeholder={t("Number, note…")} value={q} onChange={(value) => update({ q: value, page: 1 })} />
         </FilterBar>
       </div>
       {query.error ? (
         <ErrorState error={query.error} />
       ) : (
         <DataTable
-          caption={t("Kiểm kê kho")}
+          caption={t("Stock counts")}
           rows={query.data?.items}
           isLoading={query.isLoading}
           getRowKey={(r) => r.id}
@@ -135,35 +135,35 @@ export function StockCountListPage() {
           sort={sort}
           onSortChange={(next) => update({ sort: formatSort(next), page: 1 })}
           rowHref={(r) => `/stock-counts/${r.id}`}
-          empty={<EmptyState title={filtered ? t("Không có đợt kiểm kê nào khớp bộ lọc") : t("Chưa có đợt kiểm kê nào")} />}
+          empty={<EmptyState title={filtered ? t("No stock counts match the filters") : t("No stock counts yet")} />}
           columns={[
             {
               key: "number",
               sortKey: "Number",
-              header: t("Số phiếu"),
+              header: t("Number"),
               cell: (r) => (
                 <Link to={`/stock-counts/${r.id}`} className="font-medium hover:underline">
                   {r.number}
                 </Link>
               ),
             },
-            { key: "warehouse", sortKey: "Warehouse.Name", header: t("Kho"), cell: (r) => r.warehouseName },
-            { key: "progress", header: t("Đã đếm"), className: "text-right tabular-nums", cell: (r) => `${qty(r.countedCount)} / ${qty(r.itemCount)}` },
+            { key: "warehouse", sortKey: "Warehouse.Name", header: t("Inventory"), cell: (r) => r.warehouseName },
+            { key: "progress", header: t("Counted"), className: "text-right tabular-nums", cell: (r) => `${qty(r.countedCount)} / ${qty(r.itemCount)}` },
             {
               key: "short",
-              header: t("Thiếu"),
+              header: t("Short"),
               className: "text-right tabular-nums",
               cell: (r) => (r.shortQuantity ? <span className="text-destructive">{signed(-r.shortQuantity)}</span> : <span className="text-muted-foreground">—</span>),
             },
             {
               key: "over",
-              header: t("Thừa"),
+              header: t("Over"),
               className: "text-right tabular-nums",
               cell: (r) => (r.overQuantity ? signed(r.overQuantity) : <span className="text-muted-foreground">—</span>),
             },
-            { key: "status", sortKey: "Status", header: t("Trạng thái"), cell: (r) => <StatusDot tone={COUNT_STATUS[r.status]?.tone ?? "grey"}>{COUNT_STATUS[r.status]?.label ?? r.status}</StatusDot> },
-            { key: "created", sortKey: "CreatedOn", header: t("Tạo lúc"), cell: (r) => formatDateTime(r.createdOn) },
-            { key: "by", sortKey: "CreatedBy.FullName", header: t("Người tạo"), className: "text-muted-foreground", cell: (r) => r.createdBy ?? "—" },
+            { key: "status", sortKey: "Status", header: t("Status"), cell: (r) => <StatusDot tone={COUNT_STATUS[r.status]?.tone ?? "grey"}>{COUNT_STATUS[r.status]?.label ?? r.status}</StatusDot> },
+            { key: "created", sortKey: "CreatedOn", header: t("Created"), cell: (r) => formatDateTime(r.createdOn) },
+            { key: "by", sortKey: "CreatedBy.FullName", header: t("Created by"), className: "text-muted-foreground", cell: (r) => r.createdBy ?? "—" },
           ]}
         />
       )}
@@ -188,29 +188,29 @@ export function StockCountCreatePage() {
     mutationFn: () =>
       api<{ id: number }>("/api/stock-counts", { method: "POST", json: { warehouseId, note, productIds: scope === "pick" ? products.map((p) => p.productId) : [] } }),
     onSuccess: ({ id }) => {
-      toast.success(t("Đã tạo đợt kiểm kê"))
+      toast.success(t("Stock count created"))
       queryClient.invalidateQueries({ queryKey: ["stock-counts"] })
       replacePath(`/stock-counts/${id}`)
     },
   })
   return (
     <DialogForm
-      title={t("Tạo đợt kiểm kê")}
-      description={t("Số sổ sách của từng sản phẩm được chốt ngay khi tạo. Mỗi kho chỉ có một đợt kiểm kê đang mở.")}
+      title={t("New stock count")}
+      description={t("Book quantities are frozen when the count is created. Each warehouse has at most one open count.")}
       onSubmit={(event) => {
         event.preventDefault()
         create.mutate()
       }}
       submitting={create.isPending}
       submitDisabled={!warehouseId || (scope === "pick" && !products.length)}
-      submitLabel={t("Bắt đầu kiểm kê")}
+      submitLabel={t("Start the count")}
     >
-      <Section title={t("Đợt kiểm kê")}>
-        <Field label={t("Kho")} htmlFor="count-warehouse" required>
+      <Section title={t("Stock count")}>
+        <Field label={t("Inventory")} htmlFor="count-warehouse" required>
           <SelectInput
             id="count-warehouse"
             className="w-full"
-            placeholder={t("Chọn kho")}
+            placeholder={t("Choose warehouse")}
             value={warehouseId ?? ""}
             onValueChange={(v) => {
               setWarehouseId(v ? Number(v) : null)
@@ -219,11 +219,11 @@ export function StockCountCreatePage() {
             options={(warehouses.data ?? []).filter((w) => w.isActive).map((w) => ({ value: w.id, label: w.name }))}
           />
         </Field>
-        <Field label={t("Phạm vi")}>
-          <RadioGroup aria-label={t("Phạm vi kiểm kê")} value={scope} onValueChange={(v) => setScope(v as "all" | "pick")}>
+        <Field label={t("Scope")}>
+          <RadioGroup aria-label={t("Scope of the count")} value={scope} onValueChange={(v) => setScope(v as "all" | "pick")}>
             {[
-              { value: "all", title: t("Toàn bộ kho"), description: t("Mọi sản phẩm đang có trong kho.") },
-              { value: "pick", title: t("Một số sản phẩm"), description: t("Kiểm kê cuốn chiếu: chỉ các sản phẩm được chọn.") },
+              { value: "all", title: t("Whole warehouse"), description: t("Every product stocked in the warehouse.") },
+              { value: "pick", title: t("Some products"), description: t("Cycle count: only the products you pick.") },
             ].map((o) => (
               <FieldLabel key={o.value} htmlFor={`count-scope-${o.value}`}>
                 <UiField orientation="horizontal">
@@ -238,25 +238,25 @@ export function StockCountCreatePage() {
           </RadioGroup>
         </Field>
         {scope === "pick" ? (
-          <Field label={t("Sản phẩm")}>
+          <Field label={t("Products")}>
             <div className="grid gap-2">
               {products.map((p) => (
                 <div key={p.productId} className="flex items-center justify-between gap-2 rounded-md border px-3 py-1.5 text-sm">
                   <span>
                     {p.name} {p.sku ? <span className="text-muted-foreground">· {p.sku}</span> : null}
                   </span>
-                  <Button type="button" variant="ghost" size="icon-sm" aria-label={t("Bỏ {0}", [p.name])} onClick={() => setProducts(products.filter((x) => x.productId !== p.productId))}>
+                  <Button type="button" variant="ghost" size="icon-sm" aria-label={t("Remove {0}", [p.name])} onClick={() => setProducts(products.filter((x) => x.productId !== p.productId))}>
                     <XIcon aria-hidden />
                   </Button>
                 </div>
               ))}
               <Button type="button" variant="outline" className="w-fit" disabled={!warehouseId} onClick={() => setPicking(true)}>
-                <PlusIcon aria-hidden /> {t("Chọn sản phẩm")}
+                <PlusIcon aria-hidden /> {t("Choose products")}
               </Button>
             </div>
           </Field>
         ) : null}
-        <Field label={t("Ghi chú")} htmlFor="count-note">
+        <Field label={t("Note")} htmlFor="count-note">
           <Textarea id="count-note" rows={2} maxLength={2000} value={note} onChange={(e) => setNote(e.target.value)} />
         </Field>
       </Section>
@@ -284,7 +284,7 @@ export function StockCountCreatePage() {
 export function StockCountPage() {
   const { id } = useParams()
   const query = useQuery({ queryKey: ["stock-count", id], queryFn: () => api<CountDetail>(`/api/stock-counts/${id}`) })
-  if (!query.data) return <DialogLoading title={t("Kiểm kê kho")} error={query.error} />
+  if (!query.data) return <DialogLoading title={t("Stock counts")} error={query.error} />
   return query.data.canEdit ? <CountSheet key={query.dataUpdatedAt} count={query.data} /> : <CountView count={query.data} />
 }
 
@@ -316,21 +316,21 @@ function CountSheet({ count }: { count: CountDetail }) {
   const save = useMutation({
     mutationFn: (submit: boolean) => api(`/api/stock-counts/${count.id}`, { method: "PUT", json: { note, items: lines, submit } }).then(() => submit),
     onSuccess: (submit) => {
-      toast.success(submit ? t("Đã gửi kết quả kiểm kê chờ duyệt") : t("Đã lưu số đếm"))
+      toast.success(submit ? t("Count submitted for approval") : t("Counts saved"))
       refresh()
     },
   })
   const approve = useMutation({
     mutationFn: () => api(`/api/stock-counts/${count.id}/approve`, { method: "POST" }),
     onSuccess: () => {
-      toast.success(t("Đã duyệt kiểm kê và ghi chênh lệch vào sổ kho"))
+      toast.success(t("Count approved; differences posted to the ledger"))
       refresh()
     },
   })
   const cancel = useMutation({
     mutationFn: () => api(`/api/stock-counts/${count.id}/cancel`, { method: "POST" }),
     onSuccess: () => {
-      toast.success(t("Đã huỷ đợt kiểm kê"))
+      toast.success(t("Stock count canceled"))
       refresh()
       close()
     },
@@ -353,42 +353,42 @@ function CountSheet({ count }: { count: CountDetail }) {
     <DialogForm
       title={
         <span className="flex flex-wrap items-center gap-2">
-          {t("Kiểm kê {0} · {1}", [count.number, count.warehouseName])} <StatusChip tone={status.tone}>{status.label}</StatusChip>
+          {t("Stock count {0} · {1}", [count.number, count.warehouseName])} <StatusChip tone={status.tone}>{status.label}</StatusChip>
         </span>
       }
-      description={t("Số sổ sách chốt lúc {0}. Đã đếm {1}/{2} sản phẩm; sản phẩm để trống không được điều chỉnh.", [formatDateTime(count.createdOn), counted, count.items.length])}
+      description={t("Book quantities frozen at {0}. Counted {1}/{2} products; empty lines are not adjusted.", [formatDateTime(count.createdOn), counted, count.items.length])}
       onSubmit={(event) => {
         event.preventDefault()
         save.mutate(false)
       }}
       submitting={save.isPending}
-      submitLabel={t("Lưu số đếm")}
+      submitLabel={t("Save counts")}
       extra={
         <>
           {count.status === 10 ? (
             <Button type="button" disabled={save.isPending || !counted} onClick={() => save.mutate(true)}>
-              <SendIcon aria-hidden /> {t("Lưu và gửi duyệt")}
+              <SendIcon aria-hidden /> {t("Save and submit")}
             </Button>
           ) : null}
           {count.canApprove || count.approveBlockedReason ? (
             <Button
               type="button"
               disabled={approve.isPending || dirty || !count.canApprove}
-              title={dirty ? t("Lưu thay đổi trước khi duyệt") : (count.approveBlockedReason ?? undefined)}
+              title={dirty ? t("Save your changes before approving") : (count.approveBlockedReason ?? undefined)}
               onClick={() => approve.mutate()}
             >
-              <CheckIcon aria-hidden /> {t("Duyệt và ghi sổ")}
+              <CheckIcon aria-hidden /> {t("Approve and post")}
             </Button>
           ) : null}
           <ConfirmAction
             trigger={
               <Button type="button" variant="ghost" className="text-destructive hover:text-destructive">
-                <BanIcon aria-hidden /> {t("Huỷ đợt kiểm kê")}
+                <BanIcon aria-hidden /> {t("Cancel the count")}
               </Button>
             }
-            title={t("Huỷ đợt kiểm kê?")}
-            description={t("Số đếm đã nhập bị bỏ, tồn kho không thay đổi.")}
-            confirmLabel={t("Huỷ đợt kiểm kê")}
+            title={t("Cancel the stock count?")}
+            description={t("The counts entered are discarded; stock does not change.")}
+            confirmLabel={t("Cancel the count")}
             onConfirm={() => cancel.mutateAsync()}
           />
         </>
@@ -401,8 +401,8 @@ function CountSheet({ count }: { count: CountDetail }) {
           </Alert>
         ) : null}
         <Section
-          title={t("Phiếu đếm")}
-          description={t("“Sổ sách” là số lúc bắt đầu kiểm kê. Hàng bán ra trong lúc đếm vẫn được trừ bình thường; khi duyệt chỉ phần chênh lệch (đếm − sổ sách) được ghi.")}
+          title={t("Count sheet")}
+          description={t("“Book” is the quantity when the count started. Sales during the count still take stock as usual; approving posts only the difference (counted − book).")}
           actions={
             <Button
               type="button"
@@ -410,31 +410,31 @@ function CountSheet({ count }: { count: CountDetail }) {
               size="sm"
               onClick={() => setLines((all) => all.map((l) => (l.countedQuantity === null ? { ...l, countedQuantity: count.items.find((i) => i.id === l.id)!.systemQuantity } : l)))}
             >
-              <ClipboardCheckIcon aria-hidden /> {t("Điền số sổ sách cho dòng chưa đếm")}
+              <ClipboardCheckIcon aria-hidden /> {t("Fill book quantities into uncounted lines")}
             </Button>
           }
         >
           <div className="flex flex-wrap items-center gap-2">
             <InputGroup className="w-72">
-              <InputGroupInput aria-label={t("Tìm trong phiếu đếm")} placeholder={t("Tên sản phẩm hoặc SKU…")} value={term} onChange={(e) => setTerm(e.target.value)} />
+              <InputGroupInput aria-label={t("Search the count sheet")} placeholder={t("Product name or SKU…")} value={term} onChange={(e) => setTerm(e.target.value)} />
               <InputGroupAddon>
                 <SearchIcon />
               </InputGroupAddon>
             </InputGroup>
             <Button type="button" variant={onlyOpen ? "secondary" : "outline"} size="sm" onClick={() => setOnlyOpen(!onlyOpen)}>
-              {t("Chỉ dòng chưa đếm")}
+              {t("Uncounted lines only")}
             </Button>
           </div>
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>{t("Sản phẩm")}</TableHead>
-                <TableHead className="text-right">{t("Sổ sách")}</TableHead>
-                <TableHead className="w-32 text-right">{t("Đếm được")}</TableHead>
-                <TableHead className="text-right">{t("Chênh lệch")}</TableHead>
-                {count.canSeeCost ? <TableHead className="text-right">{t("Giá trị chênh lệch")}</TableHead> : null}
-                <TableHead className="text-right">{t("Tồn hiện tại")}</TableHead>
-                <TableHead>{t("Ghi chú")}</TableHead>
+                <TableHead>{t("Products")}</TableHead>
+                <TableHead className="text-right">{t("Book")}</TableHead>
+                <TableHead className="w-32 text-right">{t("Counted quantity")}</TableHead>
+                <TableHead className="text-right">{t("Difference")}</TableHead>
+                {count.canSeeCost ? <TableHead className="text-right">{t("Difference value")}</TableHead> : null}
+                <TableHead className="text-right">{t("Current stock")}</TableHead>
+                <TableHead>{t("Note")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -450,13 +450,13 @@ function CountSheet({ count }: { count: CountDetail }) {
                     </TableCell>
                     <TableCell className="text-right tabular-nums">{qty(i.systemQuantity)}</TableCell>
                     <TableCell>
-                      <NumberInput decimals={0} min={0} aria-label={t("Số đếm được {0}", [i.productName])} value={line(i.id).countedQuantity} onValueChange={(v) => setLine(i.id, { countedQuantity: v })} />
+                      <NumberInput decimals={0} min={0} aria-label={t("Counted quantity of {0}", [i.productName])} value={line(i.id).countedQuantity} onValueChange={(v) => setLine(i.id, { countedQuantity: v })} />
                     </TableCell>
                     <TableCell className={diff !== null && diff < 0 ? "text-right tabular-nums text-destructive" : "text-right tabular-nums"}>{diff === null ? "—" : signed(diff)}</TableCell>
                     {count.canSeeCost ? <TableCell className="text-right tabular-nums">{diff === null ? "—" : money(diff * (i.unitCost ?? 0))}</TableCell> : null}
                     <TableCell className="text-right tabular-nums text-muted-foreground">{qty(i.currentQuantity)}</TableCell>
                     <TableCell>
-                      <Input aria-label={t("Ghi chú {0}", [i.productName])} maxLength={1000} value={line(i.id).note} onChange={(e) => setLine(i.id, { note: e.target.value })} />
+                      <Input aria-label={t("Note for {0}", [i.productName])} maxLength={1000} value={line(i.id).note} onChange={(e) => setLine(i.id, { note: e.target.value })} />
                     </TableCell>
                   </TableRow>
                 )
@@ -464,17 +464,17 @@ function CountSheet({ count }: { count: CountDetail }) {
             </TableBody>
             <TableFooter>
               <TableRow>
-                <TableCell colSpan={3}>{t("Tổng chênh lệch")}</TableCell>
+                <TableCell colSpan={3}>{t("Total difference")}</TableCell>
                 <TableCell className="text-right tabular-nums">{signed(totalDiff)}</TableCell>
                 {count.canSeeCost ? <TableCell className="text-right tabular-nums">{money(totalValue)}</TableCell> : null}
                 <TableCell colSpan={2} />
               </TableRow>
             </TableFooter>
           </Table>
-          {!shown.length ? <p className="text-sm text-muted-foreground">{t("Không có dòng nào khớp.")}</p> : null}
+          {!shown.length ? <p className="text-sm text-muted-foreground">{t("No matching lines.")}</p> : null}
         </Section>
-        <Section title={t("Ghi chú")}>
-          <Textarea aria-label={t("Ghi chú đợt kiểm kê")} rows={2} maxLength={2000} value={note} onChange={(e) => setNote(e.target.value)} />
+        <Section title={t("Note")}>
+          <Textarea aria-label={t("Note of the stock count")} rows={2} maxLength={2000} value={note} onChange={(e) => setNote(e.target.value)} />
         </Section>
       </div>
     </DialogForm>
@@ -489,22 +489,22 @@ function CountView({ count }: { count: CountDetail }) {
     <DialogView
       title={
         <span className="flex flex-wrap items-center gap-2">
-          {t("Kiểm kê {0} · {1}", [count.number, count.warehouseName])} <StatusChip tone={status.tone}>{status.label}</StatusChip>
+          {t("Stock count {0} · {1}", [count.number, count.warehouseName])} <StatusChip tone={status.tone}>{status.label}</StatusChip>
         </span>
       }
-      description={t("Tạo lúc {0} bởi {1}", [formatDateTime(count.createdOn), count.createdBy ?? "—"])}
+      description={t("Created {0} by {1}", [formatDateTime(count.createdOn), count.createdBy ?? "—"])}
     >
       <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(18rem,1fr)]">
-        <DetailSection title={t("Kết quả")} description={t("{0} sản phẩm, {1} dòng có chênh lệch", [count.items.length, changed.length])}>
+        <DetailSection title={t("Result")} description={t("{0} products, {1} lines with a difference", [count.items.length, changed.length])}>
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead className="pl-4">{t("Sản phẩm")}</TableHead>
-                <TableHead className="text-right">{t("Sổ sách")}</TableHead>
-                <TableHead className="text-right">{t("Đếm được")}</TableHead>
-                <TableHead className="text-right">{t("Chênh lệch")}</TableHead>
-                {count.canSeeCost ? <TableHead className="text-right">{t("Giá trị")}</TableHead> : null}
-                <TableHead className="pr-4">{t("Ghi chú")}</TableHead>
+                <TableHead className="pl-4">{t("Products")}</TableHead>
+                <TableHead className="text-right">{t("Book")}</TableHead>
+                <TableHead className="text-right">{t("Counted quantity")}</TableHead>
+                <TableHead className="text-right">{t("Difference")}</TableHead>
+                {count.canSeeCost ? <TableHead className="text-right">{t("Value")}</TableHead> : null}
+                <TableHead className="pr-4">{t("Note")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -528,17 +528,17 @@ function CountView({ count }: { count: CountDetail }) {
             </TableBody>
           </Table>
         </DetailSection>
-        <DetailSection title={t("Thông tin")}>
+        <DetailSection title={t("Information")}>
           <DetailList>
-            <DetailRow label={t("Kho")}>{count.warehouseName}</DetailRow>
-            <DetailRow label={t("Tạo")}>{t("{0} · {1}", [count.createdBy ?? "—", formatDateTime(count.createdOn)])}</DetailRow>
-            {count.completedOn ? <DetailRow label={t("Duyệt")}>{t("{0} · {1}", [count.completedBy ?? "—", formatDateTime(count.completedOn)])}</DetailRow> : null}
-            {count.note ? <DetailRow label={t("Ghi chú")}>{count.note}</DetailRow> : null}
+            <DetailRow label={t("Inventory")}>{count.warehouseName}</DetailRow>
+            <DetailRow label={t("Created by")}>{t("{0} · {1}", [count.createdBy ?? "—", formatDateTime(count.createdOn)])}</DetailRow>
+            {count.completedOn ? <DetailRow label={t("Approve")}>{t("{0} · {1}", [count.completedBy ?? "—", formatDateTime(count.completedOn)])}</DetailRow> : null}
+            {count.note ? <DetailRow label={t("Note")}>{count.note}</DetailRow> : null}
           </DetailList>
           {count.status === 30 ? (
             <p className="border-t px-4 py-3 text-sm">
               <Link className="text-primary hover:underline" to={`/stock-ledger?source=stock-count&sourceId=${count.id}`}>
-                {t("Xem các dòng sổ kho của đợt kiểm kê")}
+                {t("View the count's ledger rows")}
               </Link>
             </p>
           ) : null}

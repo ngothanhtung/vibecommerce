@@ -20,40 +20,40 @@ const number = (e: Event) => Number(text(e)) || null;
 <template>
   <div class="grid gap-4 sm:grid-cols-2">
     <div>
-      <label class="label" :for="`${id}-name`">{{ t("Họ tên người nhận") }}</label>
+      <label class="label" :for="`${id}-name`">{{ t("Recipient name") }}</label>
       <input :id="`${id}-name`" class="input" required autocomplete="name" :value="address.contactName" @input="set({ contactName: text($event) })" />
     </div>
     <div>
-      <label class="label" :for="`${id}-phone`">{{ t("Số điện thoại") }}</label>
+      <label class="label" :for="`${id}-phone`">{{ t("Phone number") }}</label>
       <input :id="`${id}-phone`" class="input" required type="tel" autocomplete="tel" :value="address.phone" @input="set({ phone: text($event) })" />
     </div>
     <div class="sm:col-span-2">
-      <label class="label" :for="`${id}-line1`">{{ t("Địa chỉ") }}</label>
+      <label class="label" :for="`${id}-line1`">{{ t("Address") }}</label>
       <input
         :id="`${id}-line1`"
         class="input"
         required
         autocomplete="address-line1"
-        :placeholder="t('Số nhà, tên đường')"
+        :placeholder="t('House number, street')"
         :value="address.addressLine1"
         @input="set({ addressLine1: text($event) })"
       />
     </div>
     <div v-if="countries.length > 1">
-      <label class="label" :for="`${id}-country`">{{ t("Quốc gia") }}</label>
+      <label class="label" :for="`${id}-country`">{{ t("Country") }}</label>
       <select :id="`${id}-country`" class="input" :value="address.countryId" @change="set({ countryId: text($event), stateOrProvinceId: null, districtId: null })">
         <option v-for="c in countries" :key="c.id" :value="c.id">{{ c.name }}</option>
       </select>
     </div>
     <div>
-      <label class="label" :for="`${id}-state`">{{ t("Tỉnh / thành phố") }}</label>
+      <label class="label" :for="`${id}-state`">{{ t("Province / state") }}</label>
       <select :id="`${id}-state`" class="input" required :value="address.stateOrProvinceId ?? ''" @change="set({ stateOrProvinceId: number($event), districtId: null })">
-        <option value="">{{ t("Chọn…") }}</option>
+        <option value="">{{ t("Choose…") }}</option>
         <option v-for="s in states" :key="s.id" :value="s.id">{{ s.name }}</option>
       </select>
     </div>
     <div v-if="country?.isDistrictEnabled">
-      <label class="label" :for="`${id}-district`">{{ t("Phường / xã") }}</label>
+      <label class="label" :for="`${id}-district`">{{ t("Ward / commune") }}</label>
       <select
         :id="`${id}-district`"
         class="input"
@@ -62,16 +62,16 @@ const number = (e: Event) => Number(text(e)) || null;
         :value="address.districtId ?? ''"
         @change="set({ districtId: number($event) })"
       >
-        <option value="">{{ t("Chọn…") }}</option>
+        <option value="">{{ t("Choose…") }}</option>
         <option v-for="d in districts" :key="d.id" :value="d.id">{{ d.name }}</option>
       </select>
     </div>
     <div v-if="country?.isCityEnabled">
-      <label class="label" :for="`${id}-city`">{{ t("Thành phố") }}</label>
+      <label class="label" :for="`${id}-city`">{{ t("City") }}</label>
       <input :id="`${id}-city`" class="input" autocomplete="address-level2" :value="address.city" @input="set({ city: text($event) })" />
     </div>
     <div v-if="country?.isZipCodeEnabled">
-      <label class="label" :for="`${id}-zip`">{{ t("Mã bưu chính") }}</label>
+      <label class="label" :for="`${id}-zip`">{{ t("Postal code") }}</label>
       <input :id="`${id}-zip`" class="input" autocomplete="postal-code" :value="address.zipCode" @input="set({ zipCode: text($event) })" />
     </div>
   </div>

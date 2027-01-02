@@ -87,17 +87,17 @@ export function BillDialog({ tab, open, vietQrEnabled, onOpenChange, onPaid }: {
       <Dialog open={open && step !== "cash" && step !== "customer"} onOpenChange={(next) => !busy && onOpenChange(next)}>
         <DialogContent className="max-h-[92vh] grid-rows-[auto_minmax(0,1fr)_auto] sm:max-w-3xl">
           <DialogHeader>
-            <DialogTitle>{t("Thanh toán {0}", [tab.label])}</DialogTitle>
-            <DialogDescription>{all ? t("Thanh toán tất cả món còn lại.") : t("Tách hoá đơn: chỉ thanh toán các món đã chọn.")}</DialogDescription>
+            <DialogTitle>{t("Pay {0}", [tab.label])}</DialogTitle>
+            <DialogDescription>{all ? t("Pay every item left.") : t("Split bill: pay only the items picked.")}</DialogDescription>
           </DialogHeader>
           <div className="-mx-4 grid min-h-0 gap-4 overflow-y-auto px-4 md:grid-cols-[1fr_18rem]">
             <div className="flex min-w-0 flex-col gap-2">
               <div className="flex gap-2">
                 <Button variant="outline" size="sm" onClick={() => setCounts(Object.fromEntries(payable.map((l) => [l.id, l.remaining])))}>
-                  {t("Chọn tất cả")}
+                  {t("Select all")}
                 </Button>
                 <Button variant="outline" size="sm" onClick={() => setCounts({})}>
-                  {t("Bỏ chọn")}
+                  {t("Clear selection")}
                 </Button>
               </div>
               <ul className="divide-y rounded-lg border">
@@ -106,7 +106,7 @@ export function BillDialog({ tab, open, vietQrEnabled, onOpenChange, onPaid }: {
                     <div className="min-w-0 flex-1">
                       <div className="truncate">{line.name}</div>
                       <div className="text-xs text-muted-foreground">
-                        {[...line.options.map((o) => o.name), line.note].filter(Boolean).join(" · ") || t("Còn {0} × {1}", [line.remaining, money(line.unitPrice)])}
+                        {[...line.options.map((o) => o.name), line.note].filter(Boolean).join(" · ") || t("{0} left × {1}", [line.remaining, money(line.unitPrice)])}
                       </div>
                     </div>
                     <Stepper value={counts[line.id] ?? 0} min={0} max={line.remaining} onChange={(n) => setCounts((c) => ({ ...c, [line.id]: n }))} label={line.name} />
@@ -117,47 +117,47 @@ export function BillDialog({ tab, open, vietQrEnabled, onOpenChange, onPaid }: {
             <div className="flex flex-col gap-3">
               <Button variant="outline" className="justify-start" onClick={() => setStep("customer")}>
                 <UserIcon data-icon="inline-start" />
-                <span className="truncate">{customer ? customer.fullName : t("Khách lẻ")}</span>
+                <span className="truncate">{customer ? customer.fullName : t("Walk-in customer")}</span>
               </Button>
               <Field>
-                <FieldLabel htmlFor="bill-coupon">{t("Mã giảm giá")}</FieldLabel>
+                <FieldLabel htmlFor="bill-coupon">{t("Coupon code")}</FieldLabel>
                 <Input id="bill-coupon" value={coupon} onChange={(e) => setCoupon(e.target.value)} maxLength={50} autoComplete="off" />
               </Field>
               <dl className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-1 rounded-lg bg-muted px-3 py-2 tabular-nums">
-                <dt>{t("Tạm tính")}</dt>
+                <dt>{t("Subtotal")}</dt>
                 <dd className="text-right">{money(bill?.quote.subTotal)}</dd>
                 {!!bill?.quote.discount && (
                   <>
-                    <dt>{t("Giảm giá")}</dt>
+                    <dt>{t("Discount")}</dt>
                     <dd className="text-right">-{money(bill.quote.discount)}</dd>
                   </>
                 )}
                 {!!bill?.serviceCharge && (
                   <>
-                    <dt>{t("Phí phục vụ ({0}%)", [bill.serviceChargePercent])}</dt>
+                    <dt>{t("Service charge ({0}%)", [bill.serviceChargePercent])}</dt>
                     <dd className="text-right">{money(bill.serviceCharge)}</dd>
                   </>
                 )}
                 <Separator className="col-span-2 my-1" />
-                <dt className="text-base font-medium">{t("Cần thanh toán")}</dt>
+                <dt className="text-base font-medium">{t("To pay")}</dt>
                 <dd className="flex items-center justify-end gap-2 text-xl font-medium">
                   {quote.isFetching && <Spinner className="size-4" />}
                   {money(bill?.total)}
                 </dd>
               </dl>
               {bill?.quote.couponError && <ErrorAlert error={bill.quote.couponError} />}
-              {bill && !bill.quote.canPay && <ErrorAlert error={t("Có món không bán được hoặc không đủ hàng: {0}", [bill.quote.lines.filter((l) => !l.sellable || l.short).map((l) => l.name).join(", ")])} />}
+              {bill && !bill.quote.canPay && <ErrorAlert error={t("Some items cannot be sold or are out of stock: {0}", [bill.quote.lines.filter((l) => !l.sellable || l.short).map((l) => l.name).join(", ")])} />}
               <ErrorAlert error={quote.error} />
             </div>
           </div>
-          {pay.error && step === null && <ErrorAlert error={unknown ? t("Chưa rõ máy chủ đã ghi nhận chưa. Bấm thanh toán lại: hoá đơn được gửi với cùng mã nên không bị thu hai lần.") : pay.error} />}
+          {pay.error && step === null && <ErrorAlert error={unknown ? t("Not sure the server recorded it. Pay again: the bill is sent with the same id, so it is never charged twice.") : pay.error} />}
           <DialogFooter className="sm:justify-between">
             <Button variant="outline" size="lg" disabled={!lines.length || printing} onClick={() => void prebill()}>
               {printing ? <Spinner data-icon="inline-start" /> : <PrinterIcon data-icon="inline-start" />}
-              {t("In tạm tính")}
+              {t("Print pre-bill")}
             </Button>
             <div className="flex flex-wrap gap-2">
-              <DialogClose render={<Button variant="outline" size="lg" disabled={busy} />}>{t("Đóng")}</DialogClose>
+              <DialogClose render={<Button variant="outline" size="lg" disabled={busy} />}>{t("Close")}</DialogClose>
               {vietQrEnabled && (
                 <Button variant="outline" size="lg" disabled={!canPay} onClick={() => pay.mutate({ method: "vietqr" })}>
                   {busy ? <Spinner data-icon="inline-start" /> : <QrCodeIcon data-icon="inline-start" />}
@@ -166,7 +166,7 @@ export function BillDialog({ tab, open, vietQrEnabled, onOpenChange, onPaid }: {
               )}
               <Button size="lg" disabled={!canPay} onClick={() => (pay.reset(), setStep("cash"))}>
                 <BanknoteIcon data-icon="inline-start" />
-                {t("Tiền mặt")}
+                {t("Cash")}
               </Button>
             </div>
           </DialogFooter>
@@ -176,7 +176,7 @@ export function BillDialog({ tab, open, vietQrEnabled, onOpenChange, onPaid }: {
         open={open && step === "cash"}
         total={bill?.total ?? 0}
         busy={busy}
-        error={pay.error && unknown ? t("Chưa rõ máy chủ đã ghi nhận chưa. Bấm thu tiền lại: hoá đơn được gửi với cùng mã nên không bị thu hai lần.") : pay.error}
+        error={pay.error && unknown ? t("Not sure the server recorded it. Take the cash again: the bill is sent with the same id, so it is never charged twice.") : pay.error}
         onOpenChange={(next) => setStep(next ? "cash" : null)}
         onPay={(tendered) => pay.mutate({ method: "cash", tendered })}
       />

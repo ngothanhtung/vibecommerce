@@ -174,17 +174,17 @@ public class ReturnRequestAdminService(
 
         if (!Enum.IsDefined(typeof(ReturnRequestStatus), form.Status))
         {
-            return Result.Fail("Trạng thái không hợp lệ.");
+            return Result.Fail("Invalid status.");
         }
 
         if (form.ReturnedQuantity < request.ReturnedQuantity)
         {
-            return Result.Fail($"Số lượng đã nhận lại không thể giảm (hiện là {request.ReturnedQuantity}).");
+            return Result.Fail($"The returned quantity cannot go down (it is {request.ReturnedQuantity} now).");
         }
 
         if (form.ReturnedQuantity > request.Quantity)
         {
-            return Result.Fail($"Số lượng đã nhận lại không thể vượt quá số lượng yêu cầu trả ({request.Quantity}).");
+            return Result.Fail($"The returned quantity cannot be more than the requested quantity ({request.Quantity}).");
         }
 
         var returned = form.ReturnedQuantity - request.ReturnedQuantity;
@@ -227,7 +227,7 @@ public class ReturnRequestAdminService(
 
         if (string.IsNullOrWhiteSpace(request.Customer.Email))
         {
-            return Result.Fail("Khách hàng không có email.");
+            return Result.Fail("The customer has no email address.");
         }
 
         await _returnRequestService.NotifyStatusChanged(request);

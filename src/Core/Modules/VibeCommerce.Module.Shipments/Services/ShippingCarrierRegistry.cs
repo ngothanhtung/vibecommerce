@@ -29,11 +29,11 @@ public class ShippingCarrierRegistry(IEnumerable<IShippingCarrier> carriers) : I
 /// </summary>
 public class ManualCarrier : IShippingCarrier
 {
-    private const string NotSupported = "Vận đơn tự nhập không kết nối với đơn vị vận chuyển.";
+    private const string NotSupported = "Manually entered shipments are not connected to a carrier.";
 
     public string Id => ShippingCarriers.Manual;
 
-    public string Name => "Tự giao / nhập tay";
+    public string Name => "Own delivery / manual";
 
     public CarrierFeatures Features => CarrierFeatures.None;
 

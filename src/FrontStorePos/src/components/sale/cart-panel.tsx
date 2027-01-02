@@ -26,8 +26,8 @@ export function CartPanel({ quote, locked }: { quote: Quote | undefined; locked:
           <EmptyMedia variant="icon">
             <PackageIcon />
           </EmptyMedia>
-          <EmptyTitle>{t("Giỏ hàng trống")}</EmptyTitle>
-          <EmptyDescription>{t("Quét mã vạch hoặc tìm sản phẩm để bắt đầu.")}</EmptyDescription>
+          <EmptyTitle>{t("The cart is empty")}</EmptyTitle>
+          <EmptyDescription>{t("Scan a barcode or search for a product to start.")}</EmptyDescription>
         </EmptyHeader>
       </Empty>
     )
@@ -38,17 +38,17 @@ export function CartPanel({ quote, locked }: { quote: Quote | undefined; locked:
     <table className="w-full border-separate border-spacing-0">
       <thead className="sticky top-0 z-10 bg-background text-left text-muted-foreground">
         <tr className="[&>th]:border-b [&>th]:px-3 [&>th]:py-2 [&>th]:font-medium">
-          <th>{t("Sản phẩm")}</th>
-          <th className="w-40 text-center">{t("Số lượng")}</th>
-          <th className="w-32 text-right">{t("Đơn giá")}</th>
-          <th className="w-36 text-right">{t("Thành tiền")}</th>
+          <th>{t("Product")}</th>
+          <th className="w-40 text-center">{t("Quantity")}</th>
+          <th className="w-32 text-right">{t("Unit price")}</th>
+          <th className="w-36 text-right">{t("Line total")}</th>
           <th className="w-14" />
         </tr>
       </thead>
       <tbody>
         {lines.map((line) => {
           const q = quoted.get(line.productId)
-          const problem = q && (!q.sellable ? t("Không còn bán tại quầy") : q.short ? t("Chỉ còn {0} trong kho", [q.available ?? 0]) : null)
+          const problem = q && (!q.sellable ? t("No longer sold at the counter") : q.short ? t("Only {0} left in stock", [q.available ?? 0]) : null)
           return (
             <tr
               key={line.productId}
@@ -67,11 +67,11 @@ export function CartPanel({ quote, locked }: { quote: Quote | undefined; locked:
               </td>
               <td>
                 <div className="flex items-center justify-center gap-1">
-                  <Button variant="outline" size="icon-lg" aria-label={t("Bớt")} disabled={locked} onClick={() => cart.setQuantity(line.productId, line.quantity - 1)}>
+                  <Button variant="outline" size="icon-lg" aria-label={t("Less")} disabled={locked} onClick={() => cart.setQuantity(line.productId, line.quantity - 1)}>
                     <MinusIcon />
                   </Button>
                   <span className="w-10 text-center text-base font-medium tabular-nums">{line.quantity}</span>
-                  <Button variant="outline" size="icon-lg" aria-label={t("Thêm")} disabled={locked} onClick={() => cart.setQuantity(line.productId, line.quantity + 1)}>
+                  <Button variant="outline" size="icon-lg" aria-label={t("More")} disabled={locked} onClick={() => cart.setQuantity(line.productId, line.quantity + 1)}>
                     <PlusIcon />
                   </Button>
                 </div>
@@ -82,7 +82,7 @@ export function CartPanel({ quote, locked }: { quote: Quote | undefined; locked:
               </td>
               <td className="text-right font-medium tabular-nums">{money(q?.lineTotal ?? line.price * line.quantity)}</td>
               <td>
-                <Button variant="ghost" size="icon-lg" aria-label={t("Xoá dòng")} disabled={locked} onClick={() => cart.remove(line.productId)}>
+                <Button variant="ghost" size="icon-lg" aria-label={t("Remove line")} disabled={locked} onClick={() => cart.remove(line.productId)}>
                   <TrashIcon />
                 </Button>
               </td>

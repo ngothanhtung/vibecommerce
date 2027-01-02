@@ -73,8 +73,8 @@ export function LoginScreen() {
 
   return (
     <CenteredCard
-      title={twoFactorToken ? t("Xác thực hai bước") : t("Đăng nhập thu ngân")}
-      description={twoFactorToken ? (useRecoveryCode ? t("Nhập một mã khôi phục chưa dùng.") : t("Nhập mã 6 số trong ứng dụng xác thực.")) : t("Quầy {0} · máy {1}", [register, pairing?.deviceName])}
+      title={twoFactorToken ? t("Two-step verification") : t("Cashier sign-in")}
+      description={twoFactorToken ? (useRecoveryCode ? t("Enter an unused recovery code.") : t("Enter the 6-digit code from your authenticator app.")) : t("Register {0} · computer {1}", [register, pairing?.deviceName])}
       footer={<ForgetDevice />}
     >
       {notice && !twoFactorToken && (
@@ -87,7 +87,7 @@ export function LoginScreen() {
         <form onSubmit={(event) => (event.preventDefault(), submitCode())}>
           <FieldGroup>
             <Field>
-              <FieldLabel htmlFor="code">{useRecoveryCode ? t("Mã khôi phục") : t("Mã xác thực")}</FieldLabel>
+              <FieldLabel htmlFor="code">{useRecoveryCode ? t("Recovery code") : t("Verification code")}</FieldLabel>
               {useRecoveryCode ? (
                 <Input id="code" value={code} onChange={(e) => setCode(e.target.value)} autoComplete="off" spellCheck={false} autoFocus required />
               ) : (
@@ -101,18 +101,18 @@ export function LoginScreen() {
               )}
               <FieldDescription>
                 <button type="button" className="underline underline-offset-4" onClick={() => (setUseRecoveryCode(!useRecoveryCode), setCode(""))}>
-                  {useRecoveryCode ? t("Dùng mã trong ứng dụng xác thực") : t("Dùng mã khôi phục")}
+                  {useRecoveryCode ? t("Use a code from the authenticator app") : t("Use a recovery code")}
                 </button>
               </FieldDescription>
             </Field>
             {error && <ErrorAlert text={error} />}
             <div className="flex gap-2">
               <Button type="button" variant="outline" size="lg" onClick={() => (setTwoFactorToken(null), setError(null))}>
-                {t("Quay lại")}
+                {t("Back")}
               </Button>
               <Button type="submit" size="lg" className="flex-1" disabled={busy || !code}>
                 {busy && <Spinner data-icon="inline-start" />}
-                {t("Xác nhận")}
+                {t("Confirm")}
               </Button>
             </div>
           </FieldGroup>
@@ -125,13 +125,13 @@ export function LoginScreen() {
               <Input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="username" autoFocus required />
             </Field>
             <Field>
-              <FieldLabel htmlFor="password">{t("Mật khẩu")}</FieldLabel>
+              <FieldLabel htmlFor="password">{t("Password")}</FieldLabel>
               <Input id="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" required />
             </Field>
             {error && <ErrorAlert text={error} />}
             <Button type="submit" size="lg" disabled={busy}>
               {busy && <Spinner data-icon="inline-start" />}
-              {t("Đăng nhập")}
+              {t("Sign in")}
             </Button>
           </FieldGroup>
         </form>
@@ -153,16 +153,16 @@ function ErrorAlert({ text }: { text: string }) {
 function ForgetDevice() {
   return (
     <AlertDialog>
-      <AlertDialogTrigger render={<Button variant="link" size="sm" className="mx-auto text-muted-foreground" />}>{t("Ghép máy với quầy khác")}</AlertDialogTrigger>
+      <AlertDialogTrigger render={<Button variant="link" size="sm" className="mx-auto text-muted-foreground" />}>{t("Pair with another register")}</AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>{t("Bỏ ghép máy này?")}</AlertDialogTitle>
-          <AlertDialogDescription>{t("Máy sẽ quên khoá thiết bị và cần mã ghép mới. Nên thu hồi thiết bị cũ trên trang quản trị.")}</AlertDialogDescription>
+          <AlertDialogTitle>{t("Unpair this computer?")}</AlertDialogTitle>
+          <AlertDialogDescription>{t("The computer forgets its device key and needs a new pairing code. Revoke the old device in the back office too.")}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>{t("Huỷ")}</AlertDialogCancel>
+          <AlertDialogCancel>{t("Cancel")}</AlertDialogCancel>
           <AlertDialogAction variant="destructive" onClick={() => void session.unpaired(null)}>
-            {t("Bỏ ghép")}
+            {t("Unpair")}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

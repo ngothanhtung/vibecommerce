@@ -35,7 +35,7 @@ function GiftCardRecipient({ item, onError }: { item: CartItem; onError: (messag
     <div className="mt-2 text-sm">
       <button type="button" className="flex items-center gap-1.5 text-left hover:underline" onClick={() => setOpen((v) => !v)} aria-expanded={open}>
         <Gift className="size-4" />
-        {isVirtual ? t("Thẻ quà tặng điện tử") : t("Thẻ quà tặng vật lý")}: {recipient || t("Tặng chính tôi")}
+        {isVirtual ? t("E-gift card") : t("Physical gift card")}: {recipient || t("For me")}
       </button>
       {open && (
         <form
@@ -45,19 +45,19 @@ function GiftCardRecipient({ item, onError }: { item: CartItem; onError: (messag
             save(new FormData(e.currentTarget));
           }}
         >
-          <input name="recipientName" className="input" maxLength={450} placeholder={t("Tên người nhận")} aria-label={t("Tên người nhận")} defaultValue={info?.recipientName ?? ""} />
+          <input name="recipientName" className="input" maxLength={450} placeholder={t("Recipient's name")} aria-label={t("Recipient's name")} defaultValue={info?.recipientName ?? ""} />
           {isVirtual && (
-            <input name="recipientEmail" type="email" className="input" maxLength={450} placeholder={t("Email người nhận")} aria-label={t("Email người nhận")} defaultValue={info?.recipientEmail ?? ""} />
+            <input name="recipientEmail" type="email" className="input" maxLength={450} placeholder={t("Recipient's email")} aria-label={t("Recipient's email")} defaultValue={info?.recipientEmail ?? ""} />
           )}
-          <input name="senderName" className="input" maxLength={450} placeholder={t("Tên của bạn")} aria-label={t("Tên của bạn")} defaultValue={info?.senderName ?? ""} />
+          <input name="senderName" className="input" maxLength={450} placeholder={t("Your name")} aria-label={t("Your name")} defaultValue={info?.senderName ?? ""} />
           {isVirtual && (
-            <input name="senderEmail" type="email" className="input" maxLength={450} placeholder={t("Email của bạn")} aria-label={t("Email của bạn")} defaultValue={info?.senderEmail ?? ""} />
+            <input name="senderEmail" type="email" className="input" maxLength={450} placeholder={t("Your email")} aria-label={t("Your email")} defaultValue={info?.senderEmail ?? ""} />
           )}
-          <textarea name="message" rows={2} className="input sm:col-span-2" maxLength={2000} placeholder={t("Lời nhắn")} aria-label={t("Lời nhắn")} defaultValue={info?.message ?? ""} />
-          <p className="text-xs text-muted sm:col-span-2">{t("Để trống thì thẻ là của bạn. Mỗi sản phẩm là một thẻ.")}</p>
+          <textarea name="message" rows={2} className="input sm:col-span-2" maxLength={2000} placeholder={t("Message")} aria-label={t("Message")} defaultValue={info?.message ?? ""} />
+          <p className="text-xs text-muted sm:col-span-2">{t("Left empty, the gift card is for you. Each unit is one gift card.")}</p>
           <div className="sm:col-span-2">
             <button type="submit" className="btn-outline" disabled={pending}>
-              {pending ? <Loader2 className="size-4 animate-spin" /> : t("Lưu")}
+              {pending ? <Loader2 className="size-4 animate-spin" /> : t("Save")}
             </button>
           </div>
         </form>
@@ -91,23 +91,23 @@ function CartLine({ item, onError }: { item: CartItem; onError: (message: string
             <p className="font-medium">{item.productName}</p>
             {item.options.length > 0 && <p className="mt-1 text-sm text-muted">{item.options.map((o) => `${o.name}: ${o.value}`).join(" · ")}</p>}
             <p className="mt-1 text-sm">{item.priceText}</p>
-            {!item.isAvailable && <p className="mt-1 text-sm text-danger">{t("Sản phẩm không còn đủ hàng.")}</p>}
+            {!item.isAvailable && <p className="mt-1 text-sm text-danger">{t("Not enough stock for this product.")}</p>}
             {item.isGiftCard && <GiftCardRecipient item={item} onError={onError} />}
           </div>
           <p className="font-semibold">{item.lineTotalText}</p>
         </div>
         <div className="mt-auto flex items-center justify-between pt-3">
           <div className="flex items-center rounded-full border border-line bg-white">
-            <button type="button" className="p-2.5" disabled={pending} onClick={() => setQuantity(item.quantity - 1)} aria-label={t("Giảm")}>
+            <button type="button" className="p-2.5" disabled={pending} onClick={() => setQuantity(item.quantity - 1)} aria-label={t("Decrease")}>
               <Minus className="size-3.5" />
             </button>
             <span className="w-8 text-center text-sm">{item.quantity}</span>
-            <button type="button" className="p-2.5" disabled={pending} onClick={() => setQuantity(item.quantity + 1)} aria-label={t("Tăng")}>
+            <button type="button" className="p-2.5" disabled={pending} onClick={() => setQuantity(item.quantity + 1)} aria-label={t("Increase")}>
               <Plus className="size-3.5" />
             </button>
           </div>
           <button type="button" className="flex items-center gap-1.5 text-sm text-muted hover:text-danger" disabled={pending} onClick={() => setQuantity(0)}>
-            <Trash2 className="size-4" /> {t("Xoá")}
+            <Trash2 className="size-4" /> {t("Remove")}
           </button>
         </div>
       </div>
@@ -153,7 +153,7 @@ export function CartView({ cart, currency, storeCurrency }: { cart: Cart; curren
       </div>
 
       <aside className="card h-fit p-6 lg:sticky lg:top-24">
-        <h2 className="text-xl font-semibold">{t("Tóm tắt đơn hàng")}</h2>
+        <h2 className="text-xl font-semibold">{t("Order summary")}</h2>
 
         <form
           className="mt-5"
@@ -164,12 +164,12 @@ export function CartView({ cart, currency, storeCurrency }: { cart: Cart; curren
           }}
         >
           <label className="label" htmlFor="coupon">
-            {t("Mã giảm giá")}
+            {t("Coupon code")}
           </label>
           <div className="flex gap-2">
-            <input id="coupon" name="code" className="input" placeholder={t("Nhập mã")} defaultValue={coupon?.couponCode} />
+            <input id="coupon" name="code" className="input" placeholder={t("Enter code")} defaultValue={coupon?.couponCode} />
             <button type="submit" className="btn-outline shrink-0" disabled={checking}>
-              {checking ? <Loader2 className="size-4 animate-spin" /> : t("Áp dụng")}
+              {checking ? <Loader2 className="size-4 animate-spin" /> : t("Apply")}
             </button>
           </div>
           {couponError && <p className="mt-2 text-sm text-danger">{couponError}</p>}
@@ -182,29 +182,29 @@ export function CartView({ cart, currency, storeCurrency }: { cart: Cart; curren
 
         <dl className="mt-6 space-y-3 border-t border-line pt-5 text-sm">
           <div className="flex justify-between">
-            <dt className="text-muted">{t("Tạm tính")}</dt>
+            <dt className="text-muted">{t("Subtotal")}</dt>
             <dd>{cart.subTotalText}</dd>
           </div>
           {cart.discount > 0 && (
             <div className="flex justify-between text-emerald-700">
-              <dt>{t("Giảm giá")}</dt>
+              <dt>{t("Discount")}</dt>
               <dd>−{cart.discountText}</dd>
             </div>
           )}
           {coupon && (
             <div className="flex justify-between text-emerald-700">
               <dt>
-                {t("Mã giảm giá")} ({coupon.couponCode})
+                {t("Coupon code")} ({coupon.couponCode})
               </dt>
               <dd>−{coupon.discountText}</dd>
             </div>
           )}
           <div className="flex justify-between text-muted">
-            <dt>{t("Phí vận chuyển")}</dt>
-            <dd>{t("Tính ở bước thanh toán")}</dd>
+            <dt>{t("Shipping fee")}</dt>
+            <dd>{t("Calculated at checkout")}</dd>
           </div>
           <div className="flex justify-between border-t border-line pt-3 text-base font-semibold">
-            <dt>{t("Tổng cộng")}</dt>
+            <dt>{t("Total")}</dt>
             <dd>
               {coupon
                 ? formatMoney(Math.max(0, cart.subTotalWithDiscount - coupon.discountAmount), currency)
@@ -213,14 +213,14 @@ export function CartView({ cart, currency, storeCurrency }: { cart: Cart; curren
           </div>
         </dl>
         {!currency.isStore && (
-          <p className="mt-3 text-sm text-muted">{t("Giá bằng {0} là giá quy đổi, chỉ gần đúng. Bạn thanh toán bằng {1}.", currency.code, storeCurrency)}</p>
+          <p className="mt-3 text-sm text-muted">{t("Prices in {0} are converted and approximate. You pay in {1}.", currency.code, storeCurrency)}</p>
         )}
 
         <button type="button" className="btn-primary mt-6 w-full py-3" disabled={!cart.isValid || ordering} onClick={checkout}>
           {ordering ? <Loader2 className="size-4 animate-spin" /> : null}
-          {t("Thanh toán")} <ArrowRight className="size-4" />
+          {t("Checkout")} <ArrowRight className="size-4" />
         </button>
-        {!cart.isValid && <p className="mt-3 text-sm text-danger">{t("Vui lòng điều chỉnh các sản phẩm không còn đủ hàng.")}</p>}
+        {!cart.isValid && <p className="mt-3 text-sm text-danger">{t("Please adjust the items that are out of stock.")}</p>}
       </aside>
     </div>
   );

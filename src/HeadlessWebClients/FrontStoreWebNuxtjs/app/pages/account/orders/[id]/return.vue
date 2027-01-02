@@ -10,7 +10,7 @@ const { find, call } = useApi();
 const { pending, run } = useTask();
 const { timeZone } = useLayoutData().value.store;
 const id = String(useRoute().params.id);
-usePageSeo({ title: t("Trả hàng"), index: false });
+usePageSeo({ title: t("Return items"), index: false });
 
 const fetcher = useRequestFetch();
 const { data } = await usePageData(`return:${id}`, async (): Promise<{ form: ReturnForm | null; refusal: string | null }> => {
@@ -35,7 +35,7 @@ function submit(e: Event) {
     .filter(([, quantity]) => quantity > 0)
     .map(([orderItemId, quantity]) => ({ orderItemId: Number(orderItemId), quantity }));
   if (items.length === 0) {
-    error.value = t("Hãy chọn số lượng trả cho ít nhất một sản phẩm.");
+    error.value = t("Choose the quantity of at least one product to return.");
     return;
   }
   void run(async () => {
@@ -50,11 +50,11 @@ function submit(e: Event) {
 <template>
   <NotFound v-if="!form && !data?.refusal" />
   <section v-else class="space-y-6">
-    <NuxtLink :to="`/account/orders/${id}`" class="inline-flex items-center gap-1.5 text-sm text-muted hover:text-ink"><ArrowLeft class="size-4" /> {{ t("Đơn hàng #{0}", id) }}</NuxtLink>
+    <NuxtLink :to="`/account/orders/${id}`" class="inline-flex items-center gap-1.5 text-sm text-muted hover:text-ink"><ArrowLeft class="size-4" /> {{ t("Order #{0}", id) }}</NuxtLink>
     <div>
-      <h2 class="text-3xl font-semibold">{{ t("Trả hàng") }}</h2>
+      <h2 class="text-3xl font-semibold">{{ t("Return items") }}</h2>
       <p v-if="form" class="mt-2 text-sm text-muted">
-        {{ t("Chọn sản phẩm và số lượng bạn muốn trả trong đơn hàng #{0} ({1}).", form.orderId, formatDate(form.orderedOn, culture, timeZone)) }}
+        {{ t("Choose the products and quantities you want to return from order #{0} ({1}).", form.orderId, formatDate(form.orderedOn, culture, timeZone)) }}
       </p>
     </div>
     <p v-if="data?.refusal" class="alert-error">{{ data.refusal }}</p>
@@ -67,44 +67,44 @@ function submit(e: Event) {
             <div class="min-w-0 flex-1 text-sm">
               <p class="font-medium">{{ item.productName }}</p>
               <p v-if="item.options.length > 0" class="text-muted">{{ item.options.map((o) => `${o.name}: ${o.value}`).join(" · ") }}</p>
-              <p class="mt-1 text-muted">{{ item.productPriceText }} · {{ t("Đã mua: {0}", item.orderedQuantity) }}</p>
+              <p class="mt-1 text-muted">{{ item.productPriceText }} · {{ t("Bought: {0}", item.orderedQuantity) }}</p>
             </div>
             <label v-if="item.availableQuantity > 0" class="flex items-center gap-2 text-sm">
-              <span class="text-muted">{{ t("Số lượng trả") }}</span>
+              <span class="text-muted">{{ t("Quantity to return") }}</span>
               <select v-model.number="quantities[item.orderItemId]" class="input w-20">
                 <option :value="undefined">0</option>
                 <option v-for="n in item.availableQuantity" :key="n" :value="n">{{ n }}</option>
               </select>
             </label>
-            <span v-else class="text-sm text-muted">{{ t("Đã gửi yêu cầu") }}</span>
+            <span v-else class="text-sm text-muted">{{ t("Already requested") }}</span>
           </li>
         </ul>
       </div>
 
       <div v-if="returnable" class="max-w-lg space-y-5">
         <div v-if="form.reasons.length > 0">
-          <label class="label" for="reasonId">{{ t("Lý do trả hàng") }}</label>
+          <label class="label" for="reasonId">{{ t("Reason for return") }}</label>
           <select id="reasonId" name="reasonId" class="input" required>
-            <option value="">{{ t("Chọn lý do") }}</option>
+            <option value="">{{ t("Choose a reason") }}</option>
             <option v-for="r in form.reasons" :key="r.id" :value="r.id">{{ r.name }}</option>
           </select>
         </div>
         <div v-if="form.actions.length > 0">
-          <label class="label" for="actionId">{{ t("Hướng xử lý mong muốn") }}</label>
+          <label class="label" for="actionId">{{ t("Requested action") }}</label>
           <select id="actionId" name="actionId" class="input" required>
-            <option value="">{{ t("Chọn hướng xử lý") }}</option>
+            <option value="">{{ t("Choose what you would like us to do") }}</option>
             <option v-for="a in form.actions" :key="a.id" :value="a.id">{{ a.name }}</option>
           </select>
         </div>
         <div>
-          <label class="label" for="comments">{{ t("Ghi chú của bạn") }}</label>
-          <textarea id="comments" name="comments" rows="4" maxlength="2000" class="input" :placeholder="t('Mô tả vấn đề (không bắt buộc)')" />
+          <label class="label" for="comments">{{ t("Your comments") }}</label>
+          <textarea id="comments" name="comments" rows="4" maxlength="2000" class="input" :placeholder="t('Describe the problem (optional)')" />
         </div>
-        <SubmitButton :pending="pending">{{ t("Gửi yêu cầu trả hàng") }}</SubmitButton>
+        <SubmitButton :pending="pending">{{ t("Submit return request") }}</SubmitButton>
       </div>
       <p v-else class="text-sm text-muted">
-        {{ t("Mọi sản phẩm trong đơn hàng này đều đã có yêu cầu trả hàng.") }}
-        <NuxtLink to="/account/returns" class="text-brand hover:underline">{{ t("Yêu cầu trả hàng") }}</NuxtLink>
+        {{ t("Every product of this order already has a return request.") }}
+        <NuxtLink to="/account/returns" class="text-brand hover:underline">{{ t("Return requests") }}</NuxtLink>
       </p>
     </form>
   </section>

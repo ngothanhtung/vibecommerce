@@ -260,7 +260,7 @@ public class ShipmentTrackingService(
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
             _logger.LogWarning(ex, "Tracking shipment {ShipmentId} at {Carrier} failed", shipment.Id, carrier.Id);
-            tracked = Result.Fail<CarrierUpdate>("Không kết nối được với đơn vị vận chuyển.");
+            tracked = Result.Fail<CarrierUpdate>("Could not connect to the carrier.");
         }
 
         if (!tracked.Success)
@@ -349,7 +349,7 @@ public class ShipmentTrackingService(
 
         if (ShipmentStatuses.IsFinal(shipment.Status) && shipment.Status != ShipmentStatus.Problem)
         {
-            return Result.Fail($"Vận đơn đang ở trạng thái \"{ShipmentStatuses.Label(shipment.Status)}\", không huỷ được nữa.");
+            return Result.Fail($"The shipment is “{ShipmentStatuses.Key(shipment.Status)}” and can no longer be canceled.");
         }
 
         reason = string.IsNullOrWhiteSpace(reason) ? null : reason.Trim();
@@ -359,7 +359,7 @@ public class ShipmentTrackingService(
         {
             if (!carrier.Features.HasFlag(CarrierFeatures.Cancel))
             {
-                return Result.Fail($"{carrier.Name} không cho huỷ qua API: hãy huỷ trên trang của {carrier.Name}.");
+                return Result.Fail($"{carrier.Name} does not allow canceling through its API: cancel on the website of {carrier.Name}.");
             }
 
             var cancelled = await carrier.Cancel(shipment, reason);
@@ -388,22 +388,22 @@ public class ShipmentTrackingService(
 
         if (shipment.CarrierId != ShippingCarriers.Manual)
         {
-            return Result.Fail("Trạng thái của vận đơn này do đơn vị vận chuyển cập nhật.");
+            return Result.Fail("The status of this shipment is updated by the carrier.");
         }
 
         if (!Enum.IsDefined(update.Status))
         {
-            return Result.Fail("Trạng thái không hợp lệ.");
+            return Result.Fail("Invalid status.");
         }
 
         if (!CanMove(shipment.Status) && update.Status != shipment.Status)
         {
-            return Result.Fail($"Vận đơn đã \"{ShipmentStatuses.Label(shipment.Status).ToLowerInvariant()}\", không đổi trạng thái được nữa.");
+            return Result.Fail($"The shipment is “{ShipmentStatuses.Key(shipment.Status)}” and its status can no longer be changed.");
         }
 
         if (!string.IsNullOrWhiteSpace(update.TrackingUrl) && !IsHttpUrl(update.TrackingUrl))
         {
-            return Result.Fail("Link theo dõi phải là địa chỉ http(s) đầy đủ.");
+            return Result.Fail("The tracking link must be a full http(s) address.");
         }
 
         shipment.TrackingNumber = Clean(update.TrackingNumber, 450) ?? shipment.TrackingNumber;

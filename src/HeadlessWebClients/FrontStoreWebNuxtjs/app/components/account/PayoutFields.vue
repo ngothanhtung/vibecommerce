@@ -5,8 +5,8 @@ const { t } = useI18n();
 
 <template>
   <div class="grid gap-4 sm:grid-cols-3">
-    <TextField :label="t('Ngân hàng')" name="payoutBankName" maxlength="450" :value="values?.payoutBankName" />
-    <TextField :label="t('Số tài khoản')" name="payoutAccountNumber" maxlength="450" :value="values?.payoutAccountNumber" />
-    <TextField :label="t('Chủ tài khoản')" name="payoutAccountHolder" maxlength="450" :value="values?.payoutAccountHolder" />
+    <TextField :label="t('Bank')" name="payoutBankName" maxlength="450" :value="values?.payoutBankName" />
+    <TextField :label="t('Account number')" name="payoutAccountNumber" maxlength="450" :value="values?.payoutAccountNumber" />
+    <TextField :label="t('Account holder')" name="payoutAccountHolder" maxlength="450" :value="values?.payoutAccountHolder" />
   </div>
 </template>

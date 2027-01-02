@@ -19,7 +19,7 @@ const queryClient = new QueryClient({
     // Mutations that show their own errors (field messages) opt out with meta: { silent: true }.
     onError: (error, _vars, _ctx, mutation) => {
       if (mutation.meta?.silent) return
-      toast.error(error instanceof Error ? error.message : t("Thao tác thất bại."))
+      toast.error(error instanceof Error ? error.message : t("The action failed."))
     },
   }),
 })

@@ -98,7 +98,7 @@ export function MapView({ markers, route = [], follow, className }: { markers: M
     }
   }, [map, markers, route, follow])
 
-  return <div ref={element} className={cn("z-0 h-72 w-full overflow-hidden rounded-lg border", className)} role="img" aria-label={t("Bản đồ giao hàng")} />
+  return <div ref={element} className={cn("z-0 h-72 w-full overflow-hidden rounded-lg border", className)} role="img" aria-label={t("Delivery map")} />
 }
 
 type GeocodeResult = { displayName: string; latitude: number; longitude: number }
@@ -144,7 +144,7 @@ export function PointPicker({
     }
     const position = toLatLng(value)
     if (!marker.current) {
-      marker.current = L.marker(position, { icon: icon("pick"), draggable: true, title: t("Vị trí đã ghim") }).addTo(map)
+      marker.current = L.marker(position, { icon: icon("pick"), draggable: true, title: t("Pinned location") }).addTo(map)
       marker.current.on("dragend", () => {
         const at = marker.current!.getLatLng()
         change.current({ latitude: round(at.lat), longitude: round(at.lng) })
@@ -187,8 +187,8 @@ export function PointPicker({
       {settings.data?.canGeocode ? (
         <InputGroup>
           <InputGroupInput
-            aria-label={t("Tìm địa chỉ trên bản đồ")}
-            placeholder={t("Số nhà, đường, phường / xã, tỉnh…")}
+            aria-label={t("Search an address on the map")}
+            placeholder={t("House number, street, ward, province…")}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={(e) => {
@@ -200,7 +200,7 @@ export function PointPicker({
           />
           <InputGroupAddon align="inline-end">
             <InputGroupButton onClick={() => void search()} disabled={searching}>
-              <SearchIcon aria-hidden /> {searching ? t("Đang tìm…") : t("Tìm")}
+              <SearchIcon aria-hidden /> {searching ? t("Searching…") : t("Search")}
             </InputGroupButton>
           </InputGroupAddon>
         </InputGroup>
@@ -217,7 +217,7 @@ export function PointPicker({
             ))}
           </ItemGroup>
         ) : (
-          <p className="text-sm text-muted-foreground">{t("Không tìm thấy địa chỉ này: thử bớt số nhà hoặc bấm thẳng lên bản đồ.")}</p>
+          <p className="text-sm text-muted-foreground">{t("Address not found: try without the house number or click the map.")}</p>
         )
       ) : null}
       <div ref={element} className="z-0 h-64 w-full overflow-hidden rounded-lg border" />
@@ -229,11 +229,11 @@ export function PointPicker({
               {value.latitude.toFixed(6)}, {value.longitude.toFixed(6)}
             </span>
             <Button type="button" variant="link" size="sm" className="h-auto p-0 text-xs" onClick={() => onChange(null)}>
-              {t("Bỏ ghim")}
+              {t("Remove pin")}
             </Button>
           </>
         ) : (
-          <span>{t("Chưa ghim: bấm lên bản đồ hoặc tìm địa chỉ.")}</span>
+          <span>{t("Not pinned: click the map or search an address.")}</span>
         )}
       </div>
     </div>

@@ -29,21 +29,21 @@ export function ShiftScreen({ current }: { current: CurrentShift }) {
   const signOutButton = (
     <Button variant="ghost" size="sm" className="mx-auto text-muted-foreground" onClick={() => void signOut()}>
       <LogOutIcon data-icon="inline-start" />
-      {t("Đăng xuất ({0})", [cashier.fullName])}
+      {t("Sign out ({0})", [cashier.fullName])}
     </Button>
   )
 
   if (current.shift && !current.isMine) {
     return (
-      <CenteredCard title={t("Quầy đang có ca của người khác")} description={`${cashier.register.code} · ${cashier.register.name}`} footer={signOutButton}>
+      <CenteredCard title={t("Another cashier's shift is open")} description={`${cashier.register.code} · ${cashier.register.name}`} footer={signOutButton}>
         <Alert>
           <TriangleAlertIcon />
-          <AlertTitle>{t("Ca của {0} mở lúc {1} chưa đóng.", [current.shift.cashierName, formatDateTime(current.shift.openedOn)])}</AlertTitle>
-          <AlertDescription>{t("Mỗi quầy chỉ có một ca mở. Người đó cần đăng nhập trên máy này để đóng ca, hoặc quản lý đóng hộ ở trang quản trị (Bán tại quầy > Ca bán hàng).")}</AlertDescription>
+          <AlertTitle>{t("{0}'s shift opened at {1} is still open.", [current.shift.cashierName, formatDateTime(current.shift.openedOn)])}</AlertTitle>
+          <AlertDescription>{t("A register has one open shift at a time. That cashier has to sign in here and close it, or a manager closes it in the back office (Point of sale > Shifts).")}</AlertDescription>
         </Alert>
         <Button className="mt-4 w-full" variant="outline" disabled={checking} onClick={() => void queryClient.invalidateQueries({ queryKey: CURRENT_SHIFT_KEY })}>
           {checking ? <Spinner data-icon="inline-start" /> : <RefreshCwIcon data-icon="inline-start" />}
-          {t("Kiểm tra lại")}
+          {t("Check again")}
         </Button>
       </CenteredCard>
     )
@@ -55,13 +55,13 @@ export function ShiftScreen({ current }: { current: CurrentShift }) {
   }
 
   return (
-    <CenteredCard title={t("Mở ca")} description={t("Chào {0}. Đếm tiền trong két rồi mở ca ở quầy {1}.", [cashier.fullName, `${cashier.register.code} · ${cashier.register.name}`])} footer={signOutButton}>
+    <CenteredCard title={t("Open shift")} description={t("Hello {0}. Count the cash in the drawer, then open a shift on register {1}.", [cashier.fullName, `${cashier.register.code} · ${cashier.register.name}`])} footer={signOutButton}>
       <form onSubmit={submit}>
         <FieldGroup>
           <Field>
-            <FieldLabel htmlFor="opening-cash">{t("Tiền đầu ca")}</FieldLabel>
+            <FieldLabel htmlFor="opening-cash">{t("Opening cash")}</FieldLabel>
             <NumberInput id="opening-cash" money value={openingCash} onValueChange={setOpeningCash} autoFocus required />
-            <FieldDescription>{t("Tiền lẻ có sẵn trong két lúc bắt đầu ca.")}</FieldDescription>
+            <FieldDescription>{t("Change already in the drawer when the shift starts.")}</FieldDescription>
           </Field>
           {open.error && (
             <Alert variant="destructive">
@@ -71,7 +71,7 @@ export function ShiftScreen({ current }: { current: CurrentShift }) {
           )}
           <Button type="submit" size="lg" disabled={open.isPending || openingCash === null || openingCash < 0}>
             {open.isPending && <Spinner data-icon="inline-start" />}
-            {t("Mở ca")}
+            {t("Open shift")}
           </Button>
         </FieldGroup>
       </form>

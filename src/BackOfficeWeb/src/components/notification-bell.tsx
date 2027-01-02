@@ -44,20 +44,20 @@ function describe(n: Notification, money: (value: number) => string): Line | nul
   const join = (...parts: (string | number | null | undefined)[]) => parts.filter((x) => x !== null && x !== undefined && x !== "").join(" · ")
   switch (n.kind) {
     case "new-order":
-      return { icon: ShoppingBagIcon, title: t("Đơn hàng mới #{0}", [n.entityId]), detail: join(d.customer, d.total === undefined ? null : money(d.total)), to: `/orders/${n.entityId}` }
+      return { icon: ShoppingBagIcon, title: t("New order #{0}", [n.entityId]), detail: join(d.customer, d.total === undefined ? null : money(d.total)), to: `/orders/${n.entityId}` }
     case "return-request":
-      return { icon: Undo2Icon, title: t("Yêu cầu trả hàng #{0}", [d.number ?? n.entityId]), detail: join(`${d.product} × ${d.quantity}`, t("Đơn #{0}", [d.orderId])), to: `/return-requests/${n.entityId}` }
+      return { icon: Undo2Icon, title: t("Return request #{0}", [d.number ?? n.entityId]), detail: join(`${d.product} × ${d.quantity}`, t("Order #{0}", [d.orderId])), to: `/return-requests/${n.entityId}` }
     case "shipment-problem":
-      return { icon: TruckIcon, title: t("Vận đơn #{0}: {1}", [n.entityId, SHIPMENT_STATUS[d.status ?? 0]?.label ?? t("Có sự cố")]), detail: join(d.reason, t("Đơn #{0}", [d.orderId])), to: `/shipments/${n.entityId}` }
+      return { icon: TruckIcon, title: t("Shipment #{0}: {1}", [n.entityId, SHIPMENT_STATUS[d.status ?? 0]?.label ?? t("Problem")]), detail: join(d.reason, t("Order #{0}", [d.orderId])), to: `/shipments/${n.entityId}` }
     case "low-stock":
       return {
         icon: PackageXIcon,
-        title: d.left ? t("Sắp hết hàng: {0}", [d.product]) : t("Hết hàng: {0}", [d.product]),
-        detail: join(d.sku, d.warehouse ?? t("Cả cửa hàng"), d.left ? t("còn {0}", [d.left]) : null),
+        title: d.left ? t("Low stock: {0}", [d.product]) : t("Out of stock: {0}", [d.product]),
+        detail: join(d.sku, d.warehouse ?? t("Whole store"), d.left ? t("{0} left", [d.left]) : null),
         to: `/inventory?q=${encodeURIComponent(d.sku || d.product || "")}`,
       }
     case "webhook-failed":
-      return { icon: WebhookIcon, title: t("Webhook không gửi được: {0}", [d.name]), detail: join(d.event, d.responseStatus ? `HTTP ${d.responseStatus}` : t("Không có phản hồi")), to: `/webhooks/${n.entityId}` }
+      return { icon: WebhookIcon, title: t("Webhook could not be delivered: {0}", [d.name]), detail: join(d.event, d.responseStatus ? `HTTP ${d.responseStatus}` : t("No answer")), to: `/webhooks/${n.entityId}` }
     default:
       return null
   }
@@ -90,8 +90,8 @@ export function NotificationBell() {
     known.current = Math.max(newest, known.current ?? 0)
     if (!fresh.length) return
     const line = describe(fresh[0], money)
-    if (fresh.length === 1 && line) toast.info(line.title, { description: line.detail, duration: TOAST_MS, action: { label: t("Xem"), onClick: () => navigate(line.to) } })
-    else toast.info(t("{0} thông báo mới", [fresh.length]), { duration: TOAST_MS, action: { label: t("Xem"), onClick: () => setOpen(true) } })
+    if (fresh.length === 1 && line) toast.info(line.title, { description: line.detail, duration: TOAST_MS, action: { label: t("View"), onClick: () => navigate(line.to) } })
+    else toast.info(t("{0} new notifications", [fresh.length]), { duration: TOAST_MS, action: { label: t("View"), onClick: () => setOpen(true) } })
   }, [data, money, navigate])
 
   const unseen = data?.unseenCount ?? 0
@@ -113,7 +113,7 @@ export function NotificationBell() {
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger
-        render={<Button variant="ghost" size="icon-sm" className="relative" aria-label={unseen ? t("Thông báo, {0} chưa xem", [unseen]) : t("Thông báo")} />}
+        render={<Button variant="ghost" size="icon-sm" className="relative" aria-label={unseen ? t("Notifications, {0} unseen", [unseen]) : t("Notifications")} />}
       >
         <BellIcon />
         {unseen ? (
@@ -123,7 +123,7 @@ export function NotificationBell() {
         ) : null}
       </PopoverTrigger>
       <PopoverContent align="end" className="w-[min(24rem,calc(100vw-1rem))] gap-0 p-0">
-        <PopoverTitle className="border-b px-4 py-3">{t("Thông báo")}</PopoverTitle>
+        <PopoverTitle className="border-b px-4 py-3">{t("Notifications")}</PopoverTitle>
         {lines.length ? (
           <ul className="max-h-[min(28rem,70svh)] divide-y overflow-y-auto">
             {lines.map(({ n, line }) => (
@@ -139,7 +139,7 @@ export function NotificationBell() {
                   </span>
                   {n.isNew ? (
                     <span className="mt-1.5 size-2 shrink-0 rounded-full bg-blue-500">
-                      <span className="sr-only">{t("Mới")}</span>
+                      <span className="sr-only">{t("New")}</span>
                     </span>
                   ) : null}
                 </Link>
@@ -147,7 +147,7 @@ export function NotificationBell() {
             ))}
           </ul>
         ) : (
-          <p className="px-4 py-8 text-center text-muted-foreground">{t("Chưa có thông báo. Đơn mới, yêu cầu trả hàng, giao không thành công và hàng sắp hết sẽ hiện ở đây.")}</p>
+          <p className="px-4 py-8 text-center text-muted-foreground">{t("No notifications yet. New orders, return requests, failed deliveries and low stock show up here.")}</p>
         )}
       </PopoverContent>
     </Popover>

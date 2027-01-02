@@ -1,4 +1,4 @@
-// UI strings: Vietnamese text is the key (t("Giỏ hàng")), other languages map it in app/locales/<lang>.ts.
+// UI strings: English text is the key (t("Cart")), other languages map it in app/locales/<lang>.ts.
 // Content (products, categories, pages…) comes already translated by FrontStoreApi.
 import type { Currency } from "./format";
 
@@ -16,7 +16,7 @@ export function langOf(culture: string): Lang {
   return culture.toLowerCase().startsWith("vi") ? "vi" : "en";
 }
 
-/** `dictionary`: the translations, or null for Vietnamese itself. */
+/** `dictionary`: the translations, or null for English itself. */
 export function translator(dictionary: Record<string, string> | null): Translate {
   return (key, ...args) => {
     const text = dictionary?.[key] ?? key;

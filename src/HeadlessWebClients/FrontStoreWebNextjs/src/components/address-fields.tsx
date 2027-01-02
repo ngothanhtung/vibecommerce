@@ -56,26 +56,26 @@ export function AddressFields({ value, onChange, countries, idPrefix = "address"
     <div className="grid gap-4 sm:grid-cols-2">
       <div>
         <label className="label" htmlFor={id("name")}>
-          {t("Họ tên người nhận")}
+          {t("Recipient name")}
         </label>
         <input id={id("name")} className="input" required autoComplete="name" value={value.contactName} onChange={(e) => set({ contactName: e.target.value })} />
       </div>
       <div>
         <label className="label" htmlFor={id("phone")}>
-          {t("Số điện thoại")}
+          {t("Phone number")}
         </label>
         <input id={id("phone")} className="input" required type="tel" autoComplete="tel" value={value.phone} onChange={(e) => set({ phone: e.target.value })} />
       </div>
       <div className="sm:col-span-2">
         <label className="label" htmlFor={id("line1")}>
-          {t("Địa chỉ")}
+          {t("Address")}
         </label>
         <input
           id={id("line1")}
           className="input"
           required
           autoComplete="address-line1"
-          placeholder={t("Số nhà, tên đường")}
+          placeholder={t("House number, street")}
           value={value.addressLine1}
           onChange={(e) => set({ addressLine1: e.target.value })}
         />
@@ -83,7 +83,7 @@ export function AddressFields({ value, onChange, countries, idPrefix = "address"
       {countries.length > 1 && (
         <div>
           <label className="label" htmlFor={id("country")}>
-            {t("Quốc gia")}
+            {t("Country")}
           </label>
           <select id={id("country")} className="input" value={value.countryId} onChange={(e) => set({ countryId: e.target.value, stateOrProvinceId: null, districtId: null })}>
             {countries.map((c) => (
@@ -96,7 +96,7 @@ export function AddressFields({ value, onChange, countries, idPrefix = "address"
       )}
       <div>
         <label className="label" htmlFor={id("state")}>
-          {t("Tỉnh / thành phố")}
+          {t("Province / state")}
         </label>
         <select
           id={id("state")}
@@ -105,7 +105,7 @@ export function AddressFields({ value, onChange, countries, idPrefix = "address"
           value={value.stateOrProvinceId ?? ""}
           onChange={(e) => set({ stateOrProvinceId: e.target.value ? Number(e.target.value) : null, districtId: null })}
         >
-          <option value="">{t("Chọn…")}</option>
+          <option value="">{t("Choose…")}</option>
           {states.map((s) => (
             <option key={s.id} value={s.id}>
               {s.name}
@@ -116,7 +116,7 @@ export function AddressFields({ value, onChange, countries, idPrefix = "address"
       {country?.isDistrictEnabled && (
         <div>
           <label className="label" htmlFor={id("district")}>
-            {t("Phường / xã")}
+            {t("Ward / commune")}
           </label>
           <select
             id={id("district")}
@@ -126,7 +126,7 @@ export function AddressFields({ value, onChange, countries, idPrefix = "address"
             value={value.districtId ?? ""}
             onChange={(e) => set({ districtId: e.target.value ? Number(e.target.value) : null })}
           >
-            <option value="">{t("Chọn…")}</option>
+            <option value="">{t("Choose…")}</option>
             {districts.map((d) => (
               <option key={d.id} value={d.id}>
                 {d.name}
@@ -138,7 +138,7 @@ export function AddressFields({ value, onChange, countries, idPrefix = "address"
       {country?.isCityEnabled && (
         <div>
           <label className="label" htmlFor={id("city")}>
-            {t("Thành phố")}
+            {t("City")}
           </label>
           <input id={id("city")} className="input" autoComplete="address-level2" value={value.city ?? ""} onChange={(e) => set({ city: e.target.value })} />
         </div>
@@ -146,7 +146,7 @@ export function AddressFields({ value, onChange, countries, idPrefix = "address"
       {country?.isZipCodeEnabled && (
         <div>
           <label className="label" htmlFor={id("zip")}>
-            {t("Mã bưu chính")}
+            {t("Postal code")}
           </label>
           <input id={id("zip")} className="input" autoComplete="postal-code" value={value.zipCode ?? ""} onChange={(e) => set({ zipCode: e.target.value })} />
         </div>

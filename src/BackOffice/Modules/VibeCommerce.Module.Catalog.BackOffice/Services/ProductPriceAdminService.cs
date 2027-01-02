@@ -50,7 +50,7 @@ public class ProductPriceAdminService(IRepository<Product> productRepository, IB
     {
         if (items.Any(x => x.NewPrice < 0 || x.NewOldPrice < 0))
         {
-            return Result.Fail("Giá không được âm.");
+            return Result.Fail("A price cannot be negative.");
         }
 
         var changes = items.Where(x => x.NewOldPrice.HasValue || x.NewPrice.HasValue || x.ClearOldPrice).ToList();
@@ -61,7 +61,7 @@ public class ProductPriceAdminService(IRepository<Product> productRepository, IB
         {
             if (!products.TryGetValue(item.Id, out var product))
             {
-                return Result.Fail("Có sản phẩm không còn tồn tại. Hãy tải lại trang.");
+                return Result.Fail("A product no longer exists. Reload the page.");
             }
 
             var history = new ProductPriceHistory

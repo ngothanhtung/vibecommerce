@@ -62,7 +62,7 @@ public class GrabClient(
     {
         if (!settings.IsConfigured)
         {
-            return Result.Fail<JsonNode>("Chưa nhập Client ID và Client secret của GrabExpress.");
+            return Result.Fail<JsonNode>("The GrabExpress client ID and client secret have not been entered.");
         }
 
         try
@@ -106,7 +106,7 @@ public class GrabClient(
                 {
                     var message = json?["message"]?.ToString() ?? json?["arg"]?.ToString() ?? json?["error"]?.ToString();
                     _logger.LogInformation("GrabExpress {Path} failed: {Status} {Message}", path, (int)response.StatusCode, message);
-                    return Result.Fail<JsonNode>($"GrabExpress: {message ?? "lỗi " + (int)response.StatusCode}");
+                    return Result.Fail<JsonNode>($"GrabExpress: {message ?? "error " + (int)response.StatusCode}");
                 }
 
                 return Result.Ok(json);
@@ -115,7 +115,7 @@ public class GrabClient(
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
         {
             _logger.LogWarning(ex, "GrabExpress {Path} unreachable", path);
-            return Result.Fail<JsonNode>("Không kết nối được GrabExpress, vui lòng thử lại.");
+            return Result.Fail<JsonNode>("Could not connect to GrabExpress, please try again.");
         }
     }
 
@@ -123,7 +123,7 @@ public class GrabClient(
     {
         if (!settings.IsConfigured)
         {
-            return Result.Fail("Chưa nhập Client ID và Client secret của GrabExpress.");
+            return Result.Fail("The GrabExpress client ID and client secret have not been entered.");
         }
 
         try
@@ -134,7 +134,7 @@ public class GrabClient(
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
         {
             _logger.LogWarning(ex, "GrabExpress token endpoint unreachable");
-            return Result.Fail("Không kết nối được GrabExpress, vui lòng thử lại.");
+            return Result.Fail("Could not connect to GrabExpress, please try again.");
         }
     }
 
@@ -175,7 +175,7 @@ public class GrabClient(
         if (!response.IsSuccessStatusCode || string.IsNullOrWhiteSpace(token))
         {
             _logger.LogInformation("GrabExpress token refused: {Status}", (int)response.StatusCode);
-            return Result.Fail<string>("GrabExpress từ chối Client ID / Client secret.");
+            return Result.Fail<string>("GrabExpress rejected the client ID or client secret.");
         }
 
         var seconds = json?["expires_in"]?.GetValueKind() == JsonValueKind.Number ? json["expires_in"].GetValue<double>() : 3600;

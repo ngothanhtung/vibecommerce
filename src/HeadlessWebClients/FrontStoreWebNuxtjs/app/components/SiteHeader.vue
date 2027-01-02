@@ -16,7 +16,7 @@ const { count } = useCartCount();
         {{ layout.site.name }}
       </NuxtLink>
 
-      <nav class="ml-2 hidden min-w-0 flex-wrap items-center xl:flex" :aria-label="t('Danh mục')">
+      <nav class="ml-2 hidden min-w-0 flex-wrap items-center xl:flex" :aria-label="t('Categories')">
         <div v-for="c in layout.categories" :key="c.id" class="group relative">
           <NuxtLink
             :to="`/${c.slug}`"
@@ -43,9 +43,9 @@ const { count } = useCartCount();
         <SearchBox class="hidden min-w-32 max-w-64 flex-1 md:block" />
         <LanguageSwitcher v-if="layout.store.cultures.length > 1" />
         <CurrencySwitcher v-if="layout.store.currencies.length > 1" />
-        <NuxtLink to="/account" class="btn-ghost hidden sm:inline-flex" :aria-label="t('Tài khoản')"><User class="size-5" /></NuxtLink>
-        <NuxtLink to="/wishlist" class="btn-ghost hidden sm:inline-flex" :aria-label="t('Yêu thích')"><Heart class="size-5" /></NuxtLink>
-        <NuxtLink to="/cart" class="btn-ghost relative" :aria-label="t('Giỏ hàng')">
+        <NuxtLink to="/account" class="btn-ghost hidden sm:inline-flex" :aria-label="t('Account')"><User class="size-5" /></NuxtLink>
+        <NuxtLink to="/wishlist" class="btn-ghost hidden sm:inline-flex" :aria-label="t('Wishlist')"><Heart class="size-5" /></NuxtLink>
+        <NuxtLink to="/cart" class="btn-ghost relative" :aria-label="t('Cart')">
           <ShoppingBag class="size-5" />
           <span
             v-if="count > 0"

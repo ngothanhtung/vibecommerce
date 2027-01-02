@@ -50,18 +50,18 @@ function productFilters(money: (value: number) => string, languages: StoreLangua
     {
       key: "status",
       field: "Status",
-      label: t("Trạng thái"),
+      label: t("Status"),
       type: "multi",
       options: [
-        { value: "published", label: t("Đang bán") },
-        { value: "hidden", label: t("Đang ẩn") },
-        { value: "stopped", label: t("Ngừng bán") },
+        { value: "published", label: t("For sale") },
+        { value: "hidden", label: t("Hidden") },
+        { value: "stopped", label: t("Discontinued") },
       ],
     },
     {
       key: "category",
       field: "CategoryIds",
-      label: t("Danh mục"),
+      label: t("Category"),
       type: "multi",
       numeric: true,
       load: async () =>
@@ -70,7 +70,7 @@ function productFilters(money: (value: number) => string, languages: StoreLangua
     {
       key: "brand",
       field: "BrandIds",
-      label: t("Thương hiệu"),
+      label: t("Brands"),
       type: "multi",
       numeric: true,
       load: async () => (await api<NamedOption[]>("/api/brands")).map((b) => ({ value: String(b.id), label: b.name })),
@@ -78,32 +78,32 @@ function productFilters(money: (value: number) => string, languages: StoreLangua
     {
       key: "stock",
       field: "Stock",
-      label: t("Tồn kho"),
+      label: t("Stock"),
       type: "multi",
       options: [
-        { value: "in", label: t("Còn hàng") },
-        { value: "out", label: t("Hết hàng") },
-        { value: "untracked", label: t("Không theo dõi") },
+        { value: "in", label: t("In stock") },
+        { value: "out", label: t("Out of stock") },
+        { value: "untracked", label: t("Not tracked") },
       ],
     },
     {
       key: "kind",
       field: "Kind",
-      label: t("Loại"),
+      label: t("Type"),
       type: "multi",
       options: [
-        { value: "variants", label: t("Có biến thể") },
-        { value: "simple", label: t("Sản phẩm đơn") },
-        { value: "featured", label: t("Nổi bật") },
-        { value: "call-for-pricing", label: t("Liên hệ báo giá") },
+        { value: "variants", label: t("Has variants") },
+        { value: "simple", label: t("Simple product") },
+        { value: "featured", label: t("Featured") },
+        { value: "call-for-pricing", label: t("Call for pricing") },
       ],
     },
     ...(languages.length
-      ? [{ key: "untranslated", field: "MissingTranslations", label: t("Thiếu bản dịch"), type: "multi" as const, options: languages.map((l) => ({ value: l.id, label: l.name })) }]
+      ? [{ key: "untranslated", field: "MissingTranslations", label: t("Missing translation"), type: "multi" as const, options: languages.map((l) => ({ value: l.id, label: l.name })) }]
       : []),
-    { key: "price", field: "Price", label: t("Giá bán"), type: "range", format: money },
-    { key: "created", field: "Created", label: t("Ngày tạo"), type: "date" },
-    { key: "updated", field: "Updated", label: t("Ngày cập nhật"), type: "date" },
+    { key: "price", field: "Price", label: t("Price"), type: "range", format: money },
+    { key: "created", field: "Created", label: t("Created"), type: "date" },
+    { key: "updated", field: "Updated", label: t("Updated"), type: "date" },
   ]
 }
 
@@ -149,13 +149,13 @@ export default function ProductListPage() {
   const exportCsv = useMutation({
     mutationFn: () =>
       download("/api/products/export", { pagination: { start: 0, number: 0 }, search: { predicateObject: JSON.parse(JSON.stringify(search)) }, sort }, "products.csv"),
-    onSuccess: () => toast.success(t("Đã tải file CSV")),
+    onSuccess: () => toast.success(t("CSV file downloaded")),
   })
 
   const toggle = useMutation({
     mutationFn: (product: ProductRow) => api(`/api/products/change-status/${product.id}`, { method: "POST" }),
     onSuccess: (_, product) => {
-      toast.success(product.isPublished ? t("Đã ẩn “{0}”", [product.name]) : t("Đã hiển thị “{0}”", [product.name]))
+      toast.success(product.isPublished ? t("Hid “{0}”", [product.name]) : t("“{0}” is now visible", [product.name]))
       queryClient.invalidateQueries({ queryKey: ["products"] })
     },
   })
@@ -164,7 +164,7 @@ export default function ProductListPage() {
     mutationFn: (change: Record<string, unknown>) =>
       api<{ changed: number }>("/api/products/bulk", { method: "POST", json: { ids: [...selection.selected.keys()], ...change } }),
     onSuccess: ({ changed }) => {
-      toast.success(changed ? t("Đã cập nhật {0} sản phẩm", [changed]) : t("Các sản phẩm đã chọn vốn đã như vậy."))
+      toast.success(changed ? t("{0} products updated", [changed]) : t("The selected products were already like that."))
       setOrganizing(null)
       selection.setSelected(new Map())
       queryClient.invalidateQueries({ queryKey: ["products"] })
@@ -175,7 +175,7 @@ export default function ProductListPage() {
   const remove = useMutation({
     mutationFn: (product: ProductRow) => api(`/api/products/${product.id}`, { method: "DELETE" }),
     onSuccess: (_, product) => {
-      toast.success(t("Đã xoá “{0}”", [product.name]))
+      toast.success(t("Deleted “{0}”", [product.name]))
       queryClient.invalidateQueries({ queryKey: ["products"] })
     },
   })
@@ -183,19 +183,19 @@ export default function ProductListPage() {
   return (
     <>
       <PageHeader
-        title={t("Sản phẩm")}
-        description={t("Quản lý sản phẩm, giá và trạng thái hiển thị trên cửa hàng.")}
+        title={t("Products")}
+        description={t("Manage products, prices and visibility in the store.")}
         actions={
           <>
             <Button variant="outline" disabled={exportCsv.isPending} onClick={() => exportCsv.mutate()}>
-              <DownloadIcon aria-hidden /> {t("Xuất CSV")}
+              <DownloadIcon aria-hidden /> {t("Export CSV")}
             </Button>
             <Can permission="catalog.products.manage">
               <Button variant="outline" render={<Link to="/products/import" />}>
-                <UploadIcon aria-hidden /> {t("Nhập CSV")}
+                <UploadIcon aria-hidden /> {t("Import CSV")}
               </Button>
               <Button render={<Link to="/products/new" />}>
-                <PlusIcon aria-hidden /> {t("Thêm sản phẩm")}
+                <PlusIcon aria-hidden /> {t("Add product")}
               </Button>
             </Can>
           </>
@@ -204,7 +204,7 @@ export default function ProductListPage() {
 
       <div className="mb-4">
         <FilterBar defs={filterDefs} filters={filters}>
-          <SearchInput label={t("Tìm theo tên, SKU hoặc mã vạch")} placeholder={t("Tên, SKU, mã vạch…")} value={name} onChange={(q) => update({ q, page: 1 })} />
+          <SearchInput label={t("Search by name, SKU or barcode")} placeholder={t("Name, SKU, barcode…")} value={name} onChange={(q) => update({ q, page: 1 })} />
         </FilterBar>
       </div>
 
@@ -212,7 +212,7 @@ export default function ProductListPage() {
         <ErrorState error={query.error} />
       ) : (
         <DataTable
-          caption={t("Danh sách sản phẩm")}
+          caption={t("Product list")}
           rows={query.data?.items}
           isLoading={query.isLoading}
           getRowKey={(p) => p.id}
@@ -226,15 +226,15 @@ export default function ProductListPage() {
           selection={canManage ? selection : undefined}
           empty={
             <EmptyState
-              title={filtered ? t("Không có sản phẩm khớp bộ lọc") : t("Chưa có sản phẩm nào")}
-              description={filtered ? t("Thử từ khoá khác hoặc bỏ bớt bộ lọc.") : t("Thêm sản phẩm đầu tiên để bắt đầu bán hàng.")}
+              title={filtered ? t("No products match the filters") : t("No products yet")}
+              description={filtered ? t("Try another search term or remove some filters.") : t("Add your first product to start selling.")}
               action={
                 filtered ? (
                   <Button variant="outline" onClick={() => setParams(new URLSearchParams())}>
-                    {t("Xoá bộ lọc")}
+                    {t("Clear filters")}
                   </Button>
                 ) : (
-                  <Can permission="catalog.products.manage"><Button render={<Link to="/products/new" />}>{t("Thêm sản phẩm")}</Button></Can>
+                  <Can permission="catalog.products.manage"><Button render={<Link to="/products/new" />}>{t("Add product")}</Button></Can>
                 )
               }
             />
@@ -243,7 +243,7 @@ export default function ProductListPage() {
             {
               key: "name",
               sortKey: "Name",
-              header: t("Sản phẩm"),
+              header: t("Products"),
               cell: (p) => (
                 <div className="flex min-w-0 items-center gap-3">
                   <span className="grid h-8 w-6 shrink-0 place-items-center overflow-hidden rounded-sm border bg-muted/40">
@@ -258,49 +258,49 @@ export default function ProductListPage() {
             {
               key: "featured",
               sortKey: "IsFeatured",
-              header: t("Nổi bật"),
-              cell: (p) => (p.isFeatured ? <StatusDot tone="blue">{t("Nổi bật")}</StatusDot> : <span className="text-muted-foreground">—</span>),
+              header: t("Featured"),
+              cell: (p) => (p.isFeatured ? <StatusDot tone="blue">{t("Featured")}</StatusDot> : <span className="text-muted-foreground">—</span>),
             },
             {
               key: "categories",
-              header: t("Danh mục"),
+              header: t("Category"),
               cell: (p) => {
                 const names = p.categoryNames ?? []
                 if (!names.length) return <span className="text-muted-foreground">—</span>
                 return (
                   <span className="text-muted-foreground">
                     {names.slice(0, 2).join(", ")}
-                    {names.length > 2 ? <span className="text-xs"> {t("+ {0} danh mục", [names.length - 2])}</span> : null}
+                    {names.length > 2 ? <span className="text-xs"> {t("+ {0} more", [names.length - 2])}</span> : null}
                   </span>
                 )
               },
             },
             {
               key: "variants",
-              header: t("Biến thể"),
-              cell: (p) => <span className="text-muted-foreground">{p.variantCount ? t("{0} biến thể", [p.variantCount]) : "—"}</span>,
+              header: t("Variations"),
+              cell: (p) => <span className="text-muted-foreground">{p.variantCount ? t("{0} variants", [p.variantCount]) : "—"}</span>,
             },
             {
               key: "price",
               sortKey: "Price",
-              header: t("Giá bán"),
+              header: t("Price"),
               className: "text-right tabular-nums",
               cell: (p) => (p.price !== undefined ? money(p.price) : <span className="text-muted-foreground">—</span>),
             },
             ...(discounts.enabled
-              ? [{ key: "discount", header: t("Giảm giá"), cell: (p: ProductRow) => <DiscountSummaryCell summary={discounts.byId.get(p.id)} /> }]
+              ? [{ key: "discount", header: t("Discount"), cell: (p: ProductRow) => <DiscountSummaryCell summary={discounts.byId.get(p.id)} /> }]
               : []),
-            { key: "stock", sortKey: "StockQuantity", header: t("Tồn kho"), className: "text-right tabular-nums", cell: (p) => (p.stockQuantity ?? 0).toLocaleString(locale) },
+            { key: "stock", sortKey: "StockQuantity", header: t("Stock"), className: "text-right tabular-nums", cell: (p) => (p.stockQuantity ?? 0).toLocaleString(locale) },
             ...(languages.length
               ? [
                   {
                     key: "translations",
-                    header: t("Bản dịch"),
+                    header: t("Translations"),
                     cell: (p: ProductRow) =>
                       p.missingTranslations?.length ? (
-                        <StatusDot tone="amber">{t("Chưa dịch {0}", [p.missingTranslations.map(shortLanguage).join(", ")])}</StatusDot>
+                        <StatusDot tone="amber">{t("Missing {0}", [p.missingTranslations.map(shortLanguage).join(", ")])}</StatusDot>
                       ) : (
-                        <StatusDot tone="green">{t("Đủ")}</StatusDot>
+                        <StatusDot tone="green">{t("All translated")}</StatusDot>
                       ),
                   },
                 ]
@@ -308,31 +308,31 @@ export default function ProductListPage() {
             {
               key: "status",
               sortKey: "IsPublished",
-              header: t("Trạng thái"),
+              header: t("Status"),
               cell: (p) => {
                 const [tone, label]: [StatusTone, string] = !p.isPublished
-                  ? ["grey", t("Đang ẩn")]
+                  ? ["grey", t("Hidden")]
                   : !p.isAllowToOrder
-                    ? ["amber", t("Ngừng bán")]
-                    : ["green", t("Đang bán")]
+                    ? ["amber", t("Discontinued")]
+                    : ["green", t("For sale")]
                 return <StatusDot tone={tone}>{label}</StatusDot>
               },
             },
             {
               key: "actions",
-              header: <span className="sr-only">{t("Thao tác")}</span>,
+              header: <span className="sr-only">{t("Actions")}</span>,
               className: "w-12 text-right",
               cell: (p) => (
                 <SectionMenu label={p.name}>
                   <DropdownMenuItem onClick={() => navigate(`/products/${p.id}`)}>
-                    <PencilIcon aria-hidden /> {t("Sửa")}
+                    <PencilIcon aria-hidden /> {t("Edit")}
                   </DropdownMenuItem>
                   <DropdownMenuItem disabled={toggle.isPending} onClick={() => toggle.mutate(p)}>
-                    {p.isPublished ? <EyeOffIcon aria-hidden /> : <EyeIcon aria-hidden />} {p.isPublished ? t("Ẩn khỏi cửa hàng") : t("Đưa lên cửa hàng")}
+                    {p.isPublished ? <EyeOffIcon aria-hidden /> : <EyeIcon aria-hidden />} {p.isPublished ? t("Hide from store") : t("Show in store")}
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem variant="destructive" onClick={() => setDeleting(p)}>
-                    <Trash2Icon aria-hidden /> {t("Xoá")}
+                    <Trash2Icon aria-hidden /> {t("Delete")}
                   </DropdownMenuItem>
                 </SectionMenu>
               ),
@@ -342,19 +342,19 @@ export default function ProductListPage() {
       )}
       <SelectionBar selection={selection}>
         <Button variant="outline" size="sm" disabled={bulk.isPending} onClick={() => bulk.mutate({ isPublished: true })}>
-          <EyeIcon aria-hidden /> {t("Hiện")}
+          <EyeIcon aria-hidden /> {t("Show")}
         </Button>
         <Button variant="outline" size="sm" disabled={bulk.isPending} onClick={() => bulk.mutate({ isPublished: false })}>
-          <EyeOffIcon aria-hidden /> {t("Ẩn")}
+          <EyeOffIcon aria-hidden /> {t("Hide")}
         </Button>
         <DropdownMenu>
           <DropdownMenuTrigger render={<Button variant="outline" size="sm" disabled={bulk.isPending} />}>
-            {t("Phân loại")} <ChevronUpIcon aria-hidden />
+            {t("Classification")} <ChevronUpIcon aria-hidden />
           </DropdownMenuTrigger>
           <DropdownMenuContent align="center" side="top" className="w-56">
-            <DropdownMenuItem onClick={() => setOrganizing("add")}>{t("Thêm vào danh mục…")}</DropdownMenuItem>
-            <DropdownMenuItem onClick={() => setOrganizing("remove")}>{t("Bỏ khỏi danh mục…")}</DropdownMenuItem>
-            <DropdownMenuItem onClick={() => setOrganizing("brand")}>{t("Đổi thương hiệu…")}</DropdownMenuItem>
+            <DropdownMenuItem onClick={() => setOrganizing("add")}>{t("Add to category…")}</DropdownMenuItem>
+            <DropdownMenuItem onClick={() => setOrganizing("remove")}>{t("Remove from category…")}</DropdownMenuItem>
+            <DropdownMenuItem onClick={() => setOrganizing("brand")}>{t("Change brand…")}</DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       </SelectionBar>
@@ -363,9 +363,9 @@ export default function ProductListPage() {
       <ConfirmAction
         open={deleting !== null}
         onOpenChange={(open) => !open && setDeleting(null)}
-        title={t("Xoá “{0}”?", [deleting?.name ?? ""])}
-        description={t("Sản phẩm sẽ bị gỡ khỏi cửa hàng. Đơn hàng cũ có sản phẩm này vẫn được giữ nguyên.")}
-        confirmLabel={t("Xoá sản phẩm")}
+        title={t("Delete “{0}”?", [deleting?.name ?? ""])}
+        description={t("The product will be removed from the store. Past orders with this product are kept.")}
+        confirmLabel={t("Delete product")}
         onConfirm={() => remove.mutateAsync(deleting!)}
       />
     </>

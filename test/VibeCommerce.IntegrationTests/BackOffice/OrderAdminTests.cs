@@ -79,11 +79,11 @@ public class OrderAdminTests(PosApiFactory factory)
             Assert.Equal(email, (await customers.QuickCreate(new() { FullName = "Có email", PhoneNumber = "0977123457", Email = email })).Value.Email);
 
             async Task Refused(string error, QuickCustomerForm form) => Assert.Equal(error, (await customers.QuickCreate(form)).Error);
-            await Refused("Email này đã có tài khoản khác dùng.", new() { FullName = "Trùng", PhoneNumber = "0977123458", Email = email.ToUpperInvariant() });
-            await Refused("Email không hợp lệ.", new() { FullName = "Sai", PhoneNumber = "0977123458", Email = "abc" });
-            await Refused("Số điện thoại không hợp lệ.", new() { FullName = "Sai", PhoneNumber = "không có" });
-            await Refused("Số điện thoại không hợp lệ.", new() { FullName = "Sai" });
-            await Refused("Nhập họ tên khách hàng.", new() { FullName = " ", PhoneNumber = "0977123458" });
+            await Refused("This email is already used by another account.", new() { FullName = "Trùng", PhoneNumber = "0977123458", Email = email.ToUpperInvariant() });
+            await Refused("Invalid email.", new() { FullName = "Sai", PhoneNumber = "0977123458", Email = "abc" });
+            await Refused("Invalid phone number.", new() { FullName = "Sai", PhoneNumber = "không có" });
+            await Refused("Invalid phone number.", new() { FullName = "Sai" });
+            await Refused("Enter the customer's full name.", new() { FullName = " ", PhoneNumber = "0977123458" });
         });
     }
 

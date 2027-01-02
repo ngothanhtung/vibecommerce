@@ -22,7 +22,7 @@ function SmartLink({ href, className, children }: { href: string; className?: st
 }
 
 /**
- * Home page banner managed in the back office ("Banner đầu trang (hero)"). The home page shows it instead of
+ * Home page banner managed in the back office ("Top banner (hero)"). The home page shows it instead of
  * its built-in hero; the first one on the page gets the h1 and a priority image.
  */
 export function HeroBanner({ hero, first = false, wrap = "container-page" }: { hero: HeroContent; first?: boolean; wrap?: string }) {
@@ -125,7 +125,7 @@ function SpaceBar({ items, label, wrap }: { items: SpaceBarItem[]; label: string
 export async function WidgetZone({ widgets, firstHero, inset = false }: { widgets: Widget[]; firstHero?: Widget; inset?: boolean }) {
   if (widgets.length === 0) return null;
   const { t, prefix } = await getT();
-  const labels = { callForPricing: t("Liên hệ"), outOfStock: t("Hết hàng") };
+  const labels = { callForPricing: t("Call for price"), outOfStock: t("Out of stock") };
   const wrap = inset ? "" : "container-page";
 
   return (
@@ -135,7 +135,7 @@ export async function WidgetZone({ widgets, firstHero, inset = false }: { widget
           case "HeroWidget":
             return <HeroBanner key={`${widget.zone}:${widget.id}`} hero={widget.content} first={widget === firstHero} wrap={wrap} />;
           case "CarouselWidget":
-            return <Carousel key={`${widget.zone}:${widget.id}`} items={widget.content.items} label={widget.name} seeMore={t("Xem bộ sưu tập")} wrap={wrap} />;
+            return <Carousel key={`${widget.zone}:${widget.id}`} items={widget.content.items} label={widget.name} seeMore={t("See the collection")} wrap={wrap} />;
           case "ProductWidget":
           case "SimpleProductWidget":
             return (

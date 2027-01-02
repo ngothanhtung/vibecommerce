@@ -12,7 +12,7 @@ export async function CmsPageView({ page }: { page: CmsPage }) {
   const section = categories.at(-1);
   // Pages of the same category beside the content (policies, guides…).
   const siblings = section && (page.sectionPages ?? []).length > 1 ? page.sectionPages : null;
-  const crumbs = [{ label: t("Trang chủ"), href: "/" }, ...categories.map((c) => ({ label: c.name, href: `/${c.slug}` })), { label: page.name }];
+  const crumbs = [{ label: t("Home"), href: "/" }, ...categories.map((c) => ({ label: c.name, href: `/${c.slug}` })), { label: page.name }];
 
   const article = (
     <>

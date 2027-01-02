@@ -23,7 +23,7 @@ else
                     <tr>
                         <td>#@s.Id<div class="portal-muted tw:text-xs">@s.CreatedOn.ToStoreTime().ToString("dd/MM/yyyy")</div></td>
                         <td><a href="@Url.Content($"~/vendor/orders/{s.OrderId}")">#@s.OrderId</a></td>
-                        <td>@s.CarrierName<div class="portal-muted tw:text-xs">@s.TrackingNumber</div></td>
+                        <td>@Localizer[s.CarrierName]<div class="portal-muted tw:text-xs">@s.TrackingNumber</div></td>
                         <td><span class="ui-badge @(s.Status == 50 ? "ui-badge-accent" : s.Status >= 60 ? "ui-badge-danger" : "")">@Localizer[s.StatusKey]</span></td>
                         <td>@s.WarehouseName</td>
                         <td class="tw:text-right">@(s.CodAmount > 0 ? Currency.FormatCurrency(s.CodAmount) : "—")</td>

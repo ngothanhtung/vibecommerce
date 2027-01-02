@@ -76,28 +76,28 @@ public class AffiliateRatesAdminService(
     {
         if (form == null || string.IsNullOrWhiteSpace(form.Name))
         {
-            return Result.Fail("Nhập tên hạng.");
+            return Result.Fail("Enter the tier name.");
         }
 
         if (form.Rate is < 0 or > 100)
         {
-            return Result.Fail("Tỷ lệ hoa hồng phải từ 0 đến 100%.");
+            return Result.Fail("The commission rate must be between 0 and 100%.");
         }
 
         if (form.MinSales < 0)
         {
-            return Result.Fail("Doanh số tối thiểu không được âm.");
+            return Result.Fail("The minimum sales cannot be negative.");
         }
 
         var name = form.Name.Trim().ToLower();
         if (await _tierRepository.Query().AnyAsync(x => x.Name.ToLower() == name && x.Id != id))
         {
-            return Result.Fail($"Đã có hạng “{form.Name.Trim()}”.");
+            return Result.Fail($"There is already a tier “{form.Name.Trim()}”.");
         }
 
         if (await _tierRepository.Query().AnyAsync(x => x.MinSales == form.MinSales && x.Id != id))
         {
-            return Result.Fail("Đã có hạng khác với cùng doanh số tối thiểu.");
+            return Result.Fail("Another tier already has the same minimum sales.");
         }
 
         return Result.Ok();
@@ -170,23 +170,23 @@ public class AffiliateRatesAdminService(
     {
         if (form == null || !Enum.IsDefined(typeof(AffiliateCommissionTarget), form.TargetType))
         {
-            return Result.Fail("Loại quy tắc không hợp lệ.");
+            return Result.Fail("Invalid rule type.");
         }
 
         if (form.Rate is < 0 or > 100)
         {
-            return Result.Fail("Tỷ lệ hoa hồng phải từ 0 đến 100%.");
+            return Result.Fail("The commission rate must be between 0 and 100%.");
         }
 
         var ids = form.TargetIds?.Where(x => x > 0).Distinct().ToList() ?? [];
         if (ids.Count == 0)
         {
-            return Result.Fail("Chọn ít nhất một mục.");
+            return Result.Fail("Choose at least one item.");
         }
 
         if (ids.Count > MaxTargetsPerSave)
         {
-            return Result.Fail($"Mỗi lần chỉ thêm được tối đa {MaxTargetsPerSave} mục.");
+            return Result.Fail($"At most {MaxTargetsPerSave} items can be added at a time.");
         }
 
         var type = (AffiliateCommissionTarget)form.TargetType;
@@ -198,7 +198,7 @@ public class AffiliateRatesAdminService(
         };
         if (found.Count != ids.Count)
         {
-            return Result.Fail("Có mục đã chọn không còn tồn tại.");
+            return Result.Fail("One of the chosen items no longer exists.");
         }
 
         var rate = Math.Round(form.Rate, 2);
@@ -231,7 +231,7 @@ public class AffiliateRatesAdminService(
 
         if (rate is < 0 or > 100)
         {
-            return Result.Fail("Tỷ lệ hoa hồng phải từ 0 đến 100%.");
+            return Result.Fail("The commission rate must be between 0 and 100%.");
         }
 
         rule.Rate = Math.Round(rate, 2);

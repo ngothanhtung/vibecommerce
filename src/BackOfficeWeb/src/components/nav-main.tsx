@@ -20,7 +20,7 @@ import { ChevronRightIcon } from "lucide-react"
 import { isActiveRoute, isFolder, type NavFolder, type NavGroup, type NavItem } from "@/lib/nav"
 
 /**
- * sidebar-07 NavMain: the dashboard link, the quick actions (children), then one sidebar section per group (labelled like "Thao tác nhanh")
+ * sidebar-07 NavMain: the dashboard link, the quick actions (children), then one sidebar section per group (labelled like "Quick actions")
  * listing its links and folders; a folder collapses its links below it (sub-menu).
  */
 export function NavMain({ home, groups, children }: { home?: NavItem; groups: NavGroup[]; children?: ReactNode }) {

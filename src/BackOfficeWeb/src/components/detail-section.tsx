@@ -50,7 +50,7 @@ export function DetailSection({
 export function SectionMenu({ label, children }: { label?: string; children: ReactNode }) {
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger render={<Button variant="ghost" size="icon-sm" aria-label={label ? t("Thao tác với {0}", [label]) : t("Thao tác")} />}>
+      <DropdownMenuTrigger render={<Button variant="ghost" size="icon-sm" aria-label={label ? t("{0} actions", [label]) : t("Actions")} />}>
         <MoreHorizontalIcon />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-52">

@@ -33,12 +33,12 @@ export function SortSelect({ value }: { value?: string }) {
 
   return (
     <label className="flex items-center gap-2 text-sm">
-      <span className="text-muted">{t("Sắp xếp")}</span>
+      <span className="text-muted">{t("Sort by")}</span>
       <select className="input w-auto py-2" value={value ?? "price-asc"} onChange={(e) => update({ sort: e.target.value === "price-asc" ? null : e.target.value })}>
-        <option value="price-asc">{t("Giá tăng dần")}</option>
-        <option value="price-desc">{t("Giá giảm dần")}</option>
-        <option value="newest">{t("Mới nhất")}</option>
-        <option value="name">{t("Tên A–Z")}</option>
+        <option value="price-asc">{t("Price: low to high")}</option>
+        <option value="price-desc">{t("Price: high to low")}</option>
+        <option value="newest">{t("Newest")}</option>
+        <option value="name">{t("Name A–Z")}</option>
       </select>
     </label>
   );
@@ -100,16 +100,16 @@ export function ListingFilters({
   return (
     <div>
       <button type="button" className="btn-outline w-full lg:hidden" onClick={() => setOpen((v) => !v)}>
-        <SlidersHorizontal className="size-4" /> {t("Bộ lọc")}
+        <SlidersHorizontal className="size-4" /> {t("Filters")}
       </button>
       <div className={`${open ? "mt-4 block" : "hidden"} space-y-8 lg:block ${pending ? "opacity-60" : ""}`}>
         {hasFilters && (
           <button type="button" className="flex items-center gap-1 text-sm text-accent hover:underline" onClick={() => update({ categories: null, brands: null, minPrice: null, maxPrice: null })}>
-            <X className="size-4" /> {t("Xoá bộ lọc")}
+            <X className="size-4" /> {t("Clear filters")}
           </button>
         )}
-        <FacetGroup title={t("Danh mục")} name="categories" facets={categories} selected={list("categories")} onToggle={toggle("categories")} />
-        <FacetGroup title={t("Thương hiệu")} name="brands" facets={brands} selected={list("brands")} onToggle={toggle("brands")} />
+        <FacetGroup title={t("Categories")} name="categories" facets={categories} selected={list("categories")} onToggle={toggle("categories")} />
+        <FacetGroup title={t("Brands")} name="brands" facets={brands} selected={list("brands")} onToggle={toggle("brands")} />
         {maxPrice > minPrice && (
           <form
             key={`${values.minPrice}-${values.maxPrice}-${currency.code}`}
@@ -119,17 +119,17 @@ export function ListingFilters({
               update({ minPrice: typed(data.get("minPrice")), maxPrice: typed(data.get("maxPrice")) });
             }}
           >
-            <p className="mb-1 text-sm font-semibold">{t("Khoảng giá")}</p>
+            <p className="mb-1 text-sm font-semibold">{t("Price range")}</p>
             <p className="mb-3 text-xs text-muted">
               {money(minPrice)} – {money(maxPrice)}
             </p>
             <div className="flex items-center gap-2">
-              <input name="minPrice" type="number" min={0} inputMode="decimal" placeholder={t("Từ")} step="any" defaultValue={shown("minPrice")} className="input px-2.5 py-2" />
+              <input name="minPrice" type="number" min={0} inputMode="decimal" placeholder={t("From")} step="any" defaultValue={shown("minPrice")} className="input px-2.5 py-2" />
               <span className="text-muted">–</span>
-              <input name="maxPrice" type="number" min={0} inputMode="decimal" placeholder={t("Đến")} step="any" defaultValue={shown("maxPrice")} className="input px-2.5 py-2" />
+              <input name="maxPrice" type="number" min={0} inputMode="decimal" placeholder={t("To")} step="any" defaultValue={shown("maxPrice")} className="input px-2.5 py-2" />
             </div>
             <button type="submit" className="btn-outline mt-3 w-full py-2">
-              {t("Áp dụng")}
+              {t("Apply")}
             </button>
           </form>
         )}

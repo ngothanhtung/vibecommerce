@@ -39,11 +39,11 @@ const SHIPPER_FILTERS: FilterDef[] = [
   {
     key: "status",
     field: "Status",
-    label: t("Trạng thái"),
+    label: t("Status"),
     type: "multi",
     options: [
-      { value: "active", label: t("Đang hoạt động") },
-      { value: "inactive", label: t("Đã khoá") },
+      { value: "active", label: t("Active") },
+      { value: "inactive", label: t("Disabled") },
     ],
   },
 ]
@@ -77,7 +77,7 @@ export function ShipperListPage() {
   const remove = useMutation({
     mutationFn: (row: ShipperRow) => api(`/api/shippers/${row.id}`, { method: "DELETE" }),
     onSuccess: (_, row) => {
-      toast.success(t("Đã xoá tài khoản {0}", [row.email]))
+      toast.success(t("Deleted the account {0}", [row.email]))
       queryClient.invalidateQueries({ queryKey: ["shippers"] })
     },
     onError: (error) => toast.error(error instanceof Error ? error.message : String(error)),
@@ -86,26 +86,26 @@ export function ShipperListPage() {
   return (
     <>
       <PageHeader
-        title={t("Người giao hàng")}
-        description={t("Người giao hàng của cửa hàng (tự giao, không qua đơn vị vận chuyển). Họ đăng nhập cổng người giao hàng trên cửa hàng (/shipper) và chỉ thấy vận đơn được giao cho mình.")}
+        title={t("Shippers")}
+        description={t("The store's own delivery people (own delivery, no carrier). They sign in to the shipper portal on the storefront (/shipper) and only see the shipments assigned to them.")}
         actions={
           <Can permission="shippers.manage">
             <Button render={<Link to="/shippers/new" />}>
-              <PlusIcon aria-hidden /> {t("Thêm người giao hàng")}
+              <PlusIcon aria-hidden /> {t("Add shipper")}
             </Button>
           </Can>
         }
       />
       <div className="mb-4">
         <FilterBar defs={SHIPPER_FILTERS} filters={filters}>
-          <SearchInput label={t("Tìm theo họ tên, email hoặc số điện thoại")} placeholder={t("Họ tên, email, số điện thoại…")} value={q} onChange={(value) => update({ q: value, page: 1 })} />
+          <SearchInput label={t("Search by name, email or phone")} placeholder={t("Name, email, phone…")} value={q} onChange={(value) => update({ q: value, page: 1 })} />
         </FilterBar>
       </div>
       {query.error ? (
         <ErrorState error={query.error} />
       ) : (
         <DataTable
-          caption={t("Danh sách người giao hàng")}
+          caption={t("Shipper list")}
           sort={sort}
           onSortChange={setSort}
           rows={query.data?.items}
@@ -116,12 +116,12 @@ export function ShipperListPage() {
           pageCount={query.data?.numberOfPages ?? 1}
           total={query.data?.totalRecord}
           onPageChange={(next) => update({ page: next })}
-          empty={<EmptyState title={t("Chưa có người giao hàng")} description={t("Thêm người giao hàng để giao vận đơn tự giao cho họ.")} />}
+          empty={<EmptyState title={t("No shippers yet")} description={t("Add shippers to hand them your own-delivery shipments.")} />}
           columns={[
             {
               key: "name",
               sortKey: "FullName",
-              header: t("Họ tên"),
+              header: t("Full name"),
               cell: (r) => (
                 <div className="grid">
                   <Link to={`/shippers/${r.id}`} className="font-medium hover:text-primary hover:underline">
@@ -131,11 +131,11 @@ export function ShipperListPage() {
                 </div>
               ),
             },
-            { key: "phone", header: t("Số điện thoại"), className: "tabular-nums", cell: (r) => r.phoneNumber ?? "—" },
-            { key: "status", sortKey: "IsActive", header: t("Trạng thái"), cell: (r) => <PortalAccountStatus account={r} /> },
+            { key: "phone", header: t("Phone number"), className: "tabular-nums", cell: (r) => r.phoneNumber ?? "—" },
+            { key: "status", sortKey: "IsActive", header: t("Status"), cell: (r) => <PortalAccountStatus account={r} /> },
             {
               key: "open",
-              header: t("Đang giao"),
+              header: t("Delivering"),
               className: "text-right tabular-nums",
               cell: (r) =>
                 r.openShipments ? (
@@ -146,10 +146,10 @@ export function ShipperListPage() {
                   "0"
                 ),
             },
-            { key: "delivered", header: t("Đã giao (30 ngày)"), className: "text-right tabular-nums", cell: (r) => r.delivered30Days },
+            { key: "delivered", header: t("Delivered (30 days)"), className: "text-right tabular-nums", cell: (r) => r.delivered30Days },
             {
               key: "cod",
-              header: t("Tiền thu hộ chưa nộp"),
+              header: t("Cash on delivery not handed over"),
               className: "text-right tabular-nums",
               cell: (r) =>
                 r.codHeldCount ? (
@@ -163,30 +163,30 @@ export function ShipperListPage() {
             {
               key: "lastSignedIn",
               sortKey: "LastSignedInOn",
-              header: t("Đăng nhập gần nhất"),
+              header: t("Last sign-in"),
               className: "text-muted-foreground",
-              cell: (r) => (r.lastSignedInOn ? formatDateTime(r.lastSignedInOn) : t("Chưa đăng nhập")),
+              cell: (r) => (r.lastSignedInOn ? formatDateTime(r.lastSignedInOn) : t("Never signed in")),
             },
-            { key: "created", sortKey: "CreatedOn", header: t("Ngày tạo"), className: "text-muted-foreground", cell: (r) => formatDate(r.createdOn) },
+            { key: "created", sortKey: "CreatedOn", header: t("Created"), className: "text-muted-foreground", cell: (r) => formatDate(r.createdOn) },
             {
               key: "actions",
-              header: <span className="sr-only">{t("Thao tác")}</span>,
+              header: <span className="sr-only">{t("Actions")}</span>,
               className: "w-24 text-right",
               cell: (r) => (
                 <div className="flex justify-end gap-1">
-                  <Button variant="ghost" size="icon-sm" aria-label={t("Sửa {0}", [r.fullName])} render={<Link to={`/shippers/${r.id}`} />}>
+                  <Button variant="ghost" size="icon-sm" aria-label={t("Edit {0}", [r.fullName])} render={<Link to={`/shippers/${r.id}`} />}>
                     <PencilIcon />
                   </Button>
                   {canManage ? (
                     <ConfirmAction
                       trigger={
-                        <Button variant="ghost" size="icon-sm" aria-label={t("Xoá {0}", [r.fullName])} className="text-destructive hover:text-destructive">
+                        <Button variant="ghost" size="icon-sm" aria-label={t("Delete {0}", [r.fullName])} className="text-destructive hover:text-destructive">
                           <Trash2Icon />
                         </Button>
                       }
-                      title={t("Xoá tài khoản {0}?", [r.email])}
-                      description={t("Người giao hàng này sẽ không đăng nhập được cổng người giao hàng nữa. Vận đơn họ đã giao vẫn giữ tên họ.")}
-                      confirmLabel={t("Xoá tài khoản")}
+                      title={t("Delete the account {0}?", [r.email])}
+                      description={t("This shipper can no longer sign in to the shipper portal. Shipments they delivered keep their name.")}
+                      confirmLabel={t("Delete account")}
                       onConfirm={() => remove.mutateAsync(r)}
                     />
                   ) : null}
@@ -209,8 +209,8 @@ export function ShipperFormPage() {
       endpoint="/api/shippers"
       canManage={canManage}
       invalidate={[["shippers"], ["shipment-shippers"]]}
-      titles={{ create: t("Thêm người giao hàng"), edit: t("Người giao hàng") }}
-      portalNote={t("Đăng nhập tại cổng người giao hàng trên cửa hàng: /shipper.")}
+      titles={{ create: t("Add shipper"), edit: t("Shippers") }}
+      portalNote={t("Signs in to the shipper portal on the storefront: /shipper.")}
     />
   )
 }

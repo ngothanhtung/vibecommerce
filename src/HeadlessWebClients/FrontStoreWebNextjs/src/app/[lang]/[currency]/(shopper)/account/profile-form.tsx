@@ -19,7 +19,7 @@ export function ProfileForm({ profile }: { profile: Profile }) {
         const v = formValues(e.currentTarget);
         start(async () => {
           const result = await updateProfile({ fullName: v.fullName, phoneNumber: v.phoneNumber });
-          setMessage(result.ok ? { ok: true, text: t("Đã lưu thay đổi.") } : { ok: false, text: result.error });
+          setMessage(result.ok ? { ok: true, text: t("Changes saved.") } : { ok: false, text: result.error });
         });
       }}
     >
@@ -30,9 +30,9 @@ export function ProfileForm({ profile }: { profile: Profile }) {
         </label>
         <input id="email" className="input" value={profile.email} disabled />
       </div>
-      <TextField label={t("Họ tên")} name="fullName" defaultValue={profile.fullName} required autoComplete="name" />
-      <TextField label={t("Số điện thoại")} name="phoneNumber" type="tel" defaultValue={profile.phoneNumber} autoComplete="tel" />
-      <SubmitButton pending={pending}>{t("Lưu thay đổi")}</SubmitButton>
+      <TextField label={t("Full name")} name="fullName" defaultValue={profile.fullName} required autoComplete="name" />
+      <TextField label={t("Phone number")} name="phoneNumber" type="tel" defaultValue={profile.phoneNumber} autoComplete="tel" />
+      <SubmitButton pending={pending}>{t("Save changes")}</SubmitButton>
     </form>
   );
 }

@@ -49,5 +49,5 @@ export function FlagDot({ on, onLabel, offLabel }: { on: boolean; onLabel: React
 
 /** Yes/no column. */
 export function YesNo({ value }: { value: boolean }) {
-  return <FlagDot on={value} onLabel={t("Có")} offLabel={t("Không")} />
+  return <FlagDot on={value} onLabel={t("Yes")} offLabel={t("No")} />
 }

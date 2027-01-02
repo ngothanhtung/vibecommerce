@@ -17,8 +17,8 @@ import { sessionQueryKey } from "@/lib/session"
 import { t } from "@/lib/i18n"
 
 const schema = z.object({
-  email: z.email(t("Nhập email hợp lệ.")),
-  password: z.string().min(1, t("Nhập mật khẩu.")),
+  email: z.email(t("Enter a valid email.")),
+  password: z.string().min(1, t("Enter the password.")),
   rememberMe: z.boolean(),
 })
 
@@ -78,9 +78,9 @@ export default function LoginPage() {
     <AuthShell>
       <form noValidate onSubmit={form.handleSubmit((values) => login.mutate(values))} aria-labelledby="login-title">
         <FieldGroup>
-          <AuthTitle id="login-title" title={t("Chào mừng trở lại")} description={t("Đăng nhập vào trang quản trị VibeCommerce")} />
+          <AuthTitle id="login-title" title={t("Welcome back")} description={t("Sign in to the VibeCommerce admin")} />
 
-          <ServerError error={login.error} fallback={t("Không đăng nhập được. Thử lại sau.")} />
+          <ServerError error={login.error} fallback={t("Could not sign in. Try again later.")} />
 
           <Field data-invalid={!!errors.email || undefined}>
             <FieldLabel htmlFor="email">Email</FieldLabel>
@@ -98,9 +98,9 @@ export default function LoginPage() {
 
           <Field data-invalid={!!errors.password || undefined}>
             <div className="flex items-center">
-              <FieldLabel htmlFor="password">{t("Mật khẩu")}</FieldLabel>
+              <FieldLabel htmlFor="password">{t("Password")}</FieldLabel>
               <Link to="/forgot-password" className="ml-auto text-sm underline-offset-4 hover:underline">
-                {t("Quên mật khẩu?")}
+                {t("Forgot password?")}
               </Link>
             </div>
             <Input id="password" type="password" autoComplete="current-password" aria-invalid={!!errors.password} {...form.register("password")} />
@@ -116,17 +116,17 @@ export default function LoginPage() {
               )}
             />
             <FieldLabel htmlFor="rememberMe" className="font-normal">
-              {t("Ghi nhớ đăng nhập trên máy này")}
+              {t("Remember me on this device")}
             </FieldLabel>
           </Field>
 
           <Field>
             <Button type="submit" disabled={login.isPending || xsrf.isPending}>
-              {login.isPending ? t("Đang đăng nhập…") : t("Đăng nhập")}
+              {login.isPending ? t("Signing in…") : t("Sign in")}
             </Button>
           </Field>
 
-          <FieldDescription className="text-center">{t("Chỉ tài khoản nhân sự của cửa hàng mới đăng nhập được.")}</FieldDescription>
+          <FieldDescription className="text-center">{t("Only store staff accounts can sign in.")}</FieldDescription>
         </FieldGroup>
       </form>
     </AuthShell>
@@ -164,14 +164,14 @@ function TwoFactorStep({ rememberMe, onDone, onRestart }: { rememberMe: boolean;
       <FieldGroup>
         <AuthTitle
           id="two-factor-title"
-          title={t("Xác thực hai bước")}
-          description={useRecoveryCode ? t("Nhập một mã khôi phục bạn đã lưu khi bật xác thực hai bước.") : t("Nhập mã 6 số trong ứng dụng xác thực trên điện thoại.")}
+          title={t("Two-step sign-in")}
+          description={useRecoveryCode ? t("Enter one of the recovery codes you saved when you turned on two-step sign-in.") : t("Enter the 6-digit code from the authenticator app on your phone.")}
         />
 
-        <ServerError error={verify.error} fallback={t("Không xác thực được. Thử lại sau.")} />
+        <ServerError error={verify.error} fallback={t("Could not verify. Try again later.")} />
 
         <Field data-invalid={missing || undefined}>
-          <FieldLabel htmlFor="code">{useRecoveryCode ? t("Mã khôi phục") : t("Mã xác thực")}</FieldLabel>
+          <FieldLabel htmlFor="code">{useRecoveryCode ? t("Recovery code") : t("Authentication code")}</FieldLabel>
           <Input
             id="code"
             value={code}
@@ -183,21 +183,21 @@ function TwoFactorStep({ rememberMe, onDone, onRestart }: { rememberMe: boolean;
             aria-invalid={missing}
             onChange={(e) => setCode(e.target.value)}
           />
-          {missing ? <FieldError>{t("Nhập mã.")}</FieldError> : null}
+          {missing ? <FieldError>{t("Enter the code.")}</FieldError> : null}
         </Field>
 
         {useRecoveryCode ? null : (
           <Field orientation="horizontal">
             <Checkbox id="rememberMachine" checked={rememberMachine} onCheckedChange={(checked) => setRememberMachine(Boolean(checked))} />
             <FieldLabel htmlFor="rememberMachine" className="font-normal">
-              {t("Không hỏi mã trên trình duyệt này trong 14 ngày")}
+              {t("Don't ask for a code on this browser for 14 days")}
             </FieldLabel>
           </Field>
         )}
 
         <Field>
           <Button type="submit" disabled={verify.isPending}>
-            {verify.isPending ? t("Đang kiểm tra…") : t("Xác nhận")}
+            {verify.isPending ? t("Checking…") : t("Confirm")}
           </Button>
           <Button
             type="button"
@@ -208,13 +208,13 @@ function TwoFactorStep({ rememberMe, onDone, onRestart }: { rememberMe: boolean;
               verify.reset()
             }}
           >
-            {useRecoveryCode ? t("Dùng mã trong ứng dụng xác thực") : t("Mất điện thoại? Dùng mã khôi phục")}
+            {useRecoveryCode ? t("Use the code from the authenticator app") : t("Lost your phone? Use a recovery code")}
           </Button>
         </Field>
 
         <FieldDescription className="text-center">
           <button type="button" className="underline underline-offset-4" onClick={onRestart}>
-            {t("Đăng nhập bằng tài khoản khác")}
+            {t("Sign in with another account")}
           </button>
         </FieldDescription>
       </FieldGroup>

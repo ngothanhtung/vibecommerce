@@ -96,17 +96,17 @@ public class CarrierSettingsAdminService(
 
         if (!GhnNotes.Contains(settings.RequiredNote))
         {
-            return Result.Fail("Ghi chú bắt buộc của GHN không hợp lệ.");
+            return Result.Fail("The GHN delivery instruction is invalid.");
         }
 
         if (settings.PaymentTypeId is not (1 or 2))
         {
-            return Result.Fail("Bên trả phí không hợp lệ.");
+            return Result.Fail("The party paying the fee is invalid.");
         }
 
         if (form.IsEnabled && !settings.IsConfigured)
         {
-            return Result.Fail("Nhập token và Shop ID trước khi bật GHN.");
+            return Result.Fail("Enter the token and Shop ID before turning on GHN.");
         }
 
         settings.WebhookToken = string.IsNullOrWhiteSpace(stored.WebhookToken) ? NewSecret() : stored.WebhookToken;
@@ -143,15 +143,15 @@ public class CarrierSettingsAdminService(
         string message;
         if (list.Count == 0)
         {
-            message = "Kết nối được GHN nhưng tài khoản chưa có cửa hàng nào.";
+            message = "Connected to GHN, but the account has no shops yet.";
         }
         else if (settings.ShopId > 0 && list.All(x => x.Id != settings.ShopId))
         {
-            message = $"Kết nối được GHN, nhưng Shop ID {settings.ShopId} không thuộc tài khoản này: chọn một cửa hàng bên dưới.";
+            message = $"Connected to GHN, but shop ID {settings.ShopId} does not belong to this account: choose a shop below.";
         }
         else
         {
-            message = settings.ShopId > 0 ? "Kết nối GHN thành công." : "Kết nối GHN thành công: chọn cửa hàng gửi hàng.";
+            message = settings.ShopId > 0 ? "Connected to GHN." : "Connected to GHN: choose the shop that sends the goods.";
         }
 
         return Result.Ok(new CarrierTestResult(message, list));
@@ -199,17 +199,17 @@ public class CarrierSettingsAdminService(
 
         if (settings.ServiceType is not ("INSTANT" or "SAME_DAY" or "BULK"))
         {
-            return Result.Fail("Loại dịch vụ Grab không hợp lệ.");
+            return Result.Fail("Invalid Grab service type.");
         }
 
         if (settings.PaymentMethod is not ("CASHLESS" or "CASH"))
         {
-            return Result.Fail("Cách trả phí Grab không hợp lệ.");
+            return Result.Fail("Invalid Grab fee payment.");
         }
 
         if (form.IsEnabled && !settings.IsConfigured)
         {
-            return Result.Fail("Nhập Client ID và Client secret trước khi bật GrabExpress.");
+            return Result.Fail("Enter the Client ID and Client secret before turning on GrabExpress.");
         }
 
         settings.WebhookSecret = string.IsNullOrWhiteSpace(settings.WebhookSecret) ? NewSecret() : settings.WebhookSecret;
@@ -230,7 +230,7 @@ public class CarrierSettingsAdminService(
 
         var tested = await _grab.TestCredentials(settings);
         return tested.Success
-            ? Result.Ok(new CarrierTestResult("Kết nối GrabExpress thành công.", []))
+            ? Result.Ok(new CarrierTestResult("Connected to GrabExpress.", []))
             : Result.Fail<CarrierTestResult>(tested.Error);
     }
 
@@ -240,23 +240,23 @@ public class CarrierSettingsAdminService(
     {
         if (!DeliveredStatuses.Contains(settings.DeliveredOrderStatus))
         {
-            return Result.Fail("Trạng thái đơn khi giao xong không hợp lệ.");
+            return Result.Fail("The order status after delivery is invalid.");
         }
 
         if (settings.DefaultWeight is < 1 or > 1_000_000 || settings.DefaultLength is < 1 or > 1000
             || settings.DefaultWidth is < 1 or > 1000 || settings.DefaultHeight is < 1 or > 1000)
         {
-            return Result.Fail("Khối lượng / kích thước mặc định không hợp lệ.");
+            return Result.Fail("The default weight / dimensions are invalid.");
         }
 
         if (settings.SyncMinutes is < 5 or > 1440)
         {
-            return Result.Fail("Chu kỳ đồng bộ phải từ 5 đến 1440 phút.");
+            return Result.Fail("The sync interval must be between 5 and 1440 minutes.");
         }
 
         if (settings.LiveSyncSeconds is < 15 or > 600)
         {
-            return Result.Fail("Chu kỳ cập nhật khi đang giao phải từ 15 đến 600 giây.");
+            return Result.Fail("The update interval during delivery must be between 15 and 600 seconds.");
         }
 
         settings.MapTileUrl = string.IsNullOrWhiteSpace(settings.MapTileUrl) ? ShipmentSettings.OpenStreetMapTiles : settings.MapTileUrl.Trim();
@@ -264,14 +264,14 @@ public class CarrierSettingsAdminService(
             || !settings.MapTileUrl.Contains("{z}", StringComparison.Ordinal) || !settings.MapTileUrl.Contains("{x}", StringComparison.Ordinal)
             || !settings.MapTileUrl.Contains("{y}", StringComparison.Ordinal))
         {
-            return Result.Fail("Địa chỉ lớp bản đồ phải là https và có {z}, {x}, {y}.");
+            return Result.Fail("The map tile address must use https and contain {z}, {x}, {y}.");
         }
 
         settings.MapAttribution = settings.MapAttribution?.Trim() ?? "";
         settings.GeocoderUrl = settings.GeocoderUrl?.Trim() ?? "";
         if (settings.GeocoderUrl.Length > 0 && CheckUrl(settings.GeocoderUrl) != null)
         {
-            return Result.Fail("Địa chỉ dịch vụ tìm địa điểm phải là http(s).");
+            return Result.Fail("The geocoding service address must be http(s).");
         }
 
         var values = settings.ToAppSettings();
@@ -331,7 +331,7 @@ public class CarrierSettingsAdminService(
         $"{(_configuration["FrontStore:BaseUrl"] ?? "").TrimEnd('/')}/shipping/webhooks/{carrier}";
 
     private static string CheckUrl(string url) =>
-        string.IsNullOrWhiteSpace(url) || ShipmentTrackingService.IsHttpUrl(url) ? null : "Địa chỉ API phải là http(s) đầy đủ.";
+        string.IsNullOrWhiteSpace(url) || ShipmentTrackingService.IsHttpUrl(url) ? null : "The API address must be a full http(s) address.";
 
     private static string Trim(string value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 

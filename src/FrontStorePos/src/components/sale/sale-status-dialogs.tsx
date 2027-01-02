@@ -26,24 +26,24 @@ export function ConfirmingDialog({ registerId }: { registerId: number }) {
     <Dialog open={open} onOpenChange={() => {}} disablePointerDismissal>
       <DialogContent showCloseButton={false} className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>{confirming ? t("Đang xác nhận đơn") : t("Đang gửi đơn")}</DialogTitle>
+          <DialogTitle>{confirming ? t("Confirming the sale") : t("Sending the sale")}</DialogTitle>
           <DialogDescription>
             {confirming
-              ? t("Máy chủ chưa trả lời. Đơn sẽ được gửi lại với cùng mã khi có mạng, nên không bị tạo hai lần. Chưa giao hàng và chưa thu thêm tiền.")
-              : t("Đang chờ máy chủ ghi nhận đơn…")}
+              ? t("The server has not answered. The sale is sent again with the same id once the connection is back, so it is never created twice. Do not hand over the goods or take more money yet.")
+              : t("Waiting for the server to record the sale…")}
           </DialogDescription>
         </DialogHeader>
         <div className="flex items-center gap-3 rounded-lg bg-muted px-4 py-3">
           {confirming && !online ? <WifiOffIcon className="size-5 text-destructive" /> : <Spinner className="size-5" />}
           <div>
-            <div>{t("{0} món · khoảng {1}", [pending?.cart.lines.length ?? 0, money(total)])}</div>
-            <div className="text-xs text-muted-foreground">{pending?.request.payment.method === "cash" ? t("Tiền mặt") : t("Chuyển khoản VietQR")}</div>
+            <div>{t("{0} items · about {1}", [pending?.cart.lines.length ?? 0, money(total)])}</div>
+            <div className="text-xs text-muted-foreground">{pending?.request.payment.method === "cash" ? t("Cash") : t("VietQR transfer")}</div>
           </div>
         </div>
         {confirming && (
           <DialogFooter>
             <Button size="lg" disabled={!online} onClick={() => void resendPending(registerId)}>
-              {t("Thử gửi lại ngay")}
+              {t("Retry now")}
             </Button>
           </DialogFooter>
         )}
@@ -62,23 +62,23 @@ export function DoneDialog() {
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <CheckCircle2Icon className="size-5 text-emerald-600" />
-            {t("Đã thanh toán đơn #{0}", [done?.orderId])}
+            {t("Order #{0} paid", [done?.orderId])}
           </DialogTitle>
-          <DialogDescription>{done?.replayed ? t("Máy chủ đã ghi nhận đơn này trước đó (gửi lại).") : t("Tổng {0}", [money(done?.total)])}</DialogDescription>
+          <DialogDescription>{done?.replayed ? t("The server had already recorded this sale (resent).") : t("Total {0}", [money(done?.total)])}</DialogDescription>
         </DialogHeader>
         {done?.change != null && (
           <div className="flex items-baseline justify-between rounded-lg bg-muted px-4 py-3">
-            <span className="text-base">{t("Tiền thối")}</span>
+            <span className="text-base">{t("Change")}</span>
             <span className="text-4xl font-medium tabular-nums">{money(done.change)}</span>
           </div>
         )}
         <DialogFooter>
           <Button variant="outline" size="lg" onClick={() => done && void printReceipt(done.orderId, true)}>
             <PrinterIcon data-icon="inline-start" />
-            {t("In lại")}
+            {t("Reprint")}
           </Button>
           <Button size="lg" autoFocus onClick={dismissDone}>
-            {t("Đơn mới (Enter)")}
+            {t("New sale (Enter)")}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -99,7 +99,7 @@ export function VariantDialog() {
     <Dialog open={!!variants} onOpenChange={(open) => !open && close()}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>{t("Chọn biến thể")}</DialogTitle>
+          <DialogTitle>{t("Choose a variant")}</DialogTitle>
           <DialogDescription>{variants?.[0]?.parentName}</DialogDescription>
         </DialogHeader>
         <ItemGroup className="max-h-96 overflow-auto">
@@ -107,14 +107,14 @@ export function VariantDialog() {
             <Item key={v.id} variant="outline" render={<button type="button" />} className="min-h-12 text-left" onClick={() => pick(v)}>
               <ItemContent>
                 <ItemTitle>{v.name}</ItemTitle>
-                <ItemDescription>{[v.sku, v.available != null ? t("Còn {0}", [v.available]) : null].filter(Boolean).join(" · ")}</ItemDescription>
+                <ItemDescription>{[v.sku, v.available != null ? t("{0} left", [v.available]) : null].filter(Boolean).join(" · ")}</ItemDescription>
               </ItemContent>
               <span className="tabular-nums">{money(priceNow(v))}</span>
             </Item>
           ))}
         </ItemGroup>
         <DialogFooter>
-          <DialogClose render={<Button variant="outline" />}>{t("Đóng")}</DialogClose>
+          <DialogClose render={<Button variant="outline" />}>{t("Close")}</DialogClose>
         </DialogFooter>
       </DialogContent>
     </Dialog>

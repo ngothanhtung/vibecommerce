@@ -170,12 +170,12 @@ public class PageAdminService(
     {
         if (model.PageCategoryId > 0 && !await _categoryRepository.Query().AnyAsync(x => x.Id == model.PageCategoryId))
         {
-            return "Chuyên mục trang không tồn tại.";
+            return "The page category does not exist.";
         }
 
         if (model.PageGroupId > 0 && !await _groupRepository.Query().AnyAsync(x => x.Id == model.PageGroupId))
         {
-            return "Nhóm trang không tồn tại.";
+            return "The page group does not exist.";
         }
 
         return null;

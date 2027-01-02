@@ -4,6 +4,7 @@ using System.Net.Mail;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging;
 using VibeCommerce.Infrastructure;
 using VibeCommerce.Infrastructure.Data;
@@ -26,7 +27,7 @@ public interface IEmailSettingsAdminService
 }
 
 public class EmailSettingsAdminService(IRepositoryWithTypedId<AppSetting, string> appSettingRepository, IConfiguration configuration,
-    IEmailSender emailSender, ILogger<EmailSettingsAdminService> logger) : IEmailSettingsAdminService
+    IEmailSender emailSender, IStringLocalizerFactory localizerFactory, ILogger<EmailSettingsAdminService> logger) : IEmailSettingsAdminService
 {
     /// <summary>Length of AppSetting.Value.</summary>
     private const int MaxLength = 450;
@@ -34,6 +35,7 @@ public class EmailSettingsAdminService(IRepositoryWithTypedId<AppSetting, string
     private readonly IRepositoryWithTypedId<AppSetting, string> _appSettingRepository = appSettingRepository;
     private readonly IConfiguration _configuration = configuration;
     private readonly IEmailSender _emailSender = emailSender;
+    private readonly IStringLocalizer _localizer = localizerFactory.Create(null);
     private readonly ILogger<EmailSettingsAdminService> _logger = logger;
 
     public EmailSettingsVm Get()
@@ -48,22 +50,22 @@ public class EmailSettingsAdminService(IRepositoryWithTypedId<AppSetting, string
         var username = form?.SmtpUsername?.Trim();
         if (string.IsNullOrEmpty(server) || server.Length > MaxLength || Uri.CheckHostName(server) == UriHostNameType.Unknown)
         {
-            return Result.Fail("Máy chủ SMTP không hợp lệ, ví dụ smtp.gmail.com.");
+            return Result.Fail("Invalid SMTP server; use for example smtp.gmail.com.");
         }
 
         if (form.SmtpPort is < 1 or > 65535)
         {
-            return Result.Fail("Cổng SMTP phải từ 1 đến 65535.");
+            return Result.Fail("The SMTP port must be between 1 and 65535.");
         }
 
         if (username?.Length > MaxLength || !IsEmail(username))
         {
-            return Result.Fail("Tên đăng nhập phải là một địa chỉ email vì cũng là địa chỉ người gửi.");
+            return Result.Fail("The user name must be an email address because it is also the sender address.");
         }
 
         if (form.SmtpPassword?.Length > MaxLength)
         {
-            return Result.Fail("Mật khẩu SMTP quá dài.");
+            return Result.Fail("The SMTP password is too long.");
         }
 
         var password = form.SmtpPassword;
@@ -75,7 +77,7 @@ public class EmailSettingsAdminService(IRepositoryWithTypedId<AppSetting, string
                 && string.Equals(current.SmtpUsername, username, StringComparison.OrdinalIgnoreCase);
             if (!sameMailbox || string.IsNullOrEmpty(current.SmtpPassword))
             {
-                return Result.Fail("Hãy nhập mật khẩu SMTP.");
+                return Result.Fail("Enter the SMTP password.");
             }
 
             password = current.SmtpPassword;
@@ -106,23 +108,23 @@ public class EmailSettingsAdminService(IRepositoryWithTypedId<AppSetting, string
         email = email?.Trim();
         if (!IsEmail(email))
         {
-            return Result.Fail("Địa chỉ email nhận thử không hợp lệ.");
+            return Result.Fail("The address for the test email is invalid.");
         }
 
         if (!Get().HasPassword)
         {
-            return Result.Fail("Hãy lưu cấu hình SMTP trước khi gửi thử.");
+            return Result.Fail("Save the SMTP settings before sending a test.");
         }
 
         try
         {
-            await _emailSender.SendEmailAsync(email, "Email thử từ cửa hàng", "Cấu hình email của cửa hàng đang hoạt động.");
+            await _emailSender.SendEmailAsync(email, _localizer["Test email from the store"], _localizer["The store's email settings work."]);
             return Result.Ok();
         }
         catch (Exception e)
         {
             _logger.LogWarning(e, "The test email could not be sent.");
-            return Result.Fail($"Không gửi được email: {e.Message}");
+            return Result.Fail($"The email could not be sent: {e.Message}");
         }
     }
 

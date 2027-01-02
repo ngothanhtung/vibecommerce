@@ -15,20 +15,20 @@ export function ResetPasswordForm({ email, code }: { email: string; code: string
   if (!email || !code) {
     return (
       <>
-        <h1 className="text-3xl font-semibold">{t("Đặt lại mật khẩu")}</h1>
-        <p className="alert-error mt-8">{t("Liên kết đặt lại mật khẩu không hợp lệ.")}</p>
+        <h1 className="text-3xl font-semibold">{t("Reset password")}</h1>
+        <p className="alert-error mt-8">{t("This password reset link is not valid.")}</p>
       </>
     );
   }
 
   return (
     <>
-      <h1 className="text-3xl font-semibold">{t("Đặt lại mật khẩu")}</h1>
+      <h1 className="text-3xl font-semibold">{t("Reset password")}</h1>
       {done ? (
         <>
-          <p className="alert-success mt-8">{t("Mật khẩu đã được đặt lại.")}</p>
+          <p className="alert-success mt-8">{t("Your password has been reset.")}</p>
           <Link href="/login" className="btn-primary mt-6 w-full">
-            {t("Đăng nhập")}
+            {t("Sign in")}
           </Link>
         </>
       ) : (
@@ -38,7 +38,7 @@ export function ResetPasswordForm({ email, code }: { email: string; code: string
             e.preventDefault();
             const v = formValues(e.currentTarget);
             if (v.newPassword !== v.confirmPassword) {
-              setError(t("Mật khẩu nhập lại không khớp."));
+              setError(t("The passwords do not match."));
               return;
             }
             start(async () => {
@@ -50,10 +50,10 @@ export function ResetPasswordForm({ email, code }: { email: string; code: string
         >
           <p className="text-sm text-muted">{email}</p>
           {error && <p className="alert-error">{error}</p>}
-          <TextField label={t("Mật khẩu mới")} name="newPassword" type="password" required minLength={6} autoComplete="new-password" />
-          <TextField label={t("Nhập lại mật khẩu")} name="confirmPassword" type="password" required minLength={6} autoComplete="new-password" />
+          <TextField label={t("New password")} name="newPassword" type="password" required minLength={6} autoComplete="new-password" />
+          <TextField label={t("Confirm password")} name="confirmPassword" type="password" required minLength={6} autoComplete="new-password" />
           <SubmitButton pending={pending} className="w-full">
-            {t("Đặt lại mật khẩu")}
+            {t("Reset password")}
           </SubmitButton>
         </form>
       )}

@@ -75,7 +75,7 @@ export function AppLayout() {
               rel="noreferrer"
               className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-sm text-muted-foreground hover:bg-muted hover:text-foreground"
             >
-              <span className="max-sm:sr-only">{t("Xem cửa hàng")}</span> <ExternalLinkIcon className="size-3.5" aria-hidden />
+              <span className="max-sm:sr-only">{t("View store")}</span> <ExternalLinkIcon className="size-3.5" aria-hidden />
             </a>
           </div>
         </header>

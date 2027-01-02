@@ -208,7 +208,7 @@ public class CartRuleAdminService(
 
         if (await _cartRuleUsageRepository.Query().AnyAsync(x => x.CartRuleId == id))
         {
-            return Result.Fail($"Không thể xoá chương trình giảm giá \"{cartRule.Name}\" vì đã có đơn hàng sử dụng. Hãy tắt nó thay vì xoá.");
+            return Result.Fail($"The discount “{cartRule.Name}” cannot be deleted because orders have used it. Turn it off instead.");
         }
 
         _cartRuleRepository.Remove(cartRule);
@@ -255,27 +255,27 @@ public class CartRuleAdminService(
     {
         if (model.UsePercentage && (model.DiscountPercentage <= 0 || model.DiscountPercentage > 100))
         {
-            return "Phần trăm giảm phải lớn hơn 0 và không quá 100.";
+            return "The percentage must be more than 0 and at most 100.";
         }
 
         if (!model.UsePercentage && model.DiscountAmount <= 0)
         {
-            return "Số tiền giảm phải lớn hơn 0.";
+            return "The discount amount must be more than 0.";
         }
 
         if (model.MaxDiscountAmount is <= 0 || model.MaxDiscountedQuantity is <= 0 || model.MinOrderSubTotal is < 0)
         {
-            return "Giảm tối đa, số lượng giảm tối đa và giá trị đơn tối thiểu phải lớn hơn 0 (hoặc để trống).";
+            return "The maximum discount, maximum discounted quantity and minimum order value must be greater than 0 (or left empty).";
         }
 
         if (model.DiscountLimitation != DiscountLimitation.Unlimited && model.LimitationTimes <= 0)
         {
-            return "Nhập số lần được dùng (lớn hơn 0).";
+            return "Enter how many times it can be used (more than 0).";
         }
 
         if (model.StartOn.HasValue && model.EndOn.HasValue && model.EndOn <= model.StartOn)
         {
-            return "Ngày kết thúc phải sau ngày bắt đầu.";
+            return "The end date must be after the start date.";
         }
 
         var noTargets = model.DiscountType switch
@@ -290,10 +290,10 @@ public class CartRuleAdminService(
         {
             return model.DiscountType switch
             {
-                DiscountType.AssignedToProducts => "Chọn ít nhất một sản phẩm được giảm giá.",
-                DiscountType.AssignedToCategories => "Chọn ít nhất một danh mục được giảm giá.",
-                DiscountType.BuyXGetY => "Chọn sản phẩm hoặc danh mục khách cần mua.",
-                _ => "Chọn ít nhất một thương hiệu được giảm giá."
+                DiscountType.AssignedToProducts => "Pick at least one discounted product.",
+                DiscountType.AssignedToCategories => "Pick at least one discounted category.",
+                DiscountType.BuyXGetY => "Choose the products or categories to buy.",
+                _ => "Pick at least one discounted brand."
             };
         }
 
@@ -301,12 +301,12 @@ public class CartRuleAdminService(
         {
             if (model.BuyQuantity <= 0 || model.GetQuantity <= 0 || model.MaxUsesPerOrder is <= 0)
             {
-                return "Số lượng mua, số lượng tặng và số lần áp dụng phải lớn hơn 0.";
+                return "The quantity to buy, the quantity given and the number of uses must be above 0.";
             }
 
             if (!model.GetsSameProducts && model.GetProducts.Count + model.GetCategories.Count == 0)
             {
-                return "Chọn sản phẩm hoặc danh mục được tặng.";
+                return "Choose the products or categories given.";
             }
         }
 
@@ -315,13 +315,13 @@ public class CartRuleAdminService(
             var code = model.CouponCode?.Trim();
             if (string.IsNullOrEmpty(code))
             {
-                return "Nhập mã giảm giá.";
+                return "Enter the coupon code.";
             }
 
             var lower = code.ToLower();
             if (await _couponRepository.Query().AnyAsync(x => x.Code.ToLower() == lower && x.CartRuleId != (id ?? 0)))
             {
-                return $"Mã giảm giá \"{code}\" đã được dùng cho chương trình khác.";
+                return $"The coupon code “{code}” is already used by another discount.";
             }
         }
 

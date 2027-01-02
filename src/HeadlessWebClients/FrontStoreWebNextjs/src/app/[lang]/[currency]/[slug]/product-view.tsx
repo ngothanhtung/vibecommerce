@@ -15,14 +15,14 @@ export async function ProductView({ product }: { product: ProductDetail }) {
   // Deepest category the product is in, for breadcrumbs.
   const paths = await Promise.all(product.categories.map((c) => getCategoryPath(c.id)));
   const path = paths.sort((a, b) => b.length - a.length)[0] ?? [];
-  const labels = { callForPricing: t("Liên hệ"), outOfStock: t("Hết hàng") };
+  const labels = { callForPricing: t("Call for price"), outOfStock: t("Out of stock") };
   const related = [...product.relatedProducts, ...product.crossSellProducts.filter((c) => !product.relatedProducts.some((r) => r.id === c.id))];
 
   return (
     <div className="container-page py-10">
       <JsonLd data={await productData(product)} />
       <Breadcrumbs
-        items={[{ label: t("Trang chủ"), href: "/" }, ...path.map((c) => ({ label: c.name, href: `/${c.slug}` })), { label: product.name }]}
+        items={[{ label: t("Home"), href: "/" }, ...path.map((c) => ({ label: c.name, href: `/${c.slug}` })), { label: product.name }]}
       />
 
       <div className="mt-6">
@@ -32,13 +32,13 @@ export async function ProductView({ product }: { product: ProductDetail }) {
       <div className="mt-16 grid gap-12 lg:grid-cols-[2fr_1fr]">
         {product.description && (
           <section>
-            <h2 className="mb-4 text-2xl font-semibold">{t("Mô tả sản phẩm")}</h2>
+            <h2 className="mb-4 text-2xl font-semibold">{t("Description")}</h2>
             <div className="rich-text" dangerouslySetInnerHTML={{ __html: localizeHtml(product.description, prefix) }} />
           </section>
         )}
         {(product.specification || product.attributes.length > 0) && (
           <section>
-            <h2 className="mb-4 text-2xl font-semibold">{t("Thông số")}</h2>
+            <h2 className="mb-4 text-2xl font-semibold">{t("Specifications")}</h2>
             {product.attributes.length > 0 && (
               <dl className="mb-4 divide-y divide-line text-sm">
                 {product.attributes.map((a) => (
@@ -58,7 +58,7 @@ export async function ProductView({ product }: { product: ProductDetail }) {
 
       {related.length > 0 && (
         <section className="mt-20">
-          <h2 className="mb-8 text-3xl font-semibold">{t("Có thể bạn cũng thích")}</h2>
+          <h2 className="mb-8 text-3xl font-semibold">{t("You may also like")}</h2>
           <ProductGrid products={related.slice(0, 8)} labels={labels} />
         </section>
       )}

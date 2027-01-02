@@ -89,18 +89,18 @@ public class MediaLibraryAdminService(
         source = string.IsNullOrWhiteSpace(source) ? MediaLibrarySources.Library : source.Trim();
         if (!MediaLibrarySources.All.Contains(source))
         {
-            return Result.Fail<IReadOnlyList<MediaLibraryItemVm>>("Nguồn ảnh không hợp lệ.");
+            return Result.Fail<IReadOnlyList<MediaLibraryItemVm>>("Invalid image source.");
         }
 
         var valid = files?.Where(x => x is { Length: > 0 }).ToList() ?? [];
         if (valid.Count == 0)
         {
-            return Result.Fail<IReadOnlyList<MediaLibraryItemVm>>("Chưa chọn ảnh để tải lên.");
+            return Result.Fail<IReadOnlyList<MediaLibraryItemVm>>("No images selected to upload.");
         }
 
         if (valid.Count > MaxFilesPerUpload)
         {
-            return Result.Fail<IReadOnlyList<MediaLibraryItemVm>>($"Mỗi lần tải tối đa {MaxFilesPerUpload} ảnh.");
+            return Result.Fail<IReadOnlyList<MediaLibraryItemVm>>($"At most {MaxFilesPerUpload} images can be uploaded at a time.");
         }
 
         foreach (var file in valid)
@@ -108,13 +108,13 @@ public class MediaLibraryAdminService(
             var name = OriginalFileName(file);
             if (file.Length > MaxImageBytes)
             {
-                return Result.Fail<IReadOnlyList<MediaLibraryItemVm>>($"Ảnh {name} lớn hơn 10 MB.");
+                return Result.Fail<IReadOnlyList<MediaLibraryItemVm>>($"Image {name} is larger than 10 MB.");
             }
 
             if (!AllowedImageExtensions.Contains(Path.GetExtension(name).ToLowerInvariant())
                 || !(file.ContentType ?? string.Empty).StartsWith("image/", StringComparison.OrdinalIgnoreCase))
             {
-                return Result.Fail<IReadOnlyList<MediaLibraryItemVm>>($"{name}: chỉ tải lên được ảnh PNG, JPG, GIF hoặc WebP.");
+                return Result.Fail<IReadOnlyList<MediaLibraryItemVm>>($"{name}: only PNG, JPG, GIF or WebP images can be uploaded.");
             }
         }
 
@@ -173,7 +173,7 @@ public class MediaLibraryAdminService(
         var title = form?.Title?.Trim();
         if (string.IsNullOrEmpty(title))
         {
-            return Result.Fail<MediaLibraryItemVm>("Nhập tên ảnh.");
+            return Result.Fail<MediaLibraryItemVm>("Enter the image name.");
         }
 
         item.Title = Truncate(title, 450);
@@ -204,7 +204,7 @@ public class MediaLibraryAdminService(
         var usages = await FindUsages(item.FileName);
         if (usages.Count > 0)
         {
-            return Result.Fail($"Ảnh đang được dùng ở {usages.Count} nơi, hãy gỡ ảnh khỏi nội dung đó trước khi xoá.");
+            return Result.Fail($"The image is used in {usages.Count} places; remove it from that content before deleting it.");
         }
 
         _repository.Remove(item);

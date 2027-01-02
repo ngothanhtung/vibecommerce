@@ -121,7 +121,7 @@ public class PosShiftAdminService(
         if (result.Error == PosErrors.ShiftHasPendingPayments)
         {
             var orders = await _shifts.GetPendingTransferOrderIds(id);
-            return Result.Fail<PosShiftReport>($"{PosErrors.Describe(result.Error)} Đơn: {string.Join(", ", orders.Select(x => "#" + x))}.");
+            return Result.Fail<PosShiftReport>($"{PosErrors.Describe(result.Error)} Orders: {string.Join(", ", orders.Select(x => "#" + x))}.");
         }
 
         return Result.Fail<PosShiftReport>(result.Error is ResultErrors.NotFound ? result.Error : PosErrors.Describe(result.Error));

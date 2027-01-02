@@ -59,7 +59,7 @@ export function ProductPurchase({ product }: { product: ProductDetail }) {
     startAdding(async () => {
       setMessage(null);
       const result = await addToCart(variation?.id ?? product.id, quantity);
-      setMessage(result.ok ? { ok: true, text: t("Đã thêm vào giỏ hàng.") } : { ok: false, text: result.error });
+      setMessage(result.ok ? { ok: true, text: t("Added to your cart.") } : { ok: false, text: result.error });
     });
 
   const save = () =>
@@ -69,7 +69,7 @@ export function ProductPurchase({ product }: { product: ProductDetail }) {
         router.push(`/login?returnUrl=${encodeURIComponent(`/${product.slug}`)}`);
         return;
       }
-      setMessage(result.ok ? { ok: true, text: t("Đã lưu vào danh sách yêu thích.") } : { ok: false, text: result.error });
+      setMessage(result.ok ? { ok: true, text: t("Saved to your wishlist.") } : { ok: false, text: result.error });
     });
 
   return (
@@ -109,11 +109,11 @@ export function ProductPurchase({ product }: { product: ProductDetail }) {
         <h1 className="mt-2 text-3xl font-semibold sm:text-4xl">{product.name}</h1>
         {product.reviewsCount > 0 && product.ratingAverage != null && (
           <p className="mt-2 flex items-center gap-1 text-sm text-muted">
-            <Star className="size-4 fill-amber-400 text-amber-400" /> {product.ratingAverage.toFixed(1)} · {t("{0} đánh giá", product.reviewsCount)}
+            <Star className="size-4 fill-amber-400 text-amber-400" /> {product.ratingAverage.toFixed(1)} · {t("{0} reviews", product.reviewsCount)}
           </p>
         )}
         <div className="mt-5 flex items-center gap-3">
-          <PriceTag price={price} callForPricing={item.isCallForPricing} callLabel={t("Liên hệ")} size="lg" />
+          <PriceTag price={price} callForPricing={item.isCallForPricing} callLabel={t("Call for price")} size="lg" />
           {price.percentOfSaving > 0 && <span className="rounded-full bg-accent/10 px-2.5 py-1 text-xs font-semibold text-accent">-{price.percentOfSaving}%</span>}
         </div>
         {product.shortDescription && <div className="rich-text mt-5" dangerouslySetInnerHTML={{ __html: localizeHtml(product.shortDescription, prefix) }} />}
@@ -156,23 +156,23 @@ export function ProductPurchase({ product }: { product: ProductDetail }) {
 
         <p className="mt-6 text-sm">
           {hasOptions && !variation ? (
-            <span className="text-muted">{t("Vui lòng chọn phiên bản.")}</span>
+            <span className="text-muted">{t("Please choose an option.")}</span>
           ) : outOfStock || !item.isAllowToOrder ? (
-            <span className="font-medium text-danger">{t("Hết hàng")}</span>
+            <span className="font-medium text-danger">{t("Out of stock")}</span>
           ) : item.stockTrackingIsEnabled ? (
             <span className="flex items-center gap-1.5 text-emerald-700">
-              <Check className="size-4" /> {t("Còn {0} sản phẩm", item.stockQuantity)}
+              <Check className="size-4" /> {t("{0} in stock", item.stockQuantity)}
             </span>
           ) : (
             <span className="flex items-center gap-1.5 text-emerald-700">
-              <Check className="size-4" /> {t("Còn hàng")}
+              <Check className="size-4" /> {t("In stock")}
             </span>
           )}
         </p>
 
         <div className="mt-6 flex flex-wrap items-center gap-3">
           <div className="flex items-center rounded-full border border-line bg-white">
-            <button type="button" className="p-3 disabled:opacity-40" disabled={quantity <= 1} onClick={() => setQuantity((q) => Math.max(1, q - 1))} aria-label={t("Giảm")}>
+            <button type="button" className="p-3 disabled:opacity-40" disabled={quantity <= 1} onClick={() => setQuantity((q) => Math.max(1, q - 1))} aria-label={t("Decrease")}>
               <Minus className="size-4" />
             </button>
             <input
@@ -181,17 +181,17 @@ export function ProductPurchase({ product }: { product: ProductDetail }) {
               value={quantity}
               onChange={(e) => setQuantity(Math.max(1, Math.floor(Number(e.target.value)) || 1))}
               className="w-12 bg-transparent text-center text-sm outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"
-              aria-label={t("Số lượng")}
+              aria-label={t("Quantity")}
             />
-            <button type="button" className="p-3" onClick={() => setQuantity((q) => q + 1)} aria-label={t("Tăng")}>
+            <button type="button" className="p-3" onClick={() => setQuantity((q) => q + 1)} aria-label={t("Increase")}>
               <Plus className="size-4" />
             </button>
           </div>
           <button type="button" className="btn-primary flex-1 py-3 sm:flex-none sm:px-10" disabled={!canOrder || adding} onClick={add}>
             {adding ? <Loader2 className="size-4 animate-spin" /> : <ShoppingBag className="size-4" />}
-            {t("Thêm vào giỏ")}
+            {t("Add to cart")}
           </button>
-          <button type="button" className="btn-outline p-3" disabled={saving} onClick={save} aria-label={t("Thêm vào yêu thích")}>
+          <button type="button" className="btn-outline p-3" disabled={saving} onClick={save} aria-label={t("Add to wishlist")}>
             <Heart className="size-5" />
           </button>
         </div>
@@ -201,7 +201,7 @@ export function ProductPurchase({ product }: { product: ProductDetail }) {
             {message.text}{" "}
             {message.ok && (
               <Link href="/cart" className="font-medium underline">
-                {t("Xem giỏ hàng")}
+                {t("View cart")}
               </Link>
             )}
           </div>
@@ -209,7 +209,7 @@ export function ProductPurchase({ product }: { product: ProductDetail }) {
 
         {product.categories.length > 0 && (
           <p className="mt-8 text-sm text-muted">
-            {t("Danh mục")}:{" "}
+            {t("Categories")}:{" "}
             {product.categories.map((c, i) => (
               <span key={c.id}>
                 {i > 0 && ", "}

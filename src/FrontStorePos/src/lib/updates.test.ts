@@ -77,6 +77,6 @@ describe("checking for updates", () => {
     useUpdate.setState({ update: offered as never })
     await installUpdate()
     expect(relaunch).not.toHaveBeenCalled()
-    expect(useUpdate.getState()).toMatchObject({ installing: false, error: "Gói cập nhật không đúng chữ ký nên đã bị từ chối. Báo cho người quản trị." })
+    expect(useUpdate.getState()).toMatchObject({ installing: false, error: "The update package has a wrong signature and was refused. Tell your administrator." })
   })
 })

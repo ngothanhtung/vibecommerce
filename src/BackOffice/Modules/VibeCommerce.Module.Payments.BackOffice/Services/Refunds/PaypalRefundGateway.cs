@@ -38,13 +38,13 @@ public class PaypalRefundGateway(IPaymentProviderAdminService providers, IHttpCl
         var currency = capture.Body["amount"]?["currency_code"].Text()?.ToUpperInvariant();
         if (!capture.IsSuccess || !decimal.TryParse(capture.Body["amount"]?["value"].Text(), NumberStyles.Number, CultureInfo.InvariantCulture, out var captured))
         {
-            return new RefundQuote(null, null, Error(capture) ?? "PayPal không trả lời, chưa hoàn khoản nào. Hãy thử lại.");
+            return new RefundQuote(null, null, Error(capture) ?? "PayPal did not answer, nothing was refunded. Try again.");
         }
 
         var decimals = ZeroDecimal.Contains(currency ?? "") ? 0 : 2;
         var units = RefundMath.Share((long)(captured * (decimals == 0 ? 1 : 100)), payment.Amount, alreadyRefunded, amount);
         return units <= 0
-            ? new RefundQuote(null, null, "Số tiền quá nhỏ so với đơn vị tiền tệ của cổng thanh toán.")
+            ? new RefundQuote(null, null, "The amount is too small in the gateway's currency.")
             : new RefundQuote(RefundMath.Format(units, decimals), currency);
     }
 
@@ -53,7 +53,7 @@ public class PaypalRefundGateway(IPaymentProviderAdminService providers, IHttpCl
         // Signing in moves no money: a failure here is a clear "not refunded".
         if (await AccessToken(cancellationToken) == null)
         {
-            return new RefundAnswer(RefundOutcome.Failed, null, "PayPal từ chối Client ID / Client secret hoặc không trả lời.");
+            return new RefundAnswer(RefundOutcome.Failed, null, "PayPal refused the client ID / client secret or did not answer.");
         }
 
         var response = await Call(HttpMethod.Post, CapturePath(payment) + "/refund", new JsonObject

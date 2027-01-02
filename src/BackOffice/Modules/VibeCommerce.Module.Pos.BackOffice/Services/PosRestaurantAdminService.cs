@@ -144,12 +144,12 @@ public class PosRestaurantAdminService(
         var tableForms = form?.Tables ?? [];
         if (areaForms.Count > MaxAreas || tableForms.Count > MaxTables || areaForms.Any(x => x == null) || tableForms.Any(x => x == null))
         {
-            return Fail<PosFloorAdmin>(PosErrors.ModifierGroupInvalid, "Sơ đồ có quá nhiều khu vực hoặc bàn.");
+            return Fail<PosFloorAdmin>(PosErrors.ModifierGroupInvalid, "The floor plan has too many areas or tables.");
         }
 
         if (areaForms.Any(x => Trim(x.Name) == null || x.Name.Trim().Length > 100))
         {
-            return Fail<PosFloorAdmin>(PosErrors.TableNameRequired, "Mỗi khu vực cần một tên (tối đa 100 ký tự).");
+            return Fail<PosFloorAdmin>(PosErrors.TableNameRequired, "Every area needs a name (up to 100 characters).");
         }
 
         if (tableForms.Any(x => Trim(x.Name) == null || x.Name.Trim().Length > 50))
@@ -159,7 +159,7 @@ public class PosRestaurantAdminService(
 
         if (tableForms.Any(x => x.Seats < 0 || x.Seats > MaxSeats || (x.AreaIndex is int i && (i < 0 || i >= areaForms.Count))))
         {
-            return Fail<PosFloorAdmin>(PosErrors.TableNameRequired, "Số chỗ hoặc khu vực của bàn không hợp lệ.");
+            return Fail<PosFloorAdmin>(PosErrors.TableNameRequired, "A table's seats or area is invalid.");
         }
 
         var duplicate = tableForms.Where(x => x.IsActive).GroupBy(x => x.Name.Trim().ToLowerInvariant()).FirstOrDefault(g => g.Count() > 1);
@@ -286,7 +286,7 @@ public class PosRestaurantAdminService(
 
         var ids = (form.CategoryIds ?? []).Distinct().ToList();
         var found = await _categoryRepository.Query().CountAsync(x => ids.Contains(x.Id) && !x.IsDeleted);
-        return found == ids.Count ? null : "Có danh mục không tồn tại.";
+        return found == ids.Count ? null : "One of the categories does not exist.";
     }
 
     public async Task<Result<long>> CreateStation(PosStationForm form)
@@ -384,13 +384,13 @@ public class PosRestaurantAdminService(
         var invalid = PosErrors.Describe(PosErrors.ModifierGroupInvalid);
         if (form == null || Trim(form.Name) == null || form.Name.Trim().Length > 100)
         {
-            return "Nhóm tuỳ chọn cần một tên (tối đa 100 ký tự).";
+            return "The modifier group needs a name (up to 100 characters).";
         }
 
         var options = form.Options ?? [];
         if (options.Count == 0 || options.Count > MaxOptions || options.Any(o => o == null || Trim(o.Name) == null || o.Name.Trim().Length > 100))
         {
-            return "Nhóm tuỳ chọn cần từ 1 đến 50 lựa chọn, mỗi lựa chọn có tên (tối đa 100 ký tự).";
+            return "The modifier group needs 1 to 50 choices, each with a name (up to 100 characters).";
         }
 
         if (form.MinSelect < 0 || form.MaxSelect < 0 || form.MinSelect > options.Count || (form.MaxSelect > 0 && form.MinSelect > form.MaxSelect))
@@ -402,7 +402,7 @@ public class PosRestaurantAdminService(
         var products = await _productRepository.Query().CountAsync(x => productIds.Contains(x.Id) && !x.IsDeleted);
         var categoryIds = (form.CategoryIds ?? []).Distinct().ToList();
         var categories = await _categoryRepository.Query().CountAsync(x => categoryIds.Contains(x.Id) && !x.IsDeleted);
-        return products == productIds.Count && categories == categoryIds.Count ? null : "Có sản phẩm hoặc danh mục không tồn tại.";
+        return products == productIds.Count && categories == categoryIds.Count ? null : "One of the products or categories does not exist.";
     }
 
     public async Task<Result<long>> CreateModifierGroup(PosModifierGroupForm form)

@@ -65,7 +65,7 @@ pub struct ApiError {
 
 impl ApiError {
     fn not_paired() -> Self {
-        Self { kind: "not-paired", message: "Máy chưa được ghép với quầy.".into() }
+        Self { kind: "not-paired", message: "This computer is not paired with a register.".into() }
     }
     fn invalid(message: impl Into<String>) -> Self {
         Self { kind: "invalid-request", message: message.into() }
@@ -75,9 +75,9 @@ impl ApiError {
     }
     fn from_reqwest(e: reqwest::Error) -> Self {
         if e.is_timeout() {
-            Self { kind: "timeout", message: "Máy chủ không trả lời kịp.".into() }
+            Self { kind: "timeout", message: "The server took too long to answer.".into() }
         } else {
-            Self { kind: "network", message: format!("Không kết nối được máy chủ: {}", root_cause(&e)) }
+            Self { kind: "network", message: format!("Could not connect to the server: {}", root_cause(&e)) }
         }
     }
 }
@@ -129,10 +129,10 @@ fn build_headers(extra: &HashMap<String, String>) -> Result<HeaderMap, ApiError>
     for (name, value) in extra {
         let lower = name.to_ascii_lowercase();
         if !ALLOWED_HEADERS.contains(&lower.as_str()) {
-            return Err(ApiError::invalid(format!("Header không được phép: {name}")));
+            return Err(ApiError::invalid(format!("Header not allowed: {name}")));
         }
-        let name = reqwest::header::HeaderName::from_bytes(lower.as_bytes()).map_err(|_| ApiError::invalid("Header không hợp lệ."))?;
-        let value = reqwest::header::HeaderValue::from_str(value).map_err(|_| ApiError::invalid("Header không hợp lệ."))?;
+        let name = reqwest::header::HeaderName::from_bytes(lower.as_bytes()).map_err(|_| ApiError::invalid("Invalid header."))?;
+        let value = reqwest::header::HeaderValue::from_str(value).map_err(|_| ApiError::invalid("Invalid header."))?;
         headers.insert(name, value);
     }
     Ok(headers)
@@ -145,7 +145,7 @@ fn parse_method(method: &str) -> Result<Method, ApiError> {
         "PUT" => Ok(Method::PUT),
         "DELETE" => Ok(Method::DELETE),
         "PATCH" => Ok(Method::PATCH),
-        _ => Err(ApiError::invalid(format!("Phương thức không được phép: {method}"))),
+        _ => Err(ApiError::invalid(format!("Method not allowed: {method}"))),
     }
 }
 
@@ -177,7 +177,7 @@ pub async fn pos_pair(state: State<'_, ApiState>, server: String, code: String, 
         return Ok(response);
     }
 
-    let paired: PairResponse = serde_json::from_str(&response.body).map_err(|_| ApiError::invalid("Máy chủ trả lời không đúng định dạng."))?;
+    let paired: PairResponse = serde_json::from_str(&response.body).map_err(|_| ApiError::invalid("The server's answer was not in the expected format."))?;
     device::device_secret_set(&paired.secret).map_err(ApiError::device)?;
     let pairing = Pairing { server: server.to_string(), device_id: paired.device_id, device_name: device_name.trim().to_string(), register: paired.register };
     device::write_pairing(&state.config_dir, &pairing).map_err(ApiError::device)?;
@@ -229,7 +229,7 @@ pub async fn pos_image(state: State<'_, ApiState>, path: String) -> Result<Media
     let url = server::media_url(&server, &path).map_err(ApiError::invalid)?;
     let response = state.client.get(url).timeout(Duration::from_secs(15)).send().await.map_err(ApiError::from_reqwest)?;
     if !response.status().is_success() {
-        return Err(ApiError::invalid(format!("Không tải được ảnh ({}).", response.status().as_u16())));
+        return Err(ApiError::invalid(format!("The image could not be loaded ({}).", response.status().as_u16())));
     }
     let content_type = response
         .headers()
@@ -238,14 +238,14 @@ pub async fn pos_image(state: State<'_, ApiState>, path: String) -> Result<Media
         .map(|v| v.split(';').next().unwrap_or("").trim().to_ascii_lowercase())
         .unwrap_or_default();
     if !matches!(content_type.as_str(), "image/png" | "image/jpeg" | "image/gif" | "image/webp") {
-        return Err(ApiError::invalid("Tệp không phải ảnh PNG, JPEG, GIF hoặc WebP."));
+        return Err(ApiError::invalid("The file is not a PNG, JPEG, GIF or WebP image."));
     }
     if response.content_length().is_some_and(|n| n as usize > MAX_MEDIA_BYTES) {
-        return Err(ApiError::invalid("Ảnh lớn hơn 2 MB."));
+        return Err(ApiError::invalid("The image is larger than 2 MB."));
     }
     let bytes = response.bytes().await.map_err(ApiError::from_reqwest)?;
     if bytes.len() > MAX_MEDIA_BYTES {
-        return Err(ApiError::invalid("Ảnh lớn hơn 2 MB."));
+        return Err(ApiError::invalid("The image is larger than 2 MB."));
     }
     Ok(MediaFile { content_type, data: base64::engine::general_purpose::STANDARD.encode(&bytes) })
 }

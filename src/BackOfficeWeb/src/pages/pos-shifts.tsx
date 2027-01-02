@@ -86,46 +86,46 @@ const loadOptions = () => api<{ registers: Option[]; cashiers: Option[] }>("/api
 const asOptions = (items: Option[]) => items.map((x) => ({ value: String(x.id), label: x.name }))
 
 const SHIFT_FILTERS: FilterDef[] = [
-  { key: "register", field: "Register", label: t("Máy bán hàng"), type: "multi", load: async () => asOptions((await loadOptions()).registers) },
-  { key: "cashier", field: "Cashier", label: t("Thu ngân"), type: "multi", load: async () => asOptions((await loadOptions()).cashiers) },
-  { key: "opened", field: "Opened", label: t("Ngày mở ca"), type: "date" },
+  { key: "register", field: "Register", label: t("Registers"), type: "multi", load: async () => asOptions((await loadOptions()).registers) },
+  { key: "cashier", field: "Cashier", label: t("Cashier"), type: "multi", load: async () => asOptions((await loadOptions()).cashiers) },
+  { key: "opened", field: "Opened", label: t("Opened on"), type: "date" },
   {
     key: "status",
     field: "Status",
-    label: t("Trạng thái"),
+    label: t("Status"),
     type: "multi",
     options: [
-      { value: "open", label: t("Đang mở") },
-      { value: "closed", label: t("Đã đóng") },
+      { value: "open", label: t("Still open") },
+      { value: "closed", label: t("Closed") },
     ],
   },
   {
     key: "difference",
     field: "Difference",
-    label: t("Chênh lệch"),
+    label: t("Difference"),
     type: "multi",
     options: [
-      { value: "yes", label: t("Có chênh lệch") },
-      { value: "short", label: t("Thiếu tiền") },
-      { value: "over", label: t("Thừa tiền") },
+      { value: "yes", label: t("Has a difference") },
+      { value: "short", label: t("Cash short") },
+      { value: "over", label: t("Cash over") },
     ],
   },
 ]
 
 const PAYMENT_METHOD_LABELS: Record<string, string> = {
-  PosCash: t("Tiền mặt"),
-  PosVietQr: t("Chuyển khoản VietQR"),
+  PosCash: t("Cash"),
+  PosVietQr: t("VietQR transfer"),
 }
 
 const MOVEMENT_LABELS: Record<number, string> = {
-  1: t("Thu"),
-  2: t("Chi"),
-  3: t("Mở két"),
+  1: t("Pay-in"),
+  2: t("Pay-out"),
+  3: t("Drawer opened"),
 }
 
 function ShiftStatus({ status, chip }: { status: number; chip?: boolean }) {
   const Tag = chip ? StatusChip : StatusDot
-  return status === OPEN ? <Tag tone="blue">{t("Đang mở")}</Tag> : <Tag tone="grey">{t("Đã đóng")}</Tag>
+  return status === OPEN ? <Tag tone="blue">{t("Still open")}</Tag> : <Tag tone="grey">{t("Closed")}</Tag>
 }
 
 /** Signed difference: "−50.000 ₫" (short) / "+20.000 ₫" (over) / "0 ₫". */
@@ -161,8 +161,8 @@ export function PosShiftListPage() {
   return (
     <>
       <PageHeader
-        title={t("Ca bán hàng")}
-        description={t("Ca của các máy bán hàng: tiền đầu ca, tiền mặt dự kiến, tiền đếm được khi đóng ca và chênh lệch.")}
+        title={t("Shifts")}
+        description={t("Shifts of the cash registers: opening cash, expected cash, cash counted at closing and the difference.")}
       />
       <div className="mb-4">
         <FilterBar defs={SHIFT_FILTERS} filters={filters} />
@@ -171,7 +171,7 @@ export function PosShiftListPage() {
         <ErrorState error={query.error} />
       ) : (
         <DataTable
-          caption={t("Danh sách ca bán hàng")}
+          caption={t("Shift list")}
           sort={sort}
           onSortChange={setSort}
           rows={query.data?.items}
@@ -182,12 +182,12 @@ export function PosShiftListPage() {
           pageCount={query.data?.numberOfPages ?? 1}
           total={query.data?.totalRecord}
           onPageChange={setPage}
-          empty={<EmptyState title={t("Chưa có ca bán hàng")} description={t("Ca được mở trên ứng dụng POS ở máy bán hàng.")} />}
+          empty={<EmptyState title={t("No shifts yet")} description={t("Shifts are opened in the POS app at the register.")} />}
           columns={[
             {
               key: "register",
               sortKey: "Register.Code",
-              header: t("Máy bán hàng"),
+              header: t("Registers"),
               cell: (r) => (
                 <div className="grid">
                   <Link to={`/pos-shifts/${r.id}`} className="font-medium hover:text-primary hover:underline">
@@ -197,22 +197,22 @@ export function PosShiftListPage() {
                 </div>
               ),
             },
-            { key: "cashier", sortKey: "Cashier.FullName", header: t("Thu ngân"), cell: (r) => r.cashierName },
-            { key: "opened", sortKey: "OpenedOn", header: t("Mở ca"), className: "text-muted-foreground", cell: (r) => formatDateTime(r.openedOn) },
+            { key: "cashier", sortKey: "Cashier.FullName", header: t("Cashier"), cell: (r) => r.cashierName },
+            { key: "opened", sortKey: "OpenedOn", header: t("Opened"), className: "text-muted-foreground", cell: (r) => formatDateTime(r.openedOn) },
             {
               key: "closed",
               sortKey: "ClosedOn",
-              header: t("Đóng ca"),
+              header: t("Close shift"),
               className: "text-muted-foreground",
               cell: (r) => (r.closedOn ? formatDateTime(r.closedOn) : "—"),
             },
-            { key: "status", sortKey: "Status", header: t("Trạng thái"), cell: (r) => <ShiftStatus status={r.status} /> },
-            { key: "expected", sortKey: "ExpectedCash", header: t("Tiền dự kiến"), className: "text-right tabular-nums", cell: (r) => money(r.expectedCash) },
-            { key: "counted", sortKey: "CountedCash", header: t("Tiền đếm được"), className: "text-right tabular-nums", cell: (r) => money(r.countedCash) },
+            { key: "status", sortKey: "Status", header: t("Status"), cell: (r) => <ShiftStatus status={r.status} /> },
+            { key: "expected", sortKey: "ExpectedCash", header: t("Expected cash"), className: "text-right tabular-nums", cell: (r) => money(r.expectedCash) },
+            { key: "counted", sortKey: "CountedCash", header: t("Counted cash"), className: "text-right tabular-nums", cell: (r) => money(r.countedCash) },
             {
               key: "difference",
               sortKey: "Difference",
-              header: t("Chênh lệch"),
+              header: t("Difference"),
               className: "text-right tabular-nums",
               cell: (r) => <Difference value={r.difference} />,
             },
@@ -233,27 +233,27 @@ export function PosShiftReportPage() {
   const report = useShiftReport()
   const canManage = useCan()("pos.manage")
   const money = useMoney()
-  if (!report.data) return <DialogLoading title={t("Báo cáo ca")} error={report.error} />
+  if (!report.data) return <DialogLoading title={t("Shift report")} error={report.error} />
   const r = report.data
   const isOpen = r.status === OPEN
 
   return (
     <DialogView
-      title={t("Ca #{0} · {1}", [r.id, r.registerCode])}
-      description={t("{0} · mở lúc {1}", [r.cashierName, formatDateTime(r.openedOn)])}
+      title={t("Shift #{0} · {1}", [r.id, r.registerCode])}
+      description={t("{0} · opened {1}", [r.cashierName, formatDateTime(r.openedOn)])}
       actions={
         isOpen && canManage ? (
           <Button render={<Link to="close" />}>
-            <LockIcon aria-hidden /> {t("Đóng ca hộ")}
+            <LockIcon aria-hidden /> {t("Close shift for cashier")}
           </Button>
         ) : undefined
       }
     >
       {r.pendingTransferOrderIds.length > 0 ? (
         <Alert>
-          <AlertTitle>{t("Còn đơn chuyển khoản chờ thanh toán")}</AlertTitle>
+          <AlertTitle>{t("Transfers still waiting for payment")}</AlertTitle>
           <AlertDescription>
-            {t("Xác nhận hoặc huỷ các đơn này trên máy bán hàng trước khi đóng ca:")}{" "}
+            {t("Confirm or cancel these orders at the register before closing the shift:")}{" "}
             {r.pendingTransferOrderIds.map((id, index) => (
               <span key={id}>
                 {index > 0 ? ", " : ""}
@@ -267,57 +267,57 @@ export function PosShiftReportPage() {
       ) : null}
       <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <div className="grid content-start gap-4">
-          <Section title={t("Ca bán hàng")} actions={<ShiftStatus status={r.status} chip />}>
+          <Section title={t("Shifts")} actions={<ShiftStatus status={r.status} chip />}>
             <DetailList>
-              <DetailRow label={t("Máy bán hàng")}>
+              <DetailRow label={t("Registers")}>
                 {r.registerName} <span className="font-mono text-muted-foreground">({r.registerCode})</span>
               </DetailRow>
-              <DetailRow label={t("Thu ngân")}>{r.cashierName}</DetailRow>
-              <DetailRow label={t("Mở ca")}>{formatDateTime(r.openedOn)}</DetailRow>
-              <DetailRow label={t("Đóng ca")}>{r.closedOn ? formatDateTime(r.closedOn) : "—"}</DetailRow>
-              {r.closedByName && r.closedById !== r.cashierId ? <DetailRow label={t("Người đóng ca")}>{r.closedByName}</DetailRow> : null}
+              <DetailRow label={t("Cashier")}>{r.cashierName}</DetailRow>
+              <DetailRow label={t("Opened")}>{formatDateTime(r.openedOn)}</DetailRow>
+              <DetailRow label={t("Close shift")}>{r.closedOn ? formatDateTime(r.closedOn) : "—"}</DetailRow>
+              {r.closedByName && r.closedById !== r.cashierId ? <DetailRow label={t("Closed by")}>{r.closedByName}</DetailRow> : null}
             </DetailList>
           </Section>
-          <Section title={t("Bán hàng")}>
+          <Section title={t("Sales")}>
             <DetailList>
-              <DetailRow label={t("Số đơn")}>{r.orderCount}</DetailRow>
-              <DetailRow label={t("Doanh thu")}>{money(r.salesTotal)}</DetailRow>
-              <DetailRow label={t("Giảm giá")}>{money(r.discountTotal)}</DetailRow>
+              <DetailRow label={t("Order count")}>{r.orderCount}</DetailRow>
+              <DetailRow label={t("Revenue")}>{money(r.salesTotal)}</DetailRow>
+              <DetailRow label={t("Discount")}>{money(r.discountTotal)}</DetailRow>
               {r.payments.map((p) => (
-                <DetailRow key={p.method} label={PAYMENT_METHOD_LABELS[p.method] ?? p.method} hint={t("{0} khoản", [p.count])}>
+                <DetailRow key={p.method} label={PAYMENT_METHOD_LABELS[p.method] ?? p.method} hint={t("{0} payments", [p.count])}>
                   {money(p.amount)}
                 </DetailRow>
               ))}
             </DetailList>
           </Section>
         </div>
-        <Section title={t("Tiền mặt trong két")}>
+        <Section title={t("Cash in the drawer")}>
           <DetailList>
-            <DetailRow label={t("Tiền đầu ca")}>{money(r.openingCash)}</DetailRow>
-            <DetailRow label={t("Bán tiền mặt")}>{money(r.cashSales)}</DetailRow>
-            <DetailRow label={t("Thu")}>{money(r.payIns)}</DetailRow>
-            <DetailRow label={t("Chi")}>{money(r.payOuts)}</DetailRow>
-            <DetailRow label={isOpen ? t("Tiền dự kiến hiện tại") : t("Tiền dự kiến")}>{money(r.expectedCash)}</DetailRow>
-            <DetailRow label={t("Tiền đếm được")}>{money(r.countedCash)}</DetailRow>
-            <DetailRow label={t("Chênh lệch")}>
+            <DetailRow label={t("Opening cash")}>{money(r.openingCash)}</DetailRow>
+            <DetailRow label={t("Cash sales")}>{money(r.cashSales)}</DetailRow>
+            <DetailRow label={t("Pay-in")}>{money(r.payIns)}</DetailRow>
+            <DetailRow label={t("Pay-out")}>{money(r.payOuts)}</DetailRow>
+            <DetailRow label={isOpen ? t("Expected cash so far") : t("Expected cash")}>{money(r.expectedCash)}</DetailRow>
+            <DetailRow label={t("Counted cash")}>{money(r.countedCash)}</DetailRow>
+            <DetailRow label={t("Difference")}>
               <Difference value={r.difference} />
             </DetailRow>
-            {r.closeNote ? <DetailRow label={t("Ghi chú")}>{r.closeNote}</DetailRow> : null}
+            {r.closeNote ? <DetailRow label={t("Note")}>{r.closeNote}</DetailRow> : null}
           </DetailList>
         </Section>
       </div>
-      <Section title={t("Thu chi trong ca")} description={r.drawerOpenedCount > 0 ? t("Mở két không bán hàng: {0} lần", [r.drawerOpenedCount]) : undefined}>
+      <Section title={t("Pay-ins and pay-outs")} description={r.drawerOpenedCount > 0 ? t("Drawer opened without a sale: {0} times", [r.drawerOpenedCount]) : undefined}>
         {r.movements.length === 0 ? (
-          <p className="text-sm text-muted-foreground">{t("Không có khoản thu chi nào.")}</p>
+          <p className="text-sm text-muted-foreground">{t("No pay-ins or pay-outs.")}</p>
         ) : (
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>{t("Thời gian")}</TableHead>
-                <TableHead>{t("Loại")}</TableHead>
-                <TableHead>{t("Lý do")}</TableHead>
-                <TableHead>{t("Người ghi")}</TableHead>
-                <TableHead className="text-right">{t("Số tiền")}</TableHead>
+                <TableHead>{t("Time")}</TableHead>
+                <TableHead>{t("Type")}</TableHead>
+                <TableHead>{t("Reason")}</TableHead>
+                <TableHead>{t("Recorded by")}</TableHead>
+                <TableHead className="text-right">{t("Amount")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -352,7 +352,7 @@ export function PosShiftClosePage() {
   const save = useMutation({
     mutationFn: () => api<ShiftReport>(`/api/pos-shifts/${report.data?.id}/close`, { method: "POST", json: { countedCash: counted ?? 0, note } }),
     onSuccess: () => {
-      toast.success(t("Đã đóng ca"))
+      toast.success(t("Shift closed"))
       queryClient.invalidateQueries({ queryKey: ["pos-shifts"] })
       queryClient.invalidateQueries({ queryKey: ["pos-shift"] })
       queryClient.invalidateQueries({ queryKey: ["pos-registers"] })
@@ -360,39 +360,39 @@ export function PosShiftClosePage() {
     },
   })
 
-  if (!report.data) return <DialogLoading title={t("Đóng ca hộ")} error={report.error} />
+  if (!report.data) return <DialogLoading title={t("Close shift for cashier")} error={report.error} />
   const r = report.data
   const difference = counted === null ? null : counted - r.expectedCash
 
   return (
     <DialogForm
-      title={t("Đóng ca hộ")}
-      description={t("Ca #{0} của {1} trên máy {2}", [r.id, r.cashierName, r.registerCode])}
+      title={t("Close shift for cashier")}
+      description={t("Shift #{0} of {1} on register {2}", [r.id, r.cashierName, r.registerCode])}
       onSubmit={(event) => {
         event.preventDefault()
         save.mutate()
       }}
       submitting={save.isPending}
-      submitLabel={t("Đóng ca")}
+      submitLabel={t("Close shift")}
       submitDisabled={counted === null || r.status !== OPEN || (difference !== 0 && !note.trim())}
     >
-      <Section title={t("Tiền mặt trong két")} description={t("Đếm tiền trong két của máy và nhập số đếm được.")}>
-        <Field label={t("Tiền dự kiến")}>
+      <Section title={t("Cash in the drawer")} description={t("Count the cash in the register's drawer and enter the amount.")}>
+        <Field label={t("Expected cash")}>
           <span className="text-sm tabular-nums">{money(r.expectedCash)}</span>
         </Field>
-        <Field label={t("Tiền đếm được")} htmlFor="shift-counted" required>
+        <Field label={t("Counted cash")} htmlFor="shift-counted" required>
           <NumberInput id="shift-counted" money value={counted} onValueChange={setCounted} />
         </Field>
-        <Field label={t("Chênh lệch")}>
+        <Field label={t("Difference")}>
           <span className="text-sm tabular-nums">
             <Difference value={difference} />
           </span>
         </Field>
         <Field
-          label={t("Ghi chú")}
+          label={t("Note")}
           htmlFor="shift-note"
           required={difference !== null && difference !== 0}
-          hint={t("Bắt buộc khi tiền đếm được lệch với tiền dự kiến.")}
+          hint={t("Required when the counted cash differs from the expected cash.")}
         >
           <Textarea id="shift-note" maxLength={1000} value={note} onChange={(e) => setNote(e.target.value)} />
         </Field>

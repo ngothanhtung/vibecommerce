@@ -37,8 +37,8 @@ const open = ref(false);
 const facets = computed(() => list.value?.facets);
 const groups = computed(() => {
   const all: { key: "categories" | "brands"; title: string; facets: Facet[] }[] = [
-    { key: "categories", title: t("Danh mục"), facets: facets.value?.categories ?? [] },
-    { key: "brands", title: t("Thương hiệu"), facets: props.scope.brand ? [] : (facets.value?.brands ?? []) },
+    { key: "categories", title: t("Categories"), facets: facets.value?.categories ?? [] },
+    { key: "brands", title: t("Brands"), facets: props.scope.brand ? [] : (facets.value?.brands ?? []) },
   ];
   return all.filter((g) => g.facets.length > 0);
 });
@@ -67,7 +67,7 @@ function sort(e: Event) {
   <div v-if="list" class="grid gap-10 lg:grid-cols-[15rem_1fr]">
     <aside>
       <template v-if="facets">
-        <button type="button" class="btn-outline w-full lg:hidden" :aria-expanded="open" @click="open = !open"><SlidersHorizontal class="size-4" /> {{ t("Bộ lọc") }}</button>
+        <button type="button" class="btn-outline w-full lg:hidden" :aria-expanded="open" @click="open = !open"><SlidersHorizontal class="size-4" /> {{ t("Filters") }}</button>
         <div class="space-y-8 lg:block" :class="[open ? 'mt-4 block' : 'hidden', { 'opacity-60': pending }]">
           <button
             v-if="hasFilters"
@@ -75,7 +75,7 @@ function sort(e: Event) {
             class="flex items-center gap-1 text-sm text-accent hover:underline"
             @click="update({ categories: null, brands: null, minPrice: null, maxPrice: null })"
           >
-            <X class="size-4" /> {{ t("Xoá bộ lọc") }}
+            <X class="size-4" /> {{ t("Clear filters") }}
           </button>
           <fieldset v-for="group in groups" :key="group.key">
             <legend class="mb-3 text-sm font-semibold">{{ group.title }}</legend>
@@ -88,7 +88,7 @@ function sort(e: Event) {
             </div>
           </fieldset>
           <form v-if="facets.maxPrice > facets.minPrice" @submit.prevent="applyPrices">
-            <p class="mb-1 text-sm font-semibold">{{ t("Khoảng giá") }}</p>
+            <p class="mb-1 text-sm font-semibold">{{ t("Price range") }}</p>
             <p class="mb-3 text-xs text-muted">{{ formatMoney(facets.minPrice, currency) }} – {{ formatMoney(facets.maxPrice, currency) }}</p>
             <div class="flex items-center gap-2">
               <input
@@ -97,8 +97,8 @@ function sort(e: Event) {
                 min="0"
                 step="any"
                 inputmode="decimal"
-                :placeholder="t('Từ')"
-                :aria-label="t('Từ')"
+                :placeholder="t('From')"
+                :aria-label="t('From')"
                 :value="shown(params.minPrice)"
                 class="input px-2.5 py-2"
               />
@@ -109,34 +109,34 @@ function sort(e: Event) {
                 min="0"
                 step="any"
                 inputmode="decimal"
-                :placeholder="t('Đến')"
-                :aria-label="t('Đến')"
+                :placeholder="t('To')"
+                :aria-label="t('To')"
                 :value="shown(params.maxPrice)"
                 class="input px-2.5 py-2"
               />
             </div>
-            <button type="submit" class="btn-outline mt-3 w-full py-2">{{ t("Áp dụng") }}</button>
+            <button type="submit" class="btn-outline mt-3 w-full py-2">{{ t("Apply") }}</button>
           </form>
         </div>
       </template>
     </aside>
     <div>
       <div class="mb-6 flex items-center justify-between gap-4">
-        <p class="text-sm text-muted">{{ t("{0} sản phẩm", list.total) }}</p>
+        <p class="text-sm text-muted">{{ t("{0} products", list.total) }}</p>
         <label class="flex items-center gap-2 text-sm">
-          <span class="text-muted">{{ t("Sắp xếp") }}</span>
+          <span class="text-muted">{{ t("Sort by") }}</span>
           <select class="input w-auto py-2" :value="params.sort ?? 'price-asc'" @change="sort">
-            <option value="price-asc">{{ t("Giá tăng dần") }}</option>
-            <option value="price-desc">{{ t("Giá giảm dần") }}</option>
-            <option value="newest">{{ t("Mới nhất") }}</option>
-            <option value="name">{{ t("Tên A–Z") }}</option>
+            <option value="price-asc">{{ t("Price: low to high") }}</option>
+            <option value="price-desc">{{ t("Price: high to low") }}</option>
+            <option value="newest">{{ t("Newest") }}</option>
+            <option value="name">{{ t("Name A–Z") }}</option>
           </select>
         </label>
       </div>
-      <h2 class="sr-only">{{ t("Danh sách sản phẩm") }}</h2>
+      <h2 class="sr-only">{{ t("Products") }}</h2>
       <div v-if="list.items.length === 0" class="card flex flex-col items-center gap-3 px-6 py-16 text-center text-muted">
         <PackageSearch class="size-10" />
-        <p>{{ t("Không có sản phẩm nào phù hợp.") }}</p>
+        <p>{{ t("No products match.") }}</p>
       </div>
       <ProductGrid v-else :products="list.items" :columns="3" :eager="2" :class="{ 'opacity-60': pending }" />
       <PageNumbers :page="list.page" :page-size="list.pageSize" :total="list.total" />

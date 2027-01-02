@@ -62,10 +62,10 @@ export function Lightbox<T extends LightboxItem>({
               </div>
               <div className="flex flex-wrap items-center gap-1">
                 {actions?.(item)}
-                <Toggle size="sm" aria-label={t("Phóng to 100%")} title={t("Phóng to 100%")} pressed={zoomed} onPressedChange={setZoomed}>
+                <Toggle size="sm" aria-label={t("Zoom to 100%")} title={t("Zoom to 100%")} pressed={zoomed} onPressedChange={setZoomed}>
                   <ZoomInIcon />
                 </Toggle>
-                <Button variant="ghost" size="icon-sm" title={t("Mở ảnh gốc")} aria-label={t("Mở ảnh gốc")} nativeButton={false} render={<a href={item.src} target="_blank" rel="noreferrer" />}>
+                <Button variant="ghost" size="icon-sm" title={t("Open original")} aria-label={t("Open original")} nativeButton={false} render={<a href={item.src} target="_blank" rel="noreferrer" />}>
                   <ExternalLinkIcon />
                 </Button>
               </div>
@@ -91,7 +91,7 @@ export function Lightbox<T extends LightboxItem>({
             </div>
 
             <DialogFooter>
-              <DialogClose render={<Button variant="outline" />}>{t("Đóng")}</DialogClose>
+              <DialogClose render={<Button variant="outline" />}>{t("Close")}</DialogClose>
             </DialogFooter>
           </>
         ) : null}

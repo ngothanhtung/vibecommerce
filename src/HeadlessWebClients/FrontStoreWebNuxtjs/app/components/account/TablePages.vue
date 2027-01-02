@@ -10,9 +10,9 @@ const to = (page: number) => ({ path: route.path, query: { ...route.query, page:
 </script>
 
 <template>
-  <nav v-if="pages > 1" class="flex items-center justify-end gap-2 border-t border-line px-5 py-3 text-sm" :aria-label="t('Trang')">
-    <span class="text-muted">{{ t("Trang {0}/{1}", page, pages) }}</span>
-    <NuxtLink v-if="page > 1" class="btn-outline px-2 py-1" :to="to(page - 1)" :aria-label="t('Trang trước')"><ChevronLeft class="size-4" /></NuxtLink>
-    <NuxtLink v-if="page < pages" class="btn-outline px-2 py-1" :to="to(page + 1)" :aria-label="t('Trang sau')"><ChevronRight class="size-4" /></NuxtLink>
+  <nav v-if="pages > 1" class="flex items-center justify-end gap-2 border-t border-line px-5 py-3 text-sm" :aria-label="t('Pages')">
+    <span class="text-muted">{{ t("Page {0} of {1}", page, pages) }}</span>
+    <NuxtLink v-if="page > 1" class="btn-outline px-2 py-1" :to="to(page - 1)" :aria-label="t('Previous page')"><ChevronLeft class="size-4" /></NuxtLink>
+    <NuxtLink v-if="page < pages" class="btn-outline px-2 py-1" :to="to(page + 1)" :aria-label="t('Next page')"><ChevronRight class="size-4" /></NuxtLink>
   </nav>
 </template>

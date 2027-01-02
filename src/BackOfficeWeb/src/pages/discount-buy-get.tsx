@@ -39,8 +39,8 @@ export type BuyGetRule = {
 /** "Mua 2 tặng 1", "Mua 2, giảm 50% cho 1 sản phẩm". */
 export function buyGetLabel(rule: Pick<BuyGetRule, "buyQuantity" | "getQuantity" | "usePercentage" | "discountPercentage" | "discountAmount">, money: (value: number) => string) {
   return rule.usePercentage && rule.discountPercentage === 100
-    ? t("Mua {0} tặng {1}", [rule.buyQuantity, rule.getQuantity])
-    : t("Mua {0}, giảm {1} cho {2} sản phẩm", [rule.buyQuantity, rule.usePercentage ? `${rule.discountPercentage}%` : money(rule.discountAmount), rule.getQuantity])
+    ? t("Buy {0} get {1} free", [rule.buyQuantity, rule.getQuantity])
+    : t("Buy {0}, get {1} off {2} item(s)", [rule.buyQuantity, rule.usePercentage ? `${rule.discountPercentage}%` : money(rule.discountAmount), rule.getQuantity])
 }
 
 /** Products and categories in one table, with a picker for each. */
@@ -62,7 +62,7 @@ function TargetList({
   const [picking, setPicking] = useState<"products" | "categories" | null>(null)
   const remove = (name: string, onClick: () => void) => (
     <TableCell className="w-12 pr-4 text-right">
-      <Button type="button" variant="ghost" size="icon-sm" aria-label={t("Bỏ {0}", [name])} onClick={onClick}>
+      <Button type="button" variant="ghost" size="icon-sm" aria-label={t("Remove {0}", [name])} onClick={onClick}>
         <Trash2Icon />
       </Button>
     </TableCell>
@@ -71,21 +71,21 @@ function TargetList({
     <>
       <DetailBody className="flex flex-wrap gap-2 border-b">
         <Button type="button" variant="outline" size="sm" onClick={() => setPicking("products")}>
-          <ListPlusIcon aria-hidden /> {t("Chọn sản phẩm")}
+          <ListPlusIcon aria-hidden /> {t("Choose products")}
         </Button>
         <Button type="button" variant="outline" size="sm" onClick={() => setPicking("categories")}>
-          <ListPlusIcon aria-hidden /> {t("Chọn danh mục")}
+          <ListPlusIcon aria-hidden /> {t("Pick categories")}
         </Button>
       </DetailBody>
       {products.length + categories.length ? (
         <Table aria-label={caption}>
           <TableHeader>
             <TableRow className="bg-muted/50 hover:bg-muted/50">
-              <TableHead className="pl-4">{t("Tên")}</TableHead>
-              <TableHead className="w-28">{t("Loại")}</TableHead>
-              <TableHead className="w-28">{t("Trạng thái")}</TableHead>
+              <TableHead className="pl-4">{t("Name")}</TableHead>
+              <TableHead className="w-28">{t("Type")}</TableHead>
+              <TableHead className="w-28">{t("Status")}</TableHead>
               <TableHead className="w-12 pr-4">
-                <span className="sr-only">{t("Thao tác")}</span>
+                <span className="sr-only">{t("Actions")}</span>
               </TableHead>
             </TableRow>
           </TableHeader>
@@ -95,8 +95,8 @@ function TargetList({
               return (
                 <TableRow key={`c${item.id}`}>
                   <TableCell className="pl-4 font-medium whitespace-normal">{option?.name ?? item.name}</TableCell>
-                  <TableCell className="text-muted-foreground">{t("Danh mục")}</TableCell>
-                  <TableCell>{option?.isPublished === undefined ? "—" : <FlagDot on={option.isPublished} onLabel={t("Đang hiện")} offLabel={t("Đang ẩn")} />}</TableCell>
+                  <TableCell className="text-muted-foreground">{t("Category")}</TableCell>
+                  <TableCell>{option?.isPublished === undefined ? "—" : <FlagDot on={option.isPublished} onLabel={t("Shown")} offLabel={t("Hidden")} />}</TableCell>
                   {remove(item.name, () => onCategories(categories.filter((x) => x.id !== item.id)))}
                 </TableRow>
               )
@@ -109,9 +109,9 @@ function TargetList({
                   </Link>
                   {item.sku ? <span className="block text-xs text-muted-foreground">{item.sku}</span> : null}
                 </TableCell>
-                <TableCell className="text-muted-foreground">{t("Sản phẩm")}</TableCell>
+                <TableCell className="text-muted-foreground">{t("Products")}</TableCell>
                 <TableCell>
-                  <FlagDot on={item.isPublished} onLabel={t("Đang bán")} offLabel={t("Đang ẩn")} />
+                  <FlagDot on={item.isPublished} onLabel={t("For sale")} offLabel={t("Hidden")} />
                 </TableCell>
                 {remove(item.name, () => onProducts(products.filter((x) => x.id !== item.id)))}
               </TableRow>
@@ -120,14 +120,14 @@ function TargetList({
         </Table>
       ) : (
         <DetailBody>
-          <p className="text-sm text-muted-foreground">{t("Chưa chọn sản phẩm hay danh mục nào.")}</p>
+          <p className="text-sm text-muted-foreground">{t("No products or categories chosen yet.")}</p>
         </DetailBody>
       )}
       <ProductPickerDialog
         open={picking === "products"}
         onOpenChange={(open) => setPicking(open ? "products" : null)}
         title={caption}
-        description={t("Gồm mọi biến thể của các sản phẩm này.")}
+        description={t("Includes every variant of these products.")}
         value={products}
         onConfirm={(next) => {
           onProducts(next)
@@ -138,7 +138,7 @@ function TargetList({
         open={picking === "categories"}
         onOpenChange={(open) => setPicking(open ? "categories" : null)}
         title={caption}
-        column={t("Danh mục")}
+        column={t("Category")}
         options={categoryOptions}
         value={categories}
         onConfirm={(next) => {
@@ -167,14 +167,14 @@ export function BuyGetPanels({
     <div className="grid gap-4">
       <div className="grid items-start gap-6 lg:grid-cols-2">
         <div className="grid gap-2">
-          <DetailSection title={t("Khách mua")} description={t("Mua đủ số lượng này, tính chung trên các sản phẩm và danh mục được chọn.")}>
+          <DetailSection title={t("Customer buys")} description={t("This many units in total of the chosen products and categories.")}>
             <DetailBody className="border-b">
-              <Field label={t("Số lượng mua")} htmlFor="cr-buy" required error={errors.buyQuantity}>
+              <Field label={t("Quantity to buy")} htmlFor="cr-buy" required error={errors.buyQuantity}>
                 <NumberInput id="cr-buy" decimals={0} min={1} value={rule.buyQuantity || null} onValueChange={(v) => onChange({ buyQuantity: v ?? 0 })} />
               </Field>
             </DetailBody>
             <TargetList
-              caption={t("Khách mua")}
+              caption={t("Customer buys")}
               products={rule.products}
               categories={rule.categories}
               categoryOptions={categoryOptions}
@@ -185,22 +185,22 @@ export function BuyGetPanels({
           {errors.targets ? <FieldError>{errors.targets}</FieldError> : null}
         </div>
         <div className="grid gap-2">
-          <DetailSection title={t("Khách được tặng hoặc giảm")} description={t("Khách tự thêm món được tặng vào giỏ; món rẻ nhất được tính là món tặng.")}>
+          <DetailSection title={t("Customer gets")} description={t("Customers add the gift to the cart themselves; the cheapest units count as the gift.")}>
             <DetailBody className="grid gap-4 border-b">
-              <Field label={t("Số lượng tặng")} htmlFor="cr-get" required error={errors.getQuantity}>
+              <Field label={t("Quantity given")} htmlFor="cr-get" required error={errors.getQuantity}>
                 <NumberInput id="cr-get" decimals={0} min={1} value={rule.getQuantity || null} onValueChange={(v) => onChange({ getQuantity: v ?? 0 })} />
               </Field>
               <SwitchField
                 id="cr-same"
-                label={t("Cùng loại với món mua")}
-                description={t("Ví dụ mua 2 tặng 1: trong giỏ có 3 món thì 1 món được tặng.")}
+                label={t("Same products as bought")}
+                description={t("For example buy 2 get 1: with 3 in the cart, one is free.")}
                 checked={rule.getsSameProducts}
                 onCheckedChange={(getsSameProducts) => onChange({ getsSameProducts })}
               />
             </DetailBody>
             {rule.getsSameProducts ? null : (
               <TargetList
-                caption={t("Khách được tặng hoặc giảm")}
+                caption={t("Customer gets")}
                 products={rule.getProducts}
                 categories={rule.getCategories}
                 categoryOptions={categoryOptions}
@@ -215,15 +215,15 @@ export function BuyGetPanels({
       {hasCategories ? (
         <SwitchField
           id="cr-subcats"
-          label={t("Gồm danh mục con")}
-          description={t("Sản phẩm trong các danh mục con của danh mục đã chọn cũng được tính.")}
+          label={t("Apply to subcategories")}
+          description={t("Products in subcategories of the chosen categories count too.")}
           checked={rule.appliedToSubCategories}
           onCheckedChange={(appliedToSubCategories) => onChange({ appliedToSubCategories })}
         />
       ) : null}
       <p className="text-sm text-muted-foreground">
-        {t("Tóm tắt: {0}.", [buyGetLabel(rule, money)])}{" "}
-        {rule.maxUsesPerOrder ? t("Áp dụng tối đa {0} lần trong một đơn.", [rule.maxUsesPerOrder]) : t("Áp dụng nhiều lần nếu giỏ hàng đủ số lượng.")}
+        {t("Summary: {0}.", [buyGetLabel(rule, money)])}{" "}
+        {rule.maxUsesPerOrder ? t("Applies at most {0} time(s) per order.", [rule.maxUsesPerOrder]) : t("Applies as many times as the cart has enough units.")}
       </p>
     </div>
   )

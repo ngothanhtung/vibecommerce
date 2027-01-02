@@ -17,7 +17,7 @@ import { t } from "@/lib/i18n"
 type Customer = { id: number; fullName: string; email: string | null; phone: string | null }
 
 /**
- * F4: pick the customer by phone, email or name, or create one quickly (name + phone). "Khách lẻ" = no customer.
+ * F4: pick the customer by phone, email or name, or create one quickly (name + phone). "Walk-in customer" = no customer.
  * `onChoose`: where the pick goes (default: the cart; restaurant bills keep their own).
  */
 export function CustomerDialog({ open, onOpenChange, onChoose = cart.setCustomer }: { open: boolean; onOpenChange: (open: boolean) => void; onChoose?: (customer: CartCustomer | null) => void }) {
@@ -55,21 +55,21 @@ export function CustomerDialog({ open, onOpenChange, onChoose = cart.setCustomer
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>{creating ? t("Khách hàng mới") : t("Chọn khách hàng")}</DialogTitle>
+          <DialogTitle>{creating ? t("New customer") : t("Choose a customer")}</DialogTitle>
         </DialogHeader>
         {creating ? (
           <form id="new-customer" onSubmit={submitNew}>
             <FieldGroup>
               <Field>
-                <FieldLabel htmlFor="c-name">{t("Họ tên")}</FieldLabel>
+                <FieldLabel htmlFor="c-name">{t("Full name")}</FieldLabel>
                 <Input id="c-name" value={form.fullName} onChange={(e) => setForm({ ...form, fullName: e.target.value })} autoFocus required />
               </Field>
               <Field>
-                <FieldLabel htmlFor="c-phone">{t("Số điện thoại")}</FieldLabel>
+                <FieldLabel htmlFor="c-phone">{t("Phone number")}</FieldLabel>
                 <Input id="c-phone" inputMode="tel" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} required />
               </Field>
               <Field>
-                <FieldLabel htmlFor="c-email">{t("Email (không bắt buộc)")}</FieldLabel>
+                <FieldLabel htmlFor="c-email">{t("Email (optional)")}</FieldLabel>
                 <Input id="c-email" type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
               </Field>
               <ErrorAlert error={create.error} />
@@ -81,7 +81,7 @@ export function CustomerDialog({ open, onOpenChange, onChoose = cart.setCustomer
               <InputGroupAddon>
                 <SearchIcon />
               </InputGroupAddon>
-              <InputGroupInput value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("Số điện thoại, email hoặc tên")} autoFocus />
+              <InputGroupInput value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("Phone, email or name")} autoFocus />
               {results.isFetching && (
                 <InputGroupAddon align="inline-end">
                   <Spinner />
@@ -98,7 +98,7 @@ export function CustomerDialog({ open, onOpenChange, onChoose = cart.setCustomer
                   </ItemContent>
                 </Item>
               ))}
-              {term.length >= 2 && results.data?.length === 0 && <p className="py-2 text-muted-foreground">{t("Không tìm thấy khách hàng.")}</p>}
+              {term.length >= 2 && results.data?.length === 0 && <p className="py-2 text-muted-foreground">{t("No customer found.")}</p>}
             </ItemGroup>
           </div>
         )}
@@ -106,18 +106,18 @@ export function CustomerDialog({ open, onOpenChange, onChoose = cart.setCustomer
           {creating ? (
             <>
               <Button variant="outline" size="lg" onClick={() => setCreating(false)}>
-                {t("Quay lại")}
+                {t("Back")}
               </Button>
               <Button type="submit" form="new-customer" size="lg" disabled={create.isPending}>
                 {create.isPending && <Spinner data-icon="inline-start" />}
-                {t("Lưu và chọn")}
+                {t("Save and choose")}
               </Button>
             </>
           ) : (
             <>
               <Button variant="outline" size="lg" onClick={() => choose(null)}>
                 <UserXIcon data-icon="inline-start" />
-                {t("Khách lẻ")}
+                {t("Walk-in customer")}
               </Button>
               <Button
                 size="lg"
@@ -128,7 +128,7 @@ export function CustomerDialog({ open, onOpenChange, onChoose = cart.setCustomer
                 }}
               >
                 <UserPlusIcon data-icon="inline-start" />
-                {t("Khách mới")}
+                {t("New customer")}
               </Button>
             </>
           )}

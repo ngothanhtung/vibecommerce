@@ -96,31 +96,31 @@ type GiftCardSettings = {
   notifyRecipientOnActivation: boolean
 }
 
-const TYPE_LABEL: Record<GiftCardType, string> = { 0: t("Điện tử"), 1: t("Vật lý") }
+const TYPE_LABEL: Record<GiftCardType, string> = { 0: t("Virtual"), 1: t("Physical") }
 
 /** Shown state of a card: usable, waiting for activation, or spent. */
 function cardState(card: { isActivated: boolean; remainingAmount: number }): { tone: StatusTone; label: string } {
-  if (!card.isActivated) return { tone: "grey", label: t("Chưa kích hoạt") }
-  if (card.remainingAmount <= 0) return { tone: "amber", label: t("Đã dùng hết") }
-  return { tone: "green", label: t("Đang dùng được") }
+  if (!card.isActivated) return { tone: "grey", label: t("Not activated") }
+  if (card.remainingAmount <= 0) return { tone: "amber", label: t("Used up") }
+  return { tone: "green", label: t("Usable") }
 }
 
 const FILTERS: FilterDef[] = [
   {
     key: "status",
     field: "Statuses",
-    label: t("Trạng thái"),
+    label: t("Status"),
     type: "multi",
     options: [
-      { value: "active", label: t("Đang dùng được") },
-      { value: "inactive", label: t("Chưa kích hoạt") },
-      { value: "used", label: t("Đã dùng hết") },
+      { value: "active", label: t("Usable") },
+      { value: "inactive", label: t("Not activated") },
+      { value: "used", label: t("Used up") },
     ],
   },
   {
     key: "type",
     field: "Types",
-    label: t("Loại thẻ"),
+    label: t("Card type"),
     type: "multi",
     numeric: true,
     options: [
@@ -128,10 +128,10 @@ const FILTERS: FilterDef[] = [
       { value: "1", label: TYPE_LABEL[1] },
     ],
   },
-  { key: "created", field: "Created", label: t("Ngày tạo"), type: "date" },
+  { key: "created", field: "Created", label: t("Created"), type: "date" },
 ]
 
-/** "Bán hàng > Thẻ quà tặng" (nopCommerce-style): cards bought as gift card products or added by hand. */
+/** "Sales > Gift cards" (nopCommerce-style): cards bought as gift card products or added by hand. */
 export function GiftCardListPage() {
   const money = useMoney()
   const [params, setParams] = useSearchParams()
@@ -161,15 +161,15 @@ export function GiftCardListPage() {
   return (
     <>
       <PageHeader
-        title={t("Thẻ quà tặng")}
-        description={t("Mỗi sản phẩm thẻ quà tặng khách mua tạo một thẻ. Thẻ được kích hoạt (có mã) theo trạng thái đơn hàng hoặc bằng tay; khách nhập mã ở bước thanh toán để trừ vào đơn hàng, số dư còn lại dùng cho lần sau.")}
+        title={t("Gift cards")}
+        description={t("Each gift card product bought creates a card. Cards are activated (given a code) by the order status or by hand; shoppers enter the code at checkout to pay for an order and keep the rest for later.")}
         actions={
           <>
             <Button variant="outline" render={<Link to="/gift-cards/settings" />}>
-              <SettingsIcon aria-hidden /> {t("Cài đặt")}
+              <SettingsIcon aria-hidden /> {t("Settings")}
             </Button>
             <Can permission="gift-cards.manage"><Button render={<Link to="/gift-cards/new" />}>
-              <PlusIcon aria-hidden /> {t("Thêm thẻ")}
+              <PlusIcon aria-hidden /> {t("Add card")}
             </Button></Can>
           </>
         }
@@ -177,8 +177,8 @@ export function GiftCardListPage() {
       <div className="mb-4">
         <FilterBar defs={FILTERS} filters={filters}>
           <SearchInput
-            label={t("Tìm thẻ quà tặng")}
-            placeholder={t("Mã thẻ, người nhận, người gửi, mã đơn…")}
+            label={t("Search gift cards")}
+            placeholder={t("Code, recipient, sender, order number…")}
             value={q}
             onChange={(value) => update({ q: value, page: 1 })}
           />
@@ -188,7 +188,7 @@ export function GiftCardListPage() {
         <ErrorState error={query.error} />
       ) : (
         <DataTable
-          caption={t("Thẻ quà tặng")}
+          caption={t("Gift cards")}
           rows={query.data?.items}
           isLoading={query.isLoading}
           getRowKey={(r) => r.id}
@@ -201,12 +201,12 @@ export function GiftCardListPage() {
           rowHref={(r) => `/gift-cards/${r.id}`}
           empty={
             <EmptyState
-              title={filtered ? t("Không có thẻ nào khớp bộ lọc") : t("Chưa có thẻ quà tặng nào")}
-              description={filtered ? undefined : t("Bật “Là thẻ quà tặng” ở mục Giá bán của sản phẩm, hoặc thêm thẻ bằng tay.")}
+              title={filtered ? t("No gift cards match the filters") : t("No gift cards yet")}
+              description={filtered ? undefined : t("Turn on “Is gift card” in a product's Pricing section, or add cards by hand.")}
               action={
                 filtered ? (
                   <Button variant="outline" onClick={() => setParams(new URLSearchParams())}>
-                    {t("Xoá bộ lọc")}
+                    {t("Clear filters")}
                   </Button>
                 ) : undefined
               }
@@ -216,7 +216,7 @@ export function GiftCardListPage() {
             {
               key: "code",
               sortKey: "Code",
-              header: t("Mã thẻ"),
+              header: t("Card code"),
               cell: (r) =>
                 r.code ? (
                   <Link className="font-mono font-medium hover:underline" to={`/gift-cards/${r.id}`}>
@@ -224,17 +224,17 @@ export function GiftCardListPage() {
                   </Link>
                 ) : (
                   <Link className="text-muted-foreground hover:underline" to={`/gift-cards/${r.id}`}>
-                    {t("Chưa có mã")}
+                    {t("No code yet")}
                   </Link>
                 ),
             },
-            { key: "type", sortKey: "Type", header: t("Loại"), cell: (r) => TYPE_LABEL[r.type] },
-            { key: "amount", sortKey: "Amount", header: t("Giá trị"), className: "text-right tabular-nums", cell: (r) => money(r.amount) },
-            { key: "remaining", sortKey: "RemainingAmount", header: t("Còn lại"), className: "text-right tabular-nums", cell: (r) => money(r.remainingAmount) },
+            { key: "type", sortKey: "Type", header: t("Type"), cell: (r) => TYPE_LABEL[r.type] },
+            { key: "amount", sortKey: "Amount", header: t("Value"), className: "text-right tabular-nums", cell: (r) => money(r.amount) },
+            { key: "remaining", sortKey: "RemainingAmount", header: t("Remaining"), className: "text-right tabular-nums", cell: (r) => money(r.remainingAmount) },
             {
               key: "status",
               sortKey: "IsActivated",
-              header: t("Trạng thái"),
+              header: t("Status"),
               cell: (r) => {
                 const state = cardState(r)
                 return <StatusDot tone={state.tone}>{state.label}</StatusDot>
@@ -243,7 +243,7 @@ export function GiftCardListPage() {
             {
               key: "recipient",
               sortKey: "RecipientName",
-              header: t("Người nhận"),
+              header: t("Recipient"),
               cell: (r) => (
                 <span className="grid">
                   <span>{r.recipientName}</span>
@@ -254,20 +254,20 @@ export function GiftCardListPage() {
             {
               key: "order",
               sortKey: "PurchasedWithOrderId",
-              header: t("Đơn mua"),
+              header: t("Bought with"),
               cell: (r) =>
                 r.purchasedWithOrderId ? (
                   <Link className="hover:underline" to={`/orders/${r.purchasedWithOrderId}`}>
                     #{r.purchasedWithOrderId}
                   </Link>
                 ) : (
-                  <span className="text-muted-foreground">{t("Thêm bằng tay")}</span>
+                  <span className="text-muted-foreground">{t("Added by hand")}</span>
                 ),
             },
             {
               key: "created",
               sortKey: "CreatedOn",
-              header: t("Ngày tạo"),
+              header: t("Created"),
               cell: (r) => <span title={formatDateTime(r.createdOn)}>{formatDate(r.createdOn)}</span>,
             },
           ]}
@@ -309,7 +309,7 @@ export function GiftCardFormPage() {
   const isNew = id === "new"
   const card = useQuery({ queryKey: ["gift-card", id], queryFn: () => api<GiftCardDetail>(`/api/gift-cards/${id}`), enabled: !isNew })
   if (isNew) return <GiftCardEditor />
-  if (!card.data) return <DialogLoading title={t("Thẻ quà tặng")} error={card.error} />
+  if (!card.data) return <DialogLoading title={t("Gift cards")} error={card.error} />
   // Keyed by the saved state, so the form starts over from the server's values after each save.
   return <GiftCardEditor key={card.data.latestUpdatedOn} card={card.data} />
 }
@@ -329,7 +329,7 @@ function GiftCardEditor({ card }: { card?: GiftCardDetail }) {
   const save = useMutation({
     mutationFn: () => (card ? api(`/api/gift-cards/${card.id}`, { method: "PUT", json: form }) : api("/api/gift-cards", { method: "POST", json: form })),
     onSuccess: () => {
-      toast.success(card ? t("Đã lưu thẻ quà tặng") : t("Đã thêm thẻ quà tặng"))
+      toast.success(card ? t("Gift card saved") : t("Gift card added"))
       refresh()
       close()
     },
@@ -341,14 +341,14 @@ function GiftCardEditor({ card }: { card?: GiftCardDetail }) {
   const notify = useMutation({
     mutationFn: () => api(`/api/gift-cards/${card?.id}/notify`, { method: "POST" }),
     onSuccess: () => {
-      toast.success(t("Đã gửi thẻ quà tặng cho người nhận"))
+      toast.success(t("Gift card sent to the recipient"))
       refresh()
     },
   })
   const remove = useMutation({
     mutationFn: () => api(`/api/gift-cards/${card?.id}`, { method: "DELETE" }),
     onSuccess: () => {
-      toast.success(t("Đã xoá thẻ quà tặng"))
+      toast.success(t("Gift card deleted"))
       refresh()
       close()
     },
@@ -359,14 +359,14 @@ function GiftCardEditor({ card }: { card?: GiftCardDetail }) {
 
   return (
     <DialogForm
-      title={card ? (card.code ? t("Thẻ quà tặng {0}", [card.code]) : t("Thẻ quà tặng")) : t("Thêm thẻ quà tặng")}
-      description={card ? t("Tạo lúc {0} · cập nhật {1}", [formatDateTime(card.createdOn), formatDateTime(card.latestUpdatedOn)]) : undefined}
+      title={card ? (card.code ? t("Gift card {0}", [card.code]) : t("Gift cards")) : t("Add gift card")}
+      description={card ? t("Created {0} · updated {1}", [formatDateTime(card.createdOn), formatDateTime(card.latestUpdatedOn)]) : undefined}
       onSubmit={(event) => {
         event.preventDefault()
         save.mutate()
       }}
       submitting={save.isPending}
-      submitLabel={card ? t("Lưu") : t("Thêm thẻ")}
+      submitLabel={card ? t("Save") : t("Add card")}
       extra={
         card ? (
           <>
@@ -374,20 +374,20 @@ function GiftCardEditor({ card }: { card?: GiftCardDetail }) {
               type="button"
               variant="outline"
               disabled={notify.isPending || dirty || !card.isActivated || !card.code || !card.recipientEmail}
-              title={dirty ? t("Lưu thay đổi trước khi gửi") : undefined}
+              title={dirty ? t("Save your changes before sending") : undefined}
               onClick={() => notify.mutate()}
             >
-              <MailIcon aria-hidden /> {card.isRecipientNotified ? t("Gửi lại cho người nhận") : t("Gửi cho người nhận")}
+              <MailIcon aria-hidden /> {card.isRecipientNotified ? t("Send to recipient again") : t("Send to recipient")}
             </Button>
             <ConfirmAction
               trigger={
                 <Button type="button" variant="ghost" className="text-destructive hover:text-destructive" disabled={card.usages.length > 0}>
-                  <Trash2Icon aria-hidden /> {t("Xoá")}
+                  <Trash2Icon aria-hidden /> {t("Delete")}
                 </Button>
               }
-              title={t("Xoá thẻ quà tặng?")}
-              description={t("Mã thẻ không còn dùng được. Thẻ đã dùng cho đơn hàng thì không xoá được, chỉ tắt kích hoạt.")}
-              confirmLabel={t("Xoá")}
+              title={t("Delete gift card?")}
+              description={t("The code stops working. Cards used on orders cannot be deleted, only deactivated.")}
+              confirmLabel={t("Delete")}
               onConfirm={() => remove.mutateAsync()}
             />
           </>
@@ -396,8 +396,8 @@ function GiftCardEditor({ card }: { card?: GiftCardDetail }) {
     >
       <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <div className="grid content-start gap-4">
-          <Section title={t("Thẻ")} actions={state ? <StatusChip tone={state.tone}>{state.label}</StatusChip> : undefined}>
-            <Field label={t("Loại thẻ")} htmlFor="gc-type" hint={t("Điện tử: gửi mã qua email cho người nhận. Vật lý: cửa hàng gửi thẻ kèm đơn hàng.")}>
+          <Section title={t("Card")} actions={state ? <StatusChip tone={state.tone}>{state.label}</StatusChip> : undefined}>
+            <Field label={t("Card type")} htmlFor="gc-type" hint={t("Virtual: the code is emailed to the recipient. Physical: the store ships a card with the order.")}>
               <SelectInput
                 id="gc-type"
                 className="w-full"
@@ -410,26 +410,26 @@ function GiftCardEditor({ card }: { card?: GiftCardDetail }) {
               />
             </Field>
             <Field
-              label={t("Giá trị ban đầu")}
+              label={t("Initial value")}
               htmlFor="gc-amount"
               required
-              hint={card && used > 0 ? t("Các đơn hàng đã dùng {0}; giá trị không được nhỏ hơn số này.", [money(used)]) : undefined}
+              hint={card && used > 0 ? t("Orders have used {0}; the value cannot be lower than that.", [money(used)]) : undefined}
             >
               <NumberInput id="gc-amount" money min={0} value={form.amount} onValueChange={(value) => set("amount", value)} />
             </Field>
             {card ? (
-              <Field label={t("Số dư còn lại")}>
+              <Field label={t("Remaining amount")}>
                 <p className="text-sm tabular-nums">{money((form.amount ?? 0) - used)}</p>
               </Field>
             ) : null}
             <SwitchField
               id="gc-activated"
-              label={t("Đã kích hoạt")}
-              description={t("Chỉ thẻ đã kích hoạt mới dùng được khi thanh toán. Kích hoạt mà chưa có mã thì mã được tạo tự động.")}
+              label={t("Activated")}
+              description={t("Only activated cards can be used at checkout. Activating a card without a code generates one.")}
               checked={form.isActivated}
               onCheckedChange={(value) => set("isActivated", value)}
             />
-            <Field label={t("Mã thẻ")} htmlFor="gc-code" hint={t("Khách nhập mã này ở bước thanh toán. Không phân biệt chữ hoa, chữ thường.")}>
+            <Field label={t("Card code")} htmlFor="gc-code" hint={t("Shoppers enter this code at checkout. Not case-sensitive.")}>
               <InputGroup>
                 <InputGroupInput
                   id="gc-code"
@@ -441,27 +441,27 @@ function GiftCardEditor({ card }: { card?: GiftCardDetail }) {
                 />
                 <InputGroupAddon align="inline-end">
                   <InputGroupButton type="button" disabled={generate.isPending} onClick={() => generate.mutate()}>
-                    <SparklesIcon aria-hidden /> {t("Tạo mã")}
+                    <SparklesIcon aria-hidden /> {t("Generate")}
                   </InputGroupButton>
                 </InputGroupAddon>
               </InputGroup>
             </Field>
           </Section>
 
-          <Section title={t("Người nhận và người gửi")} description={t("Thẻ điện tử được gửi tới email người nhận cùng lời nhắn.")}>
-            <Field label={t("Tên người nhận")} htmlFor="gc-recipient-name">
+          <Section title={t("Recipient and sender")} description={t("E-gift cards are emailed to the recipient with the message.")}>
+            <Field label={t("Recipient's name")} htmlFor="gc-recipient-name">
               <Input id="gc-recipient-name" maxLength={450} value={form.recipientName} onChange={(e) => set("recipientName", e.target.value)} />
             </Field>
-            <Field label={t("Email người nhận")} htmlFor="gc-recipient-email">
+            <Field label={t("Recipient's email")} htmlFor="gc-recipient-email">
               <Input id="gc-recipient-email" type="email" maxLength={450} value={form.recipientEmail} onChange={(e) => set("recipientEmail", e.target.value)} />
             </Field>
-            <Field label={t("Tên người gửi")} htmlFor="gc-sender-name">
+            <Field label={t("Sender's name")} htmlFor="gc-sender-name">
               <Input id="gc-sender-name" maxLength={450} value={form.senderName} onChange={(e) => set("senderName", e.target.value)} />
             </Field>
-            <Field label={t("Email người gửi")} htmlFor="gc-sender-email">
+            <Field label={t("Sender's email")} htmlFor="gc-sender-email">
               <Input id="gc-sender-email" type="email" maxLength={450} value={form.senderEmail} onChange={(e) => set("senderEmail", e.target.value)} />
             </Field>
-            <Field label={t("Lời nhắn")} htmlFor="gc-message">
+            <Field label={t("Message")} htmlFor="gc-message">
               <Textarea id="gc-message" rows={3} maxLength={2000} value={form.message} onChange={(e) => set("message", e.target.value)} />
             </Field>
           </Section>
@@ -469,9 +469,9 @@ function GiftCardEditor({ card }: { card?: GiftCardDetail }) {
 
         {card ? (
           <div className="grid content-start gap-4">
-            <DetailSection title={t("Nguồn gốc")}>
+            <DetailSection title={t("Origin")}>
               <DetailList>
-                <DetailRow label={t("Đơn mua")}>
+                <DetailRow label={t("Bought with")}>
                   {card.purchasedWithOrderId ? (
                     <span className="grid">
                       <Link to={`/orders/${card.purchasedWithOrderId}`} className="font-medium text-primary hover:underline">
@@ -484,21 +484,21 @@ function GiftCardEditor({ card }: { card?: GiftCardDetail }) {
                       </span>
                     </span>
                   ) : (
-                    t("Thêm bằng tay")
+                    t("Added by hand")
                   )}
                 </DetailRow>
-                <DetailRow label={t("Sản phẩm")}>{card.purchasedProductName}</DetailRow>
-                <DetailRow label={t("Đã gửi cho người nhận")}>{card.isRecipientNotified ? t("Có") : t("Chưa")}</DetailRow>
+                <DetailRow label={t("Products")}>{card.purchasedProductName}</DetailRow>
+                <DetailRow label={t("Sent to recipient")}>{card.isRecipientNotified ? t("Yes") : t("Not yet")}</DetailRow>
               </DetailList>
             </DetailSection>
-            <DetailSection title={t("Lịch sử sử dụng")} description={t("Các đơn hàng đã trả bằng thẻ này. Đơn bị huỷ hoặc hoàn tiền được hoàn lại số tiền vào thẻ.")}>
+            <DetailSection title={t("Usage history")} description={t("Orders paid with this card. Canceled or refunded orders give the amount back to the card.")}>
               {card.usages.length ? (
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead>{t("Đơn hàng")}</TableHead>
-                      <TableHead>{t("Ngày")}</TableHead>
-                      <TableHead className="text-right">{t("Số tiền")}</TableHead>
+                      <TableHead>{t("Orders")}</TableHead>
+                      <TableHead>{t("Date")}</TableHead>
+                      <TableHead className="text-right">{t("Amount")}</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -516,7 +516,7 @@ function GiftCardEditor({ card }: { card?: GiftCardDetail }) {
                         <TableCell className="text-right tabular-nums">
                           <span className="grid">
                             <span className={u.returnedOn ? "line-through text-muted-foreground" : undefined}>-{money(u.usedAmount)}</span>
-                            {u.returnedOn ? <span className="text-xs text-muted-foreground">{t("Đã hoàn lại {0}", [formatDate(u.returnedOn)])}</span> : null}
+                            {u.returnedOn ? <span className="text-xs text-muted-foreground">{t("Given back {0}", [formatDate(u.returnedOn)])}</span> : null}
                           </span>
                         </TableCell>
                       </TableRow>
@@ -524,7 +524,7 @@ function GiftCardEditor({ card }: { card?: GiftCardDetail }) {
                   </TableBody>
                 </Table>
               ) : (
-                <p className="px-4 py-3 text-sm text-muted-foreground">{t("Thẻ chưa được dùng cho đơn hàng nào.")}</p>
+                <p className="px-4 py-3 text-sm text-muted-foreground">{t("The card has not been used on any order.")}</p>
               )}
             </DetailSection>
           </div>
@@ -535,7 +535,7 @@ function GiftCardEditor({ card }: { card?: GiftCardDetail }) {
 }
 
 const ACTIVATION_STATUSES: { value: number; label: string }[] = [
-  { value: 0, label: t("Không tự động (kích hoạt bằng tay)") },
+  { value: 0, label: t("Never (activate by hand)") },
   { value: 30, label: ORDER_STATUS.PaymentReceived.label },
   { value: 60, label: ORDER_STATUS.Shipped.label },
   { value: 70, label: ORDER_STATUS.Complete.label },
@@ -544,7 +544,7 @@ const ACTIVATION_STATUSES: { value: number; label: string }[] = [
 /** Route dialog "/gift-cards/settings". */
 export function GiftCardSettingsPage() {
   const settings = useQuery({ queryKey: ["gift-card-settings"], queryFn: () => api<GiftCardSettings>("/api/gift-cards/settings") })
-  if (!settings.data) return <DialogLoading title={t("Cài đặt thẻ quà tặng")} error={settings.error} />
+  if (!settings.data) return <DialogLoading title={t("Gift card settings")} error={settings.error} />
   return <GiftCardSettingsForm settings={settings.data} />
 }
 
@@ -556,7 +556,7 @@ function GiftCardSettingsForm({ settings }: { settings: GiftCardSettings }) {
   const save = useMutation({
     mutationFn: () => api("/api/gift-cards/settings", { method: "PUT", json: form }),
     onSuccess: () => {
-      toast.success(t("Đã lưu cài đặt thẻ quà tặng"))
+      toast.success(t("Gift card settings saved"))
       queryClient.invalidateQueries({ queryKey: ["gift-card-settings"] })
       close()
     },
@@ -564,20 +564,20 @@ function GiftCardSettingsForm({ settings }: { settings: GiftCardSettings }) {
 
   return (
     <DialogForm
-      title={t("Cài đặt thẻ quà tặng")}
+      title={t("Gift card settings")}
       onSubmit={(event) => {
         event.preventDefault()
         save.mutate()
       }}
       submitting={save.isPending}
-      submitLabel={t("Lưu cài đặt")}
+      submitLabel={t("Save settings")}
     >
       <div className="grid gap-4">
-        <Section title={t("Kích hoạt thẻ đã bán")}>
+        <Section title={t("Activating sold cards")}>
           <Field
-            label={t("Kích hoạt khi đơn hàng")}
+            label={t("Activate when the order is")}
             htmlFor="gc-activation"
-            hint={t("Thẻ của đơn được kích hoạt (và tạo mã) khi đơn chuyển sang trạng thái này hoặc các trạng thái sau.")}
+            hint={t("The order's cards are activated (and given a code) when the order reaches this status or a later one.")}
           >
             <SelectInput
               id="gc-activation"
@@ -589,31 +589,31 @@ function GiftCardSettingsForm({ settings }: { settings: GiftCardSettings }) {
           </Field>
           <SwitchField
             id="gc-notify"
-            label={t("Gửi email cho người nhận")}
-            description={t("Khi thẻ điện tử được kích hoạt tự động, gửi mã thẻ tới email người nhận.")}
+            label={t("Email the recipient")}
+            description={t("When an e-gift card is activated automatically, email its code to the recipient.")}
             checked={form.notifyRecipientOnActivation}
             onCheckedChange={(value) => set("notifyRecipientOnActivation", value)}
           />
           <SwitchField
             id="gc-deactivate"
-            label={t("Tắt thẻ khi huỷ đơn")}
-            description={t("Đơn mua thẻ bị huỷ hoặc hoàn tiền thì các thẻ của đơn bị tắt kích hoạt.")}
+            label={t("Deactivate on cancel")}
+            description={t("When the order that bought cards is canceled or refunded, its cards are deactivated.")}
             checked={form.deactivateOnCancel}
             onCheckedChange={(value) => set("deactivateOnCancel", value)}
           />
         </Section>
-        <Section title={t("Cửa hàng")}>
+        <Section title={t("Store")}>
           <SwitchField
             id="gc-box"
-            label={t("Cho nhập mã thẻ khi thanh toán")}
-            description={t("Tắt: khách không dùng được thẻ quà tặng.")}
+            label={t("Accept gift card codes at checkout")}
+            description={t("Off: shoppers cannot use gift cards.")}
             checked={form.showGiftCardBox}
             onCheckedChange={(value) => set("showGiftCardBox", value)}
           />
           <SwitchField
             id="gc-balance"
-            label={t("Cho khách kiểm tra số dư")}
-            description={t("Trang kiểm tra số dư thẻ, giới hạn số lần thử theo địa chỉ IP để chống dò mã.")}
+            label={t("Let shoppers check balances")}
+            description={t("A balance lookup page, with a limited number of attempts per IP address against code guessing.")}
             checked={form.allowCheckBalance}
             onCheckedChange={(value) => set("allowCheckBalance", value)}
           />
@@ -641,7 +641,7 @@ export function OrderGiftCards({ cards }: { cards: OrderPurchasedGiftCard[] }) {
   const money = useMoney()
   if (!cards?.length) return null
   return (
-    <DetailSection title={t("Thẻ quà tặng đã bán")}>
+    <DetailSection title={t("Gift cards sold")}>
       <DetailList>
         {cards.map((card) => {
           const state = cardState(card)
@@ -650,7 +650,7 @@ export function OrderGiftCards({ cards }: { cards: OrderPurchasedGiftCard[] }) {
               key={card.id}
               label={
                 <Link to={`/gift-cards/${card.id}`} className="font-mono text-foreground hover:underline">
-                  {card.code ?? t("Chưa có mã")}
+                  {card.code ?? t("No code yet")}
                 </Link>
               }
               hint={`${TYPE_LABEL[card.type]} · ${money(card.amount)}`}
@@ -659,7 +659,7 @@ export function OrderGiftCards({ cards }: { cards: OrderPurchasedGiftCard[] }) {
                 <StatusDot tone={state.tone}>{state.label}</StatusDot>
                 <span className="text-muted-foreground">
                   {[card.recipientName, card.recipientEmail].filter(Boolean).join(" · ")}
-                  {card.isRecipientNotified ? ` · ${t("đã gửi email")}` : ""}
+                  {card.isRecipientNotified ? ` · ${t("emailed")}` : ""}
                 </span>
               </span>
             </DetailRow>

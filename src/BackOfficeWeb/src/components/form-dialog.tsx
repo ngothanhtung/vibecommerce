@@ -94,7 +94,7 @@ export function RouteDialog({
     [location.search, location.state, navigate, openedDirectly],
   );
   const value = useMemo(() => ({ close, replacePath }), [close, replacePath]);
-  // A child route of a dialog route is a nested dialog (e.g. "Tạo vận đơn" over the order detail).
+  // A child route of a dialog route is a nested dialog (e.g. "Create shipment" over the order detail).
   const nested = useOutlet();
 
   return (
@@ -120,7 +120,7 @@ export function DialogForm({
   description,
   onSubmit,
   submitting,
-  submitLabel = t("Lưu thay đổi"),
+  submitLabel = t("Save changes"),
   continueLabel,
   submitDisabled,
   extra,
@@ -151,10 +151,10 @@ export function DialogForm({
           <div className="flex flex-wrap gap-2 sm:mr-auto">{extra}</div>
         ) : null}
         <Button type="button" variant="outline" onClick={close}>
-          {t("Huỷ")}
+          {t("Cancel")}
         </Button>
         <Button type="submit" disabled={submitting || submitDisabled}>
-          {submitting ? t("Đang lưu…") : submitLabel}
+          {submitting ? t("Saving…") : submitLabel}
         </Button>
         {continueLabel && (
           <Button
@@ -172,7 +172,7 @@ export function DialogForm({
   );
 }
 
-/** Read-only detail view in a route dialog: header, scrolling body, footer with `actions` and "Đóng". */
+/** Read-only detail view in a route dialog: header, scrolling body, footer with `actions` and "Close". */
 export function DialogView({
   title,
   description,
@@ -199,7 +199,7 @@ export function DialogView({
           <div className="flex flex-wrap gap-2 sm:mr-auto">{actions}</div>
         ) : null}
         <Button type="button" variant="outline" onClick={close}>
-          {t("Đóng")}
+          {t("Close")}
         </Button>
       </DialogFooter>
     </>

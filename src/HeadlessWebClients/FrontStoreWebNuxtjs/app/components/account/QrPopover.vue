@@ -8,9 +8,9 @@ const id = useId();
 </script>
 
 <template>
-  <button type="button" class="btn-outline shrink-0" :popovertarget="id" :title="t('Mã QR')"><QrCode class="size-4" /> <span class="sr-only sm:not-sr-only">QR</span></button>
+  <button type="button" class="btn-outline shrink-0" :popovertarget="id" :title="t('QR code')"><QrCode class="size-4" /> <span class="sr-only sm:not-sr-only">QR</span></button>
   <div :id="id" popover="auto" class="card m-auto w-64 space-y-3 p-4 shadow-xl backdrop:bg-black/30">
-    <img :src="src" :alt="t('Mã QR')" class="aspect-square w-full" />
-    <a class="btn-outline w-full justify-center" :href="src" :download="`${name}.png`"><Download class="size-4" /> {{ t("Tải về") }}</a>
+    <img :src="src" :alt="t('QR code')" class="aspect-square w-full" />
+    <a class="btn-outline w-full justify-center" :href="src" :download="`${name}.png`"><Download class="size-4" /> {{ t("Download") }}</a>
   </div>
 </template>

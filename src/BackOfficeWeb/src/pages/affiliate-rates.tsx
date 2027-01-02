@@ -40,7 +40,7 @@ function PrecedenceNote() {
   return (
     <Alert className="mb-6">
       <AlertDescription>
-        {t("Mỗi dòng hàng lấy tỉ lệ theo thứ tự: quy tắc của sản phẩm → danh mục gần nhất → thương hiệu → tỉ lệ riêng của cộng tác viên → tỉ lệ của hạng → tỉ lệ mặc định. Tỉ lệ được chốt lúc đặt hàng.")}
+        {t("Each order line takes its rate in this order: product rule → nearest category → brand → the affiliate's own rate → tier rate → default rate. Rates are fixed when the order is placed.")}
       </AlertDescription>
     </Alert>
   )
@@ -59,15 +59,15 @@ export function AffiliateTierListPage() {
   return (
     <>
       <PageHeader
-        title={t("Hạng cộng tác viên")}
+        title={t("Affiliate tiers")}
         description={
           period > 0
-            ? t("Cộng tác viên tự lên hoặc xuống hạng theo doanh số đã duyệt trong {0} ngày gần nhất.", [period])
-            : t("Cộng tác viên tự lên hoặc xuống hạng theo tổng doanh số đã duyệt.")
+            ? t("Affiliates move up or down tiers by their approved sales of the last {0} days.", [period])
+            : t("Affiliates move up or down tiers by their total approved sales.")
         }
         actions={
           <Can permission="affiliates.manage"><Button render={<Link to="/affiliate-tiers/new" />} nativeButton={false}>
-            <PlusIcon aria-hidden /> {t("Thêm hạng")}
+            <PlusIcon aria-hidden /> {t("Add tier")}
           </Button></Can>
         }
       />
@@ -79,25 +79,25 @@ export function AffiliateTierListPage() {
       ) : tiers.data.length === 0 ? (
         <EmptyState
           className="rounded-lg border"
-          title={t("Chưa có hạng nào")}
-          description={t("Ví dụ: Đồng 5% từ đầu, Bạc 6% từ 20 triệu, Vàng 8% từ 100 triệu doanh số đã duyệt. Không có hạng thì mọi cộng tác viên dùng tỉ lệ mặc định.")}
+          title={t("No tiers yet")}
+          description={t("For example: Bronze 5% from the start, Silver 6% from 20 million, Gold 8% from 100 million of approved sales. Without tiers every affiliate uses the default rate.")}
           action={
             <Can permission="affiliates.manage"><Button render={<Link to="/affiliate-tiers/new" />} nativeButton={false}>
-              <PlusIcon aria-hidden /> {t("Thêm hạng")}
+              <PlusIcon aria-hidden /> {t("Add tier")}
             </Button></Can>
           }
         />
       ) : (
         <div className="overflow-hidden rounded-lg border">
-          <Table aria-label={t("Hạng cộng tác viên")}>
+          <Table aria-label={t("Affiliate tiers")}>
             <TableHeader>
               <TableRow className="bg-muted/50 hover:bg-muted/50">
-                <TableHead className="pl-4">{t("Hạng")}</TableHead>
-                <TableHead className="text-right">{t("Doanh số tối thiểu")}</TableHead>
-                <TableHead className="text-right">{t("Tỉ lệ hoa hồng")}</TableHead>
-                <TableHead className="text-right">{t("Cộng tác viên")}</TableHead>
+                <TableHead className="pl-4">{t("Tiers")}</TableHead>
+                <TableHead className="text-right">{t("Minimum sales")}</TableHead>
+                <TableHead className="text-right">{t("Commission rate")}</TableHead>
+                <TableHead className="text-right">{t("Affiliates")}</TableHead>
                 <TableHead className="w-12 pr-4">
-                  <span className="sr-only">{t("Thao tác")}</span>
+                  <span className="sr-only">{t("Actions")}</span>
                 </TableHead>
               </TableRow>
             </TableHeader>
@@ -112,17 +112,17 @@ export function AffiliateTierListPage() {
                       {tier.description ? <span className="max-w-96 truncate text-muted-foreground" title={tier.description}>{tier.description}</span> : null}
                     </span>
                   </TableCell>
-                  <TableCell className="text-right tabular-nums">{tier.minSales > 0 ? money(tier.minSales) : t("Từ đầu")}</TableCell>
+                  <TableCell className="text-right tabular-nums">{tier.minSales > 0 ? money(tier.minSales) : t("From the start")}</TableCell>
                   <TableCell className="text-right tabular-nums">{rate(tier.rate)}</TableCell>
                   <TableCell className="text-right tabular-nums">{tier.affiliateCount.toLocaleString(locale)}</TableCell>
                   <TableCell className="pr-4">
                     <SectionMenu label={tier.name}>
                       <DropdownMenuItem render={<Link to={`/affiliate-tiers/${tier.id}`} />}>
-                        <PencilIcon aria-hidden /> {t("Sửa")}
+                        <PencilIcon aria-hidden /> {t("Edit")}
                       </DropdownMenuItem>
                       <DropdownMenuSeparator />
                       <DropdownMenuItem variant="destructive" onClick={() => setDeleting(tier)}>
-                        <Trash2Icon aria-hidden /> {t("Xoá")}
+                        <Trash2Icon aria-hidden /> {t("Delete")}
                       </DropdownMenuItem>
                     </SectionMenu>
                   </TableCell>
@@ -135,12 +135,12 @@ export function AffiliateTierListPage() {
       <ConfirmAction
         open={deleting !== null}
         onOpenChange={(open) => !open && setDeleting(null)}
-        title={t("Xoá hạng “{0}”?", [deleting?.name ?? ""])}
-        description={t("Cộng tác viên đang ở hạng này được xếp lại theo doanh số. Hoa hồng của các đơn đã đặt không đổi.")}
-        confirmLabel={t("Xoá")}
+        title={t("Delete tier “{0}”?", [deleting?.name ?? ""])}
+        description={t("Affiliates in this tier are placed again by their sales. Commissions of orders already placed do not change.")}
+        confirmLabel={t("Delete")}
         onConfirm={async () => {
           await api(`/api/affiliate-tiers/${deleting?.id}`, { method: "DELETE" })
-          toast.success(t("Đã xoá hạng"))
+          toast.success(t("Tier deleted"))
           queryClient.invalidateQueries({ queryKey: ["affiliate-tiers"] })
           queryClient.invalidateQueries({ queryKey: ["affiliates"] })
         }}
@@ -157,7 +157,7 @@ export function AffiliateTierPage() {
   const isNew = id === "new"
   const tiers = useAffiliateTiers()
   const tier = isNew ? null : tiers.data?.find((x) => String(x.id) === id)
-  if (!isNew && !tier) return <DialogLoading title={t("Hạng cộng tác viên")} error={tiers.error ?? (tiers.data ? new Error(t("Không tìm thấy hạng.")) : null)} />
+  if (!isNew && !tier) return <DialogLoading title={t("Affiliate tiers")} error={tiers.error ?? (tiers.data ? new Error(t("Tier not found.")) : null)} />
   return (
     <TierEditor
       key={id}
@@ -181,7 +181,7 @@ function TierEditor({ id, initial }: { id: number | null; initial: TierForm }) {
     },
     meta: { silent: true },
     onSuccess: () => {
-      toast.success(t("Đã lưu hạng"))
+      toast.success(t("Tier saved"))
       queryClient.invalidateQueries({ queryKey: ["affiliate-tiers"] })
       queryClient.invalidateQueries({ queryKey: ["affiliates"] })
       queryClient.invalidateQueries({ queryKey: ["affiliate"] })
@@ -191,34 +191,34 @@ function TierEditor({ id, initial }: { id: number | null; initial: TierForm }) {
   })
   const submit = (event: FormEvent) => {
     event.preventDefault()
-    if (!form.name.trim()) return setError(t("Nhập tên hạng."))
-    if (form.rate === null) return setError(t("Nhập tỉ lệ hoa hồng."))
+    if (!form.name.trim()) return setError(t("Enter the tier name."))
+    if (form.rate === null) return setError(t("Enter the commission rate."))
     setError(null)
     save.mutate()
   }
 
   return (
-    <DialogForm title={id === null ? t("Thêm hạng") : t("Sửa hạng “{0}”", [initial.name])} onSubmit={submit} submitting={save.isPending}>
+    <DialogForm title={id === null ? t("Add tier") : t("Edit tier “{0}”", [initial.name])} onSubmit={submit} submitting={save.isPending}>
       <div className="grid gap-4">
         {error ? (
           <Alert variant="destructive">
             <AlertDescription>{error}</AlertDescription>
           </Alert>
         ) : null}
-        <Field label={t("Tên hạng")} htmlFor="tier-name" required>
-          <Input id="tier-name" autoFocus maxLength={200} value={form.name} onChange={(e) => set("name", e.target.value)} placeholder={t("Vàng")} />
+        <Field label={t("Tier name")} htmlFor="tier-name" required>
+          <Input id="tier-name" autoFocus maxLength={200} value={form.name} onChange={(e) => set("name", e.target.value)} placeholder={t("Gold")} />
         </Field>
-        <Field label={t("Tỉ lệ hoa hồng (%)")} htmlFor="tier-rate" required hint={t("Thay tỉ lệ mặc định cho cộng tác viên ở hạng này (trừ người có tỉ lệ riêng).")}>
+        <Field label={t("Commission rate (%)")} htmlFor="tier-rate" required hint={t("Replaces the default rate for affiliates in this tier (except those with their own rate).")}>
           <NumberInput id="tier-rate" decimals={2} min={0} max={100} value={form.rate} onValueChange={(value) => set("rate", value)} />
         </Field>
         <Field
-          label={t("Doanh số tối thiểu")}
+          label={t("Minimum sales")}
           htmlFor="tier-min"
-          hint={form.minSales ? t("Đạt {0} doanh số đã duyệt thì lên hạng này.", [money(form.minSales)]) : t("0 = hạng khởi đầu của mọi cộng tác viên.")}
+          hint={form.minSales ? t("Reaching {0} of approved sales moves an affiliate up to this tier.", [money(form.minSales)]) : t("0 = the starting tier of every affiliate.")}
         >
           <NumberInput id="tier-min" money min={0} value={form.minSales} onValueChange={(value) => set("minSales", value)} />
         </Field>
-        <Field label={t("Quyền lợi (cộng tác viên thấy)")} htmlFor="tier-description">
+        <Field label={t("Benefits (shown to affiliates)")} htmlFor="tier-description">
           <Textarea id="tier-description" rows={3} maxLength={1000} value={form.description} onChange={(e) => set("description", e.target.value)} />
         </Field>
       </div>
@@ -267,7 +267,7 @@ function RateForm({ title, description, initial, onClose, onSave }: { title: str
   const [busy, setBusy] = useState(false)
   const submit = async (event: FormEvent) => {
     event.preventDefault()
-    if (value === null) return setError(t("Nhập tỉ lệ hoa hồng."))
+    if (value === null) return setError(t("Enter the commission rate."))
     setBusy(true)
     try {
       await onSave(value)
@@ -290,7 +290,7 @@ function RateForm({ title, description, initial, onClose, onSave }: { title: str
             <AlertDescription>{error}</AlertDescription>
           </Alert>
         ) : null}
-        <Field label={t("Tỉ lệ hoa hồng")} htmlFor="rule-rate" hint={t("0% = không tính hoa hồng cho các sản phẩm này.")}>
+        <Field label={t("Commission rate")} htmlFor="rule-rate" hint={t("0% = no commission on these products.")}>
           <InputGroup>
             <NumberInput id="rule-rate" inGroup autoFocus decimals={2} min={0} max={100} value={value} onValueChange={setValue} />
             <InputGroupAddon align="inline-end">
@@ -301,10 +301,10 @@ function RateForm({ title, description, initial, onClose, onSave }: { title: str
       </div>
       <DialogFooter>
         <Button type="button" variant="outline" onClick={onClose}>
-          {t("Huỷ")}
+          {t("Cancel")}
         </Button>
         <Button type="submit" disabled={busy}>
-          {busy ? t("Đang lưu…") : t("Lưu")}
+          {busy ? t("Saving…") : t("Save")}
         </Button>
       </DialogFooter>
     </form>
@@ -355,10 +355,10 @@ function RuleSection({
           <TableHeader>
             <TableRow className="bg-muted/50 hover:bg-muted/50">
               <TableHead className="pl-4">{RULE_TARGET[type]}</TableHead>
-              <TableHead className="w-32">{t("Trạng thái")}</TableHead>
-              <TableHead className="w-32 text-right">{t("Tỉ lệ hoa hồng")}</TableHead>
+              <TableHead className="w-32">{t("Status")}</TableHead>
+              <TableHead className="w-32 text-right">{t("Commission rate")}</TableHead>
               <TableHead className="w-12 pr-4">
-                <span className="sr-only">{t("Thao tác")}</span>
+                <span className="sr-only">{t("Actions")}</span>
               </TableHead>
             </TableRow>
           </TableHeader>
@@ -375,17 +375,17 @@ function RuleSection({
                   )}
                 </TableCell>
                 <TableCell>
-                  <FlagDot on={rule.isPublished} onLabel={t("Đang hiện")} offLabel={t("Đang ẩn")} />
+                  <FlagDot on={rule.isPublished} onLabel={t("Shown")} offLabel={t("Hidden")} />
                 </TableCell>
-                <TableCell className="text-right tabular-nums">{rule.rate === 0 ? t("Không tính") : rate(rule.rate)}</TableCell>
+                <TableCell className="text-right tabular-nums">{rule.rate === 0 ? t("Excluded") : rate(rule.rate)}</TableCell>
                 <TableCell className="pr-4">
                   <SectionMenu label={rule.name}>
                     <DropdownMenuItem onClick={() => setEditing(rule)}>
-                      <PencilIcon aria-hidden /> {t("Đổi tỉ lệ")}
+                      <PencilIcon aria-hidden /> {t("Change rate")}
                     </DropdownMenuItem>
                     <DropdownMenuSeparator />
                     <DropdownMenuItem variant="destructive" onClick={() => setDeleting(rule)}>
-                      <Trash2Icon aria-hidden /> {t("Xoá quy tắc")}
+                      <Trash2Icon aria-hidden /> {t("Delete rule")}
                     </DropdownMenuItem>
                   </SectionMenu>
                 </TableCell>
@@ -406,36 +406,36 @@ function RuleSection({
       )}
       <RateDialog
         open={picked !== null}
-        title={t("Tỉ lệ cho {0} mục đã chọn", [picked?.length ?? 0])}
+        title={t("Rate for {0} selected items", [picked?.length ?? 0])}
         description={picked?.map((x) => x.name).join(", ")}
         initial={null}
         onClose={() => setPicked(null)}
         onSave={async (value) => {
           await api("/api/affiliate-commission-rules", { method: "POST", json: { targetType: type, targetIds: picked?.map((x) => x.id) ?? [], rate: value } })
-          toast.success(t("Đã lưu quy tắc hoa hồng"))
+          toast.success(t("Commission rules saved"))
           invalidateRules(queryClient)
         }}
       />
       <RateDialog
         open={editing !== null}
-        title={t("Tỉ lệ cho “{0}”", [editing?.name ?? ""])}
+        title={t("Rate for “{0}”", [editing?.name ?? ""])}
         initial={editing?.rate ?? null}
         onClose={() => setEditing(null)}
         onSave={async (value) => {
           await api(`/api/affiliate-commission-rules/${editing?.id}`, { method: "PUT", json: { rate: value } })
-          toast.success(t("Đã lưu quy tắc hoa hồng"))
+          toast.success(t("Commission rules saved"))
           invalidateRules(queryClient)
         }}
       />
       <ConfirmAction
         open={deleting !== null}
         onOpenChange={(open) => !open && setDeleting(null)}
-        title={t("Xoá quy tắc của “{0}”?", [deleting?.name ?? ""])}
-        description={t("Đơn đặt sau đó dùng tỉ lệ theo thứ tự còn lại. Đơn đã đặt không đổi.")}
-        confirmLabel={t("Xoá quy tắc")}
+        title={t("Delete the rule of “{0}”?", [deleting?.name ?? ""])}
+        description={t("Later orders use the next rate in the order. Orders already placed do not change.")}
+        confirmLabel={t("Delete rule")}
         onConfirm={async () => {
           await api(`/api/affiliate-commission-rules/${deleting?.id}`, { method: "DELETE" })
-          toast.success(t("Đã xoá quy tắc hoa hồng"))
+          toast.success(t("Commission rule deleted"))
           invalidateRules(queryClient)
         }}
       />
@@ -457,7 +457,7 @@ export function AffiliateRuleListPage() {
 
   return (
     <>
-      <PageHeader title={t("Quy tắc hoa hồng")} description={t("Tỉ lệ riêng cho những nhóm hàng có biên lợi nhuận khác nhau, áp dụng cho mọi cộng tác viên.")} />
+      <PageHeader title={t("Commission rules")} description={t("Own rates for goods with different margins, for every affiliate.")} />
       <PrecedenceNote />
       {rules.error ? (
         <ErrorState error={rules.error} />
@@ -467,27 +467,27 @@ export function AffiliateRuleListPage() {
         <div className="grid gap-6">
           <RuleSection
             type={3}
-            title={t("Theo sản phẩm")}
-            description={t("Áp dụng cho sản phẩm và mọi biến thể của nó; thắng mọi quy tắc khác.")}
-            pickLabel={t("Thêm sản phẩm")}
-            emptyText={t("Chưa có sản phẩm nào có tỉ lệ riêng.")}
+            title={t("By product")}
+            description={t("Applies to the product and all its variants; beats every other rule.")}
+            pickLabel={t("Add product")}
+            emptyText={t("No product has its own rate yet.")}
             rules={of(3)}
           />
           <RuleSection
             type={1}
-            title={t("Theo danh mục")}
-            description={t("Áp dụng cả cho danh mục con; sản phẩm thuộc nhiều danh mục lấy danh mục gần nhất (bằng nhau thì lấy tỉ lệ cao hơn).")}
-            pickLabel={t("Thêm danh mục")}
-            emptyText={t("Chưa có danh mục nào có tỉ lệ riêng.")}
+            title={t("By category")}
+            description={t("Also applies to subcategories; a product in several categories takes the nearest one (the higher rate when equally near).")}
+            pickLabel={t("Add category")}
+            emptyText={t("No category has its own rate yet.")}
             rules={of(1)}
             options={categoryOptions}
           />
           <RuleSection
             type={2}
-            title={t("Theo thương hiệu")}
-            description={t("Dùng khi sản phẩm không có quy tắc theo sản phẩm hay danh mục.")}
-            pickLabel={t("Thêm thương hiệu")}
-            emptyText={t("Chưa có thương hiệu nào có tỉ lệ riêng.")}
+            title={t("By brand")}
+            description={t("Used when the product has no product or category rule.")}
+            pickLabel={t("Add brands")}
+            emptyText={t("No brand has its own rate yet.")}
             rules={of(2)}
             options={brands.data ?? []}
           />

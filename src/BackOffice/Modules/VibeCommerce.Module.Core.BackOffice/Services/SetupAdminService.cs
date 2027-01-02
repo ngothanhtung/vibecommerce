@@ -56,7 +56,7 @@ public class SetupAdminService(IRepositoryWithTypedId<AppSetting, string> appSet
     {
         if (string.IsNullOrWhiteSpace(form?.TimeZoneId) || !TimeZoneInfo.TryFindSystemTimeZoneById(form.TimeZoneId, out _))
         {
-            return Result.Fail("Hãy chọn múi giờ của cửa hàng.");
+            return Result.Fail("Choose the store's time zone.");
         }
 
         await Save(new Dictionary<string, string> { [TimeZoneKey] = form.TimeZoneId }, isVisible: true);
@@ -67,13 +67,13 @@ public class SetupAdminService(IRepositoryWithTypedId<AppSetting, string> appSet
     {
         if (StoreCurrency.FindByCode(form?.CurrencyCode) is not { } currency)
         {
-            return Result.Fail("Hãy chọn tiền tệ của cửa hàng.");
+            return Result.Fail("Choose the store's currency.");
         }
 
         var decimals = form.DecimalPlaces ?? currency.DecimalPlaces;
         if (decimals is < 0 or > 4)
         {
-            return Result.Fail("Số chữ số thập phân phải từ 0 đến 4.");
+            return Result.Fail("The number of decimal places must be between 0 and 4.");
         }
 
         // From the database, not the configuration: a double click must not convert the amounts twice.

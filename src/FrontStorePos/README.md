@@ -21,7 +21,7 @@ Lần đầu app hỏi địa chỉ máy chủ (`https://localhost:7400`) và m�
 npm test            # vitest (giỏ, lệnh bán chờ, máy quét, raster, …)
 npm run typecheck
 npm run lint        # oxlint
-npm run check:i18n  # mọi chuỗi t("…") có bản tiếng Anh trong src/locales/en.json
+npm run check:i18n  # mọi chuỗi t("…") có bản tiếng Việt trong src/locales/vi.json
 npm run build       # bản web trong dist/ (Tauri nạp khi build)
 cd src-tauri && cargo test && cargo clippy
 cd src-tauri/plugins/printer && cargo test
@@ -46,7 +46,7 @@ cd src-tauri/plugins/printer && cargo test
 ## Quy ước
 
 - `src/components/ui/*` giữ nguyên như shadcn CLI sinh ra (`npx shadcn add <name> --overwrite`), không sửa tay.
-- Chuỗi giao diện là khoá tiếng Việt bọc trong `t()`, bản tiếng Anh ở `src/locales/en.json`. Hoá đơn in ra luôn bằng tiếng Việt.
+- Chuỗi giao diện viết bằng tiếng Anh, bọc trong `t()`; bản tiếng Việt ở `src/locales/vi.json`. Ứng dụng mở bằng tiếng Anh cho tới khi chọn tiếng Việt trong cài đặt của máy. Hoá đơn in ra luôn bằng tiếng Việt.
 - Lệnh Rust mới phải khai báo trong `src-tauri/build.rs` và cấp cho cửa sổ `main` trong `capabilities/default.json`. Cửa sổ `customer` chỉ có quyền sự kiện.
 
 ## Phát hành

@@ -61,7 +61,7 @@ export type ProductLink = {
 type Named = { id: number; name: string }
 
 const confirmReset = (hasVariations: boolean) =>
-  !hasVariations || window.confirm(t("Thêm hoặc bỏ tuỳ chọn sẽ xoá toàn bộ biến thể hiện có. Tiếp tục?"))
+  !hasVariations || window.confirm(t("Adding or removing options deletes all existing variations. Continue?"))
 
 /* ---------- Options and variations ---------- */
 
@@ -78,7 +78,7 @@ function ValueChips({ id, option, onChange }: { id: string; option: ProductOptio
     const key = draft.trim()
     if (!key) return
     if (option.values.some((v) => v.key.toLowerCase() === key.toLowerCase())) {
-      toast.error(t("“{0}” đã có trong {1}.", [key, option.name]))
+      toast.error(t("“{0}” is already in {1}.", [key, option.name]))
       return
     }
     onChange([...option.values, { key, display: key }])
@@ -109,7 +109,7 @@ function ValueChips({ id, option, onChange }: { id: string; option: ProductOptio
               ))}
               <ComboboxChipsInput
                 id={id}
-                placeholder={t("Gõ giá trị rồi nhấn Enter, ví dụ S, M, L")}
+                placeholder={t("Type a value and press Enter, e.g. S, M, L")}
                 onKeyDown={(e: KeyboardEvent<HTMLInputElement>) => {
                   if (e.key === "Enter") {
                     e.preventDefault()
@@ -133,9 +133,9 @@ export function VariationThumb({ variation, onPick }: { variation: ProductVariat
   const id = `vthumb-${variation.normalizedName}`
   const src = preview ?? variation.thumbnailImageUrl
   return (
-    <label htmlFor={id} className="grid size-10 cursor-pointer place-items-center overflow-hidden rounded-md border border-dashed bg-muted/40 hover:border-primary" title={t("Ảnh biến thể")}>
+    <label htmlFor={id} className="grid size-10 cursor-pointer place-items-center overflow-hidden rounded-md border border-dashed bg-muted/40 hover:border-primary" title={t("Variation image")}>
       {src ? <img src={src} alt="" className="size-full object-cover" /> : <ImagePlusIcon className="size-4 text-muted-foreground" aria-hidden />}
-      <span className="sr-only">{t("Chọn ảnh cho")}{" "}{variation.name}</span>
+      <span className="sr-only">{t("Choose image for")}{" "}{variation.name}</span>
       <input id={id} type="file" accept="image/png,image/jpeg,image/gif,image/webp" className="sr-only" onChange={(e) => e.target.files?.[0] && onPick(e.target.files[0])} />
     </label>
   )
@@ -151,7 +151,7 @@ export function VariationsEditor({
   onChange,
   mode = "all",
 }: {
-  /** "options": only the option rows and "generate" (the product detail's "Tuỳ chọn" dialog); variants are edited one by one there. */
+  /** "options": only the option rows and "generate" (the product detail's "Options" dialog); variants are edited one by one there. */
   mode?: "all" | "options"
   productName: string
   baseSku: string | null
@@ -185,7 +185,7 @@ export function VariationsEditor({
   // values no longer exist are dropped after confirmation.
   const generate = () => {
     if (options.some((o) => o.values.length === 0)) {
-      toast.error(t("Mỗi tuỳ chọn cần ít nhất một giá trị."))
+      toast.error(t("Each option needs at least one value."))
       return
     }
     const existing = new Map(variations.map((v) => [v.normalizedName, v]))
@@ -205,14 +205,14 @@ export function VariationsEditor({
     }
     walk(0, [])
     const removed = variations.filter((v) => !out.includes(v))
-    if (removed.length && !window.confirm(t("{0} biến thể không còn khớp với các giá trị sẽ bị xoá: {1}. Tiếp tục?", [removed.length, removed.map((v) => v.normalizedName).join(", ")]))) return
+    if (removed.length && !window.confirm(t("{0} variants no longer match the values and will be deleted: {1}. Continue?", [removed.length, removed.map((v) => v.normalizedName).join(", ")]))) return
     onChange({ variations: out })
-    toast.success(added ? t("Đã tạo {0} biến thể mới", [added]) : t("Các biến thể đã đủ, không cần tạo thêm"))
+    toast.success(added ? t("Created {0} new variants", [added]) : t("All variants already exist"))
   }
 
   const addManual = () => {
     if (options.some((o) => !manual[o.name])) {
-      toast.error(t("Chọn đủ giá trị cho mọi tuỳ chọn."))
+      toast.error(t("Choose a value for every option."))
       return
     }
     const v = buildVariation(
@@ -221,7 +221,7 @@ export function VariationsEditor({
       options.map((o, i) => ({ optionId: o.id, optionName: o.name, value: manual[o.name], sortIndex: i }))
     )
     if (variations.some((x) => x.normalizedName === v.normalizedName)) {
-      toast.error(t("Biến thể {0} đã có.", [v.normalizedName]))
+      toast.error(t("Variation {0} already exists.", [v.normalizedName]))
       return
     }
     onChange({ variations: [...variations, v] })
@@ -235,10 +235,10 @@ export function VariationsEditor({
       <div className="grid gap-3">
         {options.map((o) => (
           <div key={o.id} className="grid gap-3 rounded-lg border p-3 sm:grid-cols-[10rem_minmax(0,1fr)_auto]">
-            {/* Option name, on the same line as the "Giá trị" label. */}
+            {/* Option name, on the same line as the "Value" label. */}
             <span className="text-sm leading-snug font-medium">{o.name}</span>
             <div className="grid min-w-0 content-start gap-1.5">
-              <Label htmlFor={`option-values-${o.id}`}>{t("Giá trị")}</Label>
+              <Label htmlFor={`option-values-${o.id}`}>{t("Value")}</Label>
               <ValueChips
                 id={`option-values-${o.id}`}
                 option={o}
@@ -246,27 +246,27 @@ export function VariationsEditor({
                 onChange={(values) => updateOption(o.id, { displayType: "text", values: values.map((v) => ({ ...v, display: v.key })) })}
               />
             </div>
-            <Button type="button" variant="ghost" size="icon-sm" className="text-destructive hover:text-destructive sm:mt-5.5" aria-label={t("Bỏ tuỳ chọn {0}", [o.name])} onClick={() => removeOption(o.id)}>
+            <Button type="button" variant="ghost" size="icon-sm" className="text-destructive hover:text-destructive sm:mt-5.5" aria-label={t("Remove option {0}", [o.name])} onClick={() => removeOption(o.id)}>
               <Trash2Icon />
             </Button>
           </div>
         ))}
         <div className="flex flex-wrap items-center gap-2">
           <SelectInput
-            aria-label={t("Chọn tuỳ chọn để thêm")}
+            aria-label={t("Choose an option to add")}
             className="w-56"
             value={adding}
             onValueChange={setAdding}
-            placeholder={available.length ? t("— Chọn tuỳ chọn —") : t("Đã thêm hết tuỳ chọn")}
+            placeholder={available.length ? t("— Choose an option —") : t("All options added")}
             disabled={!available.length}
             options={available.map((o) => ({ value: o.id, label: o.name }))}
           />
           <Button type="button" variant="outline" size="sm" disabled={!adding} onClick={addOption}>
-            <PlusIcon aria-hidden /> {t("Thêm tuỳ chọn")}
+            <PlusIcon aria-hidden /> {t("Add option")}
           </Button>
           {options.length ? (
             <Button type="button" size="sm" onClick={generate}>
-              <SparklesIcon aria-hidden /> {t("Tạo tất cả biến thể")}
+              <SparklesIcon aria-hidden /> {t("Create all variations")}
             </Button>
           ) : null}
         </div>
@@ -275,8 +275,8 @@ export function VariationsEditor({
       {options.length && mode === "options" ? (
         <p className="text-sm text-muted-foreground">
           {variations.length
-            ? t("Sản phẩm có {0} biến thể. Sau khi thêm giá trị, bấm “Tạo tất cả biến thể” để tạo các biến thể còn thiếu; biến thể đã có được giữ nguyên.", [variations.length])
-            : t("Nhập giá trị cho từng tuỳ chọn rồi bấm “Tạo tất cả biến thể”.")}
+            ? t("The product has {0} variants. After adding values, click “Create all variants” to create the missing ones; existing variants are kept.", [variations.length])
+            : t("Enter values for each option, then click “Create all variants”.")}
         </p>
       ) : options.length ? (
         <div className="grid gap-3">
@@ -289,22 +289,22 @@ export function VariationsEditor({
                   className="w-36"
                   value={manual[o.name] ?? ""}
                   onValueChange={(value) => setManual({ ...manual, [o.name]: value })}
-                  placeholder={t("— Chọn —")}
+                  placeholder={t("— Choose —")}
                   options={o.values.map((v) => ({ value: v.key, label: v.key }))}
                 />
               </UiField>
             ))}
             <Button type="button" variant="outline" size="sm" onClick={addManual}>
-              {t("Thêm biến thể này")}
+              {t("Add this variation")}
             </Button>
           </div>
 
           {variations.length ? (
             <div className="overflow-x-auto rounded-lg border">
-              <Table aria-label={t("Biến thể")}>
+              <Table aria-label={t("Variations")}>
                 <TableHeader>
                   <TableRow className="bg-muted/50 hover:bg-muted/50">
-                    <TableHead className="w-12 px-3">{t("Ảnh")}</TableHead>
+                    <TableHead className="w-12 px-3">{t("Image")}</TableHead>
                     {/* One column per option (Color, Size, …), like the option rows above. */}
                     {options.map((o) => (
                       <TableHead key={o.id} className="px-3">
@@ -312,10 +312,10 @@ export function VariationsEditor({
                       </TableHead>
                     ))}
                     <TableHead className="px-3">SKU</TableHead>
-                    <TableHead className="px-3">{t("Giá bán")}</TableHead>
-                    <TableHead className="px-3">{t("Giá gốc")}</TableHead>
+                    <TableHead className="px-3">{t("Price")}</TableHead>
+                    <TableHead className="px-3">{t("Original price")}</TableHead>
                     <TableHead className="w-10 px-3">
-                      <span className="sr-only">{t("Xoá")}</span>
+                      <span className="sr-only">{t("Delete")}</span>
                     </TableHead>
                   </TableRow>
                 </TableHeader>
@@ -328,17 +328,17 @@ export function VariationsEditor({
                       {options.map((o, i) => (
                         <TableCell key={o.id} className="px-3 py-2">
                           <div className="font-medium">{v.optionCombinations.find((c) => c.optionId === o.id)?.value ?? "—"}</div>
-                          {i === 0 ? <div className="text-xs text-muted-foreground">{v.id ? `#${v.id}` : t("Mới")}</div> : null}
+                          {i === 0 ? <div className="text-xs text-muted-foreground">{v.id ? `#${v.id}` : t("New")}</div> : null}
                         </TableCell>
                       ))}
                       <TableCell className="px-3 py-2">
-                        <Input className="w-32" aria-label={t("SKU của {0}", [v.name])} value={v.sku ?? ""} onChange={(e) => updateVariation(index, { sku: e.target.value || null })} />
+                        <Input className="w-32" aria-label={t("SKU of {0}", [v.name])} value={v.sku ?? ""} onChange={(e) => updateVariation(index, { sku: e.target.value || null })} />
                       </TableCell>
                       <TableCell className="px-3 py-2">
                         <NumberInput
                           money
                           className="w-32"
-                          aria-label={t("Giá của {0}", [v.name])}
+                          aria-label={t("Price of {0}", [v.name])}
                           value={v.price}
                           onValueChange={(value) => updateVariation(index, { price: value ?? 0 })}
                         />
@@ -348,7 +348,7 @@ export function VariationsEditor({
                         <NumberInput
                           money
                           className="w-32"
-                          aria-label={t("Giá gốc của {0}", [v.name])}
+                          aria-label={t("Original price of {0}", [v.name])}
                           value={v.oldPrice}
                           onValueChange={(value) => updateVariation(index, { oldPrice: value })}
                         />
@@ -359,7 +359,7 @@ export function VariationsEditor({
                           variant="ghost"
                           size="icon-sm"
                           className="text-destructive hover:text-destructive"
-                          aria-label={t("Xoá biến thể {0}", [v.name])}
+                          aria-label={t("Delete variation {0}", [v.name])}
                           onClick={() => onChange({ variations: variations.filter((_, i) => i !== index) })}
                         >
                           <Trash2Icon />
@@ -371,11 +371,11 @@ export function VariationsEditor({
               </Table>
             </div>
           ) : (
-            <p className="text-sm text-muted-foreground">{t("Chưa có biến thể. Bấm “Tạo tất cả biến thể” hoặc thêm từng biến thể ở trên.")}</p>
+            <p className="text-sm text-muted-foreground">{t("No variations yet. Click “Create all variations” or add them one by one above.")}</p>
           )}
         </div>
       ) : (
-        <p className="text-sm text-muted-foreground">{t("Sản phẩm không có biến thể. Thêm tuỳ chọn như Kích cỡ hoặc Màu sắc nếu khách cần chọn.")}</p>
+        <p className="text-sm text-muted-foreground">{t("This product has no variations. Add options such as Size or Color if customers need to choose.")}</p>
       )}
     </div>
   )
@@ -405,7 +405,7 @@ export function AttributesEditor({ attributes, onChange }: { attributes: Product
     const tpl = await api<{ attributes: ProductAttribute[] }>(`/api/product-templates/${template}`)
     const toAdd = tpl.attributes.filter((a) => !attributes.some((x) => x.id === a.id)).map((a) => ({ ...a, attributeValueId: 0, value: "" }))
     onChange([...attributes, ...toAdd])
-    toast.success(toAdd.length ? t("Đã thêm {0} thuộc tính từ mẫu", [toAdd.length]) : t("Sản phẩm đã có đủ thuộc tính của mẫu này"))
+    toast.success(toAdd.length ? t("Added {0} attributes from the template", [toAdd.length]) : t("The product already has every attribute of this template"))
     setTemplate("")
   }
 
@@ -419,40 +419,40 @@ export function AttributesEditor({ attributes, onChange }: { attributes: Product
                 <FieldLabel htmlFor={`attr-${a.id}`}>{a.name}</FieldLabel>
                 {a.groupName ? <FieldDescription>{a.groupName}</FieldDescription> : null}
               </FieldContent>
-              <Input id={`attr-${a.id}`} value={a.value ?? ""} placeholder={t("Giá trị")} onChange={(e) => onChange(attributes.map((x, i) => (i === index ? { ...x, value: e.target.value } : x)))} />
-              <Button type="button" variant="ghost" size="icon-sm" className="text-destructive hover:text-destructive" aria-label={t("Bỏ thuộc tính {0}", [a.name])} onClick={() => onChange(attributes.filter((_, i) => i !== index))}>
+              <Input id={`attr-${a.id}`} value={a.value ?? ""} placeholder={t("Value")} onChange={(e) => onChange(attributes.map((x, i) => (i === index ? { ...x, value: e.target.value } : x)))} />
+              <Button type="button" variant="ghost" size="icon-sm" className="text-destructive hover:text-destructive" aria-label={t("Remove attribute {0}", [a.name])} onClick={() => onChange(attributes.filter((_, i) => i !== index))}>
                 <Trash2Icon />
               </Button>
             </li>
           ))}
         </ul>
       ) : (
-        <p className="text-sm text-muted-foreground">{t("Chưa có thuộc tính. Thuộc tính hiện thành bảng thông số trên trang sản phẩm.")}</p>
+        <p className="text-sm text-muted-foreground">{t("No attributes yet. Attributes appear as a specification table on the product page.")}</p>
       )}
       <div className="flex flex-wrap items-center gap-2">
         <SelectInput
-          aria-label={t("Chọn thuộc tính")}
+          aria-label={t("Choose attribute")}
           className="w-56"
           value={adding}
           onValueChange={setAdding}
-          placeholder={all.data?.length === 0 ? t("Chưa tạo thuộc tính nào") : t("— Chọn thuộc tính —")}
+          placeholder={all.data?.length === 0 ? t("No attributes created yet") : t("— Choose an attribute —")}
           groups={groups.map((g) => ({ label: g ?? "", options: available.filter((a) => a.groupName === g).map((a) => ({ value: a.id, label: a.name })) }))}
         />
         <Button type="button" variant="outline" size="sm" disabled={!adding} onClick={add}>
-          <PlusIcon aria-hidden /> {t("Thêm")}
+          <PlusIcon aria-hidden /> {t("Add")}
         </Button>
         {templates.data?.length ? (
           <>
             <SelectInput
-              aria-label={t("Chọn mẫu sản phẩm")}
+              aria-label={t("Choose a product template")}
               className="w-48"
               value={template}
               onValueChange={setTemplate}
-              placeholder={t("— Mẫu sản phẩm —")}
+              placeholder={t("— Product template —")}
               options={templates.data.map((tpl) => ({ value: tpl.id, label: tpl.name }))}
             />
             <Button type="button" variant="outline" size="sm" disabled={!template} onClick={applyTemplate}>
-              {t("Áp dụng mẫu")}
+              {t("Apply template")}
             </Button>
           </>
         ) : null}
@@ -490,7 +490,7 @@ export function ProductPicker({
   const found: ProductLink[] = (results.data ?? [])
     .filter((p) => p.id !== excludeId && !value.some((v) => v.id === p.id))
     .map((p) => ({ id: p.id, name: p.name, isPublished: true }))
-  const empty = debounced.length < 2 ? t("Gõ ít nhất 2 ký tự để tìm.") : results.isLoading ? t("Đang tìm…") : t("Không tìm thấy sản phẩm phù hợp.")
+  const empty = debounced.length < 2 ? t("Type at least 2 characters to search.") : results.isLoading ? t("Searching…") : t("No matching products found.")
 
   return (
     <Combobox
@@ -512,7 +512,7 @@ export function ProductPicker({
               {selected.map((p) => (
                 <ComboboxChip key={p.id}>{p.name}</ComboboxChip>
               ))}
-              <ComboboxChipsInput aria-label={label} placeholder={selected.length ? "" : t("Gõ tên sản phẩm để tìm…")} />
+              <ComboboxChipsInput aria-label={label} placeholder={selected.length ? "" : t("Type a product name to search…")} />
             </Fragment>
           )}
         </ComboboxValue>

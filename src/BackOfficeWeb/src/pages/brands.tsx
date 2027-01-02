@@ -31,7 +31,7 @@ function BrandDialog({ brand, open, onOpenChange }: { brand: Brand | null; open:
       return brand ? api(`/api/brands/${brand.id}`, { method: "PUT", json }) : api("/api/brands", { method: "POST", json })
     },
     onSuccess: () => {
-      toast.success(brand ? t("Đã lưu “{0}”", [name]) : t("Đã thêm “{0}”", [name]))
+      toast.success(brand ? t("Saved “{0}”", [name]) : t("Added “{0}”", [name]))
       queryClient.invalidateQueries({ queryKey: ["brands"] })
       onOpenChange(false)
     },
@@ -40,7 +40,7 @@ function BrandDialog({ brand, open, onOpenChange }: { brand: Brand | null; open:
   const submit = (event: FormEvent) => {
     event.preventDefault()
     if (!name.trim() || !slug.trim()) {
-      setError(t("Nhập tên và đường dẫn."))
+      setError(t("Enter the name and the slug."))
       return
     }
     save.mutate()
@@ -51,10 +51,10 @@ function BrandDialog({ brand, open, onOpenChange }: { brand: Brand | null; open:
       <DialogContent>
         <form onSubmit={submit} noValidate className="grid gap-4">
           <DialogHeader className={dialogHeaderBar}>
-            <DialogTitle>{brand ? t("Sửa thương hiệu") : t("Thêm thương hiệu")}</DialogTitle>
-            <DialogDescription>{t("Khách có thể lọc sản phẩm theo thương hiệu trên trang danh mục.")}</DialogDescription>
+            <DialogTitle>{brand ? t("Edit brand") : t("Add brands")}</DialogTitle>
+            <DialogDescription>{t("Customers can filter products by brand on category pages.")}</DialogDescription>
           </DialogHeader>
-          <Field label={t("Tên")} htmlFor="brand-name" required error={error && !name.trim() ? error : undefined}>
+          <Field label={t("Name")} htmlFor="brand-name" required error={error && !name.trim() ? error : undefined}>
             <Input
               id="brand-name"
               value={name}
@@ -65,7 +65,7 @@ function BrandDialog({ brand, open, onOpenChange }: { brand: Brand | null; open:
               }}
             />
           </Field>
-          <Field label={t("Đường dẫn (slug)")} htmlFor="brand-slug" required error={error && !slug.trim() ? error : undefined} hint={`/${slug || "…"}`}>
+          <Field label={t("Slug")} htmlFor="brand-slug" required error={error && !slug.trim() ? error : undefined} hint={`/${slug || "…"}`}>
             <Input
               id="brand-slug"
               value={slug}
@@ -75,13 +75,13 @@ function BrandDialog({ brand, open, onOpenChange }: { brand: Brand | null; open:
               }}
             />
           </Field>
-          <SwitchField id="brand-published" label={t("Hiển thị trên cửa hàng")} checked={isPublished} onCheckedChange={setIsPublished} />
+          <SwitchField id="brand-published" label={t("Visible in the store")} checked={isPublished} onCheckedChange={setIsPublished} />
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-              {t("Huỷ")}
+              {t("Cancel")}
             </Button>
             <Button type="submit" disabled={save.isPending}>
-              {save.isPending ? t("Đang lưu…") : brand ? t("Lưu thay đổi") : t("Thêm")}
+              {save.isPending ? t("Saving…") : brand ? t("Save changes") : t("Add")}
             </Button>
           </DialogFooter>
         </form>
@@ -99,7 +99,7 @@ export default function BrandsPage() {
   const remove = useMutation({
     mutationFn: (b: Brand) => api(`/api/brands/${b.id}`, { method: "DELETE" }),
     onSuccess: (_, b) => {
-      toast.success(t("Đã xoá “{0}”", [b.name]))
+      toast.success(t("Deleted “{0}”", [b.name]))
       queryClient.invalidateQueries({ queryKey: ["brands"] })
     },
   })
@@ -112,11 +112,11 @@ export default function BrandsPage() {
   return (
     <>
       <PageHeader
-        title={t("Thương hiệu")}
-        description={t("Thương hiệu của sản phẩm, dùng làm bộ lọc trên cửa hàng.")}
+        title={t("Brands")}
+        description={t("Product brands, used as filters in the store.")}
         actions={
           <Button onClick={() => openDialog(null)}>
-            <PlusIcon aria-hidden /> {t("Thêm mới")}
+            <PlusIcon aria-hidden /> {t("Add new")}
           </Button>
         }
       />
@@ -124,36 +124,36 @@ export default function BrandsPage() {
         <ErrorState error={query.error} />
       ) : (
         <DataTable
-          caption={t("Danh sách thương hiệu")}
+          caption={t("Brand list")}
           rows={query.data}
           isLoading={query.isLoading}
           getRowKey={(b) => b.id}
-          empty={<EmptyState title={t("Chưa có thương hiệu nào")} action={<Button onClick={() => openDialog(null)}>{t("Thêm mới")}</Button>} />}
+          empty={<EmptyState title={t("No brands yet")} action={<Button onClick={() => openDialog(null)}>{t("Add new")}</Button>} />}
           columns={[
-            { key: "name", sortValue: (b) => b.name, header: t("Tên"), cell: (b) => <span className="font-medium">{b.name}</span> },
-            { key: "slug", sortValue: (b) => b.slug, header: t("Đường dẫn"), className: "text-muted-foreground", cell: (b) => `/${b.slug}` },
-            { key: "status", sortValue: (b) => b.isPublished, header: t("Trạng thái"), cell: (b) => <FlagDot on={b.isPublished} onLabel={t("Đang hiển thị")} offLabel={t("Đang ẩn")} /> },
+            { key: "name", sortValue: (b) => b.name, header: t("Name"), cell: (b) => <span className="font-medium">{b.name}</span> },
+            { key: "slug", sortValue: (b) => b.slug, header: t("Slug"), className: "text-muted-foreground", cell: (b) => `/${b.slug}` },
+            { key: "status", sortValue: (b) => b.isPublished, header: t("Status"), cell: (b) => <FlagDot on={b.isPublished} onLabel={t("Visible")} offLabel={t("Hidden")} /> },
             {
               key: "actions",
-              header: <span className="sr-only">{t("Thao tác")}</span>,
+              header: <span className="sr-only">{t("Actions")}</span>,
               className: "w-px whitespace-nowrap text-right",
               cell: (b) => (
                 <div className="flex justify-end gap-1">
-                  <Button variant="ghost" size="icon-sm" aria-label={t("Sửa {0}", [b.name])} onClick={() => openDialog(b)}>
+                  <Button variant="ghost" size="icon-sm" aria-label={t("Edit {0}", [b.name])} onClick={() => openDialog(b)}>
                     <PencilIcon />
                   </Button>
-                  <Button variant="ghost" size="icon-sm" aria-label={t("Dịch {0}", [b.name])} render={<Link to={`/translations/brand/${b.id}`} />}>
+                  <Button variant="ghost" size="icon-sm" aria-label={t("Translate {0}", [b.name])} render={<Link to={`/translations/brand/${b.id}`} />}>
                     <LanguagesIcon />
                   </Button>
                   <ConfirmAction
                     trigger={
-                      <Button variant="ghost" size="icon-sm" aria-label={t("Xoá {0}", [b.name])} className="text-destructive hover:text-destructive">
+                      <Button variant="ghost" size="icon-sm" aria-label={t("Delete {0}", [b.name])} className="text-destructive hover:text-destructive">
                         <Trash2Icon />
                       </Button>
                     }
-                    title={t("Xoá “{0}”?", [b.name])}
-                    description={t("Sản phẩm thuộc thương hiệu này sẽ không còn gắn thương hiệu.")}
-                    confirmLabel={t("Xoá")}
+                    title={t("Delete “{0}”?", [b.name])}
+                    description={t("Products of this brand will no longer have a brand.")}
+                    confirmLabel={t("Delete")}
                     onConfirm={() => remove.mutateAsync(b)}
                   />
                 </div>

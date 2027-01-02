@@ -3,7 +3,7 @@ import type { CategoryDetail, PageLink } from "#shared/types/store";
 
 const props = defineProps<{ category: CategoryDetail; trail: PageLink[] }>();
 const { t } = useI18n();
-const crumbs = computed(() => [{ label: t("Trang chủ"), href: "/" }, ...props.trail.map((c) => (c.id === props.category.id ? { label: c.name } : { label: c.name, href: `/${c.slug}` }))]);
+const crumbs = computed(() => [{ label: t("Home"), href: "/" }, ...props.trail.map((c) => (c.id === props.category.id ? { label: c.name } : { label: c.name, href: `/${c.slug}` }))]);
 </script>
 
 <template>

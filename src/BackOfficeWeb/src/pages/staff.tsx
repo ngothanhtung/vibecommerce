@@ -21,7 +21,7 @@ import { DialogForm, DialogLoading, DialogView, useRouteDialog } from "@/compone
 import { NumberInput } from "@/components/number-input"
 import { staffPasswordProblem } from "@/lib/password"
 import { usePageSize } from "@/lib/ui-store"
-import { t } from "@/lib/i18n"
+import { t, translateMessage } from "@/lib/i18n"
 import { Can, useCan } from "@/lib/session"
 
 /* Back-office staff accounts (api/staff). Customers are on /customers; the two never share an account. */
@@ -71,7 +71,7 @@ const STAFF_FILTERS: FilterDef[] = [
   {
     key: "role",
     field: "RoleIds",
-    label: t("Vai trò"),
+    label: t("Roles"),
     type: "multi",
     numeric: true,
     load: async () => (await api<Role[]>("/api/roles?scope=2")).map((r) => ({ value: String(r.id), label: roleLabel(r.name) })),
@@ -79,14 +79,14 @@ const STAFF_FILTERS: FilterDef[] = [
   {
     key: "status",
     field: "Status",
-    label: t("Trạng thái"),
+    label: t("Status"),
     type: "multi",
     options: [
-      { value: "active", label: t("Đang hoạt động") },
-      { value: "inactive", label: t("Đã khoá") },
+      { value: "active", label: t("Active") },
+      { value: "inactive", label: t("Disabled") },
     ],
   },
-  { key: "created", field: "Created", label: t("Ngày tạo"), type: "date" },
+  { key: "created", field: "Created", label: t("Created"), type: "date" },
 ]
 
 export function StaffListPage() {
@@ -123,7 +123,7 @@ export function StaffListPage() {
   const remove = useMutation({
     mutationFn: (u: StaffRow) => api(`/api/staff/${u.id}`, { method: "DELETE" }),
     onSuccess: (_, u) => {
-      toast.success(t("Đã xoá tài khoản {0}", [u.email]))
+      toast.success(t("Deleted the account {0}", [u.email]))
       queryClient.invalidateQueries({ queryKey: ["staff"] })
     },
     onError: (error) => toast.error(error instanceof Error ? error.message : String(error)),
@@ -132,29 +132,29 @@ export function StaffListPage() {
   return (
     <>
       <PageHeader
-        title={t("Nhân sự")}
-        description={t("Tài khoản đăng nhập trang quản trị. Nhân sự không đăng nhập được cửa hàng; khách hàng không đăng nhập được trang quản trị.")}
+        title={t("Staff")}
+        description={t("Accounts that sign in to the admin. Staff cannot sign in to the store, and customers cannot sign in to the admin.")}
         actions={
           <Can permission="staff.manage">
             <Button variant="outline" render={<Link to="/staff/security-settings" />}>
-              <ShieldCheckIcon aria-hidden /> {t("Cài đặt bảo mật")}
+              <ShieldCheckIcon aria-hidden /> {t("Security settings")}
             </Button>
             <Button render={<Link to="/staff/new" />}>
-              <PlusIcon aria-hidden /> {t("Thêm nhân sự")}
+              <PlusIcon aria-hidden /> {t("Add staff member")}
             </Button>
           </Can>
         }
       />
       <div className="mb-4">
         <FilterBar defs={STAFF_FILTERS} filters={filters}>
-          <SearchInput label={t("Tìm theo họ tên hoặc email")} placeholder={t("Họ tên hoặc email…")} value={q} onChange={(value) => update({ q: value, page: 1 })} />
+          <SearchInput label={t("Search by name or email")} placeholder={t("Name or email…")} value={q} onChange={(value) => update({ q: value, page: 1 })} />
         </FilterBar>
       </div>
       {query.error ? (
         <ErrorState error={query.error} />
       ) : (
         <DataTable
-          caption={t("Danh sách nhân sự")}
+          caption={t("Staff list")}
           sort={sort}
           onSortChange={setSort}
           rows={query.data?.items}
@@ -165,18 +165,18 @@ export function StaffListPage() {
           pageCount={query.data?.numberOfPages ?? 1}
           total={query.data?.totalRecord}
           onPageChange={(next) => update({ page: next })}
-          empty={<EmptyState title={t("Không có nhân sự phù hợp")} description={t("Thử bộ lọc khác hoặc xoá từ khoá tìm kiếm.")} />}
+          empty={<EmptyState title={t("No matching staff")} description={t("Try other filters or clear the search.")} />}
           columns={[
             {
               key: "name", sortKey: "FullName",
-              header: t("Họ tên"),
+              header: t("Full name"),
               cell: (u) => (
                 <div className="grid">
                   <span className="flex items-center gap-2">
                     <Link to={`/staff/${u.id}`} className="font-medium hover:text-primary hover:underline">
                       {u.fullName}
                     </Link>
-                    {u.isCurrentUser ? <Badge variant="outline">{t("Bạn")}</Badge> : null}
+                    {u.isCurrentUser ? <Badge variant="outline">{t("You")}</Badge> : null}
                   </span>
                   <span className="text-xs text-muted-foreground">{u.email}</span>
                 </div>
@@ -184,7 +184,7 @@ export function StaffListPage() {
             },
             {
               key: "roles",
-              header: t("Vai trò"),
+              header: t("Roles"),
               cell: (u) => (
                 <div className="flex flex-wrap gap-1">
                   {u.roles.map((r) => (
@@ -196,42 +196,42 @@ export function StaffListPage() {
             {
               key: "status",
               sortKey: "IsActive",
-              header: t("Trạng thái"),
+              header: t("Status"),
               cell: (u) =>
                 u.isActive && u.isPendingInvite ? (
-                  <StatusDot tone="amber">{t("Chờ đặt mật khẩu")}</StatusDot>
+                  <StatusDot tone="amber">{t("Invitation pending")}</StatusDot>
                 ) : (
-                  <FlagDot on={u.isActive} onLabel={t("Đang hoạt động")} offLabel={t("Đã khoá")} />
+                  <FlagDot on={u.isActive} onLabel={t("Active")} offLabel={t("Disabled")} />
                 ),
             },
-            { key: "2fa", sortKey: "TwoFactorEnabled", header: t("Xác thực hai bước"), cell: (u) => <FlagDot on={u.twoFactorEnabled} onLabel={t("Bật")} offLabel={t("Tắt")} /> },
+            { key: "2fa", sortKey: "TwoFactorEnabled", header: t("Two-step sign-in"), cell: (u) => <FlagDot on={u.twoFactorEnabled} onLabel={t("On")} offLabel={t("Off")} /> },
             {
               key: "lastSignedIn",
               sortKey: "LastSignedInOn",
-              header: t("Đăng nhập gần nhất"),
+              header: t("Last sign-in"),
               className: "text-muted-foreground",
-              cell: (u) => (u.lastSignedInOn ? formatDateTime(u.lastSignedInOn) : t("Chưa đăng nhập")),
+              cell: (u) => (u.lastSignedInOn ? formatDateTime(u.lastSignedInOn) : t("Never signed in")),
             },
-            { key: "created", sortKey: "CreatedOn", header: t("Ngày tạo"), className: "text-muted-foreground", cell: (u) => formatDate(u.createdOn) },
+            { key: "created", sortKey: "CreatedOn", header: t("Created"), className: "text-muted-foreground", cell: (u) => formatDate(u.createdOn) },
             {
               key: "actions",
-              header: <span className="sr-only">{t("Thao tác")}</span>,
+              header: <span className="sr-only">{t("Actions")}</span>,
               className: "w-24 text-right",
               cell: (u) => (
                 <div className="flex justify-end gap-1">
-                  <Button variant="ghost" size="icon-sm" aria-label={t("Sửa {0}", [u.fullName])} render={<Link to={`/staff/${u.id}`} />}>
+                  <Button variant="ghost" size="icon-sm" aria-label={t("Edit {0}", [u.fullName])} render={<Link to={`/staff/${u.id}`} />}>
                     {u.canEdit ? <PencilIcon /> : <LockIcon />}
                   </Button>
                   {u.isCurrentUser || !u.canEdit || !canManage ? null : (
                     <ConfirmAction
                       trigger={
-                        <Button variant="ghost" size="icon-sm" aria-label={t("Xoá {0}", [u.fullName])} className="text-destructive hover:text-destructive">
+                        <Button variant="ghost" size="icon-sm" aria-label={t("Delete {0}", [u.fullName])} className="text-destructive hover:text-destructive">
                           <Trash2Icon />
                         </Button>
                       }
-                      title={t("Xoá tài khoản {0}?", [u.email])}
-                      description={t("Người này sẽ không đăng nhập được trang quản trị nữa và bị đăng xuất trong vòng một phút.")}
-                      confirmLabel={t("Xoá tài khoản")}
+                      title={t("Delete the account {0}?", [u.email])}
+                      description={t("This person will no longer be able to sign in to the admin and is signed out within a minute.")}
+                      confirmLabel={t("Delete account")}
                       onConfirm={() => remove.mutateAsync(u)}
                     />
                   )}
@@ -277,9 +277,9 @@ export function StaffFormPage() {
         ? api<{ id: number; warning: string | null }>("/api/staff", { method: "POST", json: { ...form, password: form.sendInvite ? null : form.password } })
         : api<{ id: number; warning: string | null } | undefined>(`/api/staff/${form.id}`, { method: "PUT", json: form }),
     onSuccess: (created) => {
-      if (isNew && created?.warning) toast.warning(created.warning)
-      else if (isNew && form.sendInvite) toast.success(t("Đã tạo tài khoản và gửi lời mời tới {0}", [form.email]))
-      else toast.success(isNew ? t("Đã tạo tài khoản {0}", [form.email]) : t("Đã lưu tài khoản {0}", [form.email]))
+      if (isNew && created?.warning) toast.warning(translateMessage(created.warning))
+      else if (isNew && form.sendInvite) toast.success(t("Account created and invitation sent to {0}", [form.email]))
+      else toast.success(isNew ? t("Created the account {0}", [form.email]) : t("Saved the account {0}", [form.email]))
       refresh()
       close()
     },
@@ -290,20 +290,20 @@ export function StaffFormPage() {
 
   const signOut = useMutation({
     mutationFn: () => api(`/api/staff/${form.id}/sign-out`, { method: "POST" }),
-    onSuccess: () => toast.success(t("{0} sẽ bị đăng xuất khỏi mọi thiết bị trong vòng một phút.", [form.fullName])),
+    onSuccess: () => toast.success(t("{0} will be signed out of every device within a minute.", [form.fullName])),
     onError: showError,
   })
 
   const sendReset = useMutation({
     mutationFn: () => api(`/api/staff/${form.id}/password-reset`, { method: "POST" }),
-    onSuccess: () => toast.success(form.isPendingInvite ? t("Đã gửi lại lời mời tới {0}", [form.email]) : t("Đã gửi email đặt lại mật khẩu tới {0}", [form.email])),
+    onSuccess: () => toast.success(form.isPendingInvite ? t("Invitation sent again to {0}", [form.email]) : t("Password reset email sent to {0}", [form.email])),
     onError: showError,
   })
 
   const resetTwoFactor = useMutation({
     mutationFn: () => api(`/api/staff/${form.id}/two-factor/reset`, { method: "POST" }),
     onSuccess: () => {
-      toast.success(t("Đã tắt xác thực hai bước của {0}", [form.fullName]))
+      toast.success(t("Two-step sign-in turned off for {0}", [form.fullName]))
       refresh()
     },
     onError: showError,
@@ -312,18 +312,18 @@ export function StaffFormPage() {
   const submit = (event: FormEvent) => {
     event.preventDefault()
     const next: Record<string, string> = {}
-    if (!form.fullName.trim()) next.fullName = t("Nhập họ tên.")
-    if (!/^\S+@\S+\.\S+$/.test(form.email)) next.email = t("Email không hợp lệ.")
+    if (!form.fullName.trim()) next.fullName = t("Enter the full name.")
+    if (!/^\S+@\S+\.\S+$/.test(form.email)) next.email = t("Invalid email.")
     const password = form.password ?? ""
     if ((isNew && !form.sendInvite) || password) {
       const problem = staffPasswordProblem(password)
       if (problem) next.password = problem
     }
-    if (!form.roleIds.length) next.roles = t("Chọn ít nhất một vai trò.")
+    if (!form.roleIds.length) next.roles = t("Choose at least one role.")
     setErrors(next)
     if (!Object.keys(next).length) save.mutate()
   }
-  if (!isNew && !detail.data) return <DialogLoading title={t("Sửa nhân sự")} error={detail.error} />
+  if (!isNew && !detail.data) return <DialogLoading title={t("Edit staff member")} error={detail.error} />
 
   const actions =
     isNew || readOnly ? undefined : (
@@ -331,29 +331,29 @@ export function StaffFormPage() {
         <ConfirmAction
           trigger={
             <Button type="button" variant="outline">
-              <LogOutIcon aria-hidden /> {t("Đăng xuất mọi nơi")}
+              <LogOutIcon aria-hidden /> {t("Sign out everywhere")}
             </Button>
           }
-          title={t("Đăng xuất {0} khỏi mọi thiết bị?", [form.fullName])}
-          description={t("Mọi phiên đăng nhập của tài khoản này kết thúc trong vòng một phút; người dùng phải đăng nhập lại.")}
-          confirmLabel={t("Đăng xuất mọi nơi")}
+          title={t("Sign {0} out of every device?", [form.fullName])}
+          description={t("Every session of this account ends within a minute; the user has to sign in again.")}
+          confirmLabel={t("Sign out everywhere")}
           onConfirm={() => signOut.mutateAsync()}
         />
         {form.isActive ? (
           <Button type="button" variant="outline" disabled={sendReset.isPending} onClick={() => sendReset.mutate()}>
-            <MailIcon aria-hidden /> {form.isPendingInvite ? t("Gửi lại lời mời") : t("Gửi email đặt lại mật khẩu")}
+            <MailIcon aria-hidden /> {form.isPendingInvite ? t("Resend invitation") : t("Send password reset email")}
           </Button>
         ) : null}
         {form.twoFactorEnabled ? (
           <ConfirmAction
             trigger={
               <Button type="button" variant="outline">
-                <ShieldOffIcon aria-hidden /> {t("Tắt xác thực hai bước")}
+                <ShieldOffIcon aria-hidden /> {t("Turn off two-step sign-in")}
               </Button>
             }
-            title={t("Tắt xác thực hai bước của {0}?", [form.fullName])}
-            description={t("Dùng khi nhân sự mất điện thoại. Họ đăng nhập lại bằng mật khẩu và nên bật lại xác thực hai bước ngay.")}
-            confirmLabel={t("Tắt xác thực hai bước")}
+            title={t("Turn off two-step sign-in for {0}?", [form.fullName])}
+            description={t("Use this when a staff member lost their phone. They sign in with their password and should turn two-step sign-in on again right away.")}
+            confirmLabel={t("Turn off two-step sign-in")}
             onConfirm={() => resetTwoFactor.mutateAsync()}
           />
         ) : null}
@@ -371,70 +371,70 @@ export function StaffFormPage() {
       {form.canEdit === false ? (
         <Alert className="mb-4">
           <LockIcon />
-          <AlertDescription>{t("Nhân sự này có quyền mà bạn không có, bạn chỉ xem được tài khoản của họ.")}</AlertDescription>
+          <AlertDescription>{t("This staff member has permissions you don't have, so you can only view their account.")}</AlertDescription>
         </Alert>
       ) : null}
       <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <div className="grid gap-6">
-          <Section title={t("Thông tin tài khoản")}>
-            <Field label={t("Họ tên")} htmlFor="fullName" required error={errors.fullName}>
+          <Section title={t("Account information")}>
+            <Field label={t("Full name")} htmlFor="fullName" required error={errors.fullName}>
               <Input id="fullName" value={form.fullName} disabled={readOnly} aria-invalid={!!errors.fullName} onChange={(e) => set("fullName", e.target.value)} />
             </Field>
             <Field label="Email" htmlFor="email" required error={errors.email}>
               <Input id="email" type="email" value={form.email} disabled={readOnly} aria-invalid={!!errors.email} onChange={(e) => set("email", e.target.value)} />
             </Field>
-            <Field label={t("Số điện thoại")} htmlFor="phone">
+            <Field label={t("Phone number")} htmlFor="phone">
               <Input id="phone" type="tel" value={form.phoneNumber ?? ""} disabled={readOnly} onChange={(e) => set("phoneNumber", e.target.value || null)} />
             </Field>
             {isNew ? (
               <SwitchField
                 id="sendInvite"
-                label={t("Gửi lời mời qua email")}
-                description={t("Nhân sự nhận email có liên kết để tự đặt mật khẩu (hiệu lực một ngày). Tắt để đặt mật khẩu ngay tại đây.")}
+                label={t("Send an email invitation")}
+                description={t("The staff member gets an email with a link to set their own password (valid for one day). Turn off to set the password here.")}
                 checked={form.sendInvite}
                 onCheckedChange={(checked) => set("sendInvite", checked)}
               />
             ) : null}
             {readOnly || (isNew && form.sendInvite) ? null : (
               <Field
-                label={isNew ? t("Mật khẩu") : t("Mật khẩu mới")}
+                label={isNew ? t("Password") : t("New password")}
                 htmlFor="password"
                 required={isNew}
                 error={errors.password}
-                hint={isNew ? t("Ít nhất 8 ký tự, gồm cả chữ và số.") : t("Để trống nếu không đổi. Đổi mật khẩu sẽ đăng xuất các phiên khác.")}
+                hint={isNew ? t("At least 8 characters, with letters and digits.") : t("Leave empty to keep it. Changing the password signs out other sessions.")}
               >
                 <Input id="password" type="password" autoComplete="new-password" value={form.password ?? ""} onChange={(e) => set("password", e.target.value || null)} />
               </Field>
             )}
             <SwitchField
               id="isActive"
-              label={t("Đang hoạt động")}
-              description={form.isCurrentUser ? t("Bạn không thể tự khoá tài khoản của mình.") : t("Tắt để khoá tài khoản: không đăng nhập được, các phiên đang mở kết thúc trong vòng một phút.")}
+              label={t("Active")}
+              description={form.isCurrentUser ? t("You cannot disable your own account.") : t("Turn off to disable the account: it cannot sign in, and open sessions end within a minute.")}
               checked={form.isActive}
               onCheckedChange={(checked) => !form.isCurrentUser && !readOnly && set("isActive", checked)}
             />
           </Section>
           {isNew ? null : (
-            <Section title={t("Bảo mật")}>
-              <Field label={t("Xác thực hai bước")}>
+            <Section title={t("Security")}>
+              <Field label={t("Two-step sign-in")}>
                 <div className="flex min-h-8 items-center">
-                  <FlagDot on={!!form.twoFactorEnabled} onLabel={t("Đang bật")} offLabel={t("Chưa bật")} />
+                  <FlagDot on={!!form.twoFactorEnabled} onLabel={t("Enabled")} offLabel={t("Not enabled")} />
                 </div>
               </Field>
-              <Field label={t("Đăng nhập gần nhất")}>
-                <div className="flex min-h-8 items-center">{form.lastSignedInOn ? formatDateTime(form.lastSignedInOn) : t("Chưa đăng nhập")}</div>
+              <Field label={t("Last sign-in")}>
+                <div className="flex min-h-8 items-center">{form.lastSignedInOn ? formatDateTime(form.lastSignedInOn) : t("Never signed in")}</div>
               </Field>
               {form.isPendingInvite ? (
-                <Field label={t("Mật khẩu")}>
+                <Field label={t("Password")}>
                   <div className="flex min-h-8 items-center">
-                    <StatusDot tone="amber">{t("Chờ đặt mật khẩu")}</StatusDot>
+                    <StatusDot tone="amber">{t("Invitation pending")}</StatusDot>
                   </div>
                 </Field>
               ) : null}
             </Section>
           )}
         </div>
-        <Section title={t("Vai trò")} description={t("Vai trò quyết định nhân sự được làm gì trong trang quản trị.")}>
+        <Section title={t("Roles")} description={t("Roles decide what a staff member can do in the admin.")}>
           <div className="grid gap-2">
             {roles.data?.map((r) => {
               const checked = form.roleIds.includes(r.id)
@@ -445,7 +445,7 @@ export function StaffFormPage() {
                     label={
                       <span className="flex items-center gap-2">
                         {roleLabel(r.name)}
-                        {locked && !readOnly ? <KeyRoundIcon className="size-3.5 text-muted-foreground" aria-label={t("Vai trò có quyền bạn không có")} /> : null}
+                        {locked && !readOnly ? <KeyRoundIcon className="size-3.5 text-muted-foreground" aria-label={t("This role has permissions you don't have")} /> : null}
                       </span>
                     }
                     checked={checked}
@@ -459,7 +459,7 @@ export function StaffFormPage() {
           </div>
           {errors.roles ? <FieldError>{errors.roles}</FieldError> : null}
           <Link to="/roles" className="text-sm text-primary underline-offset-4 hover:underline">
-            {t("Xem quyền của từng vai trò")}
+            {t("See the permissions of each role")}
           </Link>
         </Section>
       </div>
@@ -476,10 +476,10 @@ export function StaffFormPage() {
 
   return (
     <DialogForm
-      title={isNew ? t("Thêm nhân sự") : form.fullName}
+      title={isNew ? t("Add staff member") : form.fullName}
       onSubmit={submit}
       submitting={save.isPending}
-      submitLabel={isNew ? (form.sendInvite ? t("Tạo và gửi lời mời") : t("Tạo tài khoản")) : t("Lưu thay đổi")}
+      submitLabel={isNew ? (form.sendInvite ? t("Create and send invitation") : t("Create account")) : t("Save changes")}
       extra={actions}
     >
       {body}
@@ -504,7 +504,7 @@ export function SecuritySettingsPage() {
   const save = useMutation({
     mutationFn: (value: SecuritySettings) => api("/api/security/settings", { method: "PUT", json: value }),
     onSuccess: () => {
-      toast.success(t("Đã lưu cài đặt bảo mật"))
+      toast.success(t("Security settings saved"))
       queryClient.invalidateQueries({ queryKey: ["security-settings"] })
       queryClient.invalidateQueries({ queryKey: ["session"] })
       close()
@@ -512,14 +512,14 @@ export function SecuritySettingsPage() {
     onError: (e) => setError(e instanceof Error ? e.message : String(e)),
   })
 
-  if (!form) return <DialogLoading title={t("Cài đặt bảo mật")} error={settings.error} />
+  if (!form) return <DialogLoading title={t("Security settings")} error={settings.error} />
 
   return (
     <DialogForm
-      title={t("Cài đặt bảo mật")}
+      title={t("Security settings")}
       onSubmit={(event) => {
         event.preventDefault()
-        if (form.auditLogRetentionDays < 30 || form.auditLogRetentionDays > 3650) return setError(t("Thời gian lưu nhật ký phải từ 30 đến 3650 ngày."))
+        if (form.auditLogRetentionDays < 30 || form.auditLogRetentionDays > 3650) return setError(t("The audit log must be kept between 30 and 3650 days."))
         save.mutate(form)
       }}
       submitting={save.isPending}
@@ -530,17 +530,17 @@ export function SecuritySettingsPage() {
           <AlertDescription>{error}</AlertDescription>
         </Alert>
       ) : null}
-      <Section title={t("Đăng nhập")}>
+      <Section title={t("Sign in")}>
         <SwitchField
           id="requireStaffTwoFactor"
-          label={t("Bắt buộc xác thực hai bước")}
-          description={t("Nhân sự chưa bật xác thực hai bước phải bật ngay khi vào trang quản trị mới dùng được các chức năng khác. Bạn cần bật cho chính mình trước.")}
+          label={t("Require two-step sign-in")}
+          description={t("Staff without two-step sign-in must turn it on when they open the back office before they can use anything else. Turn it on for yourself first.")}
           checked={form.requireStaffTwoFactor}
           onCheckedChange={(checked) => setForm({ ...form, requireStaffTwoFactor: checked })}
         />
       </Section>
-      <Section title={t("Nhật ký thao tác")} className="mt-4">
-        <Field label={t("Thời gian lưu (ngày)")} htmlFor="retention" hint={t("Nhật ký cũ hơn sẽ tự động bị xoá (30–3650 ngày).")}>
+      <Section title={t("Audit log")} className="mt-4">
+        <Field label={t("Keep for (days)")} htmlFor="retention" hint={t("Older entries are deleted automatically (30–3650 days).")}>
           <NumberInput id="retention" decimals={0} value={form.auditLogRetentionDays} onValueChange={(value) => setForm({ ...form, auditLogRetentionDays: value ?? 0 })} />
         </Field>
       </Section>

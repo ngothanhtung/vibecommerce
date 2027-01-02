@@ -81,12 +81,12 @@ export function MediaBrowser({ mode, uploadSource = "library", multiple = false,
 
   const uploadFiles = async (list: File[]) => {
     const { files, skipped, truncated } = acceptedImages(list)
-    if (skipped) toast.warning(t("Chỉ nhận ảnh PNG, JPG, GIF, WebP tối đa 10 MB, đã bỏ qua {0} tệp không hợp lệ.", [skipped]))
-    if (truncated) toast.warning(t("Mỗi lần tải tối đa {0} ảnh, chỉ tải {0} ảnh đầu.", [MAX_FILES_PER_UPLOAD]))
+    if (skipped) toast.warning(t("Only PNG, JPG, GIF and WebP images up to 10 MB are accepted; skipped {0} invalid file(s).", [skipped]))
+    if (truncated) toast.warning(t("At most {0} images per upload; only the first {0} were uploaded.", [MAX_FILES_PER_UPLOAD]))
     if (!files.length) return
     try {
       const uploaded = await upload.mutateAsync({ files, source: target })
-      toast.success(t("Đã tải lên {0} ảnh.", [uploaded.length]))
+      toast.success(t("Uploaded {0} image(s).", [uploaded.length]))
       setPage(1)
       if (mode === "pick" && onSelectionChange && uploaded.length) onSelectionChange(multiple ? [...selected, ...uploaded] : [uploaded[0]])
     } catch {
@@ -99,9 +99,9 @@ export function MediaBrowser({ mode, uploadSource = "library", multiple = false,
   const copyUrl = async (item: MediaItem) => {
     try {
       await navigator.clipboard.writeText(item.url)
-      toast.success(t("Đã sao chép đường dẫn ảnh."))
+      toast.success(t("Image URL copied."))
     } catch {
-      toast.error(t("Không sao chép được: trình duyệt chặn clipboard."))
+      toast.error(t("Could not copy: the browser blocked the clipboard."))
     }
   }
 
@@ -138,16 +138,16 @@ export function MediaBrowser({ mode, uploadSource = "library", multiple = false,
     >
       <div className="flex flex-wrap items-center gap-2">
         <InputGroup className="w-72">
-          <InputGroupInput type="search" aria-label={t("Tìm ảnh")} placeholder={t("Tìm theo tên, mô tả ảnh…")} value={term} onChange={(e) => setTerm(e.target.value)} />
+          <InputGroupInput type="search" aria-label={t("Search images")} placeholder={t("Search by name or alt text…")} value={term} onChange={(e) => setTerm(e.target.value)} />
           <InputGroupAddon>
             <SearchIcon />
           </InputGroupAddon>
         </InputGroup>
         <SelectInput
           className="w-48"
-          aria-label={t("Nguồn ảnh")}
+          aria-label={t("Image source")}
           value={source}
-          clearLabel={t("Tất cả nguồn")}
+          clearLabel={t("All sources")}
           onValueChange={(value) => {
             setSource(value as MediaSource | "")
             setPage(1)
@@ -155,10 +155,10 @@ export function MediaBrowser({ mode, uploadSource = "library", multiple = false,
           options={(Object.keys(MEDIA_SOURCES) as MediaSource[]).map((key) => ({ value: key, label: MEDIA_SOURCES[key] }))}
         />
         <div className="ml-auto flex items-center gap-2">
-          <span className="hidden text-xs text-muted-foreground lg:inline">{t("Kéo thả ảnh vào đây · tối đa {0} ảnh, 10 MB/ảnh", [MAX_FILES_PER_UPLOAD])}</span>
+          <span className="hidden text-xs text-muted-foreground lg:inline">{t("Drop images here · up to {0} images, 10 MB each", [MAX_FILES_PER_UPLOAD])}</span>
           <Button type="button" variant="outline" disabled={upload.isPending} onClick={() => fileRef.current?.click()}>
             <UploadIcon />
-            {upload.isPending ? t("Đang tải ảnh…") : t("Tải ảnh lên")}
+            {upload.isPending ? t("Uploading image…") : t("Upload images")}
           </Button>
           <input ref={fileRef} type="file" multiple accept={IMAGE_ACCEPT} className="hidden" onChange={(e) => void uploadFiles([...(e.target.files ?? [])])} />
         </div>
@@ -174,8 +174,8 @@ export function MediaBrowser({ mode, uploadSource = "library", multiple = false,
         <ErrorState error={query.error} />
       ) : items.length === 0 ? (
         <EmptyState
-          title={q || source ? t("Không có ảnh phù hợp.") : t("Thư viện chưa có ảnh.")}
-          description={t("Tải ảnh lên hoặc kéo thả ảnh vào đây.")}
+          title={q || source ? t("No matching images.") : t("The library has no images yet.")}
+          description={t("Upload images or drop them here.")}
         />
       ) : (
         <ul className={cn("grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6", query.isFetching && "opacity-70")}>
@@ -185,11 +185,11 @@ export function MediaBrowser({ mode, uploadSource = "library", multiple = false,
               <li key={item.id} className={cn("group overflow-hidden rounded-lg border bg-card", isSelected && "border-primary ring-2 ring-primary")}>
                 <div className="relative aspect-square bg-muted/40">
                   {mode === "pick" ? (
-                    <button type="button" className="size-full cursor-pointer" aria-pressed={isSelected} aria-label={t("Chọn {0}", [item.title])} onClick={() => toggle(item)}>
+                    <button type="button" className="size-full cursor-pointer" aria-pressed={isSelected} aria-label={t("Choose {0}", [item.title])} onClick={() => toggle(item)}>
                       <img src={item.url} alt={item.alt ?? item.title} loading="lazy" className="size-full object-contain" />
                     </button>
                   ) : (
-                    <button type="button" className="size-full cursor-zoom-in" aria-label={t("Xem ảnh {0}", [item.title])} onClick={() => setPreview(toPreview(item))}>
+                    <button type="button" className="size-full cursor-zoom-in" aria-label={t("View image {0}", [item.title])} onClick={() => setPreview(toPreview(item))}>
                       <img src={item.url} alt={item.alt ?? item.title} loading="lazy" className="size-full object-contain" />
                     </button>
                   )}
@@ -208,19 +208,19 @@ export function MediaBrowser({ mode, uploadSource = "library", multiple = false,
                   </p>
                 </div>
                 <div className="flex items-center gap-0.5 border-t px-1.5 py-1">
-                  <Button type="button" variant="ghost" size="icon-sm" title={t("Xem ảnh")} aria-label={t("Xem ảnh")} onClick={() => setPreview(toPreview(item))}>
+                  <Button type="button" variant="ghost" size="icon-sm" title={t("View image")} aria-label={t("View image")} onClick={() => setPreview(toPreview(item))}>
                     <EyeIcon />
                   </Button>
-                  <Button type="button" variant="ghost" size="icon-sm" title={t("Sao chép đường dẫn")} aria-label={t("Sao chép đường dẫn")} onClick={() => void copyUrl(item)}>
+                  <Button type="button" variant="ghost" size="icon-sm" title={t("Copy URL")} aria-label={t("Copy URL")} onClick={() => void copyUrl(item)}>
                     <CopyIcon />
                   </Button>
                   {onEdit ? (
-                    <Button type="button" variant="ghost" size="icon-sm" title={t("Sửa thông tin")} aria-label={t("Sửa thông tin")} onClick={() => onEdit(item)}>
+                    <Button type="button" variant="ghost" size="icon-sm" title={t("Edit details")} aria-label={t("Edit details")} onClick={() => onEdit(item)}>
                       <PencilIcon />
                     </Button>
                   ) : null}
                   {onDelete ? (
-                    <Button type="button" variant="ghost" size="icon-sm" className="ml-auto" title={t("Xoá khỏi thư viện")} aria-label={t("Xoá khỏi thư viện")} onClick={() => onDelete(item)}>
+                    <Button type="button" variant="ghost" size="icon-sm" className="ml-auto" title={t("Delete from library")} aria-label={t("Delete from library")} onClick={() => onDelete(item)}>
                       <Trash2Icon />
                     </Button>
                   ) : null}
@@ -241,10 +241,10 @@ export function MediaBrowser({ mode, uploadSource = "library", multiple = false,
               {mode === "pick" ? (
                 <Button type="button" size="sm" variant={isSelected ? "secondary" : "default"} onClick={() => toggle(item)}>
                   <CheckIcon />
-                  {isSelected ? t("Bỏ chọn") : t("Chọn ảnh")}
+                  {isSelected ? t("Deselect") : t("Choose image")}
                 </Button>
               ) : null}
-              <Button type="button" variant="ghost" size="icon-sm" title={t("Sao chép đường dẫn")} aria-label={t("Sao chép đường dẫn")} onClick={() => void copyUrl(item)}>
+              <Button type="button" variant="ghost" size="icon-sm" title={t("Copy URL")} aria-label={t("Copy URL")} onClick={() => void copyUrl(item)}>
                 <CopyIcon />
               </Button>
               {onEdit ? (
@@ -252,8 +252,8 @@ export function MediaBrowser({ mode, uploadSource = "library", multiple = false,
                   type="button"
                   variant="ghost"
                   size="icon-sm"
-                  title={t("Sửa thông tin")}
-                  aria-label={t("Sửa thông tin")}
+                  title={t("Edit details")}
+                  aria-label={t("Edit details")}
                   onClick={() => {
                     setPreview(null)
                     onEdit(item)
@@ -267,8 +267,8 @@ export function MediaBrowser({ mode, uploadSource = "library", multiple = false,
                   type="button"
                   variant="ghost"
                   size="icon-sm"
-                  title={t("Xoá khỏi thư viện")}
-                  aria-label={t("Xoá khỏi thư viện")}
+                  title={t("Delete from library")}
+                  aria-label={t("Delete from library")}
                   onClick={() => {
                     setPreview(null)
                     onDelete(item)
@@ -284,14 +284,14 @@ export function MediaBrowser({ mode, uploadSource = "library", multiple = false,
 
       {total > 0 ? (
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-          <p className="text-sm text-muted-foreground">{t("{0} ảnh", [total.toLocaleString()])}</p>
+          <p className="text-sm text-muted-foreground">{t("{0} images", [total.toLocaleString()])}</p>
           <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
             <div className="flex items-center gap-2">
-              <p className="text-sm font-medium whitespace-nowrap">{t("Số ảnh mỗi trang")}</p>
+              <p className="text-sm font-medium whitespace-nowrap">{t("Images per page")}</p>
               <SelectInput
                 size="sm"
                 className="w-20"
-                aria-label={t("Số ảnh mỗi trang")}
+                aria-label={t("Images per page")}
                 value={pageSize}
                 onValueChange={(value) => {
                   setPageSize(Number(value))
@@ -300,14 +300,14 @@ export function MediaBrowser({ mode, uploadSource = "library", multiple = false,
                 options={PAGE_SIZES.map((size) => ({ value: size, label: size }))}
               />
             </div>
-            <p className="text-sm font-medium whitespace-nowrap">{t("Trang {0} / {1}", [page, pageCount])}</p>
+            <p className="text-sm font-medium whitespace-nowrap">{t("Page {0} of {1}", [page, pageCount])}</p>
             <div className="flex items-center gap-2">
               <Button type="button" variant="outline" size="icon-sm" disabled={page <= 1} onClick={() => setPage(page - 1)}>
-                <span className="sr-only">{t("Trang trước")}</span>
+                <span className="sr-only">{t("Previous page")}</span>
                 <ChevronLeftIcon />
               </Button>
               <Button type="button" variant="outline" size="icon-sm" disabled={page >= pageCount} onClick={() => setPage(page + 1)}>
-                <span className="sr-only">{t("Trang sau")}</span>
+                <span className="sr-only">{t("Next page")}</span>
                 <ChevronRightIcon />
               </Button>
             </div>
@@ -318,7 +318,7 @@ export function MediaBrowser({ mode, uploadSource = "library", multiple = false,
   )
 }
 
-/** "Thư viện ảnh" picker: search / upload / pick images, returns the picked ones (`{ url, alt, title… }`). */
+/** "Image gallery" picker: search / upload / pick images, returns the picked ones (`{ url, alt, title… }`). */
 export function MediaLibraryDialog({
   open,
   onOpenChange,
@@ -344,17 +344,17 @@ export function MediaLibraryDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[calc(100svh-2rem)] grid-rows-[auto_minmax(0,1fr)_auto] sm:max-w-6xl">
         <DialogHeader className={dialogHeaderBar}>
-          <DialogTitle>{t("Thư viện ảnh")}</DialogTitle>
-          <DialogDescription>{multiple ? t("Chọn một hoặc nhiều ảnh để chèn, hoặc tải ảnh mới lên.") : t("Chọn ảnh để chèn, hoặc tải ảnh mới lên.")}</DialogDescription>
+          <DialogTitle>{t("Image gallery")}</DialogTitle>
+          <DialogDescription>{multiple ? t("Pick one or more images to insert, or upload new ones.") : t("Pick an image to insert, or upload a new one.")}</DialogDescription>
         </DialogHeader>
         <div className={dialogBody}>{open ? <MediaBrowser mode="pick" uploadSource={uploadSource} multiple={multiple} selected={selected} onSelectionChange={setSelected} /> : null}</div>
         <DialogFooter>
-          <p className="text-sm text-muted-foreground sm:mr-auto sm:self-center">{t("Đã chọn {0} ảnh", [selected.length])}</p>
+          <p className="text-sm text-muted-foreground sm:mr-auto sm:self-center">{t("{0} images selected", [selected.length])}</p>
           <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-            {t("Huỷ")}
+            {t("Cancel")}
           </Button>
           <Button type="button" disabled={selected.length === 0} onClick={() => onSelect(selected)}>
-            {selected.length > 1 ? t("Chèn {0} ảnh", [selected.length]) : t("Chèn ảnh")}
+            {selected.length > 1 ? t("Insert {0} images", [selected.length]) : t("Insert image")}
           </Button>
         </DialogFooter>
       </DialogContent>

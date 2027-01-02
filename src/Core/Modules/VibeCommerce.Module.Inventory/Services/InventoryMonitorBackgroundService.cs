@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using System.Linq;
 using System.Net;
 using System.Text;
@@ -7,6 +8,7 @@ using System.Threading.Tasks;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging;
 using VibeCommerce.Infrastructure;
 using VibeCommerce.Module.Core.Services;
@@ -68,10 +70,15 @@ public class InventoryMonitorBackgroundService(IServiceScopeFactory scopeFactory
             return;
         }
 
+        // A background job has no request: write in the store's default language.
+        CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(GlobalConfiguration.DefaultCulture);
+        var localizer = services.GetRequiredService<IStringLocalizerFactory>().Create(null);
+        string L(string key, params object[] args) => WebUtility.HtmlEncode(localizer[key, args].Value);
+
         var html = new StringBuilder("<div style=\"font-family:Arial,sans-serif;font-size:14px\">");
         if (lowStock.Count > 0)
         {
-            html.Append($"<h3>Sắp hết hàng ({lowStock.Count})</h3><table cellpadding=\"4\" style=\"border-collapse:collapse\"><tr><th align=\"left\">Sản phẩm</th><th align=\"left\">Kho</th><th>Có thể bán</th><th>Mức tối thiểu</th></tr>");
+            html.Append($"<h3>{localizer["Low stock"]} ({lowStock.Count})</h3><table cellpadding=\"4\" style=\"border-collapse:collapse\"><tr><th align=\"left\">{localizer["Product"]}</th><th align=\"left\">{localizer["Warehouse"]}</th><th>{localizer["Available"]}</th><th>{localizer["Reorder level"]}</th></tr>");
             foreach (var item in lowStock.Take(200))
             {
                 html.Append($"<tr><td>{WebUtility.HtmlEncode(item.ProductName)} {WebUtility.HtmlEncode(item.Sku)}</td><td>{WebUtility.HtmlEncode(item.WarehouseName)}</td><td align=\"right\">{item.Available}</td><td align=\"right\">{item.MinQuantity}</td></tr>");
@@ -82,17 +89,17 @@ public class InventoryMonitorBackgroundService(IServiceScopeFactory scopeFactory
 
         if (issues.Count > 0)
         {
-            html.Append($"<h3>Cần kiểm tra ({issues.Count})</h3><ul>");
+            html.Append($"<h3>{localizer["To check"]} ({issues.Count})</h3><ul>");
             foreach (var issue in issues.Take(200))
             {
-                var subject = issue.OrderId is { } orderId ? $"Đơn #{orderId}" : $"{issue.ProductName} {(issue.WarehouseName != null ? "– " + issue.WarehouseName : "")}";
-                html.Append($"<li><b>{WebUtility.HtmlEncode(subject)}</b>: {WebUtility.HtmlEncode(issue.Message)}</li>");
+                var subject = issue.OrderId is { } orderId ? localizer["Order #{0}", orderId].Value : $"{issue.ProductName} {(issue.WarehouseName != null ? "– " + issue.WarehouseName : "")}";
+                html.Append($"<li><b>{WebUtility.HtmlEncode(subject)}</b>: {L(issue.MessageFormat, issue.MessageArgs)}</li>");
             }
 
             html.Append("</ul>");
         }
 
-        html.Append("<p>Xem chi tiết ở trang quản trị: Kho &gt; Giám sát kho.</p></div>");
-        await services.GetRequiredService<IEmailSender>().SendEmailAsync(email, $"Cảnh báo kho: {lowStock.Count} sắp hết hàng, {issues.Count} cần kiểm tra", html.ToString(), true);
+        html.Append($"<p>{WebUtility.HtmlEncode(localizer["Details are in the back office: Inventory > Stock monitor."])}</p></div>");
+        await services.GetRequiredService<IEmailSender>().SendEmailAsync(email, localizer["Stock alert: {0} low in stock, {1} to check", lowStock.Count, issues.Count], html.ToString(), true);
     }
 }

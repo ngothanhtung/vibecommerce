@@ -57,10 +57,10 @@ export function useApi() {
       return { ok: true, data: (await $fetch(path, { method, body: body as Record<string, unknown>, headers, retry: false })) as T };
     } catch (e) {
       const { statusCode: status, data: problem } = e as { statusCode?: number; data?: Problem };
-      if (!status || (status >= 500 && !problem?.title)) return { ok: false, error: t("Không kết nối được tới máy chủ cửa hàng. Vui lòng thử lại.") };
+      if (!status || (status >= 500 && !problem?.title)) return { ok: false, error: t("Could not reach the store server. Please try again.") };
       const fields = problem?.errors;
       const first = fields ? Object.values(fields).flat()[0] : undefined;
-      const error = status === 401 && !problem?.title ? t("Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại.") : (first ?? problem?.title ?? problem?.detail ?? `HTTP ${status}`);
+      const error = status === 401 && !problem?.title ? t("Your session has expired, please sign in again.") : (first ?? problem?.title ?? problem?.detail ?? `HTTP ${status}`);
       return { ok: false, error, code: problem?.code ?? (status === 401 ? "unauthorized" : undefined), fields };
     }
   }

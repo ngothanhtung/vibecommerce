@@ -41,18 +41,18 @@ import {
 export function Stepper({ value, min = 1, max, onChange, label }: { value: number; min?: number; max?: number; onChange: (value: number) => void; label?: string }) {
   return (
     <div className="flex items-center gap-1" role="group" aria-label={label}>
-      <Button type="button" variant="outline" size="icon-lg" disabled={value <= min} onClick={() => onChange(value - 1)} aria-label={t("Bớt")}>
+      <Button type="button" variant="outline" size="icon-lg" disabled={value <= min} onClick={() => onChange(value - 1)} aria-label={t("Less")}>
         <MinusIcon />
       </Button>
       <span className="w-10 text-center text-lg font-medium tabular-nums">{value}</span>
-      <Button type="button" variant="outline" size="icon-lg" disabled={max != null && value >= max} onClick={() => onChange(value + 1)} aria-label={t("Thêm")}>
+      <Button type="button" variant="outline" size="icon-lg" disabled={max != null && value >= max} onClick={() => onChange(value + 1)} aria-label={t("More")}>
         <PlusIcon />
       </Button>
     </div>
   )
 }
 
-const newTabTitle = (type: number, tableName: string) => (type === TAB_DELIVERY ? t("Đơn giao hàng") : type === TAB_TAKEAWAY ? t("Đơn mang đi") : t("Mở bàn {0}", [tableName]))
+const newTabTitle = (type: number, tableName: string) => (type === TAB_DELIVERY ? t("Delivery order") : type === TAB_TAKEAWAY ? t("Takeaway order") : t("Open table {0}", [tableName]))
 
 export type NewTab = { type: number; tableId: number | null; tableName: string | null; seats: number }
 
@@ -88,52 +88,52 @@ export function TabInfoDialog({ create, tab, onOpenChange, onOpened }: { create:
     save.mutate()
   }
 
-  const title = tab ? t("Thông tin {0}", [tab.label]) : newTabTitle(type, create?.tableName ?? "")
+  const title = tab ? t("{0} details", [tab.label]) : newTabTitle(type, create?.tableName ?? "")
   return (
     <Dialog open={open} onOpenChange={(next) => !save.isPending && onOpenChange(next)}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
-          {type === TAB_DELIVERY && <DialogDescription>{t("Đơn giao cần tên, số điện thoại và địa chỉ người nhận.")}</DialogDescription>}
+          {type === TAB_DELIVERY && <DialogDescription>{t("Deliveries need the recipient's name, phone and address.")}</DialogDescription>}
         </DialogHeader>
         <form id="tab-info" onSubmit={submit}>
           <FieldGroup>
             {type === TAB_DINE_IN && (
               <Field>
-                <FieldLabel>{t("Số khách")}</FieldLabel>
-                <Stepper value={form.guests ?? 1} max={99} onChange={(guests) => setForm((f) => ({ ...f, guests }))} label={t("Số khách")} />
+                <FieldLabel>{t("Guests")}</FieldLabel>
+                <Stepper value={form.guests ?? 1} max={99} onChange={(guests) => setForm((f) => ({ ...f, guests }))} label={t("Guests")} />
               </Field>
             )}
             {type !== TAB_DINE_IN && (
               <>
                 <Field>
-                  <FieldLabel htmlFor="contact-name">{t("Tên khách")}</FieldLabel>
+                  <FieldLabel htmlFor="contact-name">{t("Customer name")}</FieldLabel>
                   <Input id="contact-name" value={form.contactName} onChange={(e) => setForm((f) => ({ ...f, contactName: e.target.value }))} maxLength={200} autoFocus />
                 </Field>
                 <Field>
-                  <FieldLabel htmlFor="contact-phone">{t("Số điện thoại")}</FieldLabel>
+                  <FieldLabel htmlFor="contact-phone">{t("Phone number")}</FieldLabel>
                   <Input id="contact-phone" inputMode="tel" value={form.contactPhone} onChange={(e) => setForm((f) => ({ ...f, contactPhone: e.target.value }))} maxLength={30} />
                 </Field>
               </>
             )}
             {type === TAB_DELIVERY && (
               <Field>
-                <FieldLabel htmlFor="address">{t("Địa chỉ giao")}</FieldLabel>
+                <FieldLabel htmlFor="address">{t("Delivery address")}</FieldLabel>
                 <Textarea id="address" value={form.deliveryAddress} onChange={(e) => setForm((f) => ({ ...f, deliveryAddress: e.target.value }))} maxLength={500} rows={2} />
               </Field>
             )}
             <Field>
-              <FieldLabel htmlFor="tab-note">{t("Ghi chú")}</FieldLabel>
+              <FieldLabel htmlFor="tab-note">{t("Note")}</FieldLabel>
               <Input id="tab-note" value={form.note} onChange={(e) => setForm((f) => ({ ...f, note: e.target.value }))} maxLength={500} />
             </Field>
           </FieldGroup>
         </form>
         <ErrorAlert error={save.error} />
         <DialogFooter>
-          <DialogClose render={<Button variant="outline" size="lg" disabled={save.isPending} />}>{t("Huỷ")}</DialogClose>
+          <DialogClose render={<Button variant="outline" size="lg" disabled={save.isPending} />}>{t("Cancel")}</DialogClose>
           <Button type="submit" form="tab-info" size="lg" disabled={save.isPending}>
             {save.isPending && <Spinner data-icon="inline-start" />}
-            {tab ? t("Lưu") : t("Mở đơn")}
+            {tab ? t("Save") : t("Open order")}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -197,7 +197,7 @@ export function ItemDialog({ items, menu, onOpenChange, onAdd }: { items: Catalo
           <FieldGroup>
             {items && items.length > 1 && (
               <FieldSet>
-                <FieldLegend variant="label">{t("Chọn loại")}</FieldLegend>
+                <FieldLegend variant="label">{t("Choose a variant")}</FieldLegend>
                 <ToggleGroup value={itemId != null ? [String(itemId)] : []} onValueChange={(v) => (setItemId(v[0] ? Number(v[0]) : null), setChosen([]))} variant="outline" className="flex-wrap" spacing={2}>
                   {items.map((v) => (
                     <ToggleGroupItem key={v.id} value={String(v.id)} className="h-auto min-h-12 flex-col px-4 py-2">
@@ -206,7 +206,7 @@ export function ItemDialog({ items, menu, onOpenChange, onAdd }: { items: Catalo
                     </ToggleGroupItem>
                   ))}
                 </ToggleGroup>
-                {tried && !item && <FieldDescription className="text-destructive">{t("Chọn một loại.")}</FieldDescription>}
+                {tried && !item && <FieldDescription className="text-destructive">{t("Choose a variant.")}</FieldDescription>}
               </FieldSet>
             )}
             {groups.map((group) => {
@@ -214,12 +214,12 @@ export function ItemDialog({ items, menu, onOpenChange, onAdd }: { items: Catalo
               const picked = chosen.filter((c) => c.groupId === group.id).map((c) => String(c.optionId))
               const rule =
                 group.minSelect > 0 && group.maxSelect === group.minSelect
-                  ? t("Chọn {0}", [group.minSelect])
+                  ? t("Choose {0}", [group.minSelect])
                   : group.minSelect > 0
-                    ? t("Chọn ít nhất {0}", [group.minSelect])
+                    ? t("Choose at least {0}", [group.minSelect])
                     : group.maxSelect > 0
-                      ? t("Tối đa {0}", [group.maxSelect])
-                      : t("Tuỳ chọn")
+                      ? t("Up to {0}", [group.maxSelect])
+                      : t("Optional")
               const wrong = tried && problem?.groupId === group.id
               return (
                 <FieldSet key={group.id} data-invalid={wrong || undefined}>
@@ -235,24 +235,24 @@ export function ItemDialog({ items, menu, onOpenChange, onAdd }: { items: Catalo
                       </ToggleGroupItem>
                     ))}
                   </ToggleGroup>
-                  {wrong && <FieldDescription className="text-destructive">{problem?.kind === "too-many" ? t("Chọn quá số lượng cho phép.") : t("Nhóm này bắt buộc.")}</FieldDescription>}
+                  {wrong && <FieldDescription className="text-destructive">{problem?.kind === "too-many" ? t("Too many choices.") : t("This group is required.")}</FieldDescription>}
                 </FieldSet>
               )
             })}
             <Field>
-              <FieldLabel htmlFor="item-note">{t("Ghi chú cho bếp")}</FieldLabel>
-              <Input id="item-note" value={note} onChange={(e) => setNote(e.target.value)} maxLength={200} placeholder={t("Ít cay, không hành…")} />
+              <FieldLabel htmlFor="item-note">{t("Note for the kitchen")}</FieldLabel>
+              <Input id="item-note" value={note} onChange={(e) => setNote(e.target.value)} maxLength={200} placeholder={t("Less spicy, no onion…")} />
             </Field>
             <Field orientation="horizontal" className="justify-between">
-              <FieldLabel>{t("Số lượng")}</FieldLabel>
-              <Stepper value={quantity} max={999} onChange={setQuantity} label={t("Số lượng")} />
+              <FieldLabel>{t("Quantity")}</FieldLabel>
+              <Stepper value={quantity} max={999} onChange={setQuantity} label={t("Quantity")} />
             </Field>
           </FieldGroup>
         </form>
         <DialogFooter>
-          <DialogClose render={<Button variant="outline" size="lg" />}>{t("Huỷ")}</DialogClose>
+          <DialogClose render={<Button variant="outline" size="lg" />}>{t("Cancel")}</DialogClose>
           <Button type="submit" form="item-choice" size="lg">
-            {t("Thêm · {0}", [money(unit * quantity)])}
+            {t("Add · {0}", [money(unit * quantity)])}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -260,7 +260,7 @@ export function ItemDialog({ items, menu, onOpenChange, onAdd }: { items: Catalo
   )
 }
 
-const voidReasons = () => [t("Khách đổi món"), t("Ra nhầm món"), t("Hết món"), t("Khách huỷ")]
+const voidReasons = () => [t("Customer changed order"), t("Wrong item served"), t("Sold out"), t("Customer cancelled")]
 
 /** Takes sent items off the tab (reason required); the kitchen gets a "HUỶ MÓN" ticket. */
 export function VoidDialog({ tab, line, onOpenChange }: { tab: Tab; line: TabLine | null; onOpenChange: (open: boolean) => void }) {
@@ -283,7 +283,7 @@ export function VoidDialog({ tab, line, onOpenChange }: { tab: Tab; line: TabLin
     <Dialog open={!!line} onOpenChange={(next) => !submit.isPending && onOpenChange(next)}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>{t("Huỷ món đã gửi bếp")}</DialogTitle>
+          <DialogTitle>{t("Void items sent to the kitchen")}</DialogTitle>
           <DialogDescription>{line?.name}</DialogDescription>
         </DialogHeader>
         <form
@@ -295,11 +295,11 @@ export function VoidDialog({ tab, line, onOpenChange }: { tab: Tab; line: TabLin
         >
           <FieldGroup>
             <Field orientation="horizontal" className="justify-between">
-              <FieldLabel>{t("Số lượng huỷ")}</FieldLabel>
+              <FieldLabel>{t("Quantity to void")}</FieldLabel>
               <Stepper value={quantity} max={line?.remaining ?? 1} onChange={setQuantity} />
             </Field>
             <Field>
-              <FieldLabel htmlFor="void-reason">{t("Lý do")}</FieldLabel>
+              <FieldLabel htmlFor="void-reason">{t("Reason")}</FieldLabel>
               <div className="flex flex-wrap gap-2">
                 {voidReasons().map((r) => (
                   <Button key={r} type="button" variant={reason === r ? "secondary" : "outline"} onClick={() => setReason(r)}>
@@ -313,10 +313,10 @@ export function VoidDialog({ tab, line, onOpenChange }: { tab: Tab; line: TabLin
         </form>
         <ErrorAlert error={submit.error} />
         <DialogFooter>
-          <DialogClose render={<Button variant="outline" size="lg" disabled={submit.isPending} />}>{t("Quay lại")}</DialogClose>
+          <DialogClose render={<Button variant="outline" size="lg" disabled={submit.isPending} />}>{t("Back")}</DialogClose>
           <Button type="submit" form="void-line" variant="destructive" size="lg" disabled={!reason.trim() || submit.isPending}>
             {submit.isPending && <Spinner data-icon="inline-start" />}
-            {t("Huỷ món")}
+            {t("Void item")}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -374,7 +374,7 @@ export function TextDialog({
         </form>
         <ErrorAlert error={error} />
         <DialogFooter>
-          <DialogClose render={<Button variant="outline" size="lg" disabled={busy} />}>{t("Quay lại")}</DialogClose>
+          <DialogClose render={<Button variant="outline" size="lg" disabled={busy} />}>{t("Back")}</DialogClose>
           <Button type="submit" form="text-dialog" size="lg" variant={destructive ? "destructive" : "default"} disabled={busy || (required && !text.trim())}>
             {busy && <Spinner data-icon="inline-start" />}
             {confirm}
@@ -400,8 +400,8 @@ export function MoveDialog({ tab, open, onOpenChange }: { tab: Tab; open: boolea
     <Dialog open={open} onOpenChange={(next) => !move.isPending && onOpenChange(next)}>
       <DialogContent className="sm:max-w-xl">
         <DialogHeader>
-          <DialogTitle>{t("Chuyển {0} sang bàn khác", [tab.label])}</DialogTitle>
-          <DialogDescription>{t("Chỉ hiện các bàn đang trống.")}</DialogDescription>
+          <DialogTitle>{t("Move {0} to another table", [tab.label])}</DialogTitle>
+          <DialogDescription>{t("Only free tables are listed.")}</DialogDescription>
         </DialogHeader>
         {floor.isPending ? (
           <Spinner className="mx-auto size-6" />
@@ -410,16 +410,16 @@ export function MoveDialog({ tab, open, onOpenChange }: { tab: Tab; open: boolea
             {free.map((table) => (
               <Button key={table.id} variant="outline" className="h-16 flex-col" disabled={move.isPending} onClick={() => move.mutate(table.id)}>
                 <span className="text-base font-medium">{table.name}</span>
-                <span className="text-xs text-muted-foreground">{t("{0} chỗ", [table.seats])}</span>
+                <span className="text-xs text-muted-foreground">{t("{0} seats", [table.seats])}</span>
               </Button>
             ))}
           </div>
         ) : (
-          <p className="text-muted-foreground">{t("Không còn bàn trống.")}</p>
+          <p className="text-muted-foreground">{t("No free tables.")}</p>
         )}
         <ErrorAlert error={move.error} />
         <DialogFooter>
-          <DialogClose render={<Button variant="outline" size="lg" disabled={move.isPending} />}>{t("Đóng")}</DialogClose>
+          <DialogClose render={<Button variant="outline" size="lg" disabled={move.isPending} />}>{t("Close")}</DialogClose>
         </DialogFooter>
       </DialogContent>
     </Dialog>
@@ -442,8 +442,8 @@ export function MergeDialog({ tab, open, onOpenChange, onMerged }: { tab: Tab; o
     <Dialog open={open} onOpenChange={(next) => !merge.isPending && onOpenChange(next)}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>{t("Gộp {0} vào đơn khác", [tab.label])}</DialogTitle>
-          <DialogDescription>{t("Các món của đơn này chuyển sang đơn được chọn; đơn này đóng lại.")}</DialogDescription>
+          <DialogTitle>{t("Merge {0} into another order", [tab.label])}</DialogTitle>
+          <DialogDescription>{t("The items of this order move to the chosen one; this order closes.")}</DialogDescription>
         </DialogHeader>
         {floor.isPending ? (
           <Spinner className="mx-auto size-6" />
@@ -453,25 +453,25 @@ export function MergeDialog({ tab, open, onOpenChange, onMerged }: { tab: Tab; o
               <Item key={x.id} variant="outline" render={<button type="button" disabled={merge.isPending} />} className="min-h-12 text-left" onClick={() => merge.mutate(x.id)}>
                 <ItemContent>
                   <ItemTitle>{x.label}</ItemTitle>
-                  <ItemDescription>{t("{0} món · mở lúc {1}", [x.itemCount, formatTime(x.openedOn)])}</ItemDescription>
+                  <ItemDescription>{t("{0} items · opened at {1}", [x.itemCount, formatTime(x.openedOn)])}</ItemDescription>
                 </ItemContent>
                 <ItemActions className="tabular-nums">{money(x.remainingTotal)}</ItemActions>
               </Item>
             ))}
           </ItemGroup>
         ) : (
-          <p className="text-muted-foreground">{t("Không có đơn nào khác đang mở.")}</p>
+          <p className="text-muted-foreground">{t("No other open orders.")}</p>
         )}
         <ErrorAlert error={merge.error} />
         <DialogFooter>
-          <DialogClose render={<Button variant="outline" size="lg" disabled={merge.isPending} />}>{t("Đóng")}</DialogClose>
+          <DialogClose render={<Button variant="outline" size="lg" disabled={merge.isPending} />}>{t("Close")}</DialogClose>
         </DialogFooter>
       </DialogContent>
     </Dialog>
   )
 }
 
-const ticketKind = (kind: number) => (kind === TICKET_VOID ? t("Huỷ món") : kind === TICKET_MOVE ? t("Chuyển bàn") : t("Gọi món"))
+const ticketKind = (kind: number) => (kind === TICKET_VOID ? t("Void item") : kind === TICKET_MOVE ? t("Move table") : t("Take order"))
 
 /** Kitchen tickets of the tab, to print one again (paper jam, printer off). */
 export function TicketsDialog({ tab, open, onOpenChange }: { tab: Tab; open: boolean; onOpenChange: (open: boolean) => void }) {
@@ -480,14 +480,14 @@ export function TicketsDialog({ tab, open, onOpenChange }: { tab: Tab; open: boo
     mutationFn: async (ticketId: number) => {
       const ticket = await reprintTicket(ticketId)
       const failed = await printKitchenTickets([ticket], true)
-      if (failed.length) throw new Error(t("Không in được phiếu bếp."))
+      if (failed.length) throw new Error(t("Could not print the kitchen ticket."))
     },
   })
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>{t("Phiếu bếp của {0}", [tab.label])}</DialogTitle>
+          <DialogTitle>{t("Kitchen tickets of {0}", [tab.label])}</DialogTitle>
         </DialogHeader>
         {tickets.isPending ? (
           <Spinner className="mx-auto size-6" />
@@ -497,15 +497,15 @@ export function TicketsDialog({ tab, open, onOpenChange }: { tab: Tab; open: boo
               <Item key={ticket.id} variant="outline">
                 <ItemContent>
                   <ItemTitle>
-                    {ticketKind(ticket.kind)} · {ticket.stationName ?? t("Bếp")}
+                    {ticketKind(ticket.kind)} · {ticket.stationName ?? t("Kitchen")}
                   </ItemTitle>
                   <ItemDescription>
                     {ticket.items.map((i) => `${i.quantity} × ${i.name}`).join(", ")} · {ticket.createdOn.slice(11, 16)}
-                    {ticket.printCount > 1 ? ` · ${t("đã in {0} lần", [ticket.printCount])}` : ""}
+                    {ticket.printCount > 1 ? ` · ${t("printed {0} times", [ticket.printCount])}` : ""}
                   </ItemDescription>
                 </ItemContent>
                 <ItemActions>
-                  <Button variant="outline" size="icon-lg" aria-label={t("In lại")} disabled={reprint.isPending} onClick={() => reprint.mutate(ticket.id)}>
+                  <Button variant="outline" size="icon-lg" aria-label={t("Reprint")} disabled={reprint.isPending} onClick={() => reprint.mutate(ticket.id)}>
                     <PrinterIcon />
                   </Button>
                 </ItemActions>
@@ -513,11 +513,11 @@ export function TicketsDialog({ tab, open, onOpenChange }: { tab: Tab; open: boo
             ))}
           </ItemGroup>
         ) : (
-          <p className="text-muted-foreground">{t("Chưa gửi món nào xuống bếp.")}</p>
+          <p className="text-muted-foreground">{t("Nothing sent to the kitchen yet.")}</p>
         )}
         <ErrorAlert error={tickets.error ?? reprint.error} />
         <DialogFooter>
-          <DialogClose render={<Button variant="outline" size="lg" />}>{t("Đóng")}</DialogClose>
+          <DialogClose render={<Button variant="outline" size="lg" />}>{t("Close")}</DialogClose>
         </DialogFooter>
       </DialogContent>
     </Dialog>

@@ -151,7 +151,7 @@ public class OrderEditService(
 
         if (locked == 0 || Version(version.Value) != form.Version)
         {
-            return Result.Fail("Đơn vừa được thay đổi ở nơi khác. Hãy mở lại để xem bản mới nhất.");
+            return Result.Fail("The order was just changed elsewhere. Open it again to see the latest version.");
         }
 
         var order = await Load(orderId, tracking: true);
@@ -171,7 +171,7 @@ public class OrderEditService(
         var changes = Changes(order, plan);
         if (changes.Count == 0 && plan.OrderDiscount == OrderDiscount(order) && plan.ShippingFee == order.ShippingFeeAmount)
         {
-            return Result.Fail("Chưa có gì thay đổi.");
+            return Result.Fail("Nothing has changed.");
         }
 
         foreach (var line in plan.Lines)
@@ -250,33 +250,33 @@ public class OrderEditService(
     {
         if (order.SalesChannel == SalesChannel.Pos)
         {
-            return "Đơn bán tại quầy không sửa được sản phẩm.";
+            return "Items of an order sold at the counter cannot be changed.";
         }
 
         if (order.IsMasterOrder || order.ParentId != null)
         {
-            return "Đơn có hàng của người bán khác nên không sửa được sản phẩm.";
+            return "The order has goods of other sellers, so its items cannot be changed.";
         }
 
         if (order.OrderStatus == OrderStatus.PendingPayment)
         {
-            return "Khách đang thanh toán đơn này. Hãy chờ thanh toán xong, hoặc chuyển đơn sang Tạm giữ trước khi sửa.";
+            return "The customer is paying for this order. Wait for the payment, or put the order on hold before editing it.";
         }
 
         if (!Editable.Contains(order.OrderStatus))
         {
-            return "Đơn đã giao hoặc đã kết thúc nên không sửa được sản phẩm.";
+            return "The order has been shipped or closed, so its items cannot be changed.";
         }
 
         if (await _shipmentItemRepository.Query().AnyAsync(x => x.Shipment.OrderId == order.Id
             && x.Shipment.Status != ShipmentStatus.Cancelled && x.Shipment.Status != ShipmentStatus.Returned))
         {
-            return "Đơn đã có vận đơn. Hãy huỷ vận đơn trước khi sửa sản phẩm.";
+            return "The order has a shipment. Cancel the shipment before changing the items.";
         }
 
         return await _reservationRepository.Query().AnyAsync(x => x.OrderId == order.Id && (x.IssuedQuantity > 0 || x.ReturnedQuantity > 0))
             || await _returnRequestRepository.Query().AnyAsync(x => x.OrderId == order.Id)
-            ? "Hàng của đơn đã xuất kho nên không sửa được sản phẩm."
+            ? "The goods have left the warehouse, so the items cannot be changed."
             : null;
     }
 
@@ -285,12 +285,12 @@ public class OrderEditService(
         var wanted = form.Lines.Where(x => x.Quantity > 0).ToList();
         if (wanted.Count == 0)
         {
-            return Result.Fail<Plan>("Đơn cần ít nhất một sản phẩm. Muốn bỏ cả đơn, hãy đổi trạng thái sang Đã huỷ.");
+            return Result.Fail<Plan>("An order needs at least one item. To drop the whole order, change its status to Canceled.");
         }
 
         if (wanted.Any(x => x.Quantity > 100_000))
         {
-            return Result.Fail<Plan>("Số lượng quá lớn.");
+            return Result.Fail<Plan>("The quantity is too large.");
         }
 
         var lines = new List<Line>();
@@ -299,7 +299,7 @@ public class OrderEditService(
             var quantity = wanted.FirstOrDefault(x => x.Id == item.Id)?.Quantity ?? 0;
             if (item.Product.IsGiftCard && quantity != item.Quantity)
             {
-                return Result.Fail<Plan>("Thẻ quà tặng trong đơn đã được phát hành nên không sửa được dòng này.");
+                return Result.Fail<Plan>("The gift card of this line has been issued, so the line cannot be changed.");
             }
 
             if (quantity > 0)
@@ -312,7 +312,7 @@ public class OrderEditService(
         var added = wanted.Where(x => x.Id == null).ToList();
         if (wanted.Any(x => x.Id != null && order.OrderItems.All(i => i.Id != x.Id)))
         {
-            return Result.Fail<Plan>("Đơn vừa được thay đổi ở nơi khác. Hãy mở lại để xem bản mới nhất.");
+            return Result.Fail<Plan>("The order was just changed elsewhere. Open it again to see the latest version.");
         }
 
         if (added.Count > 0)
@@ -320,7 +320,7 @@ public class OrderEditService(
             var ids = added.Select(x => x.ProductId).ToList();
             if (ids.Distinct().Count() != ids.Count || lines.Any(x => ids.Contains(x.Product.Id)))
             {
-                return Result.Fail<Plan>("Sản phẩm đã có trong đơn: hãy sửa số lượng của dòng đó.");
+                return Result.Fail<Plan>("The product is already in the order: change the quantity of that line.");
             }
 
             var products = await _productRepository.Query().Where(x => ids.Contains(x.Id))
@@ -332,12 +332,12 @@ public class OrderEditService(
             {
                 if (!products.TryGetValue(line.ProductId, out var product) || product.IsDeleted || !product.IsPublished || !product.IsAllowToOrder || product.IsCallForPricing || product.HasOptions)
                 {
-                    return Result.Fail<Plan>("Có sản phẩm không còn bán. Hãy bỏ sản phẩm đó khỏi danh sách.");
+                    return Result.Fail<Plan>("One of the products is no longer on sale. Remove it from the list.");
                 }
 
                 if (product.IsGiftCard || product.VendorId != null)
                 {
-                    return Result.Fail<Plan>("Không thêm được thẻ quà tặng hoặc hàng của người bán khác vào đơn đã đặt.");
+                    return Result.Fail<Plan>("Gift cards and other sellers' goods cannot be added to a placed order.");
                 }
 
                 var selling = _pricing.CalculateProductPrice(product, customerPrices);
@@ -356,19 +356,19 @@ public class OrderEditService(
         var shipping = form.ShippingFee ?? order.ShippingFeeAmount;
         if (discount < 0 || shipping < 0)
         {
-            return Result.Fail<Plan>("Số tiền không được âm.");
+            return Result.Fail<Plan>("Amounts cannot be negative.");
         }
 
         // An order-total discount may include the shipping fee.
         var maxDiscount = goods + shipping;
         if (discount > maxDiscount)
         {
-            return Result.Fail<Plan>("Giảm giá lớn hơn tiền hàng.");
+            return Result.Fail<Plan>("The discount is larger than the goods.");
         }
 
         var plan = new Plan(lines, discount, maxDiscount, shipping);
         return plan.Total(order) < order.PaymentFeeAmount + order.ServiceChargeAmount
-            ? Result.Fail<Plan>("Tổng mới nhỏ hơn phần khách đã trả bằng điểm thưởng và thẻ quà tặng. Hãy huỷ đơn và tạo đơn mới.")
+            ? Result.Fail<Plan>("The new total is below what was paid with points and gift cards. Cancel the order and create a new one.")
             : Result.Ok(plan);
     }
 

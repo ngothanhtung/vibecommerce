@@ -47,7 +47,7 @@ const bankText = (value: string | null) =>
     .replace(/[^A-Z0-9]+/g, " ")
     .trim()
 
-/** "Hệ thống > Bán tại quầy > Cài đặt": VietQR receiving account and receipt texts of the cash registers. */
+/** "System > Point of sale > Settings": VietQR receiving account and receipt texts of the cash registers. */
 export function PosSettingsPage() {
   const queryClient = useQueryClient()
   const canManage = useCan()("pos.manage")
@@ -69,7 +69,7 @@ export function PosSettingsPage() {
     meta: { silent: true },
     onSuccess: () => {
       setError(null)
-      toast.success(t("Đã lưu cài đặt bán tại quầy"))
+      toast.success(t("POS settings saved"))
       queryClient.invalidateQueries({ queryKey: ["pos-settings"] })
     },
     onError: (e) => setError(e instanceof Error ? e.message : String(e)),
@@ -87,12 +87,12 @@ export function PosSettingsPage() {
   return (
     <>
       <PageHeader
-        title={t("Cài đặt bán tại quầy")}
-        description={t("Tài khoản nhận chuyển khoản VietQR và nội dung in trên hoá đơn của mọi máy bán hàng. Thay đổi áp dụng ngay cho lệnh kế tiếp của các máy.")}
+        title={t("Point of sale settings")}
+        description={t("The VietQR receiving account and the receipt texts of every cash register. Changes apply to the registers' next request.")}
         actions={
           canManage ? (
             <Button disabled={!dirty || save.isPending} onClick={() => save.mutate(form)}>
-              {save.isPending ? t("Đang lưu…") : t("Lưu cài đặt")}
+              {save.isPending ? t("Saving…") : t("Save settings")}
             </Button>
           ) : null
         }
@@ -104,25 +104,25 @@ export function PosSettingsPage() {
       ) : null}
       <div className="grid items-start gap-6 xl:grid-cols-2">
         <Section
-          title={t("Chuyển khoản VietQR")}
+          title={t("VietQR transfer")}
           description={
             page.data.settings.vietQrConfigured
-              ? t("Máy bán hàng hiện mã VietQR có số tiền và nội dung để khách quét bằng ứng dụng ngân hàng.")
-              : t("Chưa có tài khoản nhận tiền: máy bán hàng chỉ nhận tiền mặt.")
+              ? t("Cash registers show a VietQR code with the amount and note for the customer to scan with a banking app.")
+              : t("No receiving account yet: cash registers take cash only.")
           }
         >
-          <Field label={t("Ngân hàng")} htmlFor="pos-bank">
+          <Field label={t("Bank")} htmlFor="pos-bank">
             <SelectInput
               id="pos-bank"
               className="w-full"
               value={form.vietQrBankBin ?? ""}
               onValueChange={(value) => set("vietQrBankBin", value || null)}
-              clearLabel={t("Không dùng VietQR")}
+              clearLabel={t("No VietQR")}
               disabled={!canManage}
               options={page.data.banks.map((bank) => ({ value: bank.bin, label: `${bank.shortName} (${bank.code})` }))}
             />
           </Field>
-          <Field label={t("Số tài khoản")} htmlFor="pos-account">
+          <Field label={t("Account number")} htmlFor="pos-account">
             <Input
               id="pos-account"
               value={form.vietQrAccountNumber ?? ""}
@@ -133,50 +133,50 @@ export function PosSettingsPage() {
             />
           </Field>
           <Field
-            label={t("Tên chủ tài khoản")}
+            label={t("Account holder")}
             htmlFor="pos-holder"
-            hint={holder ? t("Lưu thành: {0}", [holder]) : t("Viết như ngân hàng in: chữ hoa, không dấu.")}
+            hint={holder ? t("Saved as: {0}", [holder]) : t("As the bank prints it: upper case, no diacritics.")}
           >
             <Input id="pos-holder" value={form.vietQrAccountName ?? ""} onChange={(e) => set("vietQrAccountName", e.target.value)} disabled={!canManage} />
           </Field>
-          <Field label={t("Tiền tố nội dung chuyển khoản")} htmlFor="pos-prefix" hint={t("Nội dung chuyển khoản là tiền tố và số đơn, ví dụ: {0}", [`${prefix} 1052`])}>
+          <Field label={t("Transfer note prefix")} htmlFor="pos-prefix" hint={t("The transfer note is the prefix and the order number, e.g. {0}", [`${prefix} 1052`])}>
             <Input id="pos-prefix" value={form.vietQrContentPrefix ?? ""} onChange={(e) => set("vietQrContentPrefix", e.target.value)} disabled={!canManage} />
           </Field>
         </Section>
 
-        <Section title={t("Hoá đơn")} description={t("In trên hoá đơn của máy bán hàng, cùng tên, địa chỉ và điện thoại của kho gắn với máy.")}>
-          <Field label={t("Dòng đầu hoá đơn")} htmlFor="pos-header" hint={t("Ví dụ tên cửa hàng, khẩu hiệu.")}>
+        <Section title={t("Receipt")} description={t("Printed on cash register receipts, with the name, address and phone of the register's warehouse.")}>
+          <Field label={t("Receipt header")} htmlFor="pos-header" hint={t("E.g. the store name or a slogan.")}>
             <Textarea id="pos-header" rows={3} value={form.receiptHeader ?? ""} onChange={(e) => set("receiptHeader", e.target.value)} disabled={!canManage} />
           </Field>
-          <Field label={t("Dòng cuối hoá đơn")} htmlFor="pos-footer" hint={t("Ví dụ lời cảm ơn, chính sách đổi trả.")}>
+          <Field label={t("Receipt footer")} htmlFor="pos-footer" hint={t("E.g. a thank-you note or the return policy.")}>
             <Textarea id="pos-footer" rows={3} value={form.receiptFooter ?? ""} onChange={(e) => set("receiptFooter", e.target.value)} disabled={!canManage} />
           </Field>
-          <Field label={t("Mã số thuế")} htmlFor="pos-tax-code">
+          <Field label={t("Tax ID")} htmlFor="pos-tax-code">
             <Input id="pos-tax-code" value={form.receiptTaxCode ?? ""} onChange={(e) => set("receiptTaxCode", e.target.value)} disabled={!canManage} />
           </Field>
-          <Field label={t("Logo")} hint={t("In trên cùng hoá đơn, đen trắng. Nên dùng ảnh nền trắng, ngang khoảng 400 điểm ảnh.")}>
+          <Field label={t("Logo")} hint={t("Printed at the top of the receipt in black and white. Use an image on a white background, about 400 pixels wide.")}>
             <div className="flex flex-wrap items-center gap-3">
               {logoPreview ? <img src={logoPreview} alt="" className="h-16 max-w-48 rounded-md border object-contain p-1" /> : null}
               {canManage ? (
                 <>
                   <Button type="button" variant="outline" onClick={() => setLogoPicker(true)}>
-                    {form.receiptLogo ? t("Đổi logo") : t("Chọn logo")}
+                    {form.receiptLogo ? t("Change logo") : t("Choose logo")}
                   </Button>
                   {form.receiptLogo ? (
                     <Button type="button" variant="ghost" onClick={() => set("receiptLogo", null)}>
-                      {t("Bỏ logo")}
+                      {t("Remove logo")}
                     </Button>
                   ) : null}
                 </>
               ) : !form.receiptLogo ? (
-                <span className="text-sm text-muted-foreground">{t("Không có")}</span>
+                <span className="text-sm text-muted-foreground">{t("None")}</span>
               ) : null}
             </div>
           </Field>
           <Field
-            label={t("Đường dẫn mã QR")}
+            label={t("QR code link")}
             htmlFor="pos-qr-url"
-            hint={t("In thành mã QR cuối hoá đơn, ví dụ trang tra cứu đơn hoặc trang đánh giá. {orderId} được thay bằng số đơn. Để trống thì không in mã QR.")}
+            hint={t("Printed as a QR code at the bottom of the receipt, for example an order lookup or review page. {orderId} is replaced by the order number. Leave empty to print no QR code.")}
           >
             <Input
               id="pos-qr-url"
@@ -188,8 +188,8 @@ export function PosSettingsPage() {
             />
           </Field>
         </Section>
-        <Section title={t("Nhà hàng")} description={t("Áp dụng cho máy bán hàng kiểu nhà hàng.")}>
-          <Field label={t("Phí phục vụ (%)")} htmlFor="pos-service-charge" hint={t("Tính trên tiền món sau giảm giá, cộng vào hoá đơn. 0 = không thu.")}>
+        <Section title={t("Restaurant")} description={t("For restaurant registers.")}>
+          <Field label={t("Service charge (%)")} htmlFor="pos-service-charge" hint={t("Charged on the items after discounts and added to the bill. 0 = none.")}>
             <NumberInput
               id="pos-service-charge"
               decimals={2}
@@ -202,8 +202,8 @@ export function PosSettingsPage() {
           </Field>
           <SwitchField
             id="pos-service-charge-dine-in"
-            label={t("Chỉ khách ngồi tại chỗ")}
-            description={t("Đơn mang đi và giao hàng không tính phí phục vụ.")}
+            label={t("Dine-in only")}
+            description={t("Takeaway and delivery orders pay no service charge.")}
             checked={form.serviceChargeDineInOnly}
             disabled={!canManage}
             onCheckedChange={(value) => set("serviceChargeDineInOnly", value)}

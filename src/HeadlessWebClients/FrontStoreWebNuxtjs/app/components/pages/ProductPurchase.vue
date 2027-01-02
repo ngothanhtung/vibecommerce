@@ -51,7 +51,7 @@ const add = () =>
     message.value = null;
     const result = await call<Cart>("/api/shop/cart/items", { body: { productId: item.value.id, quantity: quantity.value } });
     if (result.ok) cart.set(result.data);
-    message.value = result.ok ? { ok: true, text: t("Đã thêm vào giỏ hàng.") } : { ok: false, text: result.error };
+    message.value = result.ok ? { ok: true, text: t("Added to your cart.") } : { ok: false, text: result.error };
   });
 
 const save = () =>
@@ -59,7 +59,7 @@ const save = () =>
     const result = await call("/api/shop/wishlist/items", { body: { productId: props.product.id } });
     // The wishlist belongs to an account.
     if (!result.ok && result.code === "unauthorized") return navigateTo({ path: "/login", query: { returnUrl: `/${props.product.slug}` } });
-    message.value = result.ok ? { ok: true, text: t("Đã lưu vào danh sách yêu thích.") } : { ok: false, text: result.error };
+    message.value = result.ok ? { ok: true, text: t("Saved to your wishlist.") } : { ok: false, text: result.error };
   });
 
 const isColor = (v: { display: string; displayType: string }) => v.displayType === "color" && v.display?.startsWith("#");
@@ -92,7 +92,7 @@ const isColor = (v: { display: string; displayType: string }) => v.displayType =
       <NuxtLink v-if="product.brand" :to="`/${product.brand.slug}`" class="text-sm font-semibold uppercase tracking-wider text-brand">{{ product.brand.name }}</NuxtLink>
       <h1 class="mt-2 text-3xl font-semibold sm:text-4xl">{{ product.name }}</h1>
       <p v-if="product.reviewsCount > 0 && product.ratingAverage != null" class="mt-2 flex items-center gap-1 text-sm text-muted">
-        <Star class="size-4 fill-amber-400 text-amber-400" /> {{ product.ratingAverage.toFixed(1) }} · {{ t("{0} đánh giá", product.reviewsCount) }}
+        <Star class="size-4 fill-amber-400 text-amber-400" /> {{ product.ratingAverage.toFixed(1) }} · {{ t("{0} reviews", product.reviewsCount) }}
       </p>
       <div class="mt-5 flex items-center gap-3">
         <PriceTag :price="price" :call-for-pricing="item.isCallForPricing" large />
@@ -137,41 +137,41 @@ const isColor = (v: { display: string; displayType: string }) => v.displayType =
       </template>
 
       <p class="mt-6 text-sm">
-        <span v-if="hasOptions && !variation" class="text-muted">{{ t("Vui lòng chọn phiên bản.") }}</span>
-        <span v-else-if="outOfStock" class="font-medium text-danger">{{ t("Hết hàng") }}</span>
+        <span v-if="hasOptions && !variation" class="text-muted">{{ t("Please choose an option.") }}</span>
+        <span v-else-if="outOfStock" class="font-medium text-danger">{{ t("Out of stock") }}</span>
         <span v-else class="flex items-center gap-1.5 text-emerald-700">
-          <Check class="size-4" /> {{ item.stockTrackingIsEnabled ? t("Còn {0} sản phẩm", item.stockQuantity) : t("Còn hàng") }}
+          <Check class="size-4" /> {{ item.stockTrackingIsEnabled ? t("{0} in stock", item.stockQuantity) : t("In stock") }}
         </span>
       </p>
 
       <div class="mt-6 flex flex-wrap items-center gap-3">
         <div class="flex items-center rounded-full border border-line bg-white">
-          <button type="button" class="p-3 disabled:opacity-40" :disabled="quantity <= 1" :aria-label="t('Giảm')" @click="quantity--"><Minus class="size-4" /></button>
+          <button type="button" class="p-3 disabled:opacity-40" :disabled="quantity <= 1" :aria-label="t('Decrease')" @click="quantity--"><Minus class="size-4" /></button>
           <input
             type="number"
             min="1"
             :value="quantity"
             class="w-12 bg-transparent text-center text-sm outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"
-            :aria-label="t('Số lượng')"
+            :aria-label="t('Quantity')"
             @change="setQuantity"
           />
-          <button type="button" class="p-3" :aria-label="t('Tăng')" @click="quantity++"><Plus class="size-4" /></button>
+          <button type="button" class="p-3" :aria-label="t('Increase')" @click="quantity++"><Plus class="size-4" /></button>
         </div>
         <button type="button" class="btn-primary flex-1 py-3 sm:flex-none sm:px-10" :disabled="!canOrder || adding.pending.value" @click="add">
           <LoaderCircle v-if="adding.pending.value" class="size-4 animate-spin" />
           <ShoppingBag v-else class="size-4" />
-          {{ t("Thêm vào giỏ") }}
+          {{ t("Add to cart") }}
         </button>
-        <button type="button" class="btn-outline p-3" :disabled="saving.pending.value" :aria-label="t('Thêm vào yêu thích')" @click="save"><Heart class="size-5" /></button>
+        <button type="button" class="btn-outline p-3" :disabled="saving.pending.value" :aria-label="t('Add to wishlist')" @click="save"><Heart class="size-5" /></button>
       </div>
 
       <div v-if="message" class="mt-4" :class="message.ok ? 'alert-success' : 'alert-error'" role="status">
         {{ message.text }}
-        <NuxtLink v-if="message.ok" to="/cart" class="font-medium underline">{{ t("Xem giỏ hàng") }}</NuxtLink>
+        <NuxtLink v-if="message.ok" to="/cart" class="font-medium underline">{{ t("View cart") }}</NuxtLink>
       </div>
 
       <p v-if="product.categories.length > 0" class="mt-8 text-sm text-muted">
-        {{ t("Danh mục") }}:
+        {{ t("Categories") }}:
         <template v-for="(c, i) in product.categories" :key="c.id">
           <template v-if="i > 0">, </template><NuxtLink :to="`/${c.slug}`" class="hover:text-ink">{{ c.name }}</NuxtLink>
         </template>

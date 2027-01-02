@@ -101,7 +101,7 @@ public sealed class TwoFactorRequiredFilter(IConfiguration configuration, UserMa
             && !action.ControllerTypeInfo.IsDefined(typeof(AllowWithoutTwoFactorAttribute)) && !action.MethodInfo.IsDefined(typeof(AllowWithoutTwoFactorAttribute))
             && await _userManager.GetUserAsync(context.HttpContext.User) is { TwoFactorEnabled: false })
         {
-            context.Result = new ObjectResult(new { error = "Cửa hàng yêu cầu bật xác thực hai bước trước khi dùng trang quản trị.", code = Code })
+            context.Result = new ObjectResult(new { error = "The store requires two-step sign-in before you can use the back office.", code = Code })
             {
                 StatusCode = StatusCodes.Status403Forbidden
             };
@@ -123,7 +123,7 @@ public sealed class ApiKeyFilter : IResourceFilter
             && context.ActionDescriptor is ControllerActionDescriptor action
             && (action.ControllerTypeInfo.IsDefined(typeof(NoApiKeysAttribute)) || action.MethodInfo.IsDefined(typeof(NoApiKeysAttribute))))
         {
-            context.Result = new ObjectResult(new { error = "Khoá API không dùng được cho chức năng này.", code = Code }) { StatusCode = StatusCodes.Status403Forbidden };
+            context.Result = new ObjectResult(new { error = "API keys cannot be used here.", code = Code }) { StatusCode = StatusCodes.Status403Forbidden };
         }
     }
 

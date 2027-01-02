@@ -1,4 +1,4 @@
-import { t } from "@/lib/i18n"
+import { t, translateMessage } from "@/lib/i18n"
 import { isNativeFailure, nativeRequest, type NativeRequest, type NativeResponse } from "@/lib/native"
 import { reportNetworkFailure } from "@/lib/network"
 import { ApiProblem, NetworkError, problemOf } from "@/lib/problem"
@@ -30,11 +30,11 @@ async function send(request: NativeRequest): Promise<NativeResponse> {
   } catch (error) {
     if (isNativeFailure(error)) {
       if (error.kind === "not-paired") {
-        await session.unpaired(t("Máy chưa được ghép với quầy."))
-        throw new ApiProblem(401, DEVICE_NOT_PAIRED, error.message)
+        await session.unpaired(t("This computer is not paired with a register."))
+        throw new ApiProblem(401, DEVICE_NOT_PAIRED, translateMessage(error.message))
       }
       if (error.kind === "network" || error.kind === "timeout") reportNetworkFailure()
-      throw new NetworkError(error.kind, error.message)
+      throw new NetworkError(error.kind, translateMessage(error.message))
     }
     throw error
   }
@@ -43,7 +43,7 @@ async function send(request: NativeRequest): Promise<NativeResponse> {
 async function failed(response: NativeResponse): Promise<ApiProblem> {
   const problem = problemOf(response)
   if (response.status === 401 && problem.code === DEVICE_NOT_PAIRED) {
-    await session.unpaired(t("Máy này đã bị thu hồi hoặc chưa được ghép. Ghép lại bằng mã mới từ trang quản trị."))
+    await session.unpaired(t("This computer was revoked or is not paired. Pair it again with a new code from the back office."))
   }
   return problem
 }
@@ -64,7 +64,7 @@ export function refreshTokens(): Promise<string | null> {
       })
       if (response.status !== 200) {
         const problem = await failed(response)
-        if (problem.code !== DEVICE_NOT_PAIRED) session.signedOut(t("Phiên đăng nhập đã hết hạn, đăng nhập lại."))
+        if (problem.code !== DEVICE_NOT_PAIRED) session.signedOut(t("Your session expired, sign in again."))
         return null
       }
       const next = toTokens(JSON.parse(response.body) as AccessTokenResponse)

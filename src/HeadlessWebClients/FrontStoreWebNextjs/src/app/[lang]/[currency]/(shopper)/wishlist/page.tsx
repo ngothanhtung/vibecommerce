@@ -10,7 +10,7 @@ import { WishListActions } from "./wishlist-actions";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getT();
-  return { title: t("Yêu thích"), robots: { index: false } };
+  return { title: t("Wishlist"), robots: { index: false } };
 }
 
 export default async function WishListPage() {
@@ -19,13 +19,13 @@ export default async function WishListPage() {
 
   return (
     <div className="container-page py-10">
-      <h1 className="text-4xl font-semibold">{t("Yêu thích")}</h1>
+      <h1 className="text-4xl font-semibold">{t("Wishlist")}</h1>
       {items.length === 0 ? (
         <div className="card mt-8 flex flex-col items-center gap-4 px-6 py-20 text-center">
           <Heart className="size-12 text-stone-300" />
-          <p className="text-muted">{t("Bạn chưa lưu sản phẩm nào.")}</p>
+          <p className="text-muted">{t("You have not saved any products yet.")}</p>
           <Link href="/search" className="btn-primary">
-            {t("Khám phá sản phẩm")}
+            {t("Explore products")}
           </Link>
         </div>
       ) : (

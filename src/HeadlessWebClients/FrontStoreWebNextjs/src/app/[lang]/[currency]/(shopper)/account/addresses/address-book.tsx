@@ -40,10 +40,10 @@ export function AddressBook({ addresses, countries }: { addresses: SavedAddress[
   return (
     <section>
       <div className="mb-6 flex items-center justify-between">
-        <h2 className="font-sans text-lg font-semibold">{t("Sổ địa chỉ")}</h2>
+        <h2 className="font-sans text-lg font-semibold">{t("Address book")}</h2>
         {!editing && (
           <button type="button" className="btn-outline" onClick={() => setEditing({ id: null, draft: emptyAddress(countries) })}>
-            <Plus className="size-4" /> {t("Thêm địa chỉ")}
+            <Plus className="size-4" /> {t("Add address")}
           </button>
         )}
       </div>
@@ -57,18 +57,18 @@ export function AddressBook({ addresses, countries }: { addresses: SavedAddress[
             e.preventDefault();
             const draft = editing.draft;
             if (!isAddressComplete(draft, countries)) {
-              setError(t("Vui lòng nhập đầy đủ địa chỉ."));
+              setError(t("Please fill in the whole address."));
               return;
             }
             run(() => saveAddress(editing.id, draft), () => setEditing(null));
           }}
         >
-          <h3 className="mb-5 font-sans text-base font-semibold">{editing.id ? t("Sửa địa chỉ") : t("Địa chỉ mới")}</h3>
+          <h3 className="mb-5 font-sans text-base font-semibold">{editing.id ? t("Edit address") : t("New address")}</h3>
           <AddressFields value={editing.draft} onChange={(draft) => setEditing({ ...editing, draft })} countries={countries} />
           <div className="mt-6 flex gap-3">
-            <SubmitButton pending={pending}>{t("Lưu địa chỉ")}</SubmitButton>
+            <SubmitButton pending={pending}>{t("Save address")}</SubmitButton>
             <button type="button" className="btn-ghost" onClick={() => setEditing(null)}>
-              {t("Huỷ")}
+              {t("Cancel")}
             </button>
           </div>
         </form>
@@ -77,7 +77,7 @@ export function AddressBook({ addresses, countries }: { addresses: SavedAddress[
       {addresses.length === 0 && !editing ? (
         <div className="card flex flex-col items-center gap-3 px-6 py-16 text-center text-muted">
           <MapPin className="size-10 text-stone-300" />
-          <p>{t("Bạn chưa lưu địa chỉ nào.")}</p>
+          <p>{t("You have not saved any addresses yet.")}</p>
         </div>
       ) : (
         <ul className={`grid gap-4 sm:grid-cols-2 ${pending ? "opacity-60" : ""}`}>
@@ -85,27 +85,27 @@ export function AddressBook({ addresses, countries }: { addresses: SavedAddress[
             <li key={a.id} className={`card flex flex-col p-5 text-sm ${a.isDefaultShipping ? "border-brand" : ""}`}>
               <p className="flex items-center gap-2 font-medium">
                 {a.contactName}
-                {a.isDefaultShipping && <span className="rounded-full bg-brand-soft px-2 py-0.5 text-xs text-brand">{t("Mặc định")}</span>}
+                {a.isDefaultShipping && <span className="rounded-full bg-brand-soft px-2 py-0.5 text-xs text-brand">{t("Default")}</span>}
               </p>
               <p className="mt-1 text-muted">{a.phone}</p>
               <p className="mt-1 text-muted">{addressLine(a)}</p>
               <div className="mt-4 flex flex-wrap gap-1 border-t border-line pt-3">
                 <button type="button" className="btn-ghost px-2 py-1.5 text-xs" onClick={() => setEditing({ id: a.id, draft: toDraft(a) })}>
-                  <Pencil className="size-3.5" /> {t("Sửa")}
+                  <Pencil className="size-3.5" /> {t("Edit")}
                 </button>
                 {!a.isDefaultShipping && (
                   <button type="button" className="btn-ghost px-2 py-1.5 text-xs" onClick={() => run(() => setDefaultAddress(a.id))}>
-                    <Star className="size-3.5" /> {t("Đặt mặc định")}
+                    <Star className="size-3.5" /> {t("Set as default")}
                   </button>
                 )}
                 <button
                   type="button"
                   className="btn-ghost px-2 py-1.5 text-xs text-danger"
                   onClick={() => {
-                    if (confirm(t("Xoá địa chỉ này?"))) run(() => deleteAddress(a.id));
+                    if (confirm(t("Delete this address?"))) run(() => deleteAddress(a.id));
                   }}
                 >
-                  <Trash2 className="size-3.5" /> {t("Xoá")}
+                  <Trash2 className="size-3.5" /> {t("Remove")}
                 </button>
               </div>
             </li>

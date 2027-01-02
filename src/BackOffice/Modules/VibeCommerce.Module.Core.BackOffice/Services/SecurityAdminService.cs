@@ -37,18 +37,18 @@ public class SecurityAdminService(IRepositoryWithTypedId<AppSetting, string> app
     {
         if (settings == null)
         {
-            return Result.Fail("Thiếu dữ liệu cài đặt.");
+            return Result.Fail("The settings data is missing.");
         }
 
         if (settings.AuditLogRetentionDays is < 30 or > 3650)
         {
-            return Result.Fail("Thời gian lưu nhật ký phải từ 30 đến 3650 ngày.");
+            return Result.Fail("The audit log must be kept between 30 and 3650 days.");
         }
 
         // Otherwise the requirement would lock the person turning it on out of this very page.
         if (settings.RequireStaffTwoFactor && !GetSettings().RequireStaffTwoFactor && !(await _backOfficeContext.GetUser()).TwoFactorEnabled)
         {
-            return Result.Fail("Hãy bật xác thực hai bước cho chính tài khoản của bạn trước khi bắt buộc nó với mọi nhân sự.");
+            return Result.Fail("Turn on two-step sign-in for your own account before requiring it for all staff.");
         }
 
         var existing = await _appSettingRepository.Query().Where(x => x.Id.StartsWith(SecuritySettings.Prefix)).ToDictionaryAsync(x => x.Id);

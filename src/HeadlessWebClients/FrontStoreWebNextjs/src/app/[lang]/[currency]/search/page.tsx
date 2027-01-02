@@ -8,7 +8,7 @@ import { getT } from "@/lib/server-i18n";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getT();
-  return { title: t("Tìm kiếm"), robots: { index: false } };
+  return { title: t("Search"), robots: { index: false } };
 }
 
 export default function SearchPage({ searchParams }: PageProps<"/[lang]/[currency]/search">) {
@@ -25,8 +25,8 @@ async function Results({ searchParams }: { searchParams: Promise<SearchParams> }
 
   return (
     <div className="container-page py-10">
-      <Breadcrumbs items={[{ label: t("Trang chủ"), href: "/" }, { label: t("Tìm kiếm") }]} />
-      <h1 className="mb-10 mt-4 text-4xl font-semibold">{q ? t("Kết quả cho “{0}”", q) : t("Tất cả sản phẩm")}</h1>
+      <Breadcrumbs items={[{ label: t("Home"), href: "/" }, { label: t("Search") }]} />
+      <h1 className="mb-10 mt-4 text-4xl font-semibold">{q ? t("Results for “{0}”", q) : t("All products")}</h1>
       <ListingView basePath="/search" scope={{ q: q || undefined }} query={params} keep={q ? { q } : {}} />
     </div>
   );

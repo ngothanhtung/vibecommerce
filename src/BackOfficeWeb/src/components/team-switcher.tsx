@@ -61,19 +61,19 @@ export function TeamSwitcher({
           >
             <DropdownMenuGroup>
               <DropdownMenuLabel className="text-xs text-muted-foreground">
-                {t("Cửa hàng")}
+                {t("Store")}
               </DropdownMenuLabel>
               <DropdownMenuItem className="gap-2 p-2" render={<a href={store.storefrontUrl} target="_blank" rel="noreferrer" />}>
                 <div className="flex size-6 items-center justify-center rounded-md border">
                   <ExternalLinkIcon />
                 </div>
-                {t("Xem cửa hàng")}
+                {t("View store")}
               </DropdownMenuItem>
               <DropdownMenuItem className="gap-2 p-2" render={<Link to="/" />}>
                 <div className="flex size-6 items-center justify-center rounded-md border">
                   <LayoutDashboardIcon />
                 </div>
-                {t("Bảng điều khiển")}
+                {t("Dashboard")}
               </DropdownMenuItem>
             </DropdownMenuGroup>
             {store.canManageStore ? (
@@ -84,13 +84,13 @@ export function TeamSwitcher({
                     <div className="flex size-6 items-center justify-center rounded-md border bg-transparent">
                       <PaletteIcon className="size-4" />
                     </div>
-                    <div className="font-medium text-muted-foreground">{t("Giao diện cửa hàng")}</div>
+                    <div className="font-medium text-muted-foreground">{t("Store theme")}</div>
                   </DropdownMenuItem>
                   <DropdownMenuItem className="gap-2 p-2" render={<Link to="/settings" />}>
                     <div className="flex size-6 items-center justify-center rounded-md border bg-transparent">
                       <SettingsIcon className="size-4" />
                     </div>
-                    <div className="font-medium text-muted-foreground">{t("Cài đặt")}</div>
+                    <div className="font-medium text-muted-foreground">{t("Settings")}</div>
                   </DropdownMenuItem>
                 </DropdownMenuGroup>
               </>

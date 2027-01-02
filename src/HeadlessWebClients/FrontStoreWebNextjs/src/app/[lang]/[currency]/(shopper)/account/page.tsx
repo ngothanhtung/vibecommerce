@@ -5,7 +5,7 @@ import { ProfileForm } from "./profile-form";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getT();
-  return { title: t("Tài khoản"), robots: { index: false } };
+  return { title: t("Account"), robots: { index: false } };
 }
 
 export default async function AccountPage() {
@@ -14,7 +14,7 @@ export default async function AccountPage() {
 
   return (
     <section className="card p-6 sm:p-8">
-      <h2 className="font-sans text-lg font-semibold">{t("Thông tin cá nhân")}</h2>
+      <h2 className="font-sans text-lg font-semibold">{t("Profile")}</h2>
       <ProfileForm profile={profile} />
     </section>
   );

@@ -59,7 +59,7 @@ public class ProductApiController(IProductAdminService productService, IProductC
     {
         if (file == null)
         {
-            return BadRequest(new { error = "Chọn file CSV." });
+            return BadRequest(new { error = "Choose a CSV file." });
         }
 
         using var stream = file.OpenReadStream();
@@ -76,7 +76,7 @@ public class ProductApiController(IProductAdminService productService, IProductC
     {
         if (file == null)
         {
-            return BadRequest(new { error = "Chọn file CSV." });
+            return BadRequest(new { error = "Choose a CSV file." });
         }
 
         using var stream = file.OpenReadStream();

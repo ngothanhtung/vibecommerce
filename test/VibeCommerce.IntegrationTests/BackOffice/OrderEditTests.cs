@@ -154,9 +154,9 @@ public class OrderEditTests(PosApiFactory factory)
             typed.OrderDiscount = 40_000;
             Assert.Equal(200_000, (await edit.Preview(order.Id, typed)).Value.Totals.Total);
             typed.OrderDiscount = 400_000;
-            Assert.Equal("Giảm giá lớn hơn tiền hàng.", (await edit.Preview(order.Id, typed)).Error);
+            Assert.Equal("The discount is larger than the goods.", (await edit.Preview(order.Id, typed)).Error);
             typed.OrderDiscount = -1;
-            Assert.Equal("Số tiền không được âm.", (await edit.Preview(order.Id, typed)).Error);
+            Assert.Equal("Amounts cannot be negative.", (await edit.Preview(order.Id, typed)).Error);
         });
     }
 
@@ -174,7 +174,7 @@ public class OrderEditTests(PosApiFactory factory)
             var edit = services.New<OrderEditService>();
             var editor = (await edit.Get(order.Id)).Value;
             Assert.Equal(40_000, (await edit.Preview(order.Id, Form(editor, (editor.Lines[0].Id, products[0].Id, 1), (editor.Lines[1].Id, products[1].Id, 1)))).Value.Totals.Total);
-            Assert.StartsWith("Tổng mới nhỏ hơn", (await edit.Preview(order.Id, Form(editor, (editor.Lines[1].Id, products[1].Id, 1)))).Error);
+            Assert.StartsWith("The new total is below", (await edit.Preview(order.Id, Form(editor, (editor.Lines[1].Id, products[1].Id, 1)))).Error);
         });
     }
 
@@ -208,16 +208,16 @@ public class OrderEditTests(PosApiFactory factory)
             var form = Form(editor, (editor.Lines[0].Id, products[0].Id, 3), (editor.Lines[1].Id, products[1].Id, 1));
 
             var unchanged = Form(editor, (editor.Lines[0].Id, products[0].Id, 2), (editor.Lines[1].Id, products[1].Id, 1));
-            Assert.Equal("Chưa có gì thay đổi.", (await edit.Save(order.Id, unchanged)).Error);
-            Assert.StartsWith("Đơn cần ít nhất một sản phẩm", (await edit.Preview(order.Id, Form(editor))).Error);
-            Assert.StartsWith("Sản phẩm đã có trong đơn", (await edit.Preview(order.Id, Form(editor, (editor.Lines[0].Id, products[0].Id, 1), (null, products[0].Id, 1)))).Error);
+            Assert.Equal("Nothing has changed.", (await edit.Save(order.Id, unchanged)).Error);
+            Assert.StartsWith("An order needs at least one item", (await edit.Preview(order.Id, Form(editor))).Error);
+            Assert.StartsWith("The product is already in the order", (await edit.Preview(order.Id, Form(editor, (editor.Lines[0].Id, products[0].Id, 1), (null, products[0].Id, 1)))).Error);
             products[2].IsPublished = false;
             await db.SaveChangesAsync();
-            Assert.StartsWith("Có sản phẩm không còn bán", (await edit.Preview(order.Id, Form(editor, (null, products[2].Id, 1)))).Error);
+            Assert.StartsWith("One of the products is no longer on sale", (await edit.Preview(order.Id, Form(editor, (null, products[2].Id, 1)))).Error);
 
             foreach (var (status, error) in new[]
             {
-                (OrderStatus.PendingPayment, "Khách đang thanh toán"), (OrderStatus.Shipping, "Đơn đã giao"), (OrderStatus.Complete, "Đơn đã giao"), (OrderStatus.Canceled, "Đơn đã giao")
+                (OrderStatus.PendingPayment, "The customer is paying for this order"), (OrderStatus.Shipping, "The order has been shipped or closed"), (OrderStatus.Complete, "The order has been shipped or closed"), (OrderStatus.Canceled, "The order has been shipped or closed")
             })
             {
                 await db.Set<Order>().Where(x => x.Id == order.Id).ExecuteUpdateAsync(s => s.SetProperty(x => x.OrderStatus, status));
@@ -235,7 +235,7 @@ public class OrderEditTests(PosApiFactory factory)
             var editor = (await services.New<OrderEditService>().Get(order.Id)).Value;
             await db.Set<Order>().Where(x => x.Id == order.Id).ExecuteUpdateAsync(s => s.SetProperty(x => x.LatestUpdatedOn, DateTimeOffset.UtcNow.AddMinutes(1)));
             var result = await services.New<OrderEditService>().Save(order.Id, Form(editor, (editor.Lines[0].Id, products[0].Id, 3)));
-            Assert.StartsWith("Đơn vừa được thay đổi ở nơi khác", result.Error);
+            Assert.StartsWith("The order was just changed elsewhere", result.Error);
         });
     }
 

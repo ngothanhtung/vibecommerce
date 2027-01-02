@@ -30,7 +30,7 @@ async function logOff() {
   }
 }
 
-/** sidebar-07 NavUser: the signed-in account, its role and "Đăng xuất". */
+/** sidebar-07 NavUser: the signed-in account, its role and "Log out". */
 export function NavUser({
   user,
 }: {
@@ -95,19 +95,19 @@ export function NavUser({
               </DropdownMenuItem>
               <DropdownMenuItem render={<Link to="/account/security" />}>
                 <KeyRoundIcon />
-                {t("Bảo mật tài khoản")}
+                {t("Account security")}
               </DropdownMenuItem>
               <DropdownMenuItem render={<a href={user.storefrontUrl} target="_blank" rel="noreferrer" />}>
                 <StoreIcon
                 />
-                {t("Xem cửa hàng")}
+                {t("View store")}
               </DropdownMenuItem>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
             <DropdownMenuItem onClick={logOff}>
               <LogOutIcon
               />
-              {t("Đăng xuất")}
+              {t("Log out")}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

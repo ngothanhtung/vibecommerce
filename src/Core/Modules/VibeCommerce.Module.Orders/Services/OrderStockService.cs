@@ -619,7 +619,7 @@ public class OrderStockService(
                 ?? SourceWarehouses(batch, context, batch.Product(part.ProductId).VendorId).FirstOrDefault()?.Id;
             if (target == null)
             {
-                return Result.Fail("Không có kho để nhận hàng trả về.");
+                return Result.Fail("There is no warehouse to take the returned goods.");
             }
 
             // Back at the cost it left with.

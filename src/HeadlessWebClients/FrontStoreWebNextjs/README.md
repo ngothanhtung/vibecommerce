@@ -39,7 +39,7 @@ npm run build        # build production (cần API chạy được)
 npm start            # chạy bản build
 npm run lint         # ESLint
 npm run typecheck    # next typegen + tsc --noEmit
-npm run check:i18n   # mọi chuỗi t("…") phải có bản tiếng Anh trong src/locales/en.ts
+npm run check:i18n   # mọi chuỗi t("…") phải có bản tiếng Việt trong src/locales/vi.ts
 ```
 
 ## Kiến trúc
@@ -48,7 +48,7 @@ npm run check:i18n   # mọi chuỗi t("…") phải có bản tiếng Anh trong
 - **Phiên đăng nhập**: access token, refresh token và `X-Guest-Token` nằm trong cookie `httpOnly` (`src/lib/session-cookies.ts`), chỉ server Next đọc. `src/proxy.ts` tự gọi `auth/refresh` khi access token sắp hết hạn. Đăng nhập/đăng ký gửi kèm guest token nên giỏ hàng của khách chuyển vào tài khoản.
 - **Gọi API**: `publicGet` / `publicFind` (`src/lib/public-data.ts`) cho dữ liệu công khai (cache theo URL, ngôn ngữ ở `?culture=`), `storeApi` (`src/lib/api.ts`) cho dữ liệu của người mua (gửi token, không cache), `action()` đổi lỗi ProblemDetails thành thông báo cho form.
 - **URL giống cửa hàng theme**: `/{slug}` được phân giải qua `GET slugs/{slug}` thành trang sản phẩm, danh mục, thương hiệu, trang CMS, tin tức (`src/app/[lang]/[currency]/[slug]`), nên link trong menu CMS dùng được nguyên.
-- **Ngôn ngữ nằm trong địa chỉ**, giống cửa hàng theme: ngôn ngữ mặc định không có tiền tố (`/ao-thun`), ngôn ngữ khác thêm mã (`/en/ao-thun`). Link viết không tiền tố bằng `Link` / `useRouter` của `@/components/link` (không dùng `next/link`), chuyển hướng trong Server Action bằng `return redirectTo("/…")`. Chuỗi giao diện viết tiếng Việt làm key `t("Giỏ hàng")`, bản tiếng Anh trong `src/locales/en.ts`.
+- **Ngôn ngữ nằm trong địa chỉ**, giống cửa hàng theme: ngôn ngữ mặc định không có tiền tố (`/ao-thun`), ngôn ngữ khác thêm mã (`/en/ao-thun`). Link viết không tiền tố bằng `Link` / `useRouter` của `@/components/link` (không dùng `next/link`), chuyển hướng trong Server Action bằng `return redirectTo("/…")`. Chuỗi giao diện viết tiếng Anh làm key `t("Cart")`, bản tiếng Việt trong `src/locales/vi.ts`.
 - **Thanh toán**: hỗ trợ luồng `offline` (COD) và `redirect` (MoMo, Ngân Lượng: quay về `/checkout/return/{method}` rồi gọi `payments/{method}/confirm`). Luồng `clientSdk` (Stripe, PayPal, Braintree, Cashfree) chưa có UI nên bị ẩn ở bước thanh toán.
 
 ## Trang tĩnh và làm mới

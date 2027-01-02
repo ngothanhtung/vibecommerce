@@ -9,9 +9,9 @@ import { useAntiforgery } from "@/lib/auth"
 import { ADMIN_LANGUAGES, language, setLanguage, t } from "@/lib/i18n"
 
 const HIGHLIGHTS = [
-  { icon: ShoppingBagIcon, label: t("Đơn hàng, vận đơn và trả hàng") },
-  { icon: PackageIcon, label: t("Sản phẩm, danh mục và tồn kho") },
-  { icon: BadgePercentIcon, label: t("Giảm giá, điểm thưởng và thẻ quà tặng") },
+  { icon: ShoppingBagIcon, label: t("Orders, shipments and returns") },
+  { icon: PackageIcon, label: t("Products, categories and stock") },
+  { icon: BadgePercentIcon, label: t("Discounts, reward points and gift cards") },
 ]
 
 /**
@@ -26,8 +26,8 @@ export function AuthShell({ children }: { children: ReactNode }) {
         {isUnreachable(failureReason) ? (
           <Alert role="status">
             <ServerOffIcon />
-            <AlertTitle>{t("Chưa kết nối được máy chủ")}</AlertTitle>
-            <AlertDescription>{t("Máy chủ quản trị đang khởi động hoặc tạm ngừng. Trang sẽ tự dùng được khi kết nối lại.")}</AlertDescription>
+            <AlertTitle>{t("Can't reach the server")}</AlertTitle>
+            <AlertDescription>{t("The admin server is starting or has stopped. You can use this page as soon as it is back.")}</AlertDescription>
           </Alert>
         ) : null}
         <Card className="overflow-hidden p-0">
@@ -43,7 +43,7 @@ export function AuthShell({ children }: { children: ReactNode }) {
                 <BrandMark className="size-10" />
                 <div className="leading-tight">
                   <p className="font-medium">VibeCommerce</p>
-                  <p className="text-sm text-muted-foreground">{t("Quản trị cửa hàng")}</p>
+                  <p className="text-sm text-muted-foreground">{t("Store administration")}</p>
                 </div>
               </div>
               <ul className="relative grid gap-4">
@@ -56,12 +56,12 @@ export function AuthShell({ children }: { children: ReactNode }) {
                   </li>
                 ))}
               </ul>
-              <p className="relative text-sm text-muted-foreground">{t("Mọi thứ của cửa hàng ở một nơi.")}</p>
+              <p className="relative text-sm text-muted-foreground">{t("Everything about your store in one place.")}</p>
             </div>
           </CardContent>
         </Card>
 
-        <div className="flex justify-center gap-1" role="group" aria-label={t("Ngôn ngữ quản trị")}>
+        <div className="flex justify-center gap-1" role="group" aria-label={t("Admin language")}>
           {ADMIN_LANGUAGES.map((l) => (
             <Button key={l.id} variant={l.id === language ? "outline" : "ghost"} size="sm" lang={l.id} aria-pressed={l.id === language} onClick={() => setLanguage(l.id)}>
               {l.label}

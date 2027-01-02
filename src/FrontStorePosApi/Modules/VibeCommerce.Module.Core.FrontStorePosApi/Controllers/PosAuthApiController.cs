@@ -123,7 +123,7 @@ public class PosAuthApiController(
         if (result.IsLockedOut)
         {
             await _audit.Log("auth.pos.locked-out", DeviceText, user: user);
-            return Failure(LockedOut, "Tài khoản tạm bị khoá vì nhập sai nhiều lần, thử lại sau ít phút.", StatusCodes.Status401Unauthorized);
+            return Failure(LockedOut, "The account is temporarily locked after too many wrong attempts. Try again in a few minutes.", StatusCodes.Status401Unauthorized);
         }
 
         if (!result.Succeeded)
@@ -156,13 +156,13 @@ public class PosAuthApiController(
         var user = await TwoFactorUser(request.TwoFactorToken);
         if (user == null)
         {
-            return Failure(TwoFactorExpired, "Phiên đăng nhập đã hết, đăng nhập lại.", StatusCodes.Status401Unauthorized);
+            return Failure(TwoFactorExpired, "Your session has ended, sign in again.", StatusCodes.Status401Unauthorized);
         }
 
         if (await _userManager.IsLockedOutAsync(user))
         {
             await _audit.Log("auth.pos.locked-out", DeviceText, user: user);
-            return Failure(LockedOut, "Tài khoản tạm bị khoá vì nhập sai nhiều lần, thử lại sau ít phút.", StatusCodes.Status401Unauthorized);
+            return Failure(LockedOut, "The account is temporarily locked after too many wrong attempts. Try again in a few minutes.", StatusCodes.Status401Unauthorized);
         }
 
         // Authenticator codes are often typed "123 456"; recovery codes keep their own dashes.
@@ -174,7 +174,7 @@ public class PosAuthApiController(
         {
             await _userManager.AccessFailedAsync(user);
             await _audit.Log("auth.pos.two-factor-failed", $"{DeviceText}: {(request.UseRecoveryCode ? "mã khôi phục sai" : "mã xác thực sai")}", user: user);
-            return Failure(TwoFactorInvalid, "Mã xác thực không đúng.", StatusCodes.Status401Unauthorized);
+            return Failure(TwoFactorInvalid, "The authentication code is wrong.", StatusCodes.Status401Unauthorized);
         }
 
         await _userManager.ResetAccessFailedCountAsync(user);
@@ -199,7 +199,7 @@ public class PosAuthApiController(
             || await _signInManager.ValidateSecurityStampAsync(ticket.Principal) is not { } user
             || user.AccountType != AccountType.Staff)
         {
-            return Failure(InvalidRefreshToken, "Phiên đăng nhập đã hết hạn, đăng nhập lại.", StatusCodes.Status401Unauthorized);
+            return Failure(InvalidRefreshToken, "Your session expired, sign in again.", StatusCodes.Status401Unauthorized);
         }
 
         var principal = await Principal(user);
@@ -290,7 +290,7 @@ public class PosAuthApiController(
 
     private Claim DeviceClaim() => new(PosClaims.Device, DeviceId.ToString(CultureInfo.InvariantCulture));
 
-    private ObjectResult WrongCredentials() => Failure(InvalidCredentials, "Email hoặc mật khẩu không đúng.", StatusCodes.Status401Unauthorized);
+    private ObjectResult WrongCredentials() => Failure(InvalidCredentials, "Wrong email or password.", StatusCodes.Status401Unauthorized);
 
     private ObjectResult PermissionRequired() =>
         Failure(PosErrors.PermissionRequired, PosErrors.Describe(PosErrors.PermissionRequired), StatusCodes.Status403Forbidden);

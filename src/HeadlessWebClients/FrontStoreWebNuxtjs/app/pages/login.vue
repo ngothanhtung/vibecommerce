@@ -3,7 +3,7 @@ const { t } = useI18n();
 const { call } = useApi();
 const { pending, run } = useTask();
 const message = ref<FormMessage>(null);
-usePageSeo({ title: t("Đăng nhập"), index: false });
+usePageSeo({ title: t("Sign in"), index: false });
 const { returnUrl, finish } = await useSignIn();
 
 function submit(e: Event) {
@@ -18,20 +18,20 @@ function submit(e: Event) {
 
 <template>
   <AuthCard>
-    <h1 class="text-3xl font-semibold">{{ t("Đăng nhập") }}</h1>
-    <p class="mt-2 text-sm text-muted">{{ t("Giỏ hàng hiện tại sẽ được chuyển vào tài khoản của bạn.") }}</p>
+    <h1 class="text-3xl font-semibold">{{ t("Sign in") }}</h1>
+    <p class="mt-2 text-sm text-muted">{{ t("Your current cart will move to your account.") }}</p>
     <form class="mt-8 space-y-5" method="post" @submit.prevent="submit">
       <FormMessage :message="message" />
       <TextField :label="t('Email')" name="email" type="email" required autocomplete="email" />
-      <TextField :label="t('Mật khẩu')" name="password" type="password" required autocomplete="current-password" />
+      <TextField :label="t('Password')" name="password" type="password" required autocomplete="current-password" />
       <div class="text-right">
-        <NuxtLink to="/forgot-password" class="text-sm text-brand hover:underline">{{ t("Quên mật khẩu?") }}</NuxtLink>
+        <NuxtLink to="/forgot-password" class="text-sm text-brand hover:underline">{{ t("Forgot password?") }}</NuxtLink>
       </div>
-      <SubmitButton :pending="pending" class="w-full">{{ t("Đăng nhập") }}</SubmitButton>
+      <SubmitButton :pending="pending" class="w-full">{{ t("Sign in") }}</SubmitButton>
     </form>
     <p class="mt-8 text-center text-sm text-muted">
-      {{ t("Chưa có tài khoản?") }}
-      <NuxtLink :to="{ path: '/register', query: { returnUrl } }" class="font-medium text-brand hover:underline">{{ t("Đăng ký") }}</NuxtLink>
+      {{ t("No account yet?") }}
+      <NuxtLink :to="{ path: '/register', query: { returnUrl } }" class="font-medium text-brand hover:underline">{{ t("Register") }}</NuxtLink>
     </p>
   </AuthCard>
 </template>

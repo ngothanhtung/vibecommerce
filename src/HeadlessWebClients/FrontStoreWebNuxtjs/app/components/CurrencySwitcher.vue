@@ -12,7 +12,7 @@ function pick(e: Event) {
 
 <template>
   <label class="relative hidden items-center sm:flex">
-    <span class="sr-only">{{ t("Tiền tệ") }}</span>
+    <span class="sr-only">{{ t("Currency") }}</span>
     <select
       :value="currency.code"
       class="cursor-pointer appearance-none rounded-full bg-transparent px-3 py-2 text-sm font-medium hover:bg-stone-100 focus:outline-none"

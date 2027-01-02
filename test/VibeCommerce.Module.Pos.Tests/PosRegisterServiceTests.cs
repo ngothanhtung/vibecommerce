@@ -62,7 +62,7 @@ public class PosRegisterServiceTests
 
         Assert.False(result.Success);
         Assert.Equal(PosErrors.RegisterCodeTaken, result.Error);
-        Assert.Equal("Mã máy này đã được dùng cho một máy khác.", PosErrors.Describe(result.Error));
+        Assert.Equal("This code is already used by another register.", PosErrors.Describe(result.Error));
     }
 
     [Theory]
@@ -162,7 +162,7 @@ public class PosRegisterServiceTests
 
         Assert.Equal(PosErrors.RegisterInUse, (await Service().Delete(sold.Id)).Error);
         Assert.Equal(PosErrors.RegisterInUse, (await Service().Delete(withShift.Id)).Error);
-        Assert.Contains("ngừng dùng", PosErrors.Describe(PosErrors.RegisterInUse));
+        Assert.Contains("out of use", PosErrors.Describe(PosErrors.RegisterInUse));
         Assert.Equal(2, _registers.Rows.Count);
     }
 

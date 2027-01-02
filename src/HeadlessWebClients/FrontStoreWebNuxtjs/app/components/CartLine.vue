@@ -44,41 +44,41 @@ function saveRecipient(e: Event) {
           <p class="font-medium">{{ item.productName }}</p>
           <p v-if="item.options.length > 0" class="mt-1 text-sm text-muted">{{ item.options.map((o) => `${o.name}: ${o.value}`).join(" · ") }}</p>
           <p class="mt-1 text-sm">{{ item.priceText }}</p>
-          <p v-if="!item.isAvailable" class="mt-1 text-sm text-danger">{{ t("Sản phẩm không còn đủ hàng.") }}</p>
+          <p v-if="!item.isAvailable" class="mt-1 text-sm text-danger">{{ t("Not enough stock for this product.") }}</p>
           <div v-if="item.isGiftCard" class="mt-2 text-sm">
             <button type="button" class="flex items-center gap-1.5 text-left hover:underline" :aria-expanded="editing" @click="editing = !editing">
               <Gift class="size-4" />
-              {{ isVirtual ? t("Thẻ quà tặng điện tử") : t("Thẻ quà tặng vật lý") }}: {{ item.giftCard?.recipientName || item.giftCard?.recipientEmail || t("Tặng chính tôi") }}
+              {{ isVirtual ? t("E-gift card") : t("Physical gift card") }}: {{ item.giftCard?.recipientName || item.giftCard?.recipientEmail || t("For me") }}
             </button>
             <form v-if="editing" class="mt-3 grid gap-2 sm:grid-cols-2" @submit.prevent="saveRecipient">
-              <input name="recipientName" class="input" maxlength="450" :placeholder="t('Tên người nhận')" :aria-label="t('Tên người nhận')" :value="item.giftCard?.recipientName" />
+              <input name="recipientName" class="input" maxlength="450" :placeholder="t('Recipient\'s name')" :aria-label="t('Recipient\'s name')" :value="item.giftCard?.recipientName" />
               <input
                 v-if="isVirtual"
                 name="recipientEmail"
                 type="email"
                 class="input"
                 maxlength="450"
-                :placeholder="t('Email người nhận')"
-                :aria-label="t('Email người nhận')"
+                :placeholder="t('Recipient\'s email')"
+                :aria-label="t('Recipient\'s email')"
                 :value="item.giftCard?.recipientEmail"
               />
-              <input name="senderName" class="input" maxlength="450" :placeholder="t('Tên của bạn')" :aria-label="t('Tên của bạn')" :value="item.giftCard?.senderName" />
+              <input name="senderName" class="input" maxlength="450" :placeholder="t('Your name')" :aria-label="t('Your name')" :value="item.giftCard?.senderName" />
               <input
                 v-if="isVirtual"
                 name="senderEmail"
                 type="email"
                 class="input"
                 maxlength="450"
-                :placeholder="t('Email của bạn')"
-                :aria-label="t('Email của bạn')"
+                :placeholder="t('Your email')"
+                :aria-label="t('Your email')"
                 :value="item.giftCard?.senderEmail"
               />
-              <textarea name="message" rows="2" class="input sm:col-span-2" maxlength="2000" :placeholder="t('Lời nhắn')" :aria-label="t('Lời nhắn')" :value="item.giftCard?.message ?? ''" />
-              <p class="text-xs text-muted sm:col-span-2">{{ t("Để trống thì thẻ là của bạn. Mỗi sản phẩm là một thẻ.") }}</p>
+              <textarea name="message" rows="2" class="input sm:col-span-2" maxlength="2000" :placeholder="t('Message')" :aria-label="t('Message')" :value="item.giftCard?.message ?? ''" />
+              <p class="text-xs text-muted sm:col-span-2">{{ t("Left empty, the gift card is for you. Each unit is one gift card.") }}</p>
               <div class="sm:col-span-2">
                 <button type="submit" class="btn-outline" :disabled="giftCard.pending.value">
                   <LoaderCircle v-if="giftCard.pending.value" class="size-4 animate-spin" />
-                  <template v-else>{{ t("Lưu") }}</template>
+                  <template v-else>{{ t("Save") }}</template>
                 </button>
               </div>
             </form>
@@ -88,11 +88,11 @@ function saveRecipient(e: Event) {
       </div>
       <div class="mt-auto flex items-center justify-between pt-3">
         <div class="flex items-center rounded-full border border-line bg-white">
-          <button type="button" class="p-2.5" :disabled="pending" :aria-label="t('Giảm')" @click="setQuantity(item.quantity - 1)"><Minus class="size-3.5" /></button>
+          <button type="button" class="p-2.5" :disabled="pending" :aria-label="t('Decrease')" @click="setQuantity(item.quantity - 1)"><Minus class="size-3.5" /></button>
           <span class="w-8 text-center text-sm">{{ item.quantity }}</span>
-          <button type="button" class="p-2.5" :disabled="pending" :aria-label="t('Tăng')" @click="setQuantity(item.quantity + 1)"><Plus class="size-3.5" /></button>
+          <button type="button" class="p-2.5" :disabled="pending" :aria-label="t('Increase')" @click="setQuantity(item.quantity + 1)"><Plus class="size-3.5" /></button>
         </div>
-        <button type="button" class="flex items-center gap-1.5 text-sm text-muted hover:text-danger" :disabled="pending" @click="setQuantity(0)"><Trash2 class="size-4" /> {{ t("Xoá") }}</button>
+        <button type="button" class="flex items-center gap-1.5 text-sm text-muted hover:text-danger" :disabled="pending" @click="setQuantity(0)"><Trash2 class="size-4" /> {{ t("Remove") }}</button>
       </div>
     </div>
   </li>

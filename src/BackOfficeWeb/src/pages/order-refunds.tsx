@@ -5,7 +5,7 @@ import { useNavigate, useParams } from "react-router"
 import { toast } from "sonner"
 import { api } from "@/lib/api"
 import { formatDateTime, useMoney } from "@/lib/format"
-import { t } from "@/lib/i18n"
+import { t, translateMessage } from "@/lib/i18n"
 import { paymentMethodLabel } from "@/lib/labels"
 import { Can } from "@/lib/session"
 import { Field, SelectInput, SwitchField } from "@/components/common"
@@ -61,18 +61,18 @@ const PENDING = 10
 const SUCCEEDED = 20
 
 const REFUND_STATUS: Record<number, { label: string; tone: StatusTone }> = {
-  10: { label: t("Chờ kết quả"), tone: "amber" },
-  20: { label: t("Đã hoàn"), tone: "green" },
-  30: { label: t("Không hoàn được"), tone: "red" },
+  10: { label: t("Awaiting result"), tone: "amber" },
+  20: { label: t("Refunded"), tone: "green" },
+  30: { label: t("Refund failed"), tone: "red" },
 }
 
 const REASONS: { value: string; label: string }[] = [
-  { value: "customer-request", label: t("Khách đổi ý") },
-  { value: "returned", label: t("Khách trả hàng") },
-  { value: "out-of-stock", label: t("Hết hàng") },
-  { value: "damaged", label: t("Hàng lỗi hoặc hỏng") },
-  { value: "duplicate", label: t("Thanh toán trùng") },
-  { value: "other", label: t("Lý do khác") },
+  { value: "customer-request", label: t("Customer changed their mind") },
+  { value: "returned", label: t("Customer return") },
+  { value: "out-of-stock", label: t("Out of stock") },
+  { value: "damaged", label: t("Faulty or damaged item") },
+  { value: "duplicate", label: t("Duplicate payment") },
+  { value: "other", label: t("Other reason") },
 ]
 
 const reasonLabel = (reason: string) => REASONS.find((r) => r.value === reason)?.label ?? reason
@@ -91,10 +91,10 @@ function useRefreshOrder(id: string | undefined) {
 
 /** Says what happened to the money, which is not always "done". */
 function announce(refund: Refund) {
-  if (refund.warning) toast.warning(t(refund.warning))
-  else if (refund.status === SUCCEEDED) toast.success(t("Đã hoàn tiền"))
-  else if (refund.status === PENDING) toast.warning(refund.message ? t(refund.message) : t("Chưa có kết quả từ cổng thanh toán. Đừng hoàn lại lần nữa; hãy kiểm tra lại sau."))
-  else toast.error(refund.message ? t(refund.message) : t("Cổng thanh toán từ chối hoàn tiền."))
+  if (refund.warning) toast.warning(translateMessage(refund.warning))
+  else if (refund.status === SUCCEEDED) toast.success(t("Refunded"))
+  else if (refund.status === PENDING) toast.warning(refund.message ? translateMessage(refund.message) : t("No result from the payment gateway yet. Do not refund again; check back later."))
+  else toast.error(refund.message ? translateMessage(refund.message) : t("The payment gateway refused the refund."))
 }
 
 function RefundStatusChip({ status }: { status: number }) {
@@ -116,12 +116,12 @@ export function OrderRefundList({ orderId, refunds }: { orderId: string; refunds
 
   if (!refunds.length) return null
   return (
-    <Table aria-label={t("Các khoản hoàn tiền")} className="border-t">
+    <Table aria-label={t("Refunds")} className="border-t">
       <TableBody>
         {refunds.map((r) => (
           <TableRow key={r.id} className="hover:bg-transparent">
             <TableCell className="pl-4 whitespace-normal">
-              <span className="block font-medium">{t("Hoàn tiền: {0}", [reasonLabel(r.reason)])}</span>
+              <span className="block font-medium">{t("Refund: {0}", [reasonLabel(r.reason)])}</span>
               <span className="my-1 block sm:hidden">
                 <RefundStatusChip status={r.status} />
               </span>
@@ -129,24 +129,24 @@ export function OrderRefundList({ orderId, refunds }: { orderId: string; refunds
                 {[
                   formatDateTime(r.createdOn),
                   r.createdByName,
-                  r.isManual ? t("Ghi nhận bằng tay") : paymentMethodLabel(r.paymentMethod),
+                  r.isManual ? t("Recorded by hand") : paymentMethodLabel(r.paymentMethod),
                   r.gatewayRefundId,
                 ]
                   .filter(Boolean)
                   .join(" · ")}
               </span>
               {r.note ? <span className="block text-muted-foreground">{r.note}</span> : null}
-              {r.message ? <span className="block text-muted-foreground">{t(r.message)}</span> : null}
+              {r.message ? <span className="block text-muted-foreground">{translateMessage(r.message)}</span> : null}
               {r.status === PENDING ? (
                 <Can permission="orders.refund">
                   <span className="mt-2 flex flex-wrap gap-2">
                     {r.isManual ? null : (
                       <Button variant="outline" size="sm" disabled={check.isPending} onClick={() => check.mutate(r.id)}>
-                        <RefreshCwIcon aria-hidden /> {t("Kiểm tra lại")}
+                        <RefreshCwIcon aria-hidden /> {t("Check again")}
                       </Button>
                     )}
                     <Button variant="outline" size="sm" onClick={() => navigate(`refunds/${r.id}`)}>
-                      <CheckIcon aria-hidden /> {t("Xác nhận kết quả")}
+                      <CheckIcon aria-hidden /> {t("Confirm result")}
                     </Button>
                   </span>
                 </Can>
@@ -173,12 +173,12 @@ export function OrderRefundList({ orderId, refunds }: { orderId: string; refunds
 
 const sourceKey = (s: RefundSource) => String(s.paymentId ?? "cod")
 
-/** "Hoàn tiền": nested dialog over the order detail. */
+/** "Refund": nested dialog over the order detail. */
 export function OrderRefundPage() {
   const { id } = useParams()
   // A query of its own, never cached: the form always opens with what is left right now, and stays open while the rest reloads.
   const refunds = useQuery({ queryKey: ["order", id, "refund-form"], queryFn: () => api<OrderRefunds>(`/api/orders/${id}/refunds`), gcTime: 0 })
-  if (!refunds.data) return <DialogLoading title={t("Hoàn tiền")} error={refunds.error} />
+  if (!refunds.data) return <DialogLoading title={t("Refund")} error={refunds.error} />
   return <RefundForm orderId={id!} data={refunds.data} />
 }
 
@@ -218,18 +218,18 @@ function RefundForm({ orderId, data }: { orderId: string; data: OrderRefunds }) 
         close()
       } else {
         // That attempt is over: the next one is a refund of its own.
-        setRefused(result.message ? t(result.message) : t("Cổng thanh toán từ chối hoàn tiền."))
+        setRefused(result.message ? translateMessage(result.message) : t("The payment gateway refused the refund."))
         setRequestKey(crypto.randomUUID())
       }
     },
   })
 
-  const problem = initial.problem ? t(initial.problem) : !source ? t("Đơn này không còn khoản nào để hoàn.") : undefined
+  const problem = initial.problem ? translateMessage(initial.problem) : !source ? t("This order has nothing left to refund.") : undefined
 
   return (
     <DialogForm
-      title={t("Hoàn tiền")}
-      description={t("Đơn hàng #{0}", [orderId])}
+      title={t("Refund")}
+      description={t("Order #{0}", [orderId])}
       onSubmit={(event) => {
         event.preventDefault()
         setRefused(undefined)
@@ -237,7 +237,7 @@ function RefundForm({ orderId, data }: { orderId: string; data: OrderRefunds }) 
       }}
       submitting={refund.isPending}
       submitDisabled={!!problem || !amount || tooMuch || !reason || (needsNote && !note.trim())}
-      submitLabel={isManual ? t("Ghi nhận đã hoàn {0}", [money(amount ?? 0)]) : t("Hoàn {0}", [money(amount ?? 0)])}
+      submitLabel={isManual ? t("Record refund of {0}", [money(amount ?? 0)]) : t("Refund {0}", [money(amount ?? 0)])}
     >
       {problem ? (
         <Alert>
@@ -249,17 +249,17 @@ function RefundForm({ orderId, data }: { orderId: string; data: OrderRefunds }) 
           {refused ? (
             <Alert variant="destructive">
               <TriangleAlertIcon aria-hidden />
-              <AlertTitle>{t("Chưa hoàn được tiền")}</AlertTitle>
+              <AlertTitle>{t("The refund did not go through")}</AlertTitle>
               <AlertDescription>{refused}</AlertDescription>
             </Alert>
           ) : null}
           {initial.pendingAmount > 0 ? (
             <Alert>
               <TriangleAlertIcon aria-hidden />
-              <AlertDescription>{t("Đang có {0} chờ kết quả hoàn tiền và chưa tính vào số còn lại.", [money(initial.pendingAmount)])}</AlertDescription>
+              <AlertDescription>{t("{0} is awaiting a refund result and is not included in what is left.", [money(initial.pendingAmount)])}</AlertDescription>
             </Alert>
           ) : null}
-          <Field label={t("Khoản thanh toán")} htmlFor="refund-source">
+          <Field label={t("Payment to refund")} htmlFor="refund-source">
             <SelectInput
               id="refund-source"
               className="w-full"
@@ -271,30 +271,30 @@ function RefundForm({ orderId, data }: { orderId: string; data: OrderRefunds }) 
               }}
               options={sources.map((s) => ({
                 value: sourceKey(s),
-                label: t("{0}, còn hoàn được {1}", [paymentMethodLabel(s.paymentMethod), money(s.refundableAmount)]),
+                label: t("{0}, {1} refundable", [paymentMethodLabel(s.paymentMethod), money(s.refundableAmount)]),
               }))}
             />
           </Field>
           <Field
-            label={t("Số tiền hoàn")}
+            label={t("Refund amount")}
             htmlFor="refund-amount"
             required
-            error={tooMuch ? t("Nhiều nhất là {0}.", [money(source!.refundableAmount)]) : undefined}
-            hint={t("Hoàn một phần hoặc toàn bộ, nhiều nhất là {0}.", [money(source!.refundableAmount)])}
+            error={tooMuch ? t("At most {0}.", [money(source!.refundableAmount)]) : undefined}
+            hint={t("Refund part or all of it, at most {0}.", [money(source!.refundableAmount)])}
           >
             <NumberInput id="refund-amount" money min={0} value={amount} onValueChange={setAmount} />
           </Field>
-          <Field label={t("Lý do")} htmlFor="refund-reason" required>
-            <SelectInput id="refund-reason" className="w-full" value={reason} onValueChange={setReason} placeholder={t("Chọn lý do")} options={REASONS} />
+          <Field label={t("Reason")} htmlFor="refund-reason" required>
+            <SelectInput id="refund-reason" className="w-full" value={reason} onValueChange={setReason} placeholder={t("Choose a reason")} options={REASONS} />
           </Field>
-          <Field label={t("Ghi chú")} htmlFor="refund-note" required={needsNote} hint={t("Chỉ nhân viên xem được.")}>
+          <Field label={t("Note")} htmlFor="refund-note" required={needsNote} hint={t("Only staff can see this.")}>
             <Textarea id="refund-note" rows={2} maxLength={1000} value={note} onChange={(e) => setNote(e.target.value)} />
           </Field>
           {source!.automatic ? (
             <SwitchField
               id="refund-manual"
-              label={t("Đã hoàn bên ngoài")}
-              description={t("Bật nếu bạn đã trả tiền cho khách bằng cách khác: hệ thống chỉ ghi nhận, không gọi cổng thanh toán.")}
+              label={t("Refunded elsewhere")}
+              description={t("Turn on if you already paid the customer back another way: this is only recorded, the payment gateway is not called.")}
               checked={byHand}
               onCheckedChange={setByHand}
             />
@@ -303,16 +303,16 @@ function RefundForm({ orderId, data }: { orderId: string; data: OrderRefunds }) 
               <TriangleAlertIcon aria-hidden />
               <AlertDescription>
                 {source!.paymentMethod === "PosCash"
-                  ? t("Hãy trả tiền mặt cho khách rồi ghi nhận tại đây. Nếu lấy tiền từ két đang mở ca, ghi thêm một khoản chi ở máy tính tiền để số tiền cuối ca khớp.")
-                  : t("Phương thức này không hoàn tự động. Hãy trả tiền cho khách trước (tiền mặt, chuyển khoản hoặc trang của cổng thanh toán), rồi ghi nhận tại đây.")}
+                  ? t("Give the customer the cash, then record it here. If it comes from a drawer with an open shift, also record a pay-out on the register so the closing cash matches.")
+                  : t("This method cannot refund automatically. Pay the customer back first (cash, bank transfer or the gateway's own site), then record it here.")}
               </AlertDescription>
             </Alert>
           )}
           {everything ? (
             <SwitchField
               id="refund-status"
-              label={t("Chuyển đơn sang Đã hoàn tiền")}
-              description={t("Hàng đang giữ cho đơn được trả lại kho, điểm thưởng và thẻ quà tặng đã dùng được trả lại cho khách.")}
+              label={t("Set the order to Refunded")}
+              description={t("Stock held for the order is released; reward points and gift cards used on it go back to the customer.")}
               checked={setOrderRefunded}
               onCheckedChange={setSetOrderRefunded}
             />
@@ -335,20 +335,20 @@ export function OrderRefundResolvePage() {
   const resolve = useMutation({
     mutationFn: () => api<Refund>(`/api/orders/${id}/refunds/${refundId}`, { method: "PUT", json: { succeeded: outcome === "yes", note: note.trim() } }),
     onSuccess: (refund) => {
-      if (refund.warning) toast.warning(t(refund.warning))
-      else toast.success(t("Đã lưu kết quả hoàn tiền"))
+      if (refund.warning) toast.warning(translateMessage(refund.warning))
+      else toast.success(t("Refund result saved"))
       refresh()
       close()
     },
   })
 
   const refund = refunds.data?.refunds.find((r) => r.id === Number(refundId))
-  if (!refund) return <DialogLoading title={t("Xác nhận kết quả")} error={refunds.error ?? (refunds.data ? new Error(t("Không tìm thấy khoản hoàn này.")) : undefined)} />
+  if (!refund) return <DialogLoading title={t("Confirm result")} error={refunds.error ?? (refunds.data ? new Error(t("This refund was not found.")) : undefined)} />
 
   return (
     <DialogForm
-      title={t("Xác nhận kết quả")}
-      description={t("Khoản hoàn {0} của đơn hàng #{1}", [money(refund.amount), id])}
+      title={t("Confirm result")}
+      description={t("Refund of {0} for order #{1}", [money(refund.amount), id])}
       onSubmit={(event) => {
         event.preventDefault()
         resolve.mutate()
@@ -359,22 +359,22 @@ export function OrderRefundResolvePage() {
       <div className="grid gap-4">
         <Alert>
           <TriangleAlertIcon aria-hidden />
-          <AlertDescription>{t("Chỉ xác nhận sau khi đã xem giao dịch trên trang quản lý của cổng thanh toán. Chọn sai có thể khiến khách được hoàn hai lần hoặc không được hoàn.")}</AlertDescription>
+          <AlertDescription>{t("Confirm only after looking up the transaction on the payment gateway's own site. A wrong answer can refund the customer twice or not at all.")}</AlertDescription>
         </Alert>
-        <Field label={t("Kết quả")} htmlFor="resolve-outcome" required>
+        <Field label={t("Result")} htmlFor="resolve-outcome" required>
           <SelectInput
             id="resolve-outcome"
             className="w-full"
             value={outcome}
             onValueChange={setOutcome}
-            placeholder={t("— Chọn —")}
+            placeholder={t("— Choose —")}
             options={[
-              { value: "yes", label: t("Tiền đã được hoàn cho khách") },
-              { value: "no", label: t("Tiền chưa được hoàn") },
+              { value: "yes", label: t("The customer got the money back") },
+              { value: "no", label: t("The money was not refunded") },
             ]}
           />
         </Field>
-        <Field label={t("Ghi chú")} htmlFor="resolve-note" required hint={t("Ghi bạn đã kiểm tra ở đâu, ví dụ mã giao dịch hoàn tiền.")}>
+        <Field label={t("Note")} htmlFor="resolve-note" required hint={t("Note where you checked, for example the refund transaction number.")}>
           <Textarea id="resolve-note" rows={2} maxLength={1000} value={note} onChange={(e) => setNote(e.target.value)} />
         </Field>
       </div>

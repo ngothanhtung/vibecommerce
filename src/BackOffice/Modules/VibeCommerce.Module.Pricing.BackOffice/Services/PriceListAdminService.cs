@@ -154,39 +154,39 @@ public class PriceListAdminService(
     {
         if (form.StartOn.HasValue && form.EndOn.HasValue && form.EndOn <= form.StartOn)
         {
-            return "Ngày kết thúc phải sau ngày bắt đầu.";
+            return "The end date must be after the start date.";
         }
 
         if (!form.IsForEveryone && form.CustomerGroupIds.Count == 0)
         {
-            return "Chọn ít nhất một nhóm khách hàng, hoặc áp dụng cho mọi khách.";
+            return "Pick at least one customer group, or apply it to everyone.";
         }
 
         var groupIds = form.CustomerGroupIds.Distinct().ToList();
         if (!form.IsForEveryone && await _customerGroupRepository.Query().CountAsync(x => groupIds.Contains(x.Id) && !x.IsDeleted) != groupIds.Count)
         {
-            return "Có nhóm khách hàng không còn tồn tại. Hãy chọn lại nhóm.";
+            return "A customer group no longer exists. Pick the groups again.";
         }
 
         if (form.Items.Count > MaxItems)
         {
-            return "Một bảng giá có tối đa 5.000 giá. Hãy tách thành nhiều bảng giá.";
+            return "A price list holds at most 5,000 prices. Split it into several lists.";
         }
 
         if (form.Items.Any(x => x.Price <= 0))
         {
-            return "Giá trong bảng giá phải lớn hơn 0.";
+            return "Prices on a price list must be greater than 0.";
         }
 
         var ids = form.Items.Select(x => x.ProductId).ToList();
         if (ids.Distinct().Count() != ids.Count)
         {
-            return "Mỗi sản phẩm chỉ có một giá trong bảng giá.";
+            return "A product has only one price on a price list.";
         }
 
         return await _productRepository.Query().CountAsync(x => ids.Contains(x.Id) && !x.IsDeleted) == ids.Count
             ? null
-            : "Có sản phẩm không còn tồn tại. Hãy bỏ sản phẩm đó khỏi bảng giá.";
+            : "A product no longer exists. Remove it from the price list.";
     }
 
     private static void Apply(PriceListForm form, PriceList list)

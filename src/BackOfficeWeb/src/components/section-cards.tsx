@@ -41,12 +41,12 @@ export function SectionCards({ cards, periodDays }: { cards: SectionCard[]; peri
           delta === undefined
             ? null
             : delta === null
-              ? t("Kỳ trước chưa có số liệu")
+              ? t("No data for the previous period")
               : delta === 0
-                ? t("Không đổi so với {0} ngày trước đó", [periodDays])
+                ? t("Unchanged from the previous {0} days", [periodDays])
                 : delta > 0
-                  ? t("Tăng {0}% so với {1} ngày trước đó", [percent.format(Math.abs(delta)).replace(/^\+/, ""), periodDays])
-                  : t("Giảm {0}% so với {1} ngày trước đó", [percent.format(Math.abs(delta)).replace(/^\+/, ""), periodDays])
+                  ? t("Up {0}% from the previous {1} days", [percent.format(Math.abs(delta)).replace(/^\+/, ""), periodDays])
+                  : t("Down {0}% from the previous {1} days", [percent.format(Math.abs(delta)).replace(/^\+/, ""), periodDays])
         return (
           <Card key={card.label} className="@container/card">
             <CardHeader>
@@ -58,7 +58,7 @@ export function SectionCards({ cards, periodDays }: { cards: SectionCard[]; peri
                 <CardAction>
                   <Badge variant="outline">
                     <TrendIcon />
-                    {delta === null ? t("Mới") : `${percent.format(delta)}%`}
+                    {delta === null ? t("New") : `${percent.format(delta)}%`}
                   </Badge>
                 </CardAction>
               ) : null}

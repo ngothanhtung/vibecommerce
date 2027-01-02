@@ -37,9 +37,9 @@ async function draw() {
     L.polyline(line, { color: "#10b981", weight: 4, opacity: 0.8 }).addTo(map);
     points.push(...line);
   }
-  add(props.origin, "#78716c", t("Kho của shop"));
-  add(props.destination, "#ef4444", t("Địa chỉ nhận hàng"));
-  add(props.courier, "#10b981", t("Tài xế"), true);
+  add(props.origin, "#78716c", t("Shop warehouse"));
+  add(props.destination, "#ef4444", t("Delivery address"));
+  add(props.courier, "#10b981", t("Driver"), true);
   if (points.length === 1) map.setView(points[0]!, 15);
   else if (points.length > 1) map.fitBounds(L.latLngBounds(points), { padding: [24, 24], maxZoom: 16 });
 }
@@ -51,5 +51,5 @@ onBeforeUnmount(() => remove());
 </script>
 
 <template>
-  <div ref="element" class="relative z-0 h-72 w-full overflow-hidden rounded-lg border border-line" role="img" :aria-label="t('Bản đồ giao hàng')" />
+  <div ref="element" class="relative z-0 h-72 w-full overflow-hidden rounded-lg border border-line" role="img" :aria-label="t('Delivery map')" />
 </template>

@@ -75,7 +75,7 @@ public class StaffToolsTests(PosApiFactory factory)
             Assert.True((await customers.Update(id, new CustomerForm { FullName = "Có email", PhoneNumber = "0977000111", Email = email })).Success);
             var user = await TestData.Fresh<User>(db).SingleAsync(x => x.Id == id);
             Assert.Equal((email, email), (user.Email, user.UserName));
-            Assert.Equal("Nhập email của khách hàng.", (await customers.Update(id, new CustomerForm { FullName = "Bỏ email" })).Error);
+            Assert.Equal("Enter the customer's email.", (await customers.Update(id, new CustomerForm { FullName = "Bỏ email" })).Error);
             Assert.Empty(await customers.GetAddresses(id));
             Assert.Null(await customers.GetAddresses(-1));
         });
@@ -176,7 +176,7 @@ public class StaffToolsTests(PosApiFactory factory)
             Assert.True(placed.Success, placed.Error);
             Assert.Equal(placed.Value, (await drafts.Get(id)).Value.OrderId);
             db.ChangeTracker.Clear(); // a new request
-            Assert.Equal("Đơn nháp này đã tạo thành đơn hàng.", (await drafts.Update(id, form)).Error);
+            Assert.Equal("This draft has become an order.", (await drafts.Update(id, form)).Error);
             Assert.False((await checkouts.PlaceOrder(await Checkout(), delivery, id)).Success);
             Assert.DoesNotContain((await drafts.GetGrid(BackOfficeServices.Grid("Search", $"#{id}"))).Items, x => x.Id == id);
             Assert.Contains((await drafts.GetGrid(BackOfficeServices.Grid("State", "done"))).Items, x => x.Id == id);

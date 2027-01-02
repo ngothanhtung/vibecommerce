@@ -20,7 +20,7 @@ const { t } = useI18n();
           <p v-if="slide.subCaption" class="text-sm text-white/85">{{ slide.subCaption }}</p>
           <h2 v-if="slide.caption" class="max-w-[14ch] text-4xl font-semibold text-white">{{ slide.caption }}</h2>
           <SmartLink v-if="slide.targetUrl" :href="slide.targetUrl" class="btn mt-3 self-start bg-white text-ink hover:bg-brand-soft">
-            {{ slide.linkText || t("Xem bộ sưu tập") }}
+            {{ slide.linkText || t("See the collection") }}
           </SmartLink>
         </div>
       </li>

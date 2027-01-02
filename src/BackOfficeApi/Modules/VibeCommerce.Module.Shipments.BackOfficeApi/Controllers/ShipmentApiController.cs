@@ -57,7 +57,7 @@ public class ShipmentApiController(IShipmentAdminService shipmentService, IShipp
             var pair = part.Split(':');
             if (pair.Length != 2 || !long.TryParse(pair[0], out var itemId) || !int.TryParse(pair[1], out var quantity))
             {
-                return BadRequest(new { error = "Danh sách hàng không hợp lệ." });
+                return BadRequest(new { error = "The list of items is invalid." });
             }
 
             lines.Add(new ShipmentItemVm { OrderItemId = itemId, QuantityToShip = quantity });

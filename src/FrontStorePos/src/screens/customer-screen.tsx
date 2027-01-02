@@ -24,7 +24,7 @@ export function CustomerScreen() {
       {state.kind === "idle" && (
         <div className="m-auto flex flex-col items-center gap-6 text-center">
           <ShoppingBagIcon className="size-24 text-muted-foreground" strokeWidth={1.25} />
-          <p className="text-5xl font-medium">{t("Xin chào quý khách")}</p>
+          <p className="text-5xl font-medium">{t("Welcome")}</p>
         </div>
       )}
 
@@ -41,17 +41,17 @@ export function CustomerScreen() {
           </ul>
           <div className="flex flex-col justify-end gap-4 rounded-2xl bg-muted p-8 text-2xl">
             <div className="flex justify-between">
-              <span className="text-muted-foreground">{t("Tạm tính")}</span>
+              <span className="text-muted-foreground">{t("Subtotal")}</span>
               <span className="tabular-nums">{money(state.subTotal)}</span>
             </div>
             {state.discount > 0 && (
               <div className="flex justify-between">
-                <span className="text-muted-foreground">{t("Giảm giá")}</span>
+                <span className="text-muted-foreground">{t("Discount")}</span>
                 <span className="tabular-nums">−{money(state.discount)}</span>
               </div>
             )}
             <div className="border-t pt-4">
-              <p className="text-muted-foreground">{t("Khách cần trả")}</p>
+              <p className="text-muted-foreground">{t("Amount due")}</p>
               <p className="text-right text-6xl font-medium tabular-nums">{money(state.total)}</p>
             </div>
           </div>
@@ -64,16 +64,16 @@ export function CustomerScreen() {
             <QrImage payload={state.payload} size={420} />
           </div>
           <div className="flex flex-col gap-5 text-2xl">
-            <p className="text-muted-foreground">{t("Quét mã bằng ứng dụng ngân hàng")}</p>
+            <p className="text-muted-foreground">{t("Scan with your banking app")}</p>
             <p className="text-7xl font-medium tabular-nums">{money(state.amount)}</p>
             <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2">
-              <dt className="text-muted-foreground">{t("Ngân hàng")}</dt>
+              <dt className="text-muted-foreground">{t("Bank")}</dt>
               <dd>{state.bankName}</dd>
-              <dt className="text-muted-foreground">{t("Chủ tài khoản")}</dt>
+              <dt className="text-muted-foreground">{t("Account holder")}</dt>
               <dd>{state.accountName}</dd>
-              <dt className="text-muted-foreground">{t("Số tài khoản")}</dt>
+              <dt className="text-muted-foreground">{t("Account number")}</dt>
               <dd className="tabular-nums">{state.accountNumber}</dd>
-              <dt className="text-muted-foreground">{t("Nội dung")}</dt>
+              <dt className="text-muted-foreground">{t("Transfer note")}</dt>
               <dd>{state.content}</dd>
             </dl>
           </div>
@@ -83,9 +83,9 @@ export function CustomerScreen() {
       {state.kind === "thanks" && (
         <div className="m-auto flex flex-col items-center gap-6 text-center">
           <CheckCircle2Icon className="size-24 text-green-600" strokeWidth={1.25} />
-          <p className="text-5xl font-medium">{t("Cảm ơn quý khách!")}</p>
-          <p className="text-3xl text-muted-foreground">{t("Tổng {0}", [money(state.total)])}</p>
-          {state.change != null && state.change > 0 && <p className="text-6xl font-medium tabular-nums">{t("Tiền thối {0}", [money(state.change)])}</p>}
+          <p className="text-5xl font-medium">{t("Thank you!")}</p>
+          <p className="text-3xl text-muted-foreground">{t("Total {0}", [money(state.total)])}</p>
+          {state.change != null && state.change > 0 && <p className="text-6xl font-medium tabular-nums">{t("Change {0}", [money(state.change)])}</p>}
         </div>
       )}
     </div>

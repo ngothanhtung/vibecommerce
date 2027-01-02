@@ -127,7 +127,7 @@ export function shiftReportBlocks(report: ShiftReport, store: Store, width: numb
   return blocks
 }
 
-/** "In thử": Vietnamese text with every tone mark, the paper edges, a QR code. */
+/** "Test print": Vietnamese text with every tone mark, the paper edges, a QR code. */
 export async function testPageBlocks(width: number, printerName: string): Promise<Block[]> {
   return [
     { kind: "text", text: "TRANG IN THỬ", size: width >= 576 ? 34 : 28, bold: true, align: "center" },

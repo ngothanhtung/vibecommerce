@@ -19,11 +19,11 @@ export type FilterDef =
   | (FilterBase & { type: "range"; format?: (value: number) => string })
 
 export const DATE_PRESETS = [
-  { value: "today", label: t("Hôm nay") },
-  { value: "7d", label: t("7 ngày gần nhất") },
-  { value: "30d", label: t("30 ngày gần nhất") },
-  { value: "90d", label: t("90 ngày gần nhất") },
-  { value: "12m", label: t("12 tháng gần nhất") },
+  { value: "today", label: t("Today") },
+  { value: "7d", label: t("Last 7 days") },
+  { value: "30d", label: t("Last 30 days") },
+  { value: "90d", label: t("Last 90 days") },
+  { value: "12m", label: t("Last 12 months") },
 ] as const
 
 /** "a..b" -> [a, b] (either side may be empty). */

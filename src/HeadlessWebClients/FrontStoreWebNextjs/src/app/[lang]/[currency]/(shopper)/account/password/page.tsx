@@ -12,7 +12,7 @@ export default function ChangePasswordPage() {
 
   return (
     <section className="card p-6 sm:p-8">
-      <h2 className="font-sans text-lg font-semibold">{t("Đổi mật khẩu")}</h2>
+      <h2 className="font-sans text-lg font-semibold">{t("Change password")}</h2>
       <form
         className="mt-6 max-w-lg space-y-5"
         onSubmit={(e) => {
@@ -20,21 +20,21 @@ export default function ChangePasswordPage() {
           const form = e.currentTarget;
           const v = formValues(form);
           if (v.newPassword !== v.confirmPassword) {
-            setMessage({ ok: false, text: t("Mật khẩu nhập lại không khớp.") });
+            setMessage({ ok: false, text: t("The passwords do not match.") });
             return;
           }
           start(async () => {
             const result = await changePassword({ currentPassword: v.currentPassword, newPassword: v.newPassword });
-            setMessage(result.ok ? { ok: true, text: t("Đã đổi mật khẩu.") } : { ok: false, text: result.error });
+            setMessage(result.ok ? { ok: true, text: t("Password changed.") } : { ok: false, text: result.error });
             if (result.ok) form.reset();
           });
         }}
       >
         {message && <p className={message.ok ? "alert-success" : "alert-error"}>{message.text}</p>}
-        <TextField label={t("Mật khẩu hiện tại")} name="currentPassword" type="password" required autoComplete="current-password" />
-        <TextField label={t("Mật khẩu mới")} name="newPassword" type="password" required minLength={6} autoComplete="new-password" />
-        <TextField label={t("Nhập lại mật khẩu")} name="confirmPassword" type="password" required minLength={6} autoComplete="new-password" />
-        <SubmitButton pending={pending}>{t("Đổi mật khẩu")}</SubmitButton>
+        <TextField label={t("Current password")} name="currentPassword" type="password" required autoComplete="current-password" />
+        <TextField label={t("New password")} name="newPassword" type="password" required minLength={6} autoComplete="new-password" />
+        <TextField label={t("Confirm password")} name="confirmPassword" type="password" required minLength={6} autoComplete="new-password" />
+        <SubmitButton pending={pending}>{t("Change password")}</SubmitButton>
       </form>
     </section>
   );

@@ -155,7 +155,7 @@ public class InventorySetupAdminService(
 
         if (await _documentRepository.Query().AnyAsync(x => x.SupplierId == id))
         {
-            return Result.Fail($"Nhà cung cấp {supplier.Name} đã có phiếu kho nên không xoá được. Hãy chuyển sang \"Ngừng giao dịch\".");
+            return Result.Fail($"Supplier {supplier.Name} has stock documents, so it cannot be deleted. Mark it as not trading instead.");
         }
 
         _supplierRepository.Remove(supplier);
@@ -167,13 +167,13 @@ public class InventorySetupAdminService(
     {
         if (string.IsNullOrWhiteSpace(form.Name))
         {
-            return Result.Fail("Nhập tên nhà cung cấp.");
+            return Result.Fail("Enter the supplier's name.");
         }
 
         var code = Clean(form.Code);
         if (code != null && await _supplierRepository.Query().AnyAsync(x => x.Id != supplier.Id && x.Code.ToLower() == code.ToLower()))
         {
-            return Result.Fail($"Mã nhà cung cấp {code} đã được dùng.");
+            return Result.Fail($"Supplier code {code} is already in use.");
         }
 
         supplier.Code = code;
@@ -225,24 +225,24 @@ public class InventorySetupAdminService(
 
         if (lines.GroupBy(x => x.ComponentId).Any(g => g.Count() > 1))
         {
-            return Result.Fail("Mỗi thành phần chỉ có một dòng.");
+            return Result.Fail("Each component can only have one line.");
         }
 
         if (lines.Any(x => x.ComponentId == productId))
         {
-            return Result.Fail("Combo không thể là thành phần của chính nó.");
+            return Result.Fail("A bundle cannot be a component of itself.");
         }
 
         var ids = lines.Select(x => x.ComponentId).ToList();
         var components = await _productRepository.Query().Where(x => ids.Contains(x.Id) && !x.IsDeleted && !x.HasOptions).Select(x => x.Id).ToListAsync();
         if (components.Count != ids.Count)
         {
-            return Result.Fail("Thành phần phải là sản phẩm đơn hoặc biến thể (không phải sản phẩm có biến thể).");
+            return Result.Fail("A component must be a simple product or a variant (not a product with variants).");
         }
 
         if (await _componentRepository.Query().AnyAsync(x => ids.Contains(x.ProductId)))
         {
-            return Result.Fail("Thành phần không được là một combo khác.");
+            return Result.Fail("A component cannot be another bundle.");
         }
 
         foreach (var removed in current.Where(x => !ids.Contains(x.ComponentId)))
@@ -278,17 +278,17 @@ public class InventorySetupAdminService(
     {
         if (product.HasOptions)
         {
-            return "Sản phẩm có biến thể không thể là combo: hãy dùng cho từng biến thể.";
+            return "A product with variants cannot be a bundle: set it up on each variant instead.";
         }
 
         if (await _componentRepository.Query().AnyAsync(x => x.ComponentId == product.Id))
         {
-            return "Sản phẩm đang là thành phần của một combo khác.";
+            return "The product is a component of another bundle.";
         }
 
         if (await _stockRepository.Query().AnyAsync(x => x.ProductId == product.Id && (x.Quantity != 0 || x.ReservedQuantity != 0)))
         {
-            return "Sản phẩm đang có tồn kho riêng: xuất hết tồn (hoặc điều chỉnh về 0) trước khi biến thành combo.";
+            return "The product has stock of its own: issue it all (or adjust it to 0) before turning it into a bundle.";
         }
 
         return null;

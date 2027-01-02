@@ -177,11 +177,11 @@ public class AffiliateCommissionAdminService(
 
     public string Describe(string error) => error switch
     {
-        AffiliateErrors.NotActive => "Cộng tác viên chưa được duyệt hoặc đã bị từ chối.",
-        AffiliateErrors.PayoutInfoRequired => "Cộng tác viên chưa có thông tin nhận tiền (ngân hàng, số tài khoản, chủ tài khoản).",
-        AffiliateErrors.PayoutOpen => "Cộng tác viên đang có một yêu cầu chi trả chưa xử lý.",
-        AffiliateErrors.NothingToPay => "Cộng tác viên không có hoa hồng đã duyệt nào để chi trả.",
-        AffiliateErrors.PayoutBelowMinimum => "Hoa hồng có thể rút chưa đạt mức tối thiểu.",
+        AffiliateErrors.NotActive => "The affiliate has not been approved yet or was rejected.",
+        AffiliateErrors.PayoutInfoRequired => "The affiliate has no payout details yet (bank, account number, account holder).",
+        AffiliateErrors.PayoutOpen => "The affiliate already has an open payout request.",
+        AffiliateErrors.NothingToPay => "The affiliate has no approved commissions to pay out.",
+        AffiliateErrors.PayoutBelowMinimum => "The commissions available for payout have not reached the minimum.",
         _ => error
     };
 }

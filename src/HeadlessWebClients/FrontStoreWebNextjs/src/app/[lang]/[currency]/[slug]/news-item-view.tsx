@@ -15,7 +15,7 @@ export async function NewsItemView({ news }: { news: NewsItem }) {
   return (
     <div className="container-page max-w-3xl py-10">
       <JsonLd data={await newsData(news)} />
-      <Breadcrumbs items={[{ label: t("Trang chủ"), href: "/" }, { label: t("Tin tức"), href: "/news" }, { label: news.name }]} />
+      <Breadcrumbs items={[{ label: t("Home"), href: "/" }, { label: t("News"), href: "/news" }, { label: news.name }]} />
       <h1 className="mt-4 text-4xl font-semibold">{news.name}</h1>
       <div className="mt-3 flex flex-wrap items-center gap-3 text-sm text-muted">
         <time dateTime={news.publishedOn}>{formatDate(news.publishedOn, culture, store.timeZone)}</time>

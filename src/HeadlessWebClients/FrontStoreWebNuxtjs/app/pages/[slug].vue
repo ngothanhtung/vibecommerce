@@ -14,7 +14,7 @@ type Meta = { title: string | null; description: string | null } | null;
 function seoOf(name: string, meta?: Meta, text?: string | null, image?: string) {
   return {
     title: meta?.title || name,
-    description: meta?.description || htmlToText(text).slice(0, 160) || t("{0} tại {1}: xem thông tin và mua sắm trực tuyến.", name, site.name),
+    description: meta?.description || htmlToText(text).slice(0, 160) || t("{0} at {1}: see the details and shop online.", name, site.name),
     image,
   };
 }

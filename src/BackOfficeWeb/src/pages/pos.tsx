@@ -71,8 +71,8 @@ type RegisterForm = { name: string; code: string; warehouseId: string; isActive:
 
 /** PosRegisterTemplate: what the register's selling screen is made for. */
 const TEMPLATES = [
-  { value: "1", label: t("Bán lẻ"), description: t("Quét mã, giỏ hàng, thanh toán ngay.") },
-  { value: "2", label: t("Nhà hàng"), description: t("Sơ đồ bàn, gọi món gửi bếp, tách hoá đơn, phí phục vụ.") },
+  { value: "1", label: t("Retail"), description: t("Scan, cart, pay at once.") },
+  { value: "2", label: t("Restaurant"), description: t("Floor plan, orders sent to the kitchen, split bills, service charge.") },
 ]
 
 const templateLabel = (template: number) => TEMPLATES.find((x) => x.value === String(template))?.label ?? "—"
@@ -85,11 +85,11 @@ const REGISTER_FILTERS: FilterDef[] = [
   {
     key: "status",
     field: "Status",
-    label: t("Trạng thái"),
+    label: t("Status"),
     type: "multi",
     options: [
-      { value: "active", label: t("Đang dùng") },
-      { value: "inactive", label: t("Ngừng dùng") },
+      { value: "active", label: t("In use") },
+      { value: "inactive", label: t("Inactive") },
     ],
   },
 ]
@@ -127,26 +127,26 @@ export function PosRegisterListPage() {
   return (
     <>
       <PageHeader
-        title={t("Máy bán hàng")}
-        description={t("Mỗi máy bán hàng tại quầy bán từ một kho của cửa hàng. Ghép máy tính cài ứng dụng POS với máy bằng mã ghép, và cấp quyền “Bán tại quầy” cho thu ngân.")}
+        title={t("Registers")}
+        description={t("Each checkout register sells from one store warehouse. Pair a computer running the POS app with a pairing code, and give cashiers the “Point of sale” permission.")}
         actions={
           <Can permission="pos.manage">
             <Button render={<Link to="/pos-registers/new" />}>
-              <PlusIcon aria-hidden /> {t("Thêm máy bán hàng")}
+              <PlusIcon aria-hidden /> {t("Add register")}
             </Button>
           </Can>
         }
       />
       <div className="mb-4">
         <FilterBar defs={REGISTER_FILTERS} filters={filters}>
-          <SearchInput label={t("Tìm theo tên hoặc mã máy")} placeholder={t("Tên, mã máy…")} value={q} onChange={(value) => update({ q: value, page: 1 })} />
+          <SearchInput label={t("Search by name or register code")} placeholder={t("Name, register code…")} value={q} onChange={(value) => update({ q: value, page: 1 })} />
         </FilterBar>
       </div>
       {query.error ? (
         <ErrorState error={query.error} />
       ) : (
         <DataTable
-          caption={t("Danh sách máy bán hàng")}
+          caption={t("Register list")}
           sort={sort}
           onSortChange={setSort}
           rows={query.data?.items}
@@ -157,12 +157,12 @@ export function PosRegisterListPage() {
           pageCount={query.data?.numberOfPages ?? 1}
           total={query.data?.totalRecord}
           onPageChange={(next) => update({ page: next })}
-          empty={<EmptyState title={t("Chưa có máy bán hàng")} description={t("Thêm máy bán hàng cho từng quầy thu ngân của cửa hàng.")} />}
+          empty={<EmptyState title={t("No registers yet")} description={t("Add a register for each checkout counter of the store.")} />}
           columns={[
             {
               key: "name",
               sortKey: "Name",
-              header: t("Máy bán hàng"),
+              header: t("Registers"),
               cell: (r) => (
                 <div className="grid">
                   <Link to={`/pos-registers/${r.id}`} className="font-medium hover:text-primary hover:underline">
@@ -172,29 +172,29 @@ export function PosRegisterListPage() {
                 </div>
               ),
             },
-            { key: "warehouse", sortKey: "Warehouse.Name", header: t("Kho"), cell: (r) => r.warehouseName },
-            { key: "template", sortKey: "Template", header: t("Kiểu bán hàng"), cell: (r) => templateLabel(r.template) },
+            { key: "warehouse", sortKey: "Warehouse.Name", header: t("Inventory"), cell: (r) => r.warehouseName },
+            { key: "template", sortKey: "Template", header: t("Selling mode"), cell: (r) => templateLabel(r.template) },
             {
               key: "status",
               sortKey: "IsActive",
-              header: t("Trạng thái"),
+              header: t("Status"),
               cell: (r) =>
                 !r.isActive ? (
-                  <StatusDot tone="grey">{t("Ngừng dùng")}</StatusDot>
+                  <StatusDot tone="grey">{t("Inactive")}</StatusDot>
                 ) : r.hasOpenShift ? (
-                  <StatusDot tone="blue">{t("Đang mở ca")}</StatusDot>
+                  <StatusDot tone="blue">{t("Shift open")}</StatusDot>
                 ) : (
-                  <StatusDot tone="green">{t("Đang dùng")}</StatusDot>
+                  <StatusDot tone="green">{t("In use")}</StatusDot>
                 ),
             },
-            { key: "devices", header: t("Thiết bị"), className: "text-right tabular-nums", cell: (r) => r.deviceCount },
+            { key: "devices", header: t("Devices"), className: "text-right tabular-nums", cell: (r) => r.deviceCount },
             {
               key: "lastSeen",
-              header: t("Hoạt động gần nhất"),
+              header: t("Last active"),
               className: "text-muted-foreground",
               cell: (r) => (r.lastSeenOn ? formatDateTime(r.lastSeenOn) : "—"),
             },
-            { key: "created", sortKey: "CreatedOn", header: t("Ngày tạo"), className: "text-muted-foreground", cell: (r) => formatDate(r.createdOn) },
+            { key: "created", sortKey: "CreatedOn", header: t("Created"), className: "text-muted-foreground", cell: (r) => formatDate(r.createdOn) },
           ]}
         />
       )}
@@ -208,7 +208,7 @@ export function PosRegisterFormPage() {
   const isNew = id === "new"
   const register = useQuery({ queryKey: ["pos-register", id], queryFn: () => api<RegisterDetail>(`/api/pos-registers/${id}`), enabled: !isNew })
   if (isNew) return <PosRegisterEditor />
-  if (!register.data) return <DialogLoading title={t("Máy bán hàng")} error={register.error} />
+  if (!register.data) return <DialogLoading title={t("Registers")} error={register.error} />
   return <PosRegisterEditor key={`${register.data.id}-${register.data.name}-${register.data.code}-${register.data.warehouseId}-${register.data.isActive}-${register.data.template}`} register={register.data} />
 }
 
@@ -237,10 +237,10 @@ function PosRegisterEditor({ register }: { register?: RegisterDetail }) {
     onSuccess: (result) => {
       refresh()
       if (register) {
-        toast.success(t("Đã lưu máy bán hàng"))
+        toast.success(t("Register saved"))
         close()
       } else {
-        toast.success(t("Đã thêm máy bán hàng. Tạo mã ghép để cài máy tính bán hàng."))
+        toast.success(t("Register added. Create a pairing code to set up the checkout computer."))
         // Stay in the dialog of the new register, where its pairing code is made.
         replacePath(`/pos-registers/${(result as { id: number }).id}`)
       }
@@ -249,7 +249,7 @@ function PosRegisterEditor({ register }: { register?: RegisterDetail }) {
   const remove = useMutation({
     mutationFn: () => api(`/api/pos-registers/${register?.id}`, { method: "DELETE" }),
     onSuccess: () => {
-      toast.success(t("Đã xoá máy bán hàng"))
+      toast.success(t("Register deleted"))
       refresh()
       close()
     },
@@ -263,14 +263,14 @@ function PosRegisterEditor({ register }: { register?: RegisterDetail }) {
 
   return (
     <DialogForm
-      title={register ? t("Máy bán hàng {0}", [register.code]) : t("Thêm máy bán hàng")}
-      description={register ? t("Tạo lúc {0}", [formatDateTime(register.createdOn)]) : undefined}
+      title={register ? t("Register {0}", [register.code]) : t("Add register")}
+      description={register ? t("Created {0}", [formatDateTime(register.createdOn)]) : undefined}
       onSubmit={(event) => {
         event.preventDefault()
         save.mutate()
       }}
       submitting={save.isPending}
-      submitLabel={register ? t("Lưu") : t("Thêm máy")}
+      submitLabel={register ? t("Save") : t("Add register")}
       submitDisabled={!canManage}
       extra={
         register && canManage ? (
@@ -281,14 +281,14 @@ function PosRegisterEditor({ register }: { register?: RegisterDetail }) {
                 variant="ghost"
                 className="text-destructive hover:text-destructive"
                 disabled={!register.canDelete}
-                title={register.canDelete ? undefined : t("Máy đã có ca hoặc đơn bán nên không xoá được. Hãy ngừng dùng máy.")}
+                title={register.canDelete ? undefined : t("This register has shifts or sales, so it cannot be deleted. Take it out of use instead.")}
               >
-                <Trash2Icon aria-hidden /> {t("Xoá")}
+                <Trash2Icon aria-hidden /> {t("Delete")}
               </Button>
             }
-            title={t("Xoá máy bán hàng {0}?", [register.code])}
-            description={t("Các thiết bị đã ghép với máy này không dùng được nữa.")}
-            confirmLabel={t("Xoá máy")}
+            title={t("Delete register {0}?", [register.code])}
+            description={t("Devices paired with this register will stop working.")}
+            confirmLabel={t("Delete register")}
             onConfirm={() => remove.mutateAsync()}
           />
         ) : undefined
@@ -296,19 +296,19 @@ function PosRegisterEditor({ register }: { register?: RegisterDetail }) {
     >
       <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <Section
-          title={t("Máy bán hàng")}
+          title={t("Registers")}
           actions={
             register ? (
               <StatusChip tone={!register.isActive ? "grey" : register.hasOpenShift ? "blue" : "green"}>
-                {!register.isActive ? t("Ngừng dùng") : register.hasOpenShift ? t("Đang mở ca") : t("Đang dùng")}
+                {!register.isActive ? t("Inactive") : register.hasOpenShift ? t("Shift open") : t("In use")}
               </StatusChip>
             ) : undefined
           }
         >
-          <Field label={t("Tên máy")} htmlFor="pos-name" required>
-            <Input id="pos-name" maxLength={450} value={form.name} disabled={!canManage} placeholder={t("Quầy 1")} onChange={(e) => set("name", e.target.value)} />
+          <Field label={t("Register name")} htmlFor="pos-name" required>
+            <Input id="pos-name" maxLength={450} value={form.name} disabled={!canManage} placeholder={t("Counter 1")} onChange={(e) => set("name", e.target.value)} />
           </Field>
-          <Field label={t("Mã máy")} htmlFor="pos-code" required hint={t("Mã ngắn in trên hoá đơn, ví dụ Q1. Chữ cái không dấu, chữ số hoặc dấu gạch ngang.")}>
+          <Field label={t("Register code")} htmlFor="pos-code" required hint={t("Short code printed on receipts, e.g. Q1. Letters, digits or dashes.")}>
             <Input
               id="pos-code"
               className="font-mono uppercase"
@@ -320,29 +320,29 @@ function PosRegisterEditor({ register }: { register?: RegisterDetail }) {
             />
           </Field>
           <Field
-            label={t("Kho")}
+            label={t("Inventory")}
             htmlFor="pos-warehouse"
             required
-            hint={register?.hasOpenShift ? t("Đóng ca đang mở trước khi đổi kho.") : t("Hàng bán ở máy này được giữ và xuất từ kho này.")}
+            hint={register?.hasOpenShift ? t("Close the open shift before changing the warehouse.") : t("Items sold at this register are held and taken from this warehouse.")}
           >
             <SelectInput
               id="pos-warehouse"
               className="w-full"
               value={form.warehouseId}
               disabled={!canManage}
-              placeholder={t("Chọn kho")}
+              placeholder={t("Choose warehouse")}
               onValueChange={(value) => set("warehouseId", value)}
               options={options}
             />
           </Field>
           <Field
-            label={t("Kiểu bán hàng")}
+            label={t("Selling mode")}
             htmlFor="pos-template"
             hint={
               register?.hasOpenShift
-                ? t("Đóng ca đang mở trước khi đổi kiểu bán hàng.")
+                ? t("Close the open shift before changing the selling mode.")
                 : register?.hasOpenTabs
-                  ? t("Máy còn đơn bàn đang mở: thanh toán hoặc huỷ hết trước khi đổi kiểu.")
+                  ? t("The register has open tabs: pay or cancel them all before changing the mode.")
                   : TEMPLATES.find((x) => x.value === form.template)?.description
             }
           >
@@ -357,8 +357,8 @@ function PosRegisterEditor({ register }: { register?: RegisterDetail }) {
           </Field>
           <SwitchField
             id="pos-active"
-            label={t("Đang dùng")}
-            description={t("Máy ngừng dùng không ghép được thiết bị, không mở ca và không bán được.")}
+            label={t("In use")}
+            description={t("A register out of use cannot pair devices, open shifts or sell.")}
             checked={form.isActive}
             onCheckedChange={(value) => set("isActive", value)}
           />
@@ -403,53 +403,53 @@ function PairingSection({ register, onIssued }: { register: RegisterDetail; onIs
     },
   })
   const copy = (text: string) => {
-    void navigator.clipboard.writeText(text).then(() => toast.success(t("Đã chép")))
+    void navigator.clipboard.writeText(text).then(() => toast.success(t("Copied")))
   }
 
   return (
     <Section
-      title={t("Ghép thiết bị")}
-      description={t("Mở ứng dụng POS trên máy tính bán hàng, nhập địa chỉ máy chủ và mã ghép. Mã dùng một lần, hết hạn sau 10 phút; tạo mã mới thì mã cũ hết hiệu lực.")}
+      title={t("Pair a device")}
+      description={t("Open the POS app on the checkout computer and enter the server address and the pairing code. A code works once and expires after 10 minutes; a new code replaces the previous one.")}
     >
       {!register.isActive ? (
-        <p className="text-sm text-muted-foreground">{t("Máy đã ngừng dùng nên không ghép được thiết bị.")}</p>
+        <p className="text-sm text-muted-foreground">{t("This register is out of use, so no device can be paired.")}</p>
       ) : issued && !expired ? (
         <Alert>
           <KeyRoundIcon aria-hidden />
-          <AlertTitle>{t("Mã ghép")}</AlertTitle>
+          <AlertTitle>{t("Pairing code")}</AlertTitle>
           <AlertDescription className="grid gap-3">
             <div className="flex items-center gap-2">
               <span className="font-mono text-2xl tracking-widest text-foreground tabular-nums" aria-live="polite">
                 {issued.code}
               </span>
-              <Button type="button" variant="ghost" size="icon-sm" aria-label={t("Chép mã ghép")} onClick={() => copy(issued.code)}>
+              <Button type="button" variant="ghost" size="icon-sm" aria-label={t("Copy pairing code")} onClick={() => copy(issued.code)}>
                 <CopyIcon />
               </Button>
             </div>
             <div className="grid gap-1">
-              <span>{t("Địa chỉ máy chủ")}</span>
+              <span>{t("Server address")}</span>
               {issued.serverUrl ? (
                 <div className="flex items-center gap-2">
                   <span className="font-mono text-foreground">{issued.serverUrl}</span>
-                  <Button type="button" variant="ghost" size="icon-sm" aria-label={t("Chép địa chỉ máy chủ")} onClick={() => copy(issued.serverUrl!)}>
+                  <Button type="button" variant="ghost" size="icon-sm" aria-label={t("Copy server address")} onClick={() => copy(issued.serverUrl!)}>
                     <CopyIcon />
                   </Button>
                 </div>
               ) : (
-                <span>{t("Chưa cấu hình PosApi:PublicUrl ở máy chủ quản trị; hỏi người quản trị hệ thống địa chỉ của máy chủ POS.")}</span>
+                <span>{t("PosApi:PublicUrl is not configured on the admin server; ask your system administrator for the POS server address.")}</span>
               )}
             </div>
             <span className="tabular-nums">
-              {t("Hết hạn sau {0}", [`${Math.floor(secondsLeft / 60)}:${String(secondsLeft % 60).padStart(2, "0")}`])}
+              {t("Expires in {0}", [`${Math.floor(secondsLeft / 60)}:${String(secondsLeft % 60).padStart(2, "0")}`])}
             </span>
           </AlertDescription>
         </Alert>
       ) : (
         <div className="flex flex-wrap items-center gap-3">
           <Button type="button" variant="outline" disabled={create.isPending} onClick={() => create.mutate()}>
-            <KeyRoundIcon aria-hidden /> {expired ? t("Tạo mã mới") : t("Tạo mã ghép")}
+            <KeyRoundIcon aria-hidden /> {expired ? t("Create new codes") : t("Create pairing code")}
           </Button>
-          {expired ? <span className="text-sm text-muted-foreground">{t("Mã ghép đã hết hạn.")}</span> : null}
+          {expired ? <span className="text-sm text-muted-foreground">{t("The pairing code has expired.")}</span> : null}
         </div>
       )}
     </Section>
@@ -460,20 +460,20 @@ function DevicesSection({ register, canManage, onChanged }: { register: Register
   const revoke = useMutation({
     mutationFn: (device: DeviceItem) => api(`/api/pos-registers/devices/${device.id}`, { method: "DELETE" }),
     onSuccess: (_, device) => {
-      toast.success(t("Đã thu hồi thiết bị {0}", [device.name]))
+      toast.success(t("Device {0} revoked", [device.name]))
       onChanged()
     },
   })
 
   return (
-    <Section title={t("Thiết bị")} description={t("Máy tính đã ghép với máy bán hàng này. Thu hồi thì thiết bị bị chặn ngay ở lệnh kế tiếp.")}>
+    <Section title={t("Devices")} description={t("Computers paired with this register. A revoked device is blocked on its next request.")}>
       {register.devices.length ? (
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>{t("Thiết bị")}</TableHead>
-              <TableHead>{t("Hoạt động gần nhất")}</TableHead>
-              <TableHead>{t("Trạng thái")}</TableHead>
+              <TableHead>{t("Devices")}</TableHead>
+              <TableHead>{t("Last active")}</TableHead>
+              <TableHead>{t("Status")}</TableHead>
               {canManage ? <TableHead className="w-10" /> : null}
             </TableRow>
           </TableHeader>
@@ -484,7 +484,7 @@ function DevicesSection({ register, canManage, onChanged }: { register: Register
                   <span className="grid">
                     <span className="font-medium">{d.name}</span>
                     <span className="text-xs text-muted-foreground">
-                      {t("Ghép lúc {0}", [formatDateTime(d.pairedOn)])}
+                      {t("Paired {0}", [formatDateTime(d.pairedOn)])}
                       {d.pairedByName ? ` · ${d.pairedByName}` : ""}
                     </span>
                   </span>
@@ -498,14 +498,14 @@ function DevicesSection({ register, canManage, onChanged }: { register: Register
                 <TableCell className="whitespace-normal">
                   {d.revokedOn ? (
                     <span className="grid">
-                      <StatusDot tone="grey">{t("Đã thu hồi")}</StatusDot>
+                      <StatusDot tone="grey">{t("Revoked")}</StatusDot>
                       <span className="text-xs text-muted-foreground">
                         {formatDateTime(d.revokedOn)}
                         {d.revokedByName ? ` · ${d.revokedByName}` : ""}
                       </span>
                     </span>
                   ) : (
-                    <StatusDot tone="green">{t("Đang dùng")}</StatusDot>
+                    <StatusDot tone="green">{t("In use")}</StatusDot>
                   )}
                 </TableCell>
                 {canManage ? (
@@ -513,13 +513,13 @@ function DevicesSection({ register, canManage, onChanged }: { register: Register
                     {d.revokedOn ? null : (
                       <ConfirmAction
                         trigger={
-                          <Button type="button" variant="ghost" size="icon-sm" aria-label={t("Thu hồi {0}", [d.name])} className="text-destructive hover:text-destructive">
+                          <Button type="button" variant="ghost" size="icon-sm" aria-label={t("Revoke {0}", [d.name])} className="text-destructive hover:text-destructive">
                             <Trash2Icon />
                           </Button>
                         }
-                        title={t("Thu hồi thiết bị {0}?", [d.name])}
-                        description={t("Thiết bị này không gọi được máy chủ POS nữa, kể cả khi thu ngân đang đăng nhập. Muốn dùng lại thì phải ghép lại bằng mã mới.")}
-                        confirmLabel={t("Thu hồi")}
+                        title={t("Revoke device {0}?", [d.name])}
+                        description={t("This device can no longer reach the POS server, even with a cashier signed in. To use it again, pair it with a new code.")}
+                        confirmLabel={t("Revoke")}
                         onConfirm={() => revoke.mutateAsync(d)}
                       />
                     )}
@@ -531,8 +531,8 @@ function DevicesSection({ register, canManage, onChanged }: { register: Register
         </Table>
       ) : (
         <EmptyState
-          title={t("Chưa có thiết bị")}
-          description={t("Tạo mã ghép rồi nhập mã trong ứng dụng POS trên máy tính bán hàng.")}
+          title={t("No devices yet")}
+          description={t("Create a pairing code, then enter it in the POS app on the checkout computer.")}
           action={<MonitorSmartphoneIcon aria-hidden className="size-5 text-muted-foreground" />}
         />
       )}

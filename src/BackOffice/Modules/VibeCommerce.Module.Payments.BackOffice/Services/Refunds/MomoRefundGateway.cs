@@ -32,9 +32,9 @@ public class MomoRefundGateway(IPaymentProviderAdminService providers, IHttpClie
     {
         var units = RefundMath.Share(decimal.ToInt64(decimal.Round(payment.Amount)), payment.Amount, alreadyRefunded, amount);
         return Task.FromResult(!long.TryParse(payment.GatewayTransactionId, NumberStyles.None, CultureInfo.InvariantCulture, out _)
-            ? new RefundQuote(null, null, "Khoản thanh toán này không có mã giao dịch MoMo hợp lệ.")
+            ? new RefundQuote(null, null, "This payment has no valid MoMo transaction number.")
             : units <= 0
-                ? new RefundQuote(null, null, "Số tiền quá nhỏ so với đơn vị tiền tệ của cổng thanh toán.")
+                ? new RefundQuote(null, null, "The amount is too small in the gateway's currency.")
                 : new RefundQuote(RefundMath.Format(units, 0), "VND"));
     }
 
@@ -72,7 +72,7 @@ public class MomoRefundGateway(IPaymentProviderAdminService providers, IHttpClie
     }
 
     public Task<RefundAnswer> Check(Payment payment, PaymentRefund refund, CancellationToken cancellationToken) =>
-        Task.FromResult(new RefundAnswer(RefundOutcome.Pending, refund.GatewayRefundId, "Xem giao dịch trên MoMo Business rồi xác nhận kết quả tại đây."));
+        Task.FromResult(new RefundAnswer(RefundOutcome.Pending, refund.GatewayRefundId, "Look up the transaction in MoMo Business, then confirm the result here."));
 
     /// <summary>HMAC-SHA256 (hex) of the fields in alphabetical order, with the secret key.</summary>
     public static string Sign(MomoPaymentConfigForm settings, string amount, string description, string orderId, string requestId, string transId)

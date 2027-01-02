@@ -22,7 +22,7 @@ type DraftRow = {
   orderId: number | null
 }
 
-/** Orders saved with "Lưu nháp" in the create form; they hold no stock until they are placed. */
+/** Orders saved with "Save draft" in the create form; they hold no stock until they are placed. */
 export function DraftOrderListPage() {
   const money = useMoney()
   const pageSize = usePageSize()
@@ -48,31 +48,31 @@ export function DraftOrderListPage() {
 
   const create = (
     <Button render={<Link to="/orders/new" />}>
-      <PlusIcon aria-hidden /> {t("Tạo đơn")}
+      <PlusIcon aria-hidden /> {t("Create order")}
     </Button>
   )
 
   return (
     <>
-      <PageHeader title={t("Đơn nháp")} description={t("Đơn đang nhập dở, chưa giữ hàng trong kho. Mở ra để nhập tiếp và tạo thành đơn.")} actions={create} />
+      <PageHeader title={t("Draft orders")} description={t("Orders being prepared; no stock is held yet. Open one to finish it and place the order.")} actions={create} />
       <div className="mb-4 flex flex-wrap items-center gap-2">
         <SelectInput
-          aria-label={t("Trạng thái")}
+          aria-label={t("Status")}
           className="w-48"
           value={state}
           onValueChange={(value) => update({ state: value === "open" ? undefined : value, page: 1 })}
           options={[
-            { value: "open", label: t("Đang nháp") },
-            { value: "done", label: t("Đã tạo đơn") },
+            { value: "open", label: t("Still a draft") },
+            { value: "done", label: t("Order created") },
           ]}
         />
-        <SearchInput label={t("Tìm đơn nháp")} placeholder={t("Mã nháp, tên, SĐT, ghi chú…")} value={q} onChange={(value) => update({ q: value, page: 1 })} />
+        <SearchInput label={t("Search draft orders")} placeholder={t("Draft number, name, phone, note…")} value={q} onChange={(value) => update({ q: value, page: 1 })} />
       </div>
       {query.error ? (
         <ErrorState error={query.error} />
       ) : (
         <DataTable
-          caption={t("Danh sách đơn nháp")}
+          caption={t("List of draft orders")}
           rows={query.data?.items}
           isLoading={query.isLoading}
           getRowKey={(d) => d.id}
@@ -85,8 +85,8 @@ export function DraftOrderListPage() {
           onSortChange={setSort}
           empty={
             <EmptyState
-              title={q ? t("Không có đơn nháp phù hợp") : state === "done" ? t("Chưa có đơn nháp nào thành đơn hàng") : t("Chưa có đơn nháp")}
-              description={q ? t("Thử từ khoá khác.") : t("Khi tạo đơn mà chưa chốt được, bấm “Lưu nháp” để làm tiếp sau.")}
+              title={q ? t("No matching draft orders") : state === "done" ? t("No draft has become an order yet") : t("No draft orders")}
+              description={q ? t("Try another search term.") : t("When an order cannot be placed yet, press “Save draft” and finish it later.")}
               action={q || state === "done" ? undefined : create}
             />
           }
@@ -94,7 +94,7 @@ export function DraftOrderListPage() {
             {
               key: "id",
               sortKey: "Id",
-              header: t("Đơn nháp"),
+              header: t("Draft orders"),
               cell: (d) => (
                 <Link className="font-medium hover:underline" to={`/draft-orders/${d.id}`}>
                   #{d.id}
@@ -104,7 +104,7 @@ export function DraftOrderListPage() {
             {
               key: "customer",
               sortKey: "Customer.FullName",
-              header: t("Khách hàng"),
+              header: t("Customers"),
               cell: (d) =>
                 d.customerName ? (
                   <span className="grid">
@@ -112,19 +112,19 @@ export function DraftOrderListPage() {
                     {d.customerPhone ? <span className="text-xs text-muted-foreground">{d.customerPhone}</span> : null}
                   </span>
                 ) : (
-                  <span className="text-muted-foreground">{t("Chưa chọn khách")}</span>
+                  <span className="text-muted-foreground">{t("No customer yet")}</span>
                 ),
             },
-            { key: "items", sortKey: "ItemCount", header: t("Số lượng"), className: "text-right tabular-nums", cell: (d) => d.itemCount.toLocaleString(locale) },
-            { key: "total", sortKey: "EstimatedTotal", header: t("Tạm tính"), className: "text-right tabular-nums", cell: (d) => money(d.estimatedTotal) },
-            { key: "note", header: t("Ghi chú"), className: "max-w-64 truncate text-muted-foreground", cell: (d) => d.note },
-            { key: "by", sortKey: "CreatedBy.FullName", header: t("Người tạo"), className: "text-muted-foreground", cell: (d) => d.createdBy },
-            { key: "updated", sortKey: "LatestUpdatedOn", header: t("Cập nhật"), className: "text-muted-foreground", cell: (d) => formatDateTime(d.latestUpdatedOn) },
+            { key: "items", sortKey: "ItemCount", header: t("Quantity"), className: "text-right tabular-nums", cell: (d) => d.itemCount.toLocaleString(locale) },
+            { key: "total", sortKey: "EstimatedTotal", header: t("Subtotal"), className: "text-right tabular-nums", cell: (d) => money(d.estimatedTotal) },
+            { key: "note", header: t("Note"), className: "max-w-64 truncate text-muted-foreground", cell: (d) => d.note },
+            { key: "by", sortKey: "CreatedBy.FullName", header: t("Created by"), className: "text-muted-foreground", cell: (d) => d.createdBy },
+            { key: "updated", sortKey: "LatestUpdatedOn", header: t("Update"), className: "text-muted-foreground", cell: (d) => formatDateTime(d.latestUpdatedOn) },
             ...(state === "done"
               ? [
                   {
                     key: "order",
-                    header: t("Đơn hàng"),
+                    header: t("Orders"),
                     cell: (d: DraftRow) =>
                       d.orderId ? (
                         <Link className="text-primary hover:underline" to={`/orders/${d.orderId}`}>

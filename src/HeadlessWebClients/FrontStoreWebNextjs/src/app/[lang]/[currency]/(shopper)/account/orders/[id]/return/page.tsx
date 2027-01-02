@@ -12,7 +12,7 @@ import { ReturnRequestForm } from "./return-form";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getT();
-  return { title: t("Trả hàng"), robots: { index: false } };
+  return { title: t("Return items"), robots: { index: false } };
 }
 
 /** The return form of a shipped/completed order; the API says why when the order cannot be returned (422). */
@@ -33,13 +33,13 @@ export default async function ReturnPage({ params }: PageProps<"/[lang]/[currenc
   return (
     <section className="space-y-6">
       <Link href={`/account/orders/${id}`} className="inline-flex items-center gap-1.5 text-sm text-muted hover:text-ink">
-        <ArrowLeft className="size-4" /> {t("Đơn hàng #{0}", id)}
+        <ArrowLeft className="size-4" /> {t("Order #{0}", id)}
       </Link>
       <div>
-        <h2 className="text-3xl font-semibold">{t("Trả hàng")}</h2>
+        <h2 className="text-3xl font-semibold">{t("Return items")}</h2>
         {form && (
           <p className="mt-2 text-sm text-muted">
-            {t("Chọn sản phẩm và số lượng bạn muốn trả trong đơn hàng #{0} ({1}).", form.orderId, formatDate(form.orderedOn, culture, store.timeZone))}
+            {t("Choose the products and quantities you want to return from order #{0} ({1}).", form.orderId, formatDate(form.orderedOn, culture, store.timeZone))}
           </p>
         )}
       </div>

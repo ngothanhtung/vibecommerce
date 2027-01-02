@@ -9,31 +9,31 @@ const { find } = useApi();
 const { timeZone } = useLayoutData().value.store;
 const route = useRoute();
 const page = computed(() => queryPage(route.query));
-usePageSeo({ title: t("Điểm thưởng"), index: false });
+usePageSeo({ title: t("Reward points"), index: false });
 // Not found: the store has no reward points program.
 const { data: points } = await usePageData("reward-points", () => find<RewardPoints>("/api/shop/me/reward-points", { page: page.value }), { watch: [page] });
 
 const date = (iso: string, withTime = false) => formatDate(iso, culture, timeZone, withTime);
 const typeLabel: Record<RewardPointsEntry["type"], string> = {
-  Registration: t("Thưởng đăng ký tài khoản"),
-  Purchase: t("Tích điểm từ đơn hàng"),
-  Redeemed: t("Dùng cho đơn hàng"),
-  Admin: t("Cửa hàng điều chỉnh"),
-  PurchaseReversed: t("Thu hồi (đơn hàng bị huỷ)"),
-  RedeemedReturned: t("Hoàn lại (đơn hàng bị huỷ)"),
-  Expired: t("Hết hạn"),
+  Registration: t("Registration bonus"),
+  Purchase: t("Earned with an order"),
+  Redeemed: t("Used on an order"),
+  Admin: t("Adjusted by the store"),
+  PurchaseReversed: t("Taken back (order canceled)"),
+  RedeemedReturned: t("Given back (order canceled)"),
+  Expired: t("Expired"),
 };
 function stateText(entry: RewardPointsEntry) {
   const left = number(entry.remainingPoints ?? 0);
   switch (entry.state) {
     case "pending":
-      return t("Dùng được từ {0}", date(entry.activatedOn));
+      return t("Usable from {0}", date(entry.activatedOn));
     case "active":
-      return entry.endOn ? t("Còn {0}, hết hạn {1}", left, date(entry.endOn)) : t("Còn {0}", left);
+      return entry.endOn ? t("{0} left, expires {1}", left, date(entry.endOn)) : t("{0} left", left);
     case "used":
-      return t("Đã dùng hết");
+      return t("Used");
     case "expired":
-      return t("Hết hạn");
+      return t("Expired");
     default:
       return "";
   }
@@ -43,29 +43,29 @@ function stateText(entry: RewardPointsEntry) {
 <template>
   <NotFound v-if="!points" />
   <section v-else>
-    <h2 class="mb-6 font-sans text-lg font-semibold">{{ t("Điểm thưởng") }}</h2>
+    <h2 class="mb-6 font-sans text-lg font-semibold">{{ t("Reward points") }}</h2>
     <div class="grid gap-4 sm:grid-cols-3">
-      <StatCard :label="t('Điểm có thể dùng')" :value="number(points.balance)" :note="t('Trị giá {0}', points.balanceAmountText)" />
-      <StatCard :label="t('Đang chờ kích hoạt')" :value="number(points.pending)" />
-      <StatCard :label="t('Sắp hết hạn')" :value="number(points.expiringPoints)" :note="points.nextExpiry ? t('Vào ngày {0}', date(points.nextExpiry)) : undefined" />
+      <StatCard :label="t('Points you can use')" :value="number(points.balance)" :note="t('Worth {0}', points.balanceAmountText)" />
+      <StatCard :label="t('Waiting for activation')" :value="number(points.pending)" />
+      <StatCard :label="t('Expiring next')" :value="number(points.expiringPoints)" :note="points.nextExpiry ? t('On {0}', date(points.nextExpiry)) : undefined" />
     </div>
     <p class="mt-4 text-sm text-muted">
-      {{ t("1 điểm = {0}. Dùng điểm ở bước thanh toán khi đặt hàng.", points.exchangeRateText) }}
-      {{ points.minimumPointsToUse > 0 ? t("Cần tối thiểu {0} điểm mới dùng được.", number(points.minimumPointsToUse)) : "" }}
+      {{ t("1 point = {0}. Use your points at checkout.", points.exchangeRateText) }}
+      {{ points.minimumPointsToUse > 0 ? t("You need at least {0} points to use them.", number(points.minimumPointsToUse)) : "" }}
     </p>
 
     <div v-if="points.total === 0" class="card mt-6 flex flex-col items-center gap-4 px-6 py-16 text-center">
       <Gift class="size-10 text-stone-300" />
-      <p class="text-muted">{{ t("Bạn chưa có điểm thưởng. Đơn hàng của bạn sẽ được tích điểm thưởng.") }}</p>
+      <p class="text-muted">{{ t("You have no reward points yet. Your orders earn reward points.") }}</p>
     </div>
     <div v-else class="card mt-6 overflow-x-auto">
       <table class="w-full text-sm">
         <thead class="border-b border-line text-left text-muted">
           <tr>
-            <th class="px-5 py-3 font-medium">{{ t("Thời gian") }}</th>
-            <th class="px-5 py-3 font-medium">{{ t("Nội dung") }}</th>
-            <th class="px-5 py-3 text-right font-medium">{{ t("Điểm") }}</th>
-            <th class="px-5 py-3 font-medium">{{ t("Trạng thái") }}</th>
+            <th class="px-5 py-3 font-medium">{{ t("Date") }}</th>
+            <th class="px-5 py-3 font-medium">{{ t("Content") }}</th>
+            <th class="px-5 py-3 text-right font-medium">{{ t("Points") }}</th>
+            <th class="px-5 py-3 font-medium">{{ t("Status") }}</th>
           </tr>
         </thead>
         <tbody class="divide-y divide-line">
@@ -74,7 +74,7 @@ function stateText(entry: RewardPointsEntry) {
             <td class="px-5 py-3">
               {{ typeLabel[entry.type] ?? entry.type }}
               <template v-if="entry.orderId">
-                · <NuxtLink :to="`/account/orders/${entry.orderId}`" class="hover:underline">{{ t("Đơn hàng #{0}", entry.orderId) }}</NuxtLink>
+                · <NuxtLink :to="`/account/orders/${entry.orderId}`" class="hover:underline">{{ t("Order #{0}", entry.orderId) }}</NuxtLink>
               </template>
               <span v-if="entry.message" class="mt-0.5 block text-muted">{{ entry.message }}</span>
             </td>

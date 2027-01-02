@@ -55,15 +55,15 @@ export function OrderStockSection({ orderId }: { orderId: number }) {
 
   return (
     <DetailSection
-      title={t("Kho")}
+      title={t("Inventory")}
       description={
         missing
-          ? t("Đơn còn thiếu {0} đơn vị chưa giữ được hàng: nhập thêm hoặc chuyển kho, rồi tạo vận đơn.", [qty(missing)])
-          : t("Hàng được giữ khi đặt, trừ khỏi kho khi tạo vận đơn (hoặc khi đơn chuyển sang đã giao), trả lại khi huỷ.")
+          ? t("The order is short of {0} units that could not be held: receive or transfer stock, then create the shipment.", [qty(missing)])
+          : t("Stock is held when the order is placed, taken out when a shipment is created (or when the order is marked shipped) and released when it is canceled.")
       }
       actions={
         <Link to={`/stock-ledger?order=${orderId}`} className="text-sm text-primary hover:underline">
-          {t("Nhật ký kho của đơn")}
+          {t("Order's stock ledger")}
         </Link>
       }
     >
@@ -71,12 +71,12 @@ export function OrderStockSection({ orderId }: { orderId: number }) {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead className="pl-4">{t("Sản phẩm")}</TableHead>
-              <TableHead>{t("Kho")}</TableHead>
-              <TableHead className="text-right">{t("Cần")}</TableHead>
-              <TableHead className="text-right">{t("Đang giữ")}</TableHead>
-              <TableHead className="text-right">{t("Đã xuất")}</TableHead>
-              <TableHead className="pr-4 text-right">{t("Khách trả")}</TableHead>
+              <TableHead className="pl-4">{t("Products")}</TableHead>
+              <TableHead>{t("Inventory")}</TableHead>
+              <TableHead className="text-right">{t("Needed")}</TableHead>
+              <TableHead className="text-right">{t("Held")}</TableHead>
+              <TableHead className="text-right">{t("Issued")}</TableHead>
+              <TableHead className="pr-4 text-right">{t("Returned by customer")}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -86,7 +86,7 @@ export function OrderStockSection({ orderId }: { orderId: number }) {
                   <span className="grid">
                     <span className="font-medium">{l.productName}</span>
                     <span className="text-xs text-muted-foreground">
-                      {[l.sku, l.bundleName ? t("thành phần của {0} (×{1})", [l.bundleName, l.unitsPerItem]) : null].filter(Boolean).join(" · ")}
+                      {[l.sku, l.bundleName ? t("component of {0} (×{1})", [l.bundleName, l.unitsPerItem]) : null].filter(Boolean).join(" · ")}
                     </span>
                   </span>
                 </TableCell>
@@ -96,7 +96,7 @@ export function OrderStockSection({ orderId }: { orderId: number }) {
                       {l.warehouseName}
                     </Link>
                   ) : (
-                    <StatusDot tone="red">{t("Thiếu {0}", [qty(l.missing)])}</StatusDot>
+                    <StatusDot tone="red">{t("Short {0}", [qty(l.missing)])}</StatusDot>
                   )}
                 </TableCell>
                 <TableCell className="text-right tabular-nums">{qty(l.needed)}</TableCell>
@@ -110,7 +110,7 @@ export function OrderStockSection({ orderId }: { orderId: number }) {
       ) : null}
       {movements.length ? (
         <details className="border-t px-4 py-3 text-sm">
-          <summary className="cursor-pointer text-muted-foreground">{t("Các dòng sổ kho ({0})", [movements.length])}</summary>
+          <summary className="cursor-pointer text-muted-foreground">{t("Stock ledger rows ({0})", [movements.length])}</summary>
           <ul className="mt-2 grid gap-1.5">
             {movements.map((m) => (
               <li key={m.id} className="grid gap-0.5">
@@ -118,7 +118,7 @@ export function OrderStockSection({ orderId }: { orderId: number }) {
                   <span className="text-muted-foreground">{formatDateTime(m.createdOn)}</span> · {MOVEMENT_TYPE[m.type] ?? m.type} · {m.productName} · {m.warehouseName}{" "}
                   <span className="tabular-nums font-medium">
                     {m.quantity ? signed(m.quantity) : null}
-                    {m.reservedChange ? ` ${t("(giữ {0})", [signed(m.reservedChange)])}` : null}
+                    {m.reservedChange ? ` ${t("(held {0})", [signed(m.reservedChange)])}` : null}
                   </span>
                 </span>
                 <span className="text-xs text-muted-foreground">

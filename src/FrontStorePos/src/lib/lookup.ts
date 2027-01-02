@@ -30,7 +30,7 @@ export async function addByCode(code: string): Promise<boolean> {
   }
   if (!onlineManager.isOnline()) {
     beepError()
-    toast.error(t("Mã {0} không có trong danh mục trên máy. Cần có mạng để tra trên máy chủ.", [trimmed]))
+    toast.error(t("Code {0} is not in the catalog on this computer. A connection is needed to look it up on the server.", [trimmed]))
     return false
   }
   try {
@@ -46,10 +46,10 @@ export async function addByCode(code: string): Promise<boolean> {
       useVariantPicker.setState({ variants: result.variants })
       return true
     }
-    throw new ApiProblem(404, "pos-product-not-found", t("Không tìm thấy sản phẩm có mã {0}.", [trimmed]))
+    throw new ApiProblem(404, "pos-product-not-found", t("No product has the code {0}.", [trimmed]))
   } catch (error) {
     beepError()
-    toast.error(error instanceof ApiProblem && error.status === 404 ? t("Không tìm thấy sản phẩm có mã {0}.", [trimmed]) : errorMessage(error))
+    toast.error(error instanceof ApiProblem && error.status === 404 ? t("No product has the code {0}.", [trimmed]) : errorMessage(error))
     return false
   }
 }

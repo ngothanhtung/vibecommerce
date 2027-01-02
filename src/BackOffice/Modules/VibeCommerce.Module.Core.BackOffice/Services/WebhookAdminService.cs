@@ -48,9 +48,9 @@ public interface IWebhookAdminService
 
 public class WebhookAdminService(VibeDbContext dbContext, IWebhookSender sender) : IWebhookAdminService
 {
-    public const string BadUrl = "Địa chỉ nhận phải là địa chỉ http(s) đầy đủ.";
-    public const string NoEvents = "Chọn ít nhất một sự kiện.";
-    public const string UnknownEvent = "Sự kiện không tồn tại.";
+    public const string BadUrl = "The receiving address must be a full http(s) address.";
+    public const string NoEvents = "Pick at least one event.";
+    public const string UnknownEvent = "This event does not exist.";
 
     private static readonly Expression<Func<WebhookDelivery, WebhookDeliveryItem>> ToItem = x => new WebhookDeliveryItem(x.Id, x.EventId, x.Event, x.Status, x.Attempts,
         x.CreatedOn, x.LastAttemptOn, x.Status == WebhookDeliveryStatus.Pending ? x.NextAttemptOn : null, x.ResponseStatus, x.Error);

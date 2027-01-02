@@ -41,10 +41,10 @@ public class AccountApiController(SignInManager<User> signInManager, UserManager
 {
     public const string XsrfCookieName = "XSRF-TOKEN";
 
-    private const string WrongCredentials = "Email hoặc mật khẩu không đúng.";
-    private const string LockedOut = "Tài khoản tạm bị khoá do đăng nhập sai nhiều lần. Thử lại sau.";
-    private const string DefaultPassword = "Tài khoản còn dùng mật khẩu mặc định nên không đăng nhập được. Đặt Admin__InitialPassword trên máy chủ rồi chạy lại chương trình migration.";
-    private const string ExpiredPage = "Phiên làm việc đã hết hạn, tải lại trang rồi thử lại.";
+    private const string WrongCredentials = "Wrong email or password.";
+    private const string LockedOut = "The account is temporarily locked after too many failed sign-ins. Try again later.";
+    private const string DefaultPassword = "This account still uses the default password, so it cannot sign in. Set Admin__InitialPassword on the server and run the migration program again.";
+    private const string ExpiredPage = "Your session has expired; reload the page and try again.";
 
     private readonly SignInManager<User> _signInManager = signInManager;
     private readonly UserManager<User> _userManager = userManager;
@@ -150,7 +150,7 @@ public class AccountApiController(SignInManager<User> signInManager, UserManager
         var user = await _userManager.FindByEmailAsync(request.Email);
         if (user == null)
         {
-            await _audit.Log("auth.login-failed", "Email không tồn tại", email: request.Email);
+            await _audit.Log("auth.login-failed", "Unknown email", email: request.Email);
             return Unauthorized(new { error = WrongCredentials });
         }
 
@@ -161,7 +161,7 @@ public class AccountApiController(SignInManager<User> signInManager, UserManager
             return Ok(new TwoFactorNeeded { RequiresTwoFactor = true });
         }
 
-        return await SignInAnswer(user, result, "Mật khẩu");
+        return await SignInAnswer(user, result, "Password");
     }
 
     /// <summary>Second step: the authenticator app code (or a recovery code) of the account that passed the password step.</summary>
@@ -179,7 +179,7 @@ public class AccountApiController(SignInManager<User> signInManager, UserManager
         var user = await _signInManager.GetTwoFactorAuthenticationUserAsync();
         if (user == null)
         {
-            return Unauthorized(new { error = "Phiên đăng nhập đã hết hạn, hãy nhập lại email và mật khẩu.", code = "two-factor-expired" });
+            return Unauthorized(new { error = "The sign-in has expired; enter your email and password again.", code = "two-factor-expired" });
         }
 
         var code = new string((request.Code ?? "").Where(c => !char.IsWhiteSpace(c)).ToArray());
@@ -188,11 +188,11 @@ public class AccountApiController(SignInManager<User> signInManager, UserManager
             : await _signInManager.TwoFactorAuthenticatorSignInAsync(code.Replace("-", ""), request.RememberMe, request.RememberMachine);
         if (!result.Succeeded && !result.IsLockedOut)
         {
-            await _audit.Log("auth.two-factor-failed", request.UseRecoveryCode ? "Mã khôi phục sai" : "Mã xác thực sai", user: user);
-            return Unauthorized(new { error = request.UseRecoveryCode ? "Mã khôi phục không đúng hoặc đã dùng." : "Mã xác thực không đúng." });
+            await _audit.Log("auth.two-factor-failed", request.UseRecoveryCode ? "Wrong recovery code" : "Wrong authentication code", user: user);
+            return Unauthorized(new { error = request.UseRecoveryCode ? "The recovery code is wrong or has already been used." : "The authentication code is wrong." });
         }
 
-        return await SignInAnswer(user, result, request.UseRecoveryCode ? "Mật khẩu + mã khôi phục" : "Mật khẩu + xác thực hai bước");
+        return await SignInAnswer(user, result, request.UseRecoveryCode ? "Password + recovery code" : "Password + two-step code");
     }
 
     /// <summary>Signs out and issues an anonymous XSRF token.</summary>
@@ -241,7 +241,7 @@ public class AccountApiController(SignInManager<User> signInManager, UserManager
             return BadRequest(new { error = ExpiredPage });
         }
 
-        const string invalidLink = "Liên kết đặt mật khẩu đã hết hạn hoặc không hợp lệ. Hãy yêu cầu liên kết mới.";
+        const string invalidLink = "The password link has expired or is invalid. Request a new one.";
         var user = await FindStaff(request.Email);
         var token = _accountEmails.DecodeCode(request.Code);
         if (user == null || token == null)
@@ -314,7 +314,7 @@ public class AccountApiController(SignInManager<User> signInManager, UserManager
         var result = await _userManager.ChangePasswordAsync(user, request.CurrentPassword ?? "", request.NewPassword ?? "");
         if (!result.Succeeded)
         {
-            return BadRequest(new { error = result.Errors.Any(x => x.Code == "PasswordMismatch") ? "Mật khẩu hiện tại không đúng." : result.Describe() });
+            return BadRequest(new { error = result.Errors.Any(x => x.Code == "PasswordMismatch") ? "The current password is wrong." : result.Describe() });
         }
 
         // The new security stamp signs out the other sessions; this one gets a fresh cookie.
@@ -332,7 +332,7 @@ public class AccountApiController(SignInManager<User> signInManager, UserManager
         var user = await _userManager.GetUserAsync(User);
         if (user.TwoFactorEnabled)
         {
-            return BadRequest(new { error = "Xác thực hai bước đang bật." });
+            return BadRequest(new { error = "Two-step sign-in is already on." });
         }
 
         var key = await _userManager.GetAuthenticatorKeyAsync(user);
@@ -360,7 +360,7 @@ public class AccountApiController(SignInManager<User> signInManager, UserManager
         var code = new string((request.Code ?? "").Where(char.IsDigit).ToArray());
         if (!await _userManager.VerifyTwoFactorTokenAsync(user, _userManager.Options.Tokens.AuthenticatorTokenProvider, code))
         {
-            return BadRequest(new { error = "Mã xác thực không đúng. Kiểm tra giờ trên điện thoại rồi thử lại." });
+            return BadRequest(new { error = "The authentication code is wrong. Check the time on your phone and try again." });
         }
 
         await _userManager.SetTwoFactorEnabledAsync(user, true);
@@ -379,13 +379,13 @@ public class AccountApiController(SignInManager<User> signInManager, UserManager
     {
         if (SecuritySettings.Read(_configuration).RequireStaffTwoFactor)
         {
-            return BadRequest(new { error = "Cửa hàng bắt buộc xác thực hai bước, không tắt được." });
+            return BadRequest(new { error = "The store requires two-step sign-in, so it cannot be turned off." });
         }
 
         var user = await _userManager.GetUserAsync(User);
         if (!await _userManager.CheckPasswordAsync(user, request.Password ?? ""))
         {
-            return BadRequest(new { error = "Mật khẩu không đúng." });
+            return BadRequest(new { error = "Wrong password." });
         }
 
         await _userManager.SetTwoFactorEnabledAsync(user, false);
@@ -406,12 +406,12 @@ public class AccountApiController(SignInManager<User> signInManager, UserManager
         var user = await _userManager.GetUserAsync(User);
         if (!user.TwoFactorEnabled)
         {
-            return BadRequest(new { error = "Xác thực hai bước đang tắt." });
+            return BadRequest(new { error = "Two-step sign-in is off." });
         }
 
         if (!await _userManager.CheckPasswordAsync(user, request.Password ?? ""))
         {
-            return BadRequest(new { error = "Mật khẩu không đúng." });
+            return BadRequest(new { error = "Wrong password." });
         }
 
         var recoveryCodes = await _userManager.GenerateNewTwoFactorRecoveryCodesAsync(user, 10);
@@ -429,13 +429,13 @@ public class AccountApiController(SignInManager<User> signInManager, UserManager
 
         if (result is DefaultPasswordSignInResult)
         {
-            await _audit.Log("auth.login-failed", "Mật khẩu mặc định, bị từ chối", user: user);
+            await _audit.Log("auth.login-failed", "Default password, refused", user: user);
             return Unauthorized(new { error = DefaultPassword, code = "default-password" });
         }
 
         if (!result.Succeeded)
         {
-            await _audit.Log("auth.login-failed", result.IsNotAllowed ? "Tài khoản không được đăng nhập trang quản trị" : "Sai mật khẩu", user: user);
+            await _audit.Log("auth.login-failed", result.IsNotAllowed ? "Account may not sign in to the back office" : "Wrong password", user: user);
             return Unauthorized(new { error = WrongCredentials });
         }
 

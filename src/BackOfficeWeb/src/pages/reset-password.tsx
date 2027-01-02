@@ -30,12 +30,12 @@ export default function ResetPasswordPage() {
 
   const submit = (event: FormEvent) => {
     event.preventDefault()
-    const next = { password: staffPasswordProblem(password), confirm: password !== confirm ? t("Mật khẩu nhập lại không khớp.") : undefined }
+    const next = { password: staffPasswordProblem(password), confirm: password !== confirm ? t("The passwords do not match.") : undefined }
     setErrors(next)
     if (!next.password && !next.confirm) reset.mutate()
   }
 
-  const title = invite ? t("Đặt mật khẩu") : t("Đặt lại mật khẩu")
+  const title = invite ? t("Set password") : t("Reset password")
 
   if (!email || !code) {
     return (
@@ -44,10 +44,10 @@ export default function ResetPasswordPage() {
           <AuthTitle id="reset-title" title={title} />
           <Alert variant="destructive">
             <AlertTriangleIcon />
-            <AlertDescription>{t("Liên kết không đầy đủ. Hãy mở lại liên kết trong email hoặc yêu cầu liên kết mới.")}</AlertDescription>
+            <AlertDescription>{t("The link is incomplete. Open the link from the email again or request a new one.")}</AlertDescription>
           </Alert>
           <FieldDescription className="text-center">
-            <Link to="/forgot-password">{t("Yêu cầu liên kết mới")}</Link>
+            <Link to="/forgot-password">{t("Request a new link")}</Link>
           </FieldDescription>
         </FieldGroup>
       </AuthShell>
@@ -61,10 +61,10 @@ export default function ResetPasswordPage() {
           <AuthTitle id="reset-title" title={title} />
           <Alert>
             <CircleCheckIcon />
-            <AlertTitle>{t("Đã lưu mật khẩu")}</AlertTitle>
-            <AlertDescription>{t("Bạn có thể đăng nhập bằng mật khẩu mới.")}</AlertDescription>
+            <AlertTitle>{t("Password saved")}</AlertTitle>
+            <AlertDescription>{t("You can now sign in with your new password.")}</AlertDescription>
           </Alert>
-          <Button render={<Link to="/login" />}>{t("Đăng nhập")}</Button>
+          <Button render={<Link to="/login" />}>{t("Sign in")}</Button>
         </FieldGroup>
       ) : (
         <form noValidate onSubmit={submit} aria-labelledby="reset-title">
@@ -72,37 +72,37 @@ export default function ResetPasswordPage() {
             <AuthTitle
               id="reset-title"
               title={title}
-              description={invite ? t("Chào mừng bạn! Đặt mật khẩu cho tài khoản {0} để bắt đầu.", [email]) : t("Nhập mật khẩu mới cho tài khoản {0}.", [email])}
+              description={invite ? t("Welcome! Set a password for {0} to get started.", [email]) : t("Enter a new password for {0}.", [email])}
             />
 
             {reset.error ? (
               <Alert variant="destructive">
                 <AlertTriangleIcon />
-                <AlertDescription>{reset.error instanceof ApiError ? reset.error.message : t("Không lưu được mật khẩu. Thử lại sau.")}</AlertDescription>
+                <AlertDescription>{reset.error instanceof ApiError ? reset.error.message : t("Could not save the password. Try again later.")}</AlertDescription>
               </Alert>
             ) : null}
 
             <Field data-invalid={!!errors.password || undefined}>
-              <FieldLabel htmlFor="password">{t("Mật khẩu mới")}</FieldLabel>
+              <FieldLabel htmlFor="password">{t("New password")}</FieldLabel>
               <Input id="password" type="password" autoComplete="new-password" autoFocus value={password} aria-invalid={!!errors.password} onChange={(e) => setPassword(e.target.value)} />
-              <FieldDescription>{t("Ít nhất 8 ký tự, gồm cả chữ và số.")}</FieldDescription>
+              <FieldDescription>{t("At least 8 characters, with letters and digits.")}</FieldDescription>
               {errors.password ? <FieldError>{errors.password}</FieldError> : null}
             </Field>
 
             <Field data-invalid={!!errors.confirm || undefined}>
-              <FieldLabel htmlFor="confirm">{t("Nhập lại mật khẩu")}</FieldLabel>
+              <FieldLabel htmlFor="confirm">{t("Repeat password")}</FieldLabel>
               <Input id="confirm" type="password" autoComplete="new-password" value={confirm} aria-invalid={!!errors.confirm} onChange={(e) => setConfirm(e.target.value)} />
               {errors.confirm ? <FieldError>{errors.confirm}</FieldError> : null}
             </Field>
 
             <Field>
               <Button type="submit" disabled={reset.isPending || xsrf.isPending}>
-                {reset.isPending ? t("Đang lưu…") : t("Lưu mật khẩu")}
+                {reset.isPending ? t("Saving…") : t("Save password")}
               </Button>
             </Field>
 
             <FieldDescription className="text-center">
-              <Link to="/login">{t("Quay lại đăng nhập")}</Link>
+              <Link to="/login">{t("Back to sign-in")}</Link>
             </FieldDescription>
           </FieldGroup>
         </form>

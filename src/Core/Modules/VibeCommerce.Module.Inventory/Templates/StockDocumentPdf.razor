@@ -1,5 +1,6 @@
 @* Stock document converted to PDF (IPdfConverter) by the back office. *@
 @inject VibeCommerce.Module.Core.Services.ICurrencyService Currency
+@inject IStringLocalizer<StockDocumentPdf> Localizer
 <!DOCTYPE html>
 <html>
 <head>
@@ -23,26 +24,26 @@
 <body>
     <div class="center">
         <h2>@Model.Title</h2>
-        <p class="muted">Số: @Model.Number · Ngày @Model.DocumentDate.ToStoreTime().ToString("dd/MM/yyyy") · @Model.Status</p>
+        <p class="muted">@Localizer["No."] @Model.Number · @Model.DocumentDate.ToStoreTime().ToString("dd/MM/yyyy") · @Model.Status</p>
     </div>
     <table class="info">
-        <tr><td>Lý do:</td><td>@Model.Reason</td></tr>
-        <tr><td>@(Model.ToWarehouseName != null ? "Kho xuất:" : "Kho:")</td><td>@Model.WarehouseName</td></tr>
+        <tr><td>@Localizer["Reason"]:</td><td>@Model.Reason</td></tr>
+        <tr><td>@(Model.ToWarehouseName != null ? Localizer["From warehouse"] : Localizer["Warehouse"]):</td><td>@Model.WarehouseName</td></tr>
         @if (Model.ToWarehouseName != null)
         {
-            <tr><td>Kho nhận:</td><td>@Model.ToWarehouseName</td></tr>
+            <tr><td>@Localizer["To warehouse"]:</td><td>@Model.ToWarehouseName</td></tr>
         }
         @if (Model.SupplierName != null)
         {
-            <tr><td>Nhà cung cấp:</td><td>@Model.SupplierName</td></tr>
+            <tr><td>@Localizer["Supplier"]:</td><td>@Model.SupplierName</td></tr>
         }
         @if (!string.IsNullOrEmpty(Model.Reference))
         {
-            <tr><td>Chứng từ gốc:</td><td>@Model.Reference</td></tr>
+            <tr><td>@Localizer["Original document"]:</td><td>@Model.Reference</td></tr>
         }
         @if (!string.IsNullOrEmpty(Model.Note))
         {
-            <tr><td>Ghi chú:</td><td>@Model.Note</td></tr>
+            <tr><td>@Localizer["Note"]:</td><td>@Model.Note</td></tr>
         }
     </table>
     <br />
@@ -50,15 +51,15 @@
         <thead>
             <tr>
                 <th>#</th>
-                <th>Sản phẩm</th>
+                <th>@Localizer["Product"]</th>
                 <th>SKU</th>
-                <th class="right">Số lượng</th>
+                <th class="right">@Localizer["Quantity"]</th>
                 @if (Model.ShowCost)
                 {
-                    <th class="right">Đơn giá</th>
-                    <th class="right">Thành tiền</th>
+                    <th class="right">@Localizer["Unit price"]</th>
+                    <th class="right">@Localizer["Line total"]</th>
                 }
-                <th>Ghi chú</th>
+                <th>@Localizer["Note"]</th>
             </tr>
         </thead>
         <tbody>
@@ -81,7 +82,7 @@
             }
             <tr>
                 <td></td>
-                <td colspan="2"><strong>Tổng cộng</strong></td>
+                <td colspan="2"><strong>@Localizer["Total"]</strong></td>
                 <td class="right"><strong>@Model.Items.Sum(x => x.Quantity).ToString("N0", Currency.CurrencyCulture)</strong></td>
                 @if (Model.ShowCost)
                 {
@@ -94,9 +95,9 @@
     </table>
     <table class="signs">
         <tr>
-            <td><strong>Người lập phiếu</strong><br /><span class="muted">@Model.CreatedBy</span></td>
-            <td><strong>Thủ kho</strong></td>
-            <td><strong>Người duyệt</strong><br /><span class="muted">@Model.ApprovedBy</span></td>
+            <td><strong>@Localizer["Prepared by"]</strong><br /><span class="muted">@Model.CreatedBy</span></td>
+            <td><strong>@Localizer["Warehouse keeper"]</strong></td>
+            <td><strong>@Localizer["Approved by"]</strong><br /><span class="muted">@Model.ApprovedBy</span></td>
         </tr>
     </table>
 </body>

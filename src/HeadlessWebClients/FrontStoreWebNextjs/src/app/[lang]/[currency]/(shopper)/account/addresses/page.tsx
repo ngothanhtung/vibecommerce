@@ -7,7 +7,7 @@ import { AddressBook } from "./address-book";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getT();
-  return { title: t("Sổ địa chỉ"), robots: { index: false } };
+  return { title: t("Address book"), robots: { index: false } };
 }
 
 export default async function AddressesPage() {

@@ -34,10 +34,10 @@ public interface IApiKeyAdminService
 
 public class ApiKeyAdminService(VibeDbContext dbContext, IPermissionService permissions, IBackOfficeContext backOffice) : IApiKeyAdminService
 {
-    public const string NothingGiven = "Chọn ít nhất một quyền cho khoá.";
-    public const string NotYours = "Bạn chỉ được cấp cho khoá những quyền mà chính bạn đang có.";
-    public const string ExpiryPast = "Ngày hết hạn phải ở tương lai.";
-    public const string NotOwner = "Chỉ người tạo khoá mới sửa được khoá.";
+    public const string NothingGiven = "Pick at least one permission for the key.";
+    public const string NotYours = "You can only give a key permissions you hold yourself.";
+    public const string ExpiryPast = "The expiry date must be in the future.";
+    public const string NotOwner = "Only the person who made the key can change it.";
 
     private readonly VibeDbContext _dbContext = dbContext;
     private readonly IPermissionService _permissions = permissions;

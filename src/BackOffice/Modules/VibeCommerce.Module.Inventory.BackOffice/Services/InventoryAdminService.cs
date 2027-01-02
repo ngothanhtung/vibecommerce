@@ -143,18 +143,18 @@ public class InventoryAdminService(
         if ((model.Latitude == null) != (model.Longitude == null)
             || model.Latitude is < -90 or > 90 || model.Longitude is < -180 or > 180)
         {
-            return "Vị trí kho trên bản đồ không hợp lệ.";
+            return "The warehouse's position on the map is invalid.";
         }
 
         return await _locations.Check(model.CountryId, model.StateOrProvinceId, model.DistrictId, shipping: false) == null
             ? null
-            : "Chọn quốc gia, tỉnh / thành và phường / xã của kho cho khớp nhau.";
+            : "Choose a country, state / province and ward / commune that belong together for the warehouse.";
     }
 
     private async Task<string> CheckVendor(long? vendorId) =>
         vendorId == null || await _vendorRepository.Query().AnyAsync(x => x.Id == vendorId && !x.IsDeleted)
             ? null
-            : "Người bán không tồn tại.";
+            : "The seller does not exist.";
 
     public async Task<Result<long>> CreateWarehouse(WarehouseVm model)
     {
@@ -220,13 +220,13 @@ public class InventoryAdminService(
             // Stock rows belong to the seller's products: moving a stocked warehouse to another seller would mix catalogues.
             if (await _stockRepository.Query().AnyAsync(x => x.WarehouseId == id))
             {
-                return Result.Fail("Kho đã có hàng tồn nên không đổi được người bán.");
+                return Result.Fail("The warehouse holds stock, so its seller cannot be changed.");
             }
         }
 
         if (!model.IsActive && warehouse.IsActive && await _stockRepository.Query().AnyAsync(x => x.WarehouseId == id && x.ReservedQuantity > 0))
         {
-            return Result.Fail("Kho đang giữ hàng cho đơn chưa giao: giao hoặc chuyển các đơn đó trước khi ngừng dùng kho.");
+            return Result.Fail("The warehouse is holding stock for unshipped orders: ship or move those orders before deactivating it.");
         }
 
         var availabilityChanged = warehouse.IsActive != model.IsActive;
@@ -276,7 +276,7 @@ public class InventoryAdminService(
         if (await _movementRepository.Query().AnyAsync(x => x.WarehouseId == id)
             || await _documentRepository.Query().AnyAsync(x => x.WarehouseId == id || x.ToWarehouseId == id))
         {
-            return Result.Fail($"Kho {warehouse.Name} đã có sổ kho hoặc phiếu kho nên không xoá được. Hãy chuyển kho sang \"Ngừng dùng\".");
+            return Result.Fail($"Warehouse {warehouse.Name} has ledger rows or stock documents, so it cannot be deleted. Mark it as inactive instead.");
         }
 
         try
@@ -292,7 +292,7 @@ public class InventoryAdminService(
         }
         catch (DbUpdateException)
         {
-            return Result.Fail($"Kho {warehouse.Name} đang được dùng ở nơi khác (vận đơn, đơn hàng…) nên không xoá được. Hãy chuyển kho sang \"Ngừng dùng\".");
+            return Result.Fail($"Warehouse {warehouse.Name} is used elsewhere (shipments, orders…), so it cannot be deleted. Mark it as inactive instead.");
         }
 
         return Result.Ok();
@@ -364,13 +364,13 @@ public class InventoryAdminService(
         var changes = items.Where(x => x.AdjustedQuantity != 0).ToList();
         if (changes.Any(x => string.IsNullOrWhiteSpace(x.Note)))
         {
-            return Result.Fail("Nhập lý do cho mỗi điều chỉnh tồn kho.");
+            return Result.Fail("Enter a reason for every stock adjustment.");
         }
 
         var kits = await KitIds(changes.Select(x => x.ProductId));
         if (kits.Count > 0)
         {
-            return Result.Fail("Combo không có tồn riêng: hãy điều chỉnh các thành phần của nó.");
+            return Result.Fail("A bundle has no stock of its own: adjust its components instead.");
         }
 
         var user = await _backOffice.GetUser();

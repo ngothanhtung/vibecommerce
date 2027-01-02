@@ -6,10 +6,10 @@ import { SITE_NAME } from "@/lib/site-name";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getT();
-  return { title: t("Tin tức"), description: t("Tin tức và bài viết mới từ {0}.", SITE_NAME), alternates: await pageAddresses("/news") };
+  return { title: t("News"), description: t("News and articles from {0}.", SITE_NAME), alternates: await pageAddresses("/news") };
 }
 
 export default async function NewsPage({ searchParams }: PageProps<"/[lang]/[currency]/news">) {
   const { t } = await getT();
-  return <NewsList title={t("Tin tức")} basePath="/news" searchParams={searchParams} />;
+  return <NewsList title={t("News")} basePath="/news" searchParams={searchParams} />;
 }

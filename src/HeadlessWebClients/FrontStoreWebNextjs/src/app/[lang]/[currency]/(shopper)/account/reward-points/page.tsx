@@ -10,7 +10,7 @@ import type { RewardPoints, RewardPointsEntry } from "@/lib/types";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getT();
-  return { title: t("Điểm thưởng"), robots: { index: false } };
+  return { title: t("Reward points"), robots: { index: false } };
 }
 
 export default async function RewardPointsPage({ searchParams }: PageProps<"/[lang]/[currency]/account/reward-points">) {
@@ -24,24 +24,24 @@ export default async function RewardPointsPage({ searchParams }: PageProps<"/[la
   const date = (iso: string, withTime = false) => formatDate(iso, culture, store.timeZone, withTime);
   const pages = Math.max(1, Math.ceil(points.total / points.pageSize));
   const typeLabel: Record<RewardPointsEntry["type"], string> = {
-    Registration: t("Thưởng đăng ký tài khoản"),
-    Purchase: t("Tích điểm từ đơn hàng"),
-    Redeemed: t("Dùng cho đơn hàng"),
-    Admin: t("Cửa hàng điều chỉnh"),
-    PurchaseReversed: t("Thu hồi (đơn hàng bị huỷ)"),
-    RedeemedReturned: t("Hoàn lại (đơn hàng bị huỷ)"),
-    Expired: t("Hết hạn"),
+    Registration: t("Registration bonus"),
+    Purchase: t("Earned with an order"),
+    Redeemed: t("Used on an order"),
+    Admin: t("Adjusted by the store"),
+    PurchaseReversed: t("Taken back (order canceled)"),
+    RedeemedReturned: t("Given back (order canceled)"),
+    Expired: t("Expired"),
   };
   const stateText = (entry: RewardPointsEntry) => {
     switch (entry.state) {
       case "pending":
-        return t("Dùng được từ {0}", date(entry.activatedOn));
+        return t("Usable from {0}", date(entry.activatedOn));
       case "active":
-        return entry.endOn ? t("Còn {0}, hết hạn {1}", n(entry.remainingPoints ?? 0), date(entry.endOn)) : t("Còn {0}", n(entry.remainingPoints ?? 0));
+        return entry.endOn ? t("{0} left, expires {1}", n(entry.remainingPoints ?? 0), date(entry.endOn)) : t("{0} left", n(entry.remainingPoints ?? 0));
       case "used":
-        return t("Đã dùng hết");
+        return t("Used");
       case "expired":
-        return t("Hết hạn");
+        return t("Expired");
       default:
         return null;
     }
@@ -49,42 +49,42 @@ export default async function RewardPointsPage({ searchParams }: PageProps<"/[la
 
   return (
     <section>
-      <h2 className="mb-6 font-sans text-lg font-semibold">{t("Điểm thưởng")}</h2>
+      <h2 className="mb-6 font-sans text-lg font-semibold">{t("Reward points")}</h2>
       <div className="grid gap-4 sm:grid-cols-3">
         <div className="card p-5">
-          <p className="text-sm text-muted">{t("Điểm có thể dùng")}</p>
+          <p className="text-sm text-muted">{t("Points you can use")}</p>
           <p className="mt-1 text-3xl font-semibold">{n(points.balance)}</p>
-          <p className="mt-1 text-sm text-muted">{t("Trị giá {0}", points.balanceAmountText)}</p>
+          <p className="mt-1 text-sm text-muted">{t("Worth {0}", points.balanceAmountText)}</p>
         </div>
         <div className="card p-5">
-          <p className="text-sm text-muted">{t("Đang chờ kích hoạt")}</p>
+          <p className="text-sm text-muted">{t("Waiting for activation")}</p>
           <p className="mt-1 text-3xl font-semibold">{n(points.pending)}</p>
         </div>
         <div className="card p-5">
-          <p className="text-sm text-muted">{t("Sắp hết hạn")}</p>
+          <p className="text-sm text-muted">{t("Expiring next")}</p>
           <p className="mt-1 text-3xl font-semibold">{n(points.expiringPoints)}</p>
-          {points.nextExpiry && <p className="mt-1 text-sm text-muted">{t("Vào ngày {0}", date(points.nextExpiry))}</p>}
+          {points.nextExpiry && <p className="mt-1 text-sm text-muted">{t("On {0}", date(points.nextExpiry))}</p>}
         </div>
       </div>
       <p className="mt-4 text-sm text-muted">
-        {t("1 điểm = {0}. Dùng điểm ở bước thanh toán khi đặt hàng.", points.exchangeRateText)}{" "}
-        {points.minimumPointsToUse > 0 && t("Cần tối thiểu {0} điểm mới dùng được.", n(points.minimumPointsToUse))}
+        {t("1 point = {0}. Use your points at checkout.", points.exchangeRateText)}{" "}
+        {points.minimumPointsToUse > 0 && t("You need at least {0} points to use them.", n(points.minimumPointsToUse))}
       </p>
 
       {points.total === 0 ? (
         <div className="card mt-6 flex flex-col items-center gap-4 px-6 py-16 text-center">
           <Gift className="size-10 text-stone-300" />
-          <p className="text-muted">{t("Bạn chưa có điểm thưởng. Đơn hàng của bạn sẽ được tích điểm thưởng.")}</p>
+          <p className="text-muted">{t("You have no reward points yet. Your orders earn reward points.")}</p>
         </div>
       ) : (
         <div className="card mt-6 overflow-x-auto">
           <table className="w-full text-sm">
             <thead className="border-b border-line text-left text-muted">
               <tr>
-                <th className="px-5 py-3 font-medium">{t("Thời gian")}</th>
-                <th className="px-5 py-3 font-medium">{t("Nội dung")}</th>
-                <th className="px-5 py-3 text-right font-medium">{t("Điểm")}</th>
-                <th className="px-5 py-3 font-medium">{t("Trạng thái")}</th>
+                <th className="px-5 py-3 font-medium">{t("Date")}</th>
+                <th className="px-5 py-3 font-medium">{t("Content")}</th>
+                <th className="px-5 py-3 text-right font-medium">{t("Points")}</th>
+                <th className="px-5 py-3 font-medium">{t("Status")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-line">
@@ -97,7 +97,7 @@ export default async function RewardPointsPage({ searchParams }: PageProps<"/[la
                       <>
                         {" · "}
                         <Link href={`/account/orders/${entry.orderId}`} className="hover:underline">
-                          {t("Đơn hàng #{0}", entry.orderId)}
+                          {t("Order #{0}", entry.orderId)}
                         </Link>
                       </>
                     )}
@@ -113,15 +113,15 @@ export default async function RewardPointsPage({ searchParams }: PageProps<"/[la
             </tbody>
           </table>
           {pages > 1 && (
-            <nav className="flex items-center justify-end gap-2 border-t border-line px-5 py-3 text-sm" aria-label={t("Trang")}>
-              <span className="text-muted">{t("Trang {0}/{1}", points.page, pages)}</span>
+            <nav className="flex items-center justify-end gap-2 border-t border-line px-5 py-3 text-sm" aria-label={t("Pages")}>
+              <span className="text-muted">{t("Page {0} of {1}", points.page, pages)}</span>
               {points.page > 1 ? (
-                <Link className="btn-outline px-2 py-1" href={`/account/reward-points?page=${points.page - 1}`} aria-label={t("Trang trước")}>
+                <Link className="btn-outline px-2 py-1" href={`/account/reward-points?page=${points.page - 1}`} aria-label={t("Previous page")}>
                   <ChevronLeft className="size-4" />
                 </Link>
               ) : null}
               {points.page < pages ? (
-                <Link className="btn-outline px-2 py-1" href={`/account/reward-points?page=${points.page + 1}`} aria-label={t("Trang sau")}>
+                <Link className="btn-outline px-2 py-1" href={`/account/reward-points?page=${points.page + 1}`} aria-label={t("Next page")}>
                   <ChevronRight className="size-4" />
                 </Link>
               ) : null}

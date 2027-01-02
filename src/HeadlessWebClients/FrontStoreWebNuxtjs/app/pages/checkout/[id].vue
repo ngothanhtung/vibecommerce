@@ -10,7 +10,7 @@ const { t, number } = useI18n();
 const { find, get, call } = useApi();
 const id = String(useRoute().params.id);
 const path = `/api/shop/checkouts/${encodeURIComponent(id)}`;
-usePageSeo({ title: t("Thanh toán"), index: false });
+usePageSeo({ title: t("Checkout"), index: false });
 
 const { data: page } = await usePageData(`checkout:${id}`, async () => {
   const checkout = await find<Checkout>(path);
@@ -135,7 +135,7 @@ const place = () =>
     }
     const { payment: outcome, orderId } = result.data;
     if (outcome.status === "redirect" && outcome.redirectUrl) window.location.href = outcome.redirectUrl;
-    else if (outcome.status === "failed") error.value = outcome.message || t("Thanh toán không thành công.");
+    else if (outcome.status === "failed") error.value = outcome.message || t("The payment did not go through.");
     else await navigateTo(`/checkout/complete/${orderId}`);
   });
 
@@ -145,11 +145,11 @@ const choice = (active: boolean) => ["flex cursor-pointer gap-3 rounded-xl borde
 <template>
   <NotFound v-if="!page?.checkout || !current" />
   <div v-else class="container-page py-10">
-    <h1 class="text-4xl font-semibold">{{ t("Thanh toán") }}</h1>
+    <h1 class="text-4xl font-semibold">{{ t("Checkout") }}</h1>
     <WidgetSlot :zone="ZONE.checkoutTop" inset />
     <div class="mt-8 grid gap-10 lg:grid-cols-[1fr_26rem]">
       <div class="space-y-6">
-        <CheckoutStep :n="1" :title="t('Địa chỉ giao hàng')">
+        <CheckoutStep :n="1" :title="t('Shipping address')">
           <div class="space-y-3">
             <label v-for="a in addresses" :key="a.id" :class="choice(addressId === a.id)">
               <input v-model="addressId" type="radio" name="address" class="mt-1 accent-brand" :value="a.id" />
@@ -160,16 +160,16 @@ const choice = (active: boolean) => ["flex cursor-pointer gap-3 rounded-xl borde
             </label>
             <label :class="choice(addressId === 'new')" class="items-center">
               <input v-model="addressId" type="radio" name="address" class="accent-brand" value="new" />
-              <span class="flex items-center gap-1.5 text-sm font-medium"><Plus class="size-4" /> {{ t("Địa chỉ mới") }}</span>
+              <span class="flex items-center gap-1.5 text-sm font-medium"><Plus class="size-4" /> {{ t("New address") }}</span>
             </label>
             <div v-if="addressId === 'new'" class="pt-2"><AddressFields v-model="draft" :countries="countries" /></div>
           </div>
         </CheckoutStep>
 
-        <CheckoutStep :n="2" :title="t('Phương thức vận chuyển')">
-          <p v-if="!address" class="text-sm text-muted">{{ t("Nhập địa chỉ giao hàng để xem phí vận chuyển.") }}</p>
+        <CheckoutStep :n="2" :title="t('Shipping method')">
+          <p v-if="!address" class="text-sm text-muted">{{ t("Enter a shipping address to see shipping costs.") }}</p>
           <p v-else-if="quoteError" class="alert-error">{{ quoteError }}</p>
-          <p v-else-if="!quote" class="flex items-center gap-2 text-sm text-muted"><LoaderCircle class="size-4 animate-spin" /> {{ t("Đang tính phí vận chuyển…") }}</p>
+          <p v-else-if="!quote" class="flex items-center gap-2 text-sm text-muted"><LoaderCircle class="size-4 animate-spin" /> {{ t("Calculating shipping…") }}</p>
           <div v-else class="space-y-3" :class="{ 'opacity-60': quoting }">
             <label v-for="o in quote.shippingOptions" :key="o.name" :class="choice(shippingMethod === o.name)" class="items-center">
               <input type="radio" name="shipping" class="accent-brand" :checked="shippingMethod === o.name" @change="pickShipping(o.name)" />
@@ -178,32 +178,32 @@ const choice = (active: boolean) => ["flex cursor-pointer gap-3 rounded-xl borde
                 <span class="font-medium">{{ o.name }}</span>
                 <span v-if="o.description" class="block text-muted">{{ o.description }}</span>
               </span>
-              <span class="text-sm font-medium">{{ o.price > 0 ? o.priceText : t("Miễn phí") }}</span>
+              <span class="text-sm font-medium">{{ o.price > 0 ? o.priceText : t("Free") }}</span>
             </label>
           </div>
         </CheckoutStep>
 
-        <CheckoutStep :n="3" :title="t('Phương thức thanh toán')">
+        <CheckoutStep :n="3" :title="t('Payment method')">
           <p v-if="noPayment" class="flex items-center gap-2 rounded-xl border border-line p-4 text-sm">
-            <Ticket class="size-5 text-brand" /> {{ t("Thẻ quà tặng và điểm thưởng đã trả toàn bộ đơn hàng, không cần thanh toán thêm.") }}
+            <Ticket class="size-5 text-brand" /> {{ t("Your gift cards and reward points cover the whole order. No payment is needed.") }}
           </p>
-          <p v-else-if="methods.length === 0" class="alert-error">{{ t("Chưa có phương thức thanh toán nào dùng được.") }}</p>
+          <p v-else-if="methods.length === 0" class="alert-error">{{ t("No payment method is available.") }}</p>
           <div v-else class="space-y-3">
             <label v-for="m in methods" :key="m.id" :class="choice(payment === m.id)" class="items-center">
               <input v-model="payment" type="radio" name="payment" class="accent-brand" :value="m.id" />
               <component :is="m.flow === 'offline' ? Banknote : CreditCard" class="size-5 text-muted" />
               <span class="text-sm font-medium">{{ m.name }}</span>
-              <span v-if="m.flow === 'redirect'" class="ml-auto text-xs text-muted">{{ t("Chuyển đến cổng thanh toán") }}</span>
+              <span v-if="m.flow === 'redirect'" class="ml-auto text-xs text-muted">{{ t("Redirects to the payment gateway") }}</span>
             </label>
           </div>
-          <label class="label mt-6" for="note">{{ t("Ghi chú đơn hàng") }}</label>
-          <textarea id="note" v-model="note" class="input min-h-24" maxlength="1000" :placeholder="t('Ví dụ: giao giờ hành chính')" />
+          <label class="label mt-6" for="note">{{ t("Order note") }}</label>
+          <textarea id="note" v-model="note" class="input min-h-24" maxlength="1000" :placeholder="t('E.g. deliver during office hours')" />
         </CheckoutStep>
       </div>
 
       <div class="h-fit space-y-6 lg:sticky lg:top-24">
         <aside class="card p-6">
-          <h2 class="font-sans text-lg font-semibold">{{ t("Đơn hàng của bạn") }}</h2>
+          <h2 class="font-sans text-lg font-semibold">{{ t("Your order") }}</h2>
           <ul class="mt-5 space-y-4">
             <li v-for="item in checkout.items" :key="item.productId" class="flex gap-3">
               <ThumbnailImage :src="item.imageUrl" sizes="64px" class="size-16 rounded-lg">
@@ -212,7 +212,7 @@ const choice = (active: boolean) => ["flex cursor-pointer gap-3 rounded-xl borde
               <div class="flex-1 text-sm">
                 <p class="font-medium">{{ item.productName }}</p>
                 <p v-if="item.giftCardType" class="text-muted">
-                  {{ item.giftCardType === "virtual" ? t("Thẻ quà tặng điện tử") : t("Thẻ quà tặng vật lý") }}{{ item.giftCardRecipient ? `: ${item.giftCardRecipient}` : "" }}
+                  {{ item.giftCardType === "virtual" ? t("E-gift card") : t("Physical gift card") }}{{ item.giftCardRecipient ? `: ${item.giftCardRecipient}` : "" }}
                 </p>
                 <p v-if="item.options.length > 0" class="text-muted">{{ item.options.map((o) => `${o.key}: ${o.value}`).join(" · ") }}</p>
               </div>
@@ -232,75 +232,75 @@ const choice = (active: boolean) => ["flex cursor-pointer gap-3 rounded-xl borde
               <span class="flex-1">
                 <span class="flex items-center gap-1.5 font-medium">
                   <Gift class="size-4 text-brand" />
-                  {{ points.usablePoints > 0 ? t("Dùng {0} điểm thưởng (−{1})", number(points.usablePoints), points.usableAmountText) : t("Dùng điểm thưởng") }}
+                  {{ points.usablePoints > 0 ? t("Use {0} reward points (−{1})", number(points.usablePoints), points.usableAmountText) : t("Use reward points") }}
                 </span>
-                <span class="mt-0.5 block text-muted">{{ t("Số dư: {0} điểm", number(points.balance)) }}</span>
+                <span class="mt-0.5 block text-muted">{{ t("Balance: {0} points", number(points.balance)) }}</span>
                 <span v-if="points.minimumToUse > 0 && points.balance < points.minimumToUse" class="mt-0.5 block text-muted">
-                  {{ t("Cần tối thiểu {0} điểm mới dùng được.", number(points.minimumToUse)) }}
+                  {{ t("You need at least {0} points to use them.", number(points.minimumToUse)) }}
                 </span>
               </span>
             </label>
           </div>
 
           <div v-if="checkout.giftCards.enabled || checkout.giftCards.applied.length > 0" class="mt-4 rounded-xl border border-line p-4 text-sm">
-            <p class="flex items-center gap-1.5 font-medium"><Ticket class="size-4 text-brand" /> {{ t("Thẻ quà tặng") }}</p>
+            <p class="flex items-center gap-1.5 font-medium"><Ticket class="size-4 text-brand" /> {{ t("Gift cards") }}</p>
             <div v-for="card in checkout.giftCards.applied" :key="card.code" class="mt-2 flex items-start justify-between gap-3">
               <span>
                 <span class="font-mono">{{ card.code }}</span
                 >: −{{ card.amountText }}
-                <span class="block text-muted">{{ t("Số dư sau đơn này: {0}", card.remainingAfterText) }}</span>
+                <span class="block text-muted">{{ t("Balance after this order: {0}", card.remainingAfterText) }}</span>
               </span>
-              <button type="button" class="text-muted hover:text-danger" :disabled="changing.pending.value" :aria-label="t('Bỏ thẻ {0}', card.code)" @click="removeGiftCard(card.code)">
+              <button type="button" class="text-muted hover:text-danger" :disabled="changing.pending.value" :aria-label="t('Remove gift card {0}', card.code)" @click="removeGiftCard(card.code)">
                 <X class="size-4" />
               </button>
             </div>
             <form v-if="checkout.giftCards.enabled" class="mt-3 flex gap-2" @submit.prevent="applyGiftCard">
-              <input name="giftCardCode" class="input" maxlength="64" autocomplete="off" :placeholder="t('Nhập mã thẻ quà tặng')" :aria-label="t('Mã thẻ quà tặng')" />
-              <button type="submit" class="btn-outline shrink-0" :disabled="changing.pending.value">{{ t("Áp dụng") }}</button>
+              <input name="giftCardCode" class="input" maxlength="64" autocomplete="off" :placeholder="t('Enter gift card code')" :aria-label="t('Gift card code')" />
+              <button type="submit" class="btn-outline shrink-0" :disabled="changing.pending.value">{{ t("Apply") }}</button>
             </form>
             <p v-if="giftCardError" class="mt-2 text-danger">{{ giftCardError }}</p>
           </div>
 
           <dl class="mt-6 space-y-3 border-t border-line pt-5 text-sm">
             <div class="flex justify-between">
-              <dt class="text-muted">{{ t("Tạm tính") }}</dt>
+              <dt class="text-muted">{{ t("Subtotal") }}</dt>
               <dd>{{ checkout.subTotalText }}</dd>
             </div>
             <div v-if="checkout.discount > 0" class="flex justify-between text-emerald-700">
-              <dt>{{ t("Giảm giá") }} {{ checkout.couponCode && `(${checkout.couponCode})` }}</dt>
+              <dt>{{ t("Discount") }} {{ checkout.couponCode && `(${checkout.couponCode})` }}</dt>
               <dd>−{{ checkout.discountText }}</dd>
             </div>
             <div class="flex justify-between">
-              <dt class="text-muted">{{ t("Phí vận chuyển") }}</dt>
+              <dt class="text-muted">{{ t("Shipping fee") }}</dt>
               <dd>{{ quote ? checkout.shippingAmountText : "—" }}</dd>
             </div>
             <div v-if="checkout.taxAmount" class="flex justify-between">
-              <dt class="text-muted">{{ checkout.isProductPriceIncludeTax ? t("Đã gồm thuế") : t("Thuế") }}</dt>
+              <dt class="text-muted">{{ checkout.isProductPriceIncludeTax ? t("Tax included") : t("Tax") }}</dt>
               <dd>{{ checkout.taxAmountText }}</dd>
             </div>
             <div v-if="points && points.redeemedPoints > 0" class="flex justify-between text-emerald-700">
-              <dt>{{ t("Điểm thưởng ({0} điểm)", number(points.redeemedPoints)) }}</dt>
+              <dt>{{ t("Reward points ({0} points)", number(points.redeemedPoints)) }}</dt>
               <dd>−{{ points.redeemedAmountText }}</dd>
             </div>
             <div v-if="checkout.giftCards.amount > 0" class="flex justify-between text-emerald-700">
-              <dt>{{ t("Thẻ quà tặng") }}</dt>
+              <dt>{{ t("Gift cards") }}</dt>
               <dd>−{{ checkout.giftCards.amountText }}</dd>
             </div>
             <div class="flex justify-between border-t border-line pt-3 text-base font-semibold">
-              <dt>{{ t("Tổng cộng") }}</dt>
+              <dt>{{ t("Total") }}</dt>
               <dd>{{ checkout.orderTotalText }}</dd>
             </div>
           </dl>
-          <p v-if="checkout.chargedTotalText" class="mt-3 text-sm text-muted">{{ t("Giá đang hiển thị là giá quy đổi. Bạn sẽ thanh toán {0}.", checkout.chargedTotalText) }}</p>
+          <p v-if="checkout.chargedTotalText" class="mt-3 text-sm text-muted">{{ t("The prices shown are converted. You will be charged {0}.", checkout.chargedTotalText) }}</p>
           <p v-if="points?.pointsToEarn" class="mt-3 flex items-center gap-1.5 text-sm text-muted">
-            <Gift class="size-4" /> {{ t("Bạn sẽ nhận {0} điểm thưởng với đơn hàng này.", number(points.pointsToEarn)) }}
+            <Gift class="size-4" /> {{ t("You will earn {0} reward points with this order.", number(points.pointsToEarn)) }}
           </p>
           <p v-if="checkout.couponError" class="mt-3 text-sm text-danger">{{ checkout.couponError }}</p>
           <p v-if="error" class="alert-error mt-4" role="alert">{{ error }}</p>
           <button type="button" class="btn-primary mt-6 w-full py-3" :disabled="!canPlace" @click="place">
             <LoaderCircle v-if="placing.pending.value" class="size-4 animate-spin" />
             <Lock v-else class="size-4" />
-            {{ t("Đặt hàng") }}
+            {{ t("Place order") }}
           </button>
         </aside>
         <WidgetSlot :zone="ZONE.checkoutSidebar" inset />

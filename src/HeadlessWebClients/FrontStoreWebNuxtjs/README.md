@@ -48,7 +48,7 @@ npm run build        # build production vào .output (không cần API)
 npm start            # chạy bản build với file .env
 npm run lint         # ESLint
 npm run typecheck    # vue-tsc
-npm run check:i18n   # mọi chuỗi t("…") phải có bản tiếng Anh trong app/locales/en.ts
+npm run check:i18n   # mọi chuỗi t("…") phải có bản tiếng Việt trong app/locales/vi.ts
 ```
 
 ## Kiến trúc
@@ -64,7 +64,7 @@ shared/   kiểu dữ liệu và hàm dùng chung cho cả hai
 - **Đọc dữ liệu** trong trang: `usePageData("key", () => get<T>("/api/..."))`. Không dùng thẳng `useAsyncData`: nó giữ lỗi cho riêng mình, nên API ngừng sẽ trông như trang trống. `find` trả `null` khi không tìm thấy, lúc đó hiển thị `<NotFound />`.
 - **Ghi dữ liệu**: `call("/api/...", { method, body })` trả `{ ok, data }` hoặc `{ ok, error }` đã dịch sẵn để hiện trong form.
 - **Ngôn ngữ nằm trong địa chỉ**, giống cửa hàng theme: ngôn ngữ mặc định không có tiền tố, ngôn ngữ khác thêm mã (`/vi/ao-thun`). Tiền tố là gốc của router, nên route và link viết không kèm ngôn ngữ: `<NuxtLink to="/cart">`. Riêng trang chủ viết `:to="{ path: '/' }"`.
-- **Chuỗi giao diện** viết tiếng Việt làm key: `t("Giỏ hàng")`, bản tiếng Anh trong `app/locales/en.ts`.
+- **Chuỗi giao diện** viết tiếng Anh làm key: `t("Cart")`, bản tiếng Việt trong `app/locales/vi.ts`.
 - **Màu và logo** theo theme chọn trong trang quản trị (`app/assets/css/main.css`, `public/brand/`).
 - **Thanh toán**: hỗ trợ luồng `offline` (COD) và `redirect` (MoMo, Ngân Lượng). Luồng `clientSdk` (Stripe, PayPal, Braintree, Cashfree) chưa có giao diện nên bị ẩn.
 

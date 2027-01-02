@@ -34,8 +34,8 @@ import type { ProductLink } from "@/pages/products/parts"
 type Period = { isActive: boolean; startOn: string | null; endOn: string | null }
 type PriceListRow = Period & { id: number; name: string; isForEveryone: boolean; customerGroups: string[]; itemCount: number }
 
-const period = (r: Period) => (r.startOn || r.endOn ? `${r.startOn ? formatDate(r.startOn) : "…"} – ${r.endOn ? formatDate(r.endOn) : "…"}` : t("Không giới hạn"))
-const audience = (r: { isForEveryone: boolean; customerGroups: string[] }) => (r.isForEveryone ? t("Mọi khách hàng") : r.customerGroups.join(", ") || "—")
+const period = (r: Period) => (r.startOn || r.endOn ? `${r.startOn ? formatDate(r.startOn) : "…"} – ${r.endOn ? formatDate(r.endOn) : "…"}` : t("Unlimited"))
+const audience = (r: { isForEveryone: boolean; customerGroups: string[] }) => (r.isForEveryone ? t("Every customer") : r.customerGroups.join(", ") || "—")
 
 export function PriceListPage() {
   const queryClient = useQueryClient()
@@ -44,55 +44,55 @@ export function PriceListPage() {
   const remove = useMutation({
     mutationFn: (r: PriceListRow) => api(`/api/price-lists/${r.id}`, { method: "DELETE" }),
     onSuccess: (_, r) => {
-      toast.success(t("Đã xoá “{0}”", [r.name]))
+      toast.success(t("Deleted “{0}”", [r.name]))
       queryClient.invalidateQueries({ queryKey: ["price-lists"] })
     },
   })
   const add = (
     <Can permission="discounts.manage">
       <Button render={<Link to="/price-lists/new" />}>
-        <PlusIcon aria-hidden /> {t("Thêm bảng giá")}
+        <PlusIcon aria-hidden /> {t("Add price list")}
       </Button>
     </Can>
   )
   return (
     <>
       <PageHeader
-        title={t("Bảng giá")}
-        description={t("Giá riêng cho đại lý, khách VIP hoặc một đợt khuyến mãi. Khách luôn trả mức giá thấp nhất mình được hưởng.")}
+        title={t("Price lists")}
+        description={t("Special prices for dealers, VIP customers or a sale. Customers always pay the lowest price they can get.")}
         actions={add}
       />
       {query.error ? (
         <ErrorState error={query.error} />
       ) : (
         <DataTable
-          caption={t("Bảng giá")}
+          caption={t("Price lists")}
           rows={query.data}
           isLoading={query.isLoading}
           getRowKey={(r) => r.id}
           rowHref={(r) => `/price-lists/${r.id}`}
-          empty={<EmptyState title={t("Chưa có bảng giá nào")} description={t("Mọi khách đang mua theo giá bán của sản phẩm.")} action={add} />}
+          empty={<EmptyState title={t("No price lists yet")} description={t("Everyone buys at the price of the product.")} action={add} />}
           columns={[
-            { key: "name", sortValue: (r) => r.name, header: t("Tên"), cell: (r) => <span className="font-medium">{r.name}</span> },
-            { key: "audience", sortValue: audience, header: t("Dành cho"), cell: audience },
-            { key: "items", sortValue: (r) => r.itemCount, header: t("Số giá"), className: "text-right tabular-nums", cell: (r) => r.itemCount.toLocaleString(locale) },
-            { key: "period", sortValue: (r) => r.startOn, header: t("Thời gian"), className: "text-muted-foreground whitespace-nowrap", cell: period },
-            { key: "status", sortValue: (r) => r.isActive, header: t("Trạng thái"), cell: (r) => <RuleStatus rule={r} now={now} /> },
+            { key: "name", sortValue: (r) => r.name, header: t("Name"), cell: (r) => <span className="font-medium">{r.name}</span> },
+            { key: "audience", sortValue: audience, header: t("For"), cell: audience },
+            { key: "items", sortValue: (r) => r.itemCount, header: t("Prices"), className: "text-right tabular-nums", cell: (r) => r.itemCount.toLocaleString(locale) },
+            { key: "period", sortValue: (r) => r.startOn, header: t("Time"), className: "text-muted-foreground whitespace-nowrap", cell: period },
+            { key: "status", sortValue: (r) => r.isActive, header: t("Status"), cell: (r) => <RuleStatus rule={r} now={now} /> },
             {
               key: "actions",
-              header: <span className="sr-only">{t("Thao tác")}</span>,
+              header: <span className="sr-only">{t("Actions")}</span>,
               className: "w-12 text-right",
               cell: (r) => (
                 <Can permission="discounts.manage">
                   <ConfirmAction
                     trigger={
-                      <Button variant="ghost" size="icon-sm" aria-label={t("Xoá {0}", [r.name])} className="text-destructive hover:text-destructive">
+                      <Button variant="ghost" size="icon-sm" aria-label={t("Delete {0}", [r.name])} className="text-destructive hover:text-destructive">
                         <Trash2Icon />
                       </Button>
                     }
-                    title={t("Xoá “{0}”?", [r.name])}
-                    description={t("Sản phẩm trở về giá khác đang áp dụng. Đơn hàng đã đặt không đổi.")}
-                    confirmLabel={t("Xoá")}
+                    title={t("Delete “{0}”?", [r.name])}
+                    description={t("The products go back to their other prices. Orders already placed do not change.")}
+                    confirmLabel={t("Delete")}
                     onConfirm={() => remove.mutateAsync(r)}
                   />
                 </Can>
@@ -125,7 +125,7 @@ export function PriceListFormPage() {
   const isNew = !id || id === "new"
   const detail = useQuery({ queryKey: ["price-lists", id], queryFn: () => api<{ form: PriceListForm; products: PricedProduct[] }>(`/api/price-lists/${id}`), enabled: !isNew })
   if (isNew) return <PriceListEditor initial={EMPTY} initialProducts={[]} />
-  if (!detail.data) return <DialogLoading title={t("Bảng giá")} error={detail.error} />
+  if (!detail.data) return <DialogLoading title={t("Price lists")} error={detail.error} />
   return <PriceListEditor key={detail.dataUpdatedAt} initial={detail.data.form} initialProducts={detail.data.products} />
 }
 
@@ -187,7 +187,7 @@ function PriceListEditor({ initial, initialProducts }: { initial: PriceListForm;
       return isNew ? api("/api/price-lists", { method: "POST", json: { ...form, items } }) : api(`/api/price-lists/${form.id}`, { method: "PUT", json: { ...form, items } })
     },
     onSuccess: () => {
-      toast.success(isNew ? t("Đã thêm “{0}”", [form.name]) : t("Đã lưu “{0}”", [form.name]))
+      toast.success(isNew ? t("Added “{0}”", [form.name]) : t("Saved “{0}”", [form.name]))
       queryClient.invalidateQueries({ queryKey: ["price-lists"] })
       queryClient.invalidateQueries({ queryKey: ["product-discounts"] })
       close()
@@ -197,49 +197,49 @@ function PriceListEditor({ initial, initialProducts }: { initial: PriceListForm;
   const submit = (e: FormEvent) => {
     e.preventDefault()
     const next: Record<string, string> = {}
-    if (!form.name.trim()) next.name = t("Nhập tên bảng giá.")
-    if (!form.isForEveryone && !form.customerGroupIds.length) next.groups = t("Chọn ít nhất một nhóm khách hàng, hoặc áp dụng cho mọi khách.")
-    if (form.startOn && form.endOn && form.endOn <= form.startOn) next.endOn = t("Ngày kết thúc phải sau ngày bắt đầu.")
+    if (!form.name.trim()) next.name = t("Enter a name for the price list.")
+    if (!form.isForEveryone && !form.customerGroupIds.length) next.groups = t("Pick at least one customer group, or apply it to everyone.")
+    if (form.startOn && form.endOn && form.endOn <= form.startOn) next.endOn = t("The end date must be after the start date.")
     const without = products.find((p) => rowsOf([p]).every((r) => sheet.value(r.id, "price") === null))
-    if (without) next.products = t("Nhập giá cho “{0}” hoặc bỏ sản phẩm này khỏi bảng giá.", [without.name])
-    else if (all.some((r) => sheet.value(r.id, "price") === 0)) next.products = t("Giá trong bảng giá phải lớn hơn 0.")
+    if (without) next.products = t("Enter a price for “{0}” or remove this product from the price list.", [without.name])
+    else if (all.some((r) => sheet.value(r.id, "price") === 0)) next.products = t("Prices on a price list must be greater than 0.")
     setErrors(next)
     if (!Object.keys(next).length) save.mutate()
   }
 
   const setAudience = (value: string) => set("isForEveryone", value === "everyone")
   return (
-    <DialogForm title={isNew ? t("Thêm bảng giá") : form.name || t("Bảng giá")} onSubmit={submit} submitting={save.isPending} submitDisabled={!canManage} submitLabel={isNew ? t("Thêm") : t("Lưu thay đổi")}>
+    <DialogForm title={isNew ? t("Add price list") : form.name || t("Price lists")} onSubmit={submit} submitting={save.isPending} submitDisabled={!canManage} submitLabel={isNew ? t("Add") : t("Save changes")}>
       <div className="grid items-start gap-6 xl:grid-cols-2">
-        <Section title={t("Thông tin")}>
-          <Field label={t("Tên bảng giá")} htmlFor="pl-name" required error={errors.name} hint={t("Chỉ nhân viên thấy, ví dụ “Giá sỉ cấp 1”.")}>
+        <Section title={t("Information")}>
+          <Field label={t("Price list name")} htmlFor="pl-name" required error={errors.name} hint={t("Only staff see it, for example “Wholesale level 1”.")}>
             <Input id="pl-name" value={form.name} maxLength={450} onChange={(e) => set("name", e.target.value)} />
           </Field>
-          <Field label={t("Ghi chú nội bộ")} htmlFor="pl-note">
+          <Field label={t("Staff notes")} htmlFor="pl-note">
             <Textarea id="pl-note" rows={2} maxLength={1000} value={form.description ?? ""} onChange={(e) => set("description", e.target.value)} />
           </Field>
-          <SwitchField id="pl-active" label={t("Đang bật")} checked={form.isActive} onCheckedChange={(v) => set("isActive", v)} />
-          <Field label={t("Bắt đầu")} htmlFor="pl-start" hint={t("Để trống để áp dụng ngay.")}>
+          <SwitchField id="pl-active" label={t("Enabled")} checked={form.isActive} onCheckedChange={(v) => set("isActive", v)} />
+          <Field label={t("Start")} htmlFor="pl-start" hint={t("Leave empty to start now.")}>
             <DateTimePicker id="pl-start" value={form.startOn} onChange={(v) => set("startOn", v)} />
           </Field>
-          <Field label={t("Kết thúc")} htmlFor="pl-end" error={errors.endOn} hint={t("Để trống nếu không hết hạn.")}>
+          <Field label={t("End")} htmlFor="pl-end" error={errors.endOn} hint={t("Leave empty if it never expires.")}>
             <DateTimePicker id="pl-end" value={form.endOn} defaultTime="23:59" invalid={!!errors.endOn} onChange={(v) => set("endOn", v)} />
           </Field>
         </Section>
 
-        <Section title={t("Dành cho")}>
-          <RadioGroup aria-label={t("Dành cho")} value={form.isForEveryone ? "everyone" : "groups"} onValueChange={setAudience}>
-            <AudienceChoice value="groups" title={t("Nhóm khách hàng")} description={t("Ví dụ đại lý, khách sỉ, VIP. Khách phải đăng nhập mới thấy giá này.")} />
-            <AudienceChoice value="everyone" title={t("Mọi khách hàng")} description={t("Một đợt giảm giá: cả khách chưa đăng nhập và quầy bán hàng đều áp dụng.")} />
+        <Section title={t("For")}>
+          <RadioGroup aria-label={t("For")} value={form.isForEveryone ? "everyone" : "groups"} onValueChange={setAudience}>
+            <AudienceChoice value="groups" title={t("Customer groups")} description={t("For example dealers, wholesale or VIP customers. They see these prices once signed in.")} />
+            <AudienceChoice value="everyone" title={t("Every customer")} description={t("A sale: it also applies to visitors who are not signed in and at the counter.")} />
           </RadioGroup>
           {form.isForEveryone ? null : (
-            <Field label={t("Nhóm")} required error={errors.groups}>
+            <Field label={t("Group")} required error={errors.groups}>
               <NamedPicker
-                label={t("Chọn nhóm khách hàng")}
+                label={t("Pick customer groups")}
                 options={groups.data ?? []}
                 value={(groups.data ?? []).filter((g) => form.customerGroupIds.includes(g.id))}
                 onChange={(v) => set("customerGroupIds", v.map((g) => g.id))}
-                placeholder={t("Chọn nhóm khách hàng")}
+                placeholder={t("Pick customer groups")}
               />
             </Field>
           )}
@@ -247,11 +247,11 @@ function PriceListEditor({ initial, initialProducts }: { initial: PriceListForm;
 
         <div className="grid min-w-0 gap-2 xl:col-span-2">
           <DetailSection
-            title={t("Giá sản phẩm")}
-            description={t("Giá nhập cho sản phẩm áp dụng cho mọi biến thể; nhập giá ở dòng biến thể nếu biến thể đó có giá khác.")}
+            title={t("Product prices")}
+            description={t("The price of a product counts for all its variants; enter a price on a variant's row if that one differs.")}
             actions={
               <Button type="button" variant="outline" size="sm" onClick={() => setPicking(true)}>
-                <ListPlusIcon aria-hidden /> {t("Chọn sản phẩm")}
+                <ListPlusIcon aria-hidden /> {t("Choose products")}
               </Button>
             }
           >
@@ -259,8 +259,8 @@ function PriceListEditor({ initial, initialProducts }: { initial: PriceListForm;
               <DetailBody className="grid min-w-0 gap-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <SearchInput
-                    label={t("Tìm trong bảng giá")}
-                    placeholder={t("Tên hoặc SKU…")}
+                    label={t("Search the price list")}
+                    placeholder={t("Name or SKU…")}
                     value={q}
                     onChange={(value) => {
                       setQ(value)
@@ -269,26 +269,26 @@ function PriceListEditor({ initial, initialProducts }: { initial: PriceListForm;
                   />
                   <SheetToolbar sheet={sheet}>
                     <PercentButton
-                      label={t("Đặt giá theo %")}
-                      description={t("Tính giá của mọi sản phẩm trong bảng từ giá bán hiện tại, thay cho giá đã nhập.")}
+                      label={t("Set prices by %")}
+                      description={t("Works out the price of every product on the list from its current price, replacing the prices entered.")}
                       initialPercent={-10}
                       onApply={(reprice) => sheet.change(all.map((r) => ({ row: r.id, column: "price", value: reprice(r.sellingPrice) })))}
                     />
                   </SheetToolbar>
                 </div>
                 <DataTable
-                  caption={t("Giá sản phẩm")}
+                  caption={t("Product prices")}
                   rows={rows}
                   getRowKey={(r) => r.id}
                   page={current}
                   pageCount={pageCount}
                   total={found.length}
                   onPageChange={setPage}
-                  empty={<EmptyState title={t("Không tìm thấy.")} />}
+                  empty={<EmptyState title={t("Nothing found.")} />}
                   columns={[
                     {
                       key: "name",
-                      header: t("Sản phẩm"),
+                      header: t("Products"),
                       cell: (r) =>
                         r.isVariant ? (
                           <div className="pl-12">
@@ -300,14 +300,14 @@ function PriceListEditor({ initial, initialProducts }: { initial: PriceListForm;
                             <ProductThumb url={r.product.thumbnailImageUrl} />
                             <div>
                               <span className="font-medium">{r.name}</span>
-                              <div className="text-xs text-muted-foreground">{[r.sku, r.product.variants.length ? t("{0} biến thể", [r.product.variants.length]) : null].filter(Boolean).join(" · ")}</div>
+                              <div className="text-xs text-muted-foreground">{[r.sku, r.product.variants.length ? t("{0} variants", [r.product.variants.length]) : null].filter(Boolean).join(" · ")}</div>
                             </div>
                           </div>
                         ),
                     },
                     {
                       key: "selling",
-                      header: t("Giá bán hiện tại"),
+                      header: t("Current selling price"),
                       className: "text-right tabular-nums",
                       cell: (r) => (
                         <>
@@ -318,20 +318,20 @@ function PriceListEditor({ initial, initialProducts }: { initial: PriceListForm;
                     },
                     {
                       key: "price",
-                      header: t("Giá trong bảng"),
+                      header: t("List price"),
                       className: "w-44",
                       cell: (r) => (
                         <NumberInput
                           {...sheet.cell(r.id, "price")}
-                          aria-label={t("Giá trong bảng của {0}", [r.name])}
+                          aria-label={t("List price of {0}", [r.name])}
                           placeholder={r.isVariant && listPrice(r) !== null ? money(listPrice(r)) : undefined}
                         />
                       ),
                     },
-                    { key: "change", header: t("Chênh lệch"), className: "w-32 text-right tabular-nums", cell: (r) => <Difference selling={r.sellingPrice} list={listPrice(r)} /> },
+                    { key: "change", header: t("Difference"), className: "w-32 text-right tabular-nums", cell: (r) => <Difference selling={r.sellingPrice} list={listPrice(r)} /> },
                     {
                       key: "actions",
-                      header: <span className="sr-only">{t("Thao tác")}</span>,
+                      header: <span className="sr-only">{t("Actions")}</span>,
                       className: "w-12 text-right",
                       cell: (r) =>
                         r.isVariant ? null : (
@@ -339,7 +339,7 @@ function PriceListEditor({ initial, initialProducts }: { initial: PriceListForm;
                             type="button"
                             variant="ghost"
                             size="icon-sm"
-                            aria-label={t("Bỏ {0} khỏi bảng giá", [r.name])}
+                            aria-label={t("Remove {0} from the price list", [r.name])}
                             onClick={() => setProducts((list) => list.filter((x) => x.id !== r.id))}
                           >
                             <XIcon />
@@ -352,7 +352,7 @@ function PriceListEditor({ initial, initialProducts }: { initial: PriceListForm;
               </DetailBody>
             ) : (
               <DetailBody>
-                <p className="text-sm text-muted-foreground">{t("Chưa có sản phẩm nào. Bấm “Chọn sản phẩm” để tìm và thêm.")}</p>
+                <p className="text-sm text-muted-foreground">{t("No products yet. Click “Choose products” to search and add.")}</p>
               </DetailBody>
             )}
           </DetailSection>
@@ -362,8 +362,8 @@ function PriceListEditor({ initial, initialProducts }: { initial: PriceListForm;
       <ProductPickerDialog
         open={picking}
         onOpenChange={setPicking}
-        title={t("Chọn sản phẩm")}
-        description={t("Biến thể của sản phẩm được thêm cùng.")}
+        title={t("Choose products")}
+        description={t("The variants of a product are added with it.")}
         value={products}
         saving={load.isPending}
         onConfirm={(next) => load.mutate(next)}
@@ -390,7 +390,7 @@ const percentFormat = new Intl.NumberFormat(locale, { maximumFractionDigits: 1, 
 
 function Difference({ selling, list }: { selling: number; list: number | null }) {
   if (list === null || selling <= 0) return <span className="text-muted-foreground">—</span>
-  if (list >= selling) return <span className="text-xs whitespace-normal text-muted-foreground">{t("Không rẻ hơn: khách trả giá bán")}</span>
+  if (list >= selling) return <span className="text-xs whitespace-normal text-muted-foreground">{t("Not cheaper: customers pay the product's price")}</span>
   return <>{percentFormat.format((list / selling - 1) * 100)}%</>
 }
 
@@ -410,7 +410,7 @@ export function ProductPriceLists({ productId }: { productId: number }) {
   })
   if (!query.data?.length) return null
   return (
-    <DetailSection title={t("Bảng giá")} description={t("Giá riêng của sản phẩm này cho từng nhóm khách hàng.")}>
+    <DetailSection title={t("Price lists")} description={t("Special prices of this product for customer groups.")}>
       <ul className="divide-y text-sm">
         {query.data.map((x) => (
           <li key={x.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-3">

@@ -5,11 +5,11 @@ import { t } from "@/lib/i18n"
 
 /** Corner radius choices (rem). 0.625 is the shadcn/ui default. */
 export const RADII = [
-  { value: 0, label: t("Vuông") },
-  { value: 0.3, label: t("Nhỏ") },
-  { value: 0.625, label: t("Mặc định") },
-  { value: 0.875, label: t("Lớn") },
-  { value: 1.125, label: t("Rất lớn") },
+  { value: 0, label: t("Square") },
+  { value: 0.3, label: t("Small") },
+  { value: 0.625, label: t("Default") },
+  { value: 0.875, label: t("Large") },
+  { value: 1.125, label: t("Extra large") },
 ] as const
 
 /**
@@ -48,7 +48,7 @@ export const useUiStore = create<UiState>()(
   )
 )
 
-/** Choices for "Số dòng mỗi trang". */
+/** Choices for "Rows per page". */
 export const PAGE_SIZES = [10, 20, 50, 100] as const
 
 /** Rows per page chosen in the grid pager; list queries pass it to the server (and their query key). */

@@ -32,7 +32,7 @@ export function ProductClonePage() {
 
   useEffect(() => {
     if (source.data) {
-      const n = t("{0} (bản sao)", [source.data.name])
+      const n = t("{0} (copy)", [source.data.name])
       setName(n)
       setSlug(slugify(n))
     }
@@ -41,28 +41,28 @@ export function ProductClonePage() {
   const clone = useMutation({
     mutationFn: () => api<{ id: number }>("/api/product-clone", { method: "POST", json: { id: Number(id), name, slug } }),
     onSuccess: (result) => {
-      toast.success(t("Đã tạo bản sao “{0}”", [name]))
+      toast.success(t("Created the copy “{0}”", [name]))
       // Continue in the new product's edit dialog; Back then returns to where the clone was started.
       navigate(`/products/${result.id}`, { replace: true })
     },
   })
 
-  if (!source.data) return <DialogLoading title={t("Nhân bản sản phẩm")} error={source.error} />
+  if (!source.data) return <DialogLoading title={t("Duplicate product")} error={source.error} />
 
   return (
     <DialogForm
-      title={t("Nhân bản sản phẩm")}
-      description={t("Tạo sản phẩm mới từ “{0}”, giữ nguyên giá, mô tả, danh mục, thuộc tính và biến thể. Ảnh không được sao chép.", [source.data.name])}
+      title={t("Duplicate product")}
+      description={t("Creates a new product from “{0}” with the same price, description, categories, attributes and variations. Images are not copied.", [source.data.name])}
       onSubmit={(e) => {
         e.preventDefault()
         if (name.trim() && slug.trim()) clone.mutate()
       }}
       submitting={clone.isPending}
-      submitLabel={t("Tạo bản sao")}
+      submitLabel={t("Create copy")}
       submitDisabled={!name.trim() || !slug.trim()}
     >
       <FieldGroup>
-        <Field label={t("Tên")} htmlFor="clone-name" required>
+        <Field label={t("Name")} htmlFor="clone-name" required>
           <Input
             id="clone-name"
             value={name}
@@ -72,7 +72,7 @@ export function ProductClonePage() {
             }}
           />
         </Field>
-        <Field label={t("Đường dẫn (slug)")} htmlFor="clone-slug" required hint={`/${slug}`}>
+        <Field label={t("Slug")} htmlFor="clone-slug" required hint={`/${slug}`}>
           <Input
             id="clone-slug"
             value={slug}
@@ -133,7 +133,7 @@ export function ProductPricesPage() {
         json: [...changed].map(([id, e]) => ({ id, newPrice: e.price ?? null, newOldPrice: e.oldPrice ?? null, clearOldPrice: e.oldPrice === null })),
       }),
     onSuccess: async () => {
-      toast.success(t("Đã cập nhật giá {0} sản phẩm", [changed.size]))
+      toast.success(t("Updated the prices of {0} products", [changed.size]))
       queryClient.invalidateQueries({ queryKey: ["products"] })
       // The new prices first: dropping the edits before would show the old ones for a moment.
       await queryClient.invalidateQueries({ queryKey: ["product-prices"] })
@@ -147,27 +147,27 @@ export function ProductPricesPage() {
   return (
     <>
       <PageHeader
-        title={t("Cập nhật giá hàng loạt")}
-        description={t("Sửa giá ngay trong bảng như Excel rồi lưu một lần. Ô đã đổi được tô màu; sang trang khác không mất.")}
+        title={t("Bulk price update")}
+        description={t("Edit prices right in the table like in Excel, then save once. Changed cells are highlighted and kept when you go to another page.")}
         actions={
           <>
             {changed.size ? (
               <Button variant="outline" onClick={sheet.reset}>
-                {t("Bỏ thay đổi")}
+                {t("Discard changes")}
               </Button>
             ) : null}
             <Button disabled={!changed.size || save.isPending} onClick={() => save.mutate()}>
-              {save.isPending ? t("Đang lưu…") : changed.size ? t("Lưu {0} sản phẩm", [changed.size]) : t("Lưu giá")}
+              {save.isPending ? t("Saving…") : changed.size ? t("Save {0} products", [changed.size]) : t("Save prices")}
             </Button>
           </>
         }
       />
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-        <SearchInput label={t("Tìm sản phẩm")} placeholder={t("Tên hoặc SKU…")} value={q} onChange={(value) => goTo({ q: value })} />
+        <SearchInput label={t("Find products")} placeholder={t("Name or SKU…")} value={q} onChange={(value) => goTo({ q: value })} />
         <SheetToolbar sheet={sheet}>
           <PercentButton
-            label={t("Tăng / giảm theo %")}
-            description={t("Đổi giá bán của các sản phẩm đang hiện trong trang này.")}
+            label={t("Change by %")}
+            description={t("Changes the price of the products shown on this page.")}
             initialPercent={10}
             onApply={(reprice) => sheet.change(rows.map((r) => ({ row: r.id, column: "price", value: reprice(sheet.value(r.id, "price") ?? r.price) })))}
           />
@@ -178,13 +178,13 @@ export function ProductPricesPage() {
       ) : (
         <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
           <DataTable
-            caption={t("Giá sản phẩm")}
+            caption={t("Product prices")}
             sort={sort}
             onSortChange={setSort}
             rows={query.data?.items}
             isLoading={query.isLoading}
             getRowKey={(r) => r.id}
-            empty={<EmptyState title={t("Không có sản phẩm")} />}
+            empty={<EmptyState title={t("No products")} />}
             page={page}
             pageCount={query.data?.numberOfPages}
             total={query.data?.totalRecord}
@@ -193,29 +193,29 @@ export function ProductPricesPage() {
               {
                 key: "name",
                 sortKey: "Name",
-                header: t("Sản phẩm"),
+                header: t("Products"),
                 cell: (r) => (
                   <div>
                     <Link to={`/products/${r.id}`} className="font-medium hover:underline">
                       {r.name}
                     </Link>
-                    <div className="text-xs text-muted-foreground">{[r.sku ?? `#${r.id}`, onSale(r) ? t("đang khuyến mãi {0}", [money(r.specialPrice)]) : null].filter(Boolean).join(" · ")}</div>
+                    <div className="text-xs text-muted-foreground">{[r.sku ?? `#${r.id}`, onSale(r) ? t("on sale at {0}", [money(r.specialPrice)]) : null].filter(Boolean).join(" · ")}</div>
                   </div>
                 ),
               },
               {
                 key: "price",
                 sortKey: "Price",
-                header: t("Giá bán"),
+                header: t("Price"),
                 className: "w-44 min-w-40",
-                cell: (r) => <NumberInput {...sheet.cell(r.id, "price")} aria-label={t("Giá bán của {0}", [r.name])} />,
+                cell: (r) => <NumberInput {...sheet.cell(r.id, "price")} aria-label={t("Price of {0}", [r.name])} />,
               },
               {
                 key: "oldPrice",
                 sortKey: "OldPrice",
-                header: t("Giá gốc (gạch ngang)"),
+                header: t("Original price (struck through)"),
                 className: "w-44 min-w-40",
-                cell: (r) => <NumberInput {...sheet.cell(r.id, "oldPrice")} aria-label={t("Giá gốc của {0}", [r.name])} />,
+                cell: (r) => <NumberInput {...sheet.cell(r.id, "oldPrice")} aria-label={t("Original price of {0}", [r.name])} />,
               },
             ]}
           />
@@ -238,18 +238,18 @@ export function ProductTemplateListPage() {
   const remove = useMutation({
     mutationFn: (tpl: Named) => api(`/api/product-templates/${tpl.id}`, { method: "DELETE" }),
     onSuccess: (_, tpl) => {
-      toast.success(t("Đã xoá “{0}”", [tpl.name]))
+      toast.success(t("Deleted “{0}”", [tpl.name]))
       queryClient.invalidateQueries({ queryKey: ["product-templates"] })
     },
   })
   return (
     <>
       <PageHeader
-        title={t("Mẫu sản phẩm")}
-        description={t("Bộ thuộc tính dùng chung cho một loại sản phẩm. Áp dụng mẫu trong form sản phẩm để thêm nhanh các thuộc tính.")}
+        title={t("Product templates")}
+        description={t("Attribute sets shared by one kind of product. Apply a template in the product form to add its attributes quickly.")}
         actions={
           <Can permission="catalog.attributes.manage"><Button render={<Link to="/product-templates/new" />}>
-            <PlusIcon aria-hidden /> {t("Thêm mẫu")}
+            <PlusIcon aria-hidden /> {t("Add template")}
           </Button></Can>
         }
       />
@@ -257,32 +257,32 @@ export function ProductTemplateListPage() {
         <ErrorState error={query.error} />
       ) : (
         <DataTable
-          caption={t("Mẫu sản phẩm")}
+          caption={t("Product templates")}
           rows={query.data}
           isLoading={query.isLoading}
           getRowKey={(tpl) => tpl.id}
           rowHref={(tpl) => `/product-templates/${tpl.id}`}
-          empty={<EmptyState title={t("Chưa có mẫu nào")} action={<Can permission="catalog.attributes.manage"><Button render={<Link to="/product-templates/new" />}>{t("Thêm mẫu")}</Button></Can>} />}
+          empty={<EmptyState title={t("No templates yet")} action={<Can permission="catalog.attributes.manage"><Button render={<Link to="/product-templates/new" />}>{t("Add template")}</Button></Can>} />}
           columns={[
-            { key: "name", sortValue: (tpl) => tpl.name, header: t("Tên mẫu"), cell: (tpl) => <span className="font-medium">{tpl.name}</span> },
+            { key: "name", sortValue: (tpl) => tpl.name, header: t("Template name"), cell: (tpl) => <span className="font-medium">{tpl.name}</span> },
             {
               key: "actions",
-              header: <span className="sr-only">{t("Thao tác")}</span>,
+              header: <span className="sr-only">{t("Actions")}</span>,
               className: "w-24 text-right",
               cell: (tpl) => (
                 <div className="flex justify-end gap-1">
-                  <Button variant="ghost" size="icon-sm" aria-label={t("Sửa {0}", [tpl.name])} onClick={() => navigate(`/product-templates/${tpl.id}`)}>
+                  <Button variant="ghost" size="icon-sm" aria-label={t("Edit {0}", [tpl.name])} onClick={() => navigate(`/product-templates/${tpl.id}`)}>
                     <PencilIcon />
                   </Button>
                   <ConfirmAction
                     trigger={
-                      <Button variant="ghost" size="icon-sm" aria-label={t("Xoá {0}", [tpl.name])} className="text-destructive hover:text-destructive">
+                      <Button variant="ghost" size="icon-sm" aria-label={t("Delete {0}", [tpl.name])} className="text-destructive hover:text-destructive">
                         <Trash2Icon />
                       </Button>
                     }
-                    title={t("Xoá “{0}”?", [tpl.name])}
-                    description={t("Sản phẩm đã áp dụng mẫu vẫn giữ các thuộc tính.")}
-                    confirmLabel={t("Xoá")}
+                    title={t("Delete “{0}”?", [tpl.name])}
+                    description={t("Products that used the template keep their attributes.")}
+                    confirmLabel={t("Delete")}
                     onConfirm={() => remove.mutateAsync(tpl)}
                   />
                 </div>
@@ -320,30 +320,30 @@ export function ProductTemplateFormPage() {
       return isNew ? api("/api/product-templates", { method: "POST", json }) : api(`/api/product-templates/${id}`, { method: "PUT", json })
     },
     onSuccess: () => {
-      toast.success(isNew ? t("Đã thêm mẫu “{0}”", [name]) : t("Đã lưu mẫu “{0}”", [name]))
+      toast.success(isNew ? t("Added the template “{0}”", [name]) : t("Saved the template “{0}”", [name]))
       queryClient.invalidateQueries({ queryKey: ["product-templates"] })
       close()
     },
   })
-  if (!isNew && !detail.data) return <DialogLoading title={t("Sửa mẫu sản phẩm")} error={detail.error} />
+  if (!isNew && !detail.data) return <DialogLoading title={t("Edit product template")} error={detail.error} />
   const available = (attrs.data ?? []).filter((a) => !selected.some((s) => s.id === a.id))
 
   return (
     <DialogForm
-      title={isNew ? t("Thêm mẫu sản phẩm") : name}
+      title={isNew ? t("Add product template") : name}
       onSubmit={(e) => {
         e.preventDefault()
-        if (!name.trim()) return setError(t("Nhập tên mẫu."))
+        if (!name.trim()) return setError(t("Enter the template name."))
         save.mutate()
       }}
       submitting={save.isPending}
-      submitLabel={isNew ? t("Thêm") : t("Lưu thay đổi")}
+      submitLabel={isNew ? t("Add") : t("Save changes")}
     >
-      <Section title={t("Mẫu")}>
-        <Field label={t("Tên mẫu")} htmlFor="tpl-name" required error={error}>
+      <Section title={t("Template")}>
+        <Field label={t("Template name")} htmlFor="tpl-name" required error={error}>
           <Input id="tpl-name" value={name} onChange={(e) => setName(e.target.value)} />
         </Field>
-        <Field label={t("Thuộc tính trong mẫu")}>
+        <Field label={t("Attributes in the template")}>
           <ItemGroup>
             {selected.map((a) => (
               <Item key={a.id} variant="outline" size="sm" role="listitem">
@@ -352,21 +352,21 @@ export function ProductTemplateFormPage() {
                   <ItemDescription>{a.groupName}</ItemDescription>
                 </ItemContent>
                 <ItemActions>
-                  <Button type="button" variant="ghost" size="icon-xs" aria-label={t("Bỏ {0}", [a.name])} onClick={() => setSelected(selected.filter((s) => s.id !== a.id))}>
+                  <Button type="button" variant="ghost" size="icon-xs" aria-label={t("Remove {0}", [a.name])} onClick={() => setSelected(selected.filter((s) => s.id !== a.id))}>
                   <Trash2Icon />
                 </Button>
                 </ItemActions>
               </Item>
             ))}
-            {selected.length === 0 ? <li className="text-sm text-muted-foreground">{t("Chưa có thuộc tính.")}</li> : null}
+            {selected.length === 0 ? <li className="text-sm text-muted-foreground">{t("No attributes yet.")}</li> : null}
           </ItemGroup>
           <div className="mt-2 flex gap-2">
             <SelectInput
-              aria-label={t("Chọn thuộc tính")}
+              aria-label={t("Choose attribute")}
               className="w-64"
               value={adding}
               onValueChange={setAdding}
-              placeholder={attrs.data?.length === 0 ? t("Chưa tạo thuộc tính nào") : t("— Chọn thuộc tính —")}
+              placeholder={attrs.data?.length === 0 ? t("No attributes created yet") : t("— Choose an attribute —")}
               options={available.map((a) => ({ value: a.id, label: `${a.name} (${a.groupName})` }))}
             />
             <Button
@@ -380,7 +380,7 @@ export function ProductTemplateFormPage() {
                 setAdding("")
               }}
             >
-              <PlusIcon aria-hidden /> {t("Thêm")}
+              <PlusIcon aria-hidden /> {t("Add")}
             </Button>
           </div>
         </Field>

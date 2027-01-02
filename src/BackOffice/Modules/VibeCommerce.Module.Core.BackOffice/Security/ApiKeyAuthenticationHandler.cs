@@ -88,10 +88,10 @@ public sealed class ApiKeyAuthenticationHandler(IOptionsMonitor<AuthenticationSc
         || permission is Permissions.SystemSettingsManage or Permissions.SampleData or Permissions.IntegrationsManage;
 
     protected override Task HandleChallengeAsync(AuthenticationProperties properties) =>
-        Answer(StatusCodes.Status401Unauthorized, "Khoá API sai, đã hết hạn hoặc đã bị xoá.", "api-key-invalid");
+        Answer(StatusCodes.Status401Unauthorized, "The API key is wrong, expired or deleted.", "api-key-invalid");
 
     protected override Task HandleForbiddenAsync(AuthenticationProperties properties) =>
-        Answer(StatusCodes.Status403Forbidden, "Khoá API không có quyền này.", "api-key-permission");
+        Answer(StatusCodes.Status403Forbidden, "The API key does not have this permission.", "api-key-permission");
 
     private Task Answer(int status, string error, string code)
     {

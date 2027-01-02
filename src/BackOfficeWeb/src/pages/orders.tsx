@@ -95,15 +95,15 @@ export function paymentState(o: {
   // Cash collected on delivery has no payment row: the order's total is what was paid.
   if (o.refunded)
     return o.refunded >= (o.paid || o.total)
-      ? ["grey", t("Đã hoàn tiền")]
-      : ["amber", t("Hoàn một phần")];
-  if (o.paid >= o.total && o.total > 0) return ["green", t("Đã thanh toán")];
-  if (o.orderStatus === "PaymentFailed") return ["red", t("Thanh toán lỗi")];
+      ? ["grey", t("Refunded")]
+      : ["amber", t("Partly refunded")];
+  if (o.paid >= o.total && o.total > 0) return ["green", t("Paid")];
+  if (o.orderStatus === "PaymentFailed") return ["red", t("Payment failed")];
   if (o.orderStatus === "OnHold") return ["amber", ORDER_STATUS.OnHold.label];
-  if (o.paid > 0) return ["amber", t("Thanh toán một phần")];
+  if (o.paid > 0) return ["amber", t("Partially paid")];
   if (o.paymentMethod === "CashOnDelivery")
-    return ["amber", t("Thu khi giao hàng")];
-  return ["amber", t("Chưa thanh toán")];
+    return ["amber", t("Collect on delivery")];
+  return ["amber", t("Not paid")];
 }
 
 /** Fulfillment state from ordered and shipped quantities (Medusa's "Fulfillment" column). */
@@ -114,13 +114,13 @@ export function fulfillmentState(
   isPos?: boolean,
 ): [StatusTone, string] {
   if (orderStatus && ["Canceled", "Refunded", "Closed"].includes(orderStatus))
-    return ["grey", t("Không giao")];
+    return ["grey", t("Not shipped")];
   // Goods sold at the counter leave with the customer once paid; until then they are held at the register's warehouse.
   if (isPos)
-    return orderStatus === "PendingPayment" ? ["amber", t("Giữ hàng tại quầy")] : ["green", t("Đã giao tại quầy")];
-  if (shipped <= 0) return ["red", t("Chưa giao")];
-  if (shipped < ordered) return ["amber", t("Giao một phần")];
-  return ["green", t("Đã giao đủ")];
+    return orderStatus === "PendingPayment" ? ["amber", t("Held at the counter")] : ["green", t("Handed over in store")];
+  if (shipped <= 0) return ["red", t("Not fulfilled")];
+  if (shipped < ordered) return ["amber", t("Partially fulfilled")];
+  return ["green", t("Fulfilled")];
 }
 
 function useStatuses() {
@@ -137,7 +137,7 @@ function orderFilters(money: (value: number) => string): FilterDef[] {
     {
       key: "status",
       field: "Statuses",
-      label: t("Trạng thái"),
+      label: t("Status"),
       type: "multi",
       numeric: true,
       load: async () =>
@@ -149,25 +149,25 @@ function orderFilters(money: (value: number) => string): FilterDef[] {
     {
       key: "channel",
       field: "Channels",
-      label: t("Kênh bán"),
+      label: t("Sales channel"),
       type: "multi",
       options: [
-        { value: "online", label: t("Trực tuyến") },
-        { value: "pos", label: t("Tại quầy") },
+        { value: "online", label: t("Online") },
+        { value: "pos", label: t("In store") },
       ],
     },
-    { key: "created", field: "Created", label: t("Ngày đặt"), type: "date" },
+    { key: "created", field: "Created", label: t("Order date"), type: "date" },
     {
       key: "total",
       field: "Total",
-      label: t("Tổng tiền"),
+      label: t("Total amount"),
       type: "range",
       format: money,
     },
     {
       key: "payment",
       field: "PaymentMethods",
-      label: t("Thanh toán"),
+      label: t("Payment"),
       type: "multi",
       load: async () =>
         (await api<string[]>("/api/orders/payment-methods")).map((m) => ({
@@ -234,10 +234,10 @@ export function OrderListPage() {
         },
         name,
       );
-      toast.success(t("Đã tải file CSV"));
+      toast.success(t("CSV file downloaded"));
     } catch (error) {
       toast.error(
-        error instanceof Error ? error.message : t("Không xuất được file."),
+        error instanceof Error ? error.message : t("Could not export the file."),
       );
     } finally {
       setExporting(false);
@@ -247,8 +247,8 @@ export function OrderListPage() {
   return (
     <>
       <PageHeader
-        title={t("Đơn hàng")}
-        description={t("Theo dõi và cập nhật trạng thái đơn hàng.")}
+        title={t("Orders")}
+        description={t("Track orders and update their status.")}
         actions={
           <>
             <Button
@@ -256,7 +256,7 @@ export function OrderListPage() {
               disabled={exporting}
               onClick={() => exportCsv("/api/orders/export", "don-hang.csv")}
             >
-              <DownloadIcon aria-hidden /> {t("Xuất đơn (CSV)")}
+              <DownloadIcon aria-hidden /> {t("Export orders (CSV)")}
             </Button>
             <Button
               variant="outline"
@@ -265,10 +265,10 @@ export function OrderListPage() {
                 exportCsv("/api/orders/lines-export", "dong-san-pham.csv")
               }
             >
-              <DownloadIcon aria-hidden /> {t("Xuất dòng sản phẩm")}
+              <DownloadIcon aria-hidden /> {t("Export order lines")}
             </Button>
             <Can permission="orders.manage"><Button render={<Link to="/orders/new" />}>
-              <PlusIcon aria-hidden /> {t("Tạo đơn")}
+              <PlusIcon aria-hidden /> {t("Create order")}
             </Button></Can>
           </>
         }
@@ -276,8 +276,8 @@ export function OrderListPage() {
       <div className="mb-4">
         <FilterBar defs={filterDefs} filters={filters}>
           <SearchInput
-            label={t("Tìm theo mã đơn, tên, điện thoại, email hoặc mã vận đơn")}
-            placeholder={t("Mã đơn, tên, SĐT, email…")}
+            label={t("Search by order number, name, phone, email or tracking number")}
+            placeholder={t("Order no., name, phone, email…")}
             value={customer}
             onChange={(q) => update({ q, page: 1 })}
           />
@@ -287,7 +287,7 @@ export function OrderListPage() {
         <ErrorState error={query.error} />
       ) : (
         <DataTable
-          caption={t("Danh sách đơn hàng")}
+          caption={t("Order list")}
           rows={query.data?.items}
           isLoading={query.isLoading}
           getRowKey={(o) => o.id}
@@ -302,13 +302,13 @@ export function OrderListPage() {
             <EmptyState
               title={
                 filtered
-                  ? t("Không có đơn hàng khớp bộ lọc")
-                  : t("Chưa có đơn hàng nào")
+                  ? t("No orders match the filters")
+                  : t("No orders yet")
               }
               description={
                 filtered
-                  ? t("Thử trạng thái khác hoặc xoá bộ lọc.")
-                  : t("Đơn đặt từ cửa hàng sẽ hiện ở đây.")
+                  ? t("Try another status or clear the filter.")
+                  : t("Orders placed in the store will appear here.")
               }
               action={
                 filtered ? (
@@ -316,7 +316,7 @@ export function OrderListPage() {
                     variant="outline"
                     onClick={() => setParams(new URLSearchParams())}
                   >
-                    {t("Xoá bộ lọc")}
+                    {t("Clear filters")}
                   </Button>
                 ) : undefined
               }
@@ -327,7 +327,7 @@ export function OrderListPage() {
             {
               key: "id",
               sortKey: "Id",
-              header: t("Đơn hàng"),
+              header: t("Orders"),
               cell: (o) => (
                 <span className="flex items-center gap-2">
                   <Link
@@ -336,14 +336,14 @@ export function OrderListPage() {
                   >
                     #{o.id}
                   </Link>
-                  {o.isPos ? <Badge variant="secondary">{t("Tại quầy")}</Badge> : null}
+                  {o.isPos ? <Badge variant="secondary">{t("In store")}</Badge> : null}
                 </span>
               ),
             },
             {
               key: "created",
               sortKey: "CreatedOn",
-              header: t("Ngày đặt"),
+              header: t("Order date"),
               cell: (o) => (
                 <span title={formatDateTime(o.createdOn)}>
                   {formatDate(o.createdOn)}
@@ -353,18 +353,18 @@ export function OrderListPage() {
             {
               key: "customer",
               sortKey: "Customer.FullName",
-              header: t("Khách hàng"),
+              header: t("Customers"),
               cell: (o) => o.customerName || o.customerEmail,
             },
             {
               key: "shipTo",
-              header: t("Giao đến"),
+              header: t("Ship to"),
               className: "text-muted-foreground",
-              cell: (o) => (o.isPos ? t("Tại quầy") : o.shipTo),
+              cell: (o) => (o.isPos ? t("In store") : o.shipTo),
             },
             {
               key: "payment",
-              header: t("Thanh toán"),
+              header: t("Payment"),
               cell: (o) => {
                 const [tone, label] = paymentState({
                   orderStatus: o.orderStatus,
@@ -378,7 +378,7 @@ export function OrderListPage() {
             },
             {
               key: "fulfillment",
-              header: t("Giao hàng"),
+              header: t("Fulfillment"),
               cell: (o) => {
                 const [tone, label] = fulfillmentState(
                   o.orderedQuantity,
@@ -392,7 +392,7 @@ export function OrderListPage() {
             {
               key: "total",
               sortKey: "OrderTotal",
-              header: t("Tổng tiền"),
+              header: t("Total amount"),
               className: "text-right tabular-nums",
               cell: (o) => money(o.orderTotal),
             },
@@ -402,16 +402,16 @@ export function OrderListPage() {
       <SelectionBar selection={selection}>
         {selectedIds.length <= MAX_INVOICES ? (
           <Button variant="outline" size="sm" render={<a href={`/api/invoices/print?ids=${selectedIds.join(",")}`} target="_blank" rel="noreferrer" />}>
-            <PrinterIcon aria-hidden /> {t("In hoá đơn")}
+            <PrinterIcon aria-hidden /> {t("Print invoice")}
           </Button>
         ) : (
-          <span className="text-muted-foreground">{t("In tối đa {0} hoá đơn mỗi lần", [MAX_INVOICES])}</span>
+          <span className="text-muted-foreground">{t("At most {0} invoices at a time", [MAX_INVOICES])}</span>
         )}
         <Button variant="outline" size="sm" disabled={exporting} onClick={() => exportCsv("/api/orders/export", "don-hang.csv", { Ids: selectedIds })}>
-          <DownloadIcon aria-hidden /> {t("Xuất đơn (CSV)")}
+          <DownloadIcon aria-hidden /> {t("Export orders (CSV)")}
         </Button>
         <Button variant="outline" size="sm" disabled={exporting} onClick={() => exportCsv("/api/orders/lines-export", "dong-san-pham.csv", { Ids: selectedIds })}>
-          <DownloadIcon aria-hidden /> {t("Xuất dòng sản phẩm")}
+          <DownloadIcon aria-hidden /> {t("Export order lines")}
         </Button>
       </SelectionBar>
     </>
@@ -468,7 +468,7 @@ type OrderDetail = {
   couponCode: string | null;
   shippingMethod: string | null;
   paymentMethod: string | null;
-  /** Sold at a cash register: the "Bán tại quầy" section shows where and by whom. */
+  /** Sold at a cash register: the "Point of sale" section shows where and by whom. */
   isPos: boolean;
   orderNote: string | null;
   subtotal: number;
@@ -525,9 +525,9 @@ type Payment = {
 };
 
 const PAYMENT_STATUS: Record<string, string> = {
-  Succeeded: t("Thành công"),
-  Failed: t("Thất bại"),
-  Pending: t("Đang xử lý"),
+  Succeeded: t("Succeeded"),
+  Failed: t("Failed"),
+  Pending: t("Processing"),
 };
 
 const PAYMENT_STATUSES = ["PendingPayment", "PaymentReceived", "PaymentFailed"];
@@ -542,7 +542,7 @@ function CopyButton({ value, label }: { value: string; label: string }) {
       onClick={() =>
         navigator.clipboard
           .writeText(value)
-          .then(() => toast.success(t("Đã sao chép")))
+          .then(() => toast.success(t("Copied")))
       }
     >
       <CopyIcon />
@@ -599,7 +599,7 @@ export function OrderDetailPage() {
   const canManage = useCan()("orders.manage");
 
   if (!order.data)
-    return <DialogLoading title={t("Đơn hàng")} error={order.error} />;
+    return <DialogLoading title={t("Orders")} error={order.error} />;
   const o = order.data;
 
   const paid = (payments.data ?? [])
@@ -630,18 +630,18 @@ export function OrderDetailPage() {
 
   const activity = [
     // After an edit the total is no longer the one it was placed with; the edit's own line tells both.
-    { at: o.createdOn, title: t("Đặt đơn hàng"), detail: (history.data ?? []).some((h) => h.oldStatus === h.newStatus) ? "" : money(o.orderTotal) },
+    { at: o.createdOn, title: t("Order placed"), detail: (history.data ?? []).some((h) => h.oldStatus === h.newStatus) ? "" : money(o.orderTotal) },
     ...(history.data ?? []).map((h) => ({
       at: h.createdOn,
       // The same status twice = something else of the order changed; the note says what.
       title: h.oldStatus && h.oldStatus === h.newStatus
-        ? t("Sửa đơn hàng")
+        ? t("Order edited")
         : h.oldStatus
         ? t("{0} → {1}", [
             ORDER_STATUS[h.oldStatus]?.label ?? h.oldStatus,
             ORDER_STATUS[h.newStatus]?.label ?? h.newStatus,
           ])
-        : t("Trạng thái: {0}", [
+        : t("Status: {0}", [
             ORDER_STATUS[h.newStatus]?.label ?? h.newStatus,
           ]),
       detail: [h.createdByFullName, h.note].filter(Boolean).join(" · "),
@@ -650,55 +650,55 @@ export function OrderDetailPage() {
       at: p.createdOn,
       title:
         p.status === "Succeeded"
-          ? t("Đã nhận thanh toán")
+          ? t("Payment received")
           : p.status === "Failed"
-            ? t("Thanh toán thất bại")
-            : t("Thanh toán đang xử lý"),
+            ? t("Payment failed")
+            : t("Payment pending"),
       detail: money(p.amount),
     })),
     ...(refunds.data?.refunds ?? []).map((r) => ({
       at: r.completedOn ?? r.createdOn,
       title:
         r.status === 20
-          ? t("Đã hoàn tiền")
+          ? t("Refunded")
           : r.status === 30
-            ? t("Hoàn tiền không thành công")
-            : t("Đang chờ kết quả hoàn tiền"),
+            ? t("Refund failed")
+            : t("Awaiting refund result"),
       detail: [money(r.amount), r.createdByName].filter(Boolean).join(" · "),
     })),
     ...(shipments.data ?? []).map((s) => ({
       at: s.createdOn,
-      title: t("Tạo vận đơn #{0}", [s.id]),
+      title: t("Shipment #{0} created", [s.id]),
       detail: [CARRIER_LABEL[s.carrierId] ?? s.carrierId, s.warehouseName, s.trackingNumber].filter(Boolean).join(" · "),
     })),
     ...(shipments.data ?? [])
       .filter((s) => s.deliveredOn)
       .map((s) => ({
         at: s.deliveredOn as string,
-        title: t("Vận đơn #{0} đã giao", [s.id]),
+        title: t("Shipment #{0} delivered", [s.id]),
         detail: s.trackingNumber ?? "",
       })),
   ].sort((a, b) => new Date(b.at).getTime() - new Date(a.at).getTime());
 
   const totals: [string, number, string?][] = [
-    [t("Tạm tính"), o.subtotal],
+    [t("Subtotal"), o.subtotal],
     [
       o.shippingMethod
-        ? t("Vận chuyển ({0})", [shippingMethodLabel(o.shippingMethod)])
-        : t("Vận chuyển"),
+        ? t("Shipping ({0})", [shippingMethodLabel(o.shippingMethod)])
+        : t("Shipping"),
       o.shippingAmount,
     ],
-    ...(o.taxAmount ? ([[t("Thuế"), o.taxAmount]] as [string, number][]) : []),
+    ...(o.taxAmount ? ([[t("Tax"), o.taxAmount]] as [string, number][]) : []),
     ...(o.paymentFeeAmount
-      ? ([[t("Phí thanh toán"), o.paymentFeeAmount]] as [string, number][])
+      ? ([[t("Payment fee"), o.paymentFeeAmount]] as [string, number][])
       : []),
     ...(o.serviceChargeAmount
-      ? ([[t("Phí phục vụ"), o.serviceChargeAmount]] as [string, number][])
+      ? ([[t("Service charge"), o.serviceChargeAmount]] as [string, number][])
       : []),
     ...(o.discountAmount
       ? ([
           [
-            o.couponCode ? t("Giảm giá ({0})", [o.couponCode]) : t("Giảm giá"),
+            o.couponCode ? t("Discount ({0})", [o.couponCode]) : t("Discount"),
             -o.discountAmount,
           ],
         ] as [string, number][])
@@ -706,7 +706,7 @@ export function OrderDetailPage() {
     ...(o.redeemedRewardPoints
       ? ([
           [
-            t("Điểm thưởng ({0} điểm)", [o.redeemedRewardPoints.toLocaleString(locale)]),
+            t("Reward points ({0} points)", [o.redeemedRewardPoints.toLocaleString(locale)]),
             -o.redeemedRewardPointsAmount,
           ],
         ] as [string, number][])
@@ -714,7 +714,7 @@ export function OrderDetailPage() {
     ...(o.giftCardAmount
       ? ([
           [
-            t("Thẻ quà tặng ({0})", [o.usedGiftCards.map((g) => g.code).join(", ")]),
+            t("Gift cards ({0})", [o.usedGiftCards.map((g) => g.code).join(", ")]),
             -o.giftCardAmount,
           ],
         ] as [string, number][])
@@ -723,7 +723,7 @@ export function OrderDetailPage() {
 
   return (
     <DialogView
-      title={t("Chi tiết đơn hàng")}
+      title={t("Order details")}
       actions={
         <>
           <Button
@@ -736,15 +736,15 @@ export function OrderDetailPage() {
               />
             }
           >
-            <PrinterIcon aria-hidden /> {t("In hoá đơn")}
+            <PrinterIcon aria-hidden /> {t("Print invoice")}
           </Button>
           {canRefund ? (
             <Button variant="outline" onClick={() => navigate("refund")}>
-              <Undo2Icon aria-hidden /> {t("Hoàn tiền")}
+              <Undo2Icon aria-hidden /> {t("Refund")}
             </Button>
           ) : null}
           <Button variant="outline" onClick={() => navigate("status")}>
-            <RefreshCwIcon aria-hidden /> {t("Cập nhật trạng thái")}
+            <RefreshCwIcon aria-hidden /> {t("Update status")}
           </Button>
         </>
       }
@@ -755,10 +755,10 @@ export function OrderDetailPage() {
             title={
               <span className="flex items-center gap-1 text-lg">
                 #{o.id}
-                <CopyButton value={String(o.id)} label={t("Sao chép mã đơn")} />
+                <CopyButton value={String(o.id)} label={t("Copy order number")} />
               </span>
             }
-            description={t("Đặt lúc {0}", [formatDateTime(o.createdOn)])}
+            description={t("Ordered at {0}", [formatDateTime(o.createdOn)])}
             actions={
               <span className="flex flex-wrap items-center justify-end gap-1.5">
                 {/* Payment-only statuses are already told by the payment chip. */}
@@ -783,14 +783,14 @@ export function OrderDetailPage() {
             menu={
               <>
                 <DropdownMenuItem onClick={() => navigate("status")}>
-                  <RefreshCwIcon aria-hidden /> {t("Cập nhật trạng thái")}
+                  <RefreshCwIcon aria-hidden /> {t("Update status")}
                 </DropdownMenuItem>
                 <DropdownMenuItem onClick={() => navigate("ship")}>
-                  <TruckIcon aria-hidden /> {t("Tạo vận đơn")}
+                  <TruckIcon aria-hidden /> {t("Create shipment")}
                 </DropdownMenuItem>
                 {canRefund ? (
                   <DropdownMenuItem onClick={() => navigate("refund")}>
-                    <Undo2Icon aria-hidden /> {t("Hoàn tiền")}
+                    <Undo2Icon aria-hidden /> {t("Refund")}
                   </DropdownMenuItem>
                 ) : null}
                 <DropdownMenuSeparator />
@@ -803,23 +803,23 @@ export function OrderDetailPage() {
                     />
                   }
                 >
-                  <PrinterIcon aria-hidden /> {t("In hoá đơn")}
+                  <PrinterIcon aria-hidden /> {t("Print invoice")}
                 </DropdownMenuItem>
               </>
             }
           />
 
           <DetailSection
-            title={t("Tóm tắt")}
+            title={t("Summary")}
             menu={
               canManage && !o.isPos && !canceled ? (
                 <DropdownMenuItem onClick={() => navigate("items")}>
-                  <PencilIcon aria-hidden /> {t("Sửa sản phẩm trong đơn")}
+                  <PencilIcon aria-hidden /> {t("Edit items")}
                 </DropdownMenuItem>
               ) : undefined
             }
           >
-            <Table aria-label={t("Sản phẩm trong đơn")}>
+            <Table aria-label={t("Order items")}>
               <TableBody>
                 {o.orderItems.map((item) => (
                   <TableRow key={item.id} className="hover:bg-transparent">
@@ -848,7 +848,7 @@ export function OrderDetailPage() {
                       </Link>
                       {item.giftCard && (item.giftCard.recipientName || item.giftCard.recipientEmail) ? (
                         <p className="text-muted-foreground">
-                          {t("Thẻ quà tặng cho {0}", [
+                          {t("Gift card for {0}", [
                             [item.giftCard.recipientName, item.giftCard.recipientEmail].filter(Boolean).join(" · "),
                           ])}
                         </p>
@@ -875,7 +875,7 @@ export function OrderDetailPage() {
                               : "grey"
                         }
                       >
-                        {t("Đã giao {0}/{1}", [
+                        {t("Fulfilled {0}/{1}", [
                           Math.min(item.shippedQuantity, item.quantity),
                           item.quantity,
                         ])}
@@ -899,29 +899,29 @@ export function OrderDetailPage() {
                 </div>
               ))}
               <div className="flex justify-between gap-4 font-medium">
-                <dt>{t("Tổng cộng")}</dt>
+                <dt>{t("Total")}</dt>
                 <dd className="tabular-nums">{money(o.orderTotal)}</dd>
               </div>
               {o.viewedTotalString ? (
                 <div className="flex justify-between gap-4 text-muted-foreground">
-                  <dt>{t("Khách xem giá bằng {0}", [o.viewedCurrencyCode])}</dt>
+                  <dt>{t("Shopper saw prices in {0}", [o.viewedCurrencyCode])}</dt>
                   <dd className="tabular-nums">≈ {o.viewedTotalString}</dd>
                 </div>
               ) : null}
             </dl>
             <dl className="grid gap-2 border-t border-dashed px-4 py-3 text-sm">
               <div className="flex justify-between gap-4">
-                <dt className="text-muted-foreground">{t("Đã thanh toán")}</dt>
+                <dt className="text-muted-foreground">{t("Paid")}</dt>
                 <dd className="tabular-nums">{money(paid)}</dd>
               </div>
               {refunded > 0 ? (
                 <div className="flex justify-between gap-4">
-                  <dt className="text-muted-foreground">{t("Đã hoàn tiền")}</dt>
+                  <dt className="text-muted-foreground">{t("Refunded")}</dt>
                   <dd className="tabular-nums">−{money(refunded)}</dd>
                 </div>
               ) : null}
               <div className="flex justify-between gap-4 font-medium">
-                <dt>{t("Còn phải thu")}</dt>
+                <dt>{t("Outstanding amount")}</dt>
                 <dd className="tabular-nums">
                   {money(canceled ? 0 : outstanding)}
                 </dd>
@@ -930,8 +930,8 @@ export function OrderDetailPage() {
             {o.usedGiftCards.some((g) => g.returned) ? (
               <dl className="grid gap-2 border-t border-dashed px-4 py-3 text-sm">
                 <div className="flex justify-between gap-4">
-                  <dt className="text-muted-foreground">{t("Thẻ quà tặng đã dùng")}</dt>
-                  <dd>{t("Đã hoàn tiền vào thẻ")}</dd>
+                  <dt className="text-muted-foreground">{t("Gift cards used")}</dt>
+                  <dd>{t("Amount given back to the cards")}</dd>
                 </div>
               </dl>
             ) : null}
@@ -940,19 +940,19 @@ export function OrderDetailPage() {
                 {o.earnedRewardPoints ? (
                   <div className="flex justify-between gap-4">
                     <dt className="text-muted-foreground">
-                      {t("Điểm thưởng tích luỹ")}
+                      {t("Reward points earned")}
                     </dt>
                     <dd className="tabular-nums">
                       {o.earnedRewardPointsReversed
-                        ? t("{0} điểm (đã thu hồi)", [
+                        ? t("{0} points (taken back)", [
                             o.earnedRewardPoints.toLocaleString(locale),
                           ])
                         : o.earnedRewardPointsActivatedOn
-                          ? t("{0} điểm (dùng được từ {1})", [
+                          ? t("{0} points (usable from {1})", [
                               o.earnedRewardPoints.toLocaleString(locale),
                               formatDateTime(o.earnedRewardPointsActivatedOn),
                             ])
-                          : t("{0} điểm", [
+                          : t("{0} points", [
                               o.earnedRewardPoints.toLocaleString(locale),
                             ])}
                     </dd>
@@ -961,10 +961,10 @@ export function OrderDetailPage() {
                 {o.redeemedRewardPointsReturned ? (
                   <div className="flex justify-between gap-4">
                     <dt className="text-muted-foreground">
-                      {t("Điểm thưởng đã dùng")}
+                      {t("Reward points used")}
                     </dt>
                     <dd className="tabular-nums">
-                      {t("Đã hoàn {0} điểm cho khách", [
+                      {t("{0} points given back to the customer", [
                         o.redeemedRewardPoints.toLocaleString(locale),
                       ])}
                     </dd>
@@ -975,7 +975,7 @@ export function OrderDetailPage() {
           </DetailSection>
 
           <DetailSection
-            title={t("Thanh toán")}
+            title={t("Payment")}
             actions={
               <StatusChip tone={canceled ? "grey" : payment[0]}>
                 {canceled
@@ -985,12 +985,12 @@ export function OrderDetailPage() {
             }
           >
             <DetailList>
-              <DetailRow label={t("Phương thức")}>
+              <DetailRow label={t("Method")}>
                 {paymentMethodLabel(o.paymentMethod)}
               </DetailRow>
             </DetailList>
             {payments.data?.length ? (
-              <Table aria-label={t("Các khoản thanh toán")}>
+              <Table aria-label={t("Payments")}>
                 <TableBody>
                   {payments.data.map((p) => (
                     <TableRow key={p.id} className="hover:bg-transparent">
@@ -998,7 +998,7 @@ export function OrderDetailPage() {
                         <span className="block font-medium">
                           {p.gatewayTransactionId
                             ? `#${p.gatewayTransactionId}`
-                            : t("Khoản #{0}", [p.id])}
+                            : t("Payment #{0}", [p.id])}
                         </span>
                         <span className="text-muted-foreground">
                           {formatDateTime(p.createdOn)}
@@ -1029,9 +1029,9 @@ export function OrderDetailPage() {
                 <p className="text-sm text-muted-foreground">
                   {cashOnDelivery
                     ? t(
-                        "Khách trả tiền mặt khi nhận hàng; chưa ghi nhận khoản nào.",
+                        "The customer pays cash on delivery; no payment recorded yet.",
                       )
-                    : t("Chưa ghi nhận khoản thanh toán nào.")}
+                    : t("No payments recorded yet.")}
                 </p>
               </DetailBody>
             )}
@@ -1039,7 +1039,7 @@ export function OrderDetailPage() {
           </DetailSection>
 
           <DetailSection
-            title={t("Giao hàng")}
+            title={t("Fulfillment")}
             actions={
               <>
                 <StatusChip tone={fulfillment[0]}>{fulfillment[1]}</StatusChip>
@@ -1049,15 +1049,15 @@ export function OrderDetailPage() {
                     size="sm"
                     onClick={() => navigate("ship")}
                   >
-                    <TruckIcon aria-hidden /> {t("Tạo vận đơn")}
+                    <TruckIcon aria-hidden /> {t("Create shipment")}
                   </Button>
                 ) : null}
               </>
             }
           >
             <DetailList>
-              <DetailRow label={t("Phương thức")}>{shippingMethodLabel(o.shippingMethod)}</DetailRow>
-              <DetailRow label={t("Chờ giao")}>
+              <DetailRow label={t("Method")}>{shippingMethodLabel(o.shippingMethod)}</DetailRow>
+              <DetailRow label={t("Awaiting fulfillment")}>
                 {unshipped.length ? (
                   <ul className="grid gap-1">
                     {unshipped.map((i) => (
@@ -1070,10 +1070,10 @@ export function OrderDetailPage() {
                     ))}
                   </ul>
                 ) : (
-                  t("Không còn sản phẩm chờ giao")
+                  t("Nothing left to fulfill")
                 )}
               </DetailRow>
-              <DetailRow label={t("Vận đơn")}>
+              <DetailRow label={t("Shipments")}>
                 {shipments.data?.length ? (
                   <ul className="grid gap-1">
                     {shipments.data.map((s) => (
@@ -1112,7 +1112,7 @@ export function OrderDetailPage() {
           <OrderStockSection orderId={o.id} />
 
           {o.isMasterOrder && o.subOrderIds?.length ? (
-            <DetailSection title={t("Đơn con theo nhà bán")}>
+            <DetailSection title={t("Vendor sub-orders")}>
               <DetailBody>
                 <div className="flex flex-wrap gap-2 text-sm">
                   {o.subOrderIds.map((sub) => (
@@ -1132,17 +1132,17 @@ export function OrderDetailPage() {
 
         <div className="grid content-start gap-4">
           <DetailSection
-            title={t("Khách hàng")}
+            title={t("Customers")}
             menu={
               canManage && !o.isPos ? (
                 <DropdownMenuItem onClick={() => navigate("address")}>
-                  <MapPinIcon aria-hidden /> {t("Sửa địa chỉ")}
+                  <MapPinIcon aria-hidden /> {t("Edit address")}
                 </DropdownMenuItem>
               ) : undefined
             }
           >
             <DetailList>
-              <DetailRow label={t("Khách hàng")}>
+              <DetailRow label={t("Customers")}>
                 <Link
                   to={`/customers/${o.customerId}`}
                   className="font-medium hover:underline"
@@ -1151,14 +1151,14 @@ export function OrderDetailPage() {
                 </Link>
               </DetailRow>
               {o.affiliateId ? (
-                <DetailRow label={t("Cộng tác viên giới thiệu")}>
+                <DetailRow label={t("Referring affiliate")}>
                   <Link to={`/affiliates/${o.affiliateId}`} className="hover:underline">
                     {o.affiliateName}
                   </Link>
                 </DetailRow>
               ) : null}
               {o.affiliateId && o.affiliateCommissionAmount !== null && o.affiliateCommissionStatus !== null ? (
-                <DetailRow label={t("Hoa hồng cộng tác viên")}>
+                <DetailRow label={t("Affiliate commission")}>
                   <span className="flex flex-wrap items-center justify-end gap-x-3 gap-y-1">
                     <Link to={`/affiliate-commissions?q=${o.id}`} className="tabular-nums hover:underline">
                       {money(o.affiliateCommissionAmount)}
@@ -1169,7 +1169,7 @@ export function OrderDetailPage() {
                   </span>
                 </DetailRow>
               ) : null}
-              <DetailRow label={t("Liên hệ")}>
+              <DetailRow label={t("Contacts")}>
                 <span className="grid min-w-0 gap-1">
                   {/* Accounts made at the counter (and the walk-in customer) may have no email. */}
                   {o.customerEmail ? (
@@ -1183,7 +1183,7 @@ export function OrderDetailPage() {
                       </a>
                       <CopyButton
                         value={o.customerEmail}
-                        label={t("Sao chép email")}
+                        label={t("Copy email")}
                       />
                     </span>
                   ) : !(o.customerPhone || o.shippingAddress?.phone) ? (
@@ -1199,13 +1199,13 @@ export function OrderDetailPage() {
                       </a>
                       <CopyButton
                         value={(o.customerPhone ?? o.shippingAddress?.phone)!}
-                        label={t("Sao chép số điện thoại")}
+                        label={t("Copy phone number")}
                       />
                     </span>
                   ) : null}
                 </span>
               </DetailRow>
-              <DetailRow label={t("Địa chỉ giao hàng")}>
+              <DetailRow label={t("Shipping address")}>
                 {o.shippingAddress ? (
                   <span className="flex items-start justify-between gap-2">
                     <span className="grid">
@@ -1225,12 +1225,12 @@ export function OrderDetailPage() {
                       ]
                         .filter(Boolean)
                         .join("\n")}
-                      label={t("Sao chép địa chỉ giao hàng")}
+                      label={t("Copy shipping address")}
                     />
                   </span>
                 ) : null}
               </DetailRow>
-              <DetailRow label={t("Địa chỉ thanh toán")}>
+              <DetailRow label={t("Billing address")}>
                 {o.billingAddress &&
                 !sameAddress(o.billingAddress, o.shippingAddress) ? (
                   <span className="grid">
@@ -1240,19 +1240,19 @@ export function OrderDetailPage() {
                   </span>
                 ) : (
                   <span className="text-muted-foreground">
-                    {t("Giống địa chỉ giao hàng")}
+                    {t("Same as shipping address")}
                   </span>
                 )}
               </DetailRow>
               {o.orderNote ? (
-                <DetailRow label={t("Ghi chú của khách")}>
+                <DetailRow label={t("Customer note")}>
                   {o.orderNote}
                 </DetailRow>
               ) : null}
             </DetailList>
           </DetailSection>
 
-          <DetailSection title={t("Hoạt động")}>
+          <DetailSection title={t("Activity")}>
             <DetailBody>
               <ol className="grid">
                 {activity.map((event, index) => (
@@ -1298,7 +1298,7 @@ export function OrderDetailPage() {
   );
 }
 
-/** "Cập nhật trạng thái": nested dialog over the order detail; the note goes into the order history. */
+/** "Update status": nested dialog over the order detail; the note goes into the order history. */
 export function OrderStatusPage() {
   const { id } = useParams();
   const { close } = useRouteDialog();
@@ -1324,7 +1324,7 @@ export function OrderStatusPage() {
         json: { statusId, note },
       }),
     onSuccess: () => {
-      toast.success(t("Đã cập nhật trạng thái đơn hàng"));
+      toast.success(t("Order status updated"));
       queryClient.invalidateQueries({ queryKey: ["order", id] });
       queryClient.invalidateQueries({ queryKey: ["orders"] });
       close();
@@ -1333,13 +1333,13 @@ export function OrderStatusPage() {
 
   if (!order.data)
     return (
-      <DialogLoading title={t("Cập nhật trạng thái")} error={order.error} />
+      <DialogLoading title={t("Update status")} error={order.error} />
     );
 
   return (
     <DialogForm
-      title={t("Cập nhật trạng thái")}
-      description={t("Đơn hàng #{0}, hiện tại: {1}", [
+      title={t("Update status")}
+      description={t("Order #{0}, currently: {1}", [
         order.data.id,
         ORDER_STATUS[order.data.orderStatusString]?.label ??
           order.data.orderStatusString,
@@ -1350,10 +1350,10 @@ export function OrderStatusPage() {
       }}
       submitting={change.isPending}
       submitDisabled={statusId === order.data.orderStatus}
-      submitLabel={t("Cập nhật trạng thái")}
+      submitLabel={t("Update status")}
     >
       <div className="grid gap-4">
-        <Field label={t("Chuyển sang")} htmlFor="status">
+        <Field label={t("Switch to")} htmlFor="status">
           <SelectInput
             id="status"
             className="w-full"
@@ -1369,14 +1369,14 @@ export function OrderStatusPage() {
           <Alert>
             <TriangleAlertIcon aria-hidden />
             <AlertDescription>
-              {t("Đổi trạng thái không trả tiền cho khách. Để trả tiền, hãy dùng nút Hoàn tiền của đơn.")}
+              {t("Changing the status does not pay the customer back. To do that, use the order's Refund button.")}
             </AlertDescription>
           </Alert>
         ) : null}
         <Field
-          label={t("Ghi chú")}
+          label={t("Note")}
           htmlFor="note"
-          hint={t("Lưu vào lịch sử đơn hàng.")}
+          hint={t("Saved to the order history.")}
         >
           <Textarea
             id="note"
@@ -1408,7 +1408,7 @@ type PosOrderSale = {
   guests: number | null
 }
 
-/** "Bán tại quầy": the register, shift and cashier of an order sold at the counter, and the cash handed over. */
+/** "Point of sale": the register, shift and cashier of an order sold at the counter, and the cash handed over. */
 function OrderPosSale({ orderId }: { orderId: number }) {
   const money = useMoney();
   const sale = useQuery({
@@ -1419,35 +1419,35 @@ function OrderPosSale({ orderId }: { orderId: number }) {
   if (!sale.data) return null;
   const s = sale.data;
   return (
-    <DetailSection title={t("Bán tại quầy")}>
+    <DetailSection title={t("Point of sale")}>
       <DetailList>
-        <DetailRow label={t("Máy bán hàng")}>
+        <DetailRow label={t("Registers")}>
           <Link to={`/pos-registers/${s.registerId}`} className="font-medium text-primary hover:underline">
             {s.registerCode}
           </Link>{" "}
           <span className="text-muted-foreground">{[s.registerName, s.warehouseName].filter(Boolean).join(" · ")}</span>
         </DetailRow>
-        <DetailRow label={t("Ca bán hàng")}>
+        <DetailRow label={t("Shifts")}>
           <Link to={`/pos-shifts/${s.shiftId}`} className="font-medium text-primary hover:underline">
             #{s.shiftId}
           </Link>
         </DetailRow>
         {s.tabLabel ? (
-          <DetailRow label={t("Bàn / đơn")}>
+          <DetailRow label={t("Table / order")}>
             {s.tabLabel}
-            {s.guests ? <span className="text-muted-foreground"> · {t("{0} khách", [s.guests])}</span> : null}
+            {s.guests ? <span className="text-muted-foreground"> · {t("{0} guests", [s.guests])}</span> : null}
           </DetailRow>
         ) : null}
-        <DetailRow label={t("Thu ngân")}>{s.cashierName}</DetailRow>
-        <DetailRow label={t("Thiết bị")}>{s.deviceName}</DetailRow>
-        <DetailRow label={t("Thời gian")}>{formatDateTime(s.createdOn)}</DetailRow>
+        <DetailRow label={t("Cashier")}>{s.cashierName}</DetailRow>
+        <DetailRow label={t("Devices")}>{s.deviceName}</DetailRow>
+        <DetailRow label={t("Time")}>{formatDateTime(s.createdOn)}</DetailRow>
         {s.tendered != null ? (
           <>
-            <DetailRow label={t("Khách đưa")}>{money(s.tendered)}</DetailRow>
-            <DetailRow label={t("Tiền thối")}>{money(s.change ?? 0)}</DetailRow>
+            <DetailRow label={t("Cash tendered")}>{money(s.tendered)}</DetailRow>
+            <DetailRow label={t("Change due")}>{money(s.change ?? 0)}</DetailRow>
           </>
         ) : null}
-        <DetailRow label={t("Số lần in hoá đơn")}>{s.printCount.toLocaleString(locale)}</DetailRow>
+        <DetailRow label={t("Receipts printed")}>{s.printCount.toLocaleString(locale)}</DetailRow>
       </DetailList>
     </DetailSection>
   );

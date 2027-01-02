@@ -21,14 +21,14 @@ export default function ThemesPage() {
   const use = useMutation({
     mutationFn: (theme: Theme) => api("/api/themes/use-theme", { method: "POST", json: theme }),
     onSuccess: (_, theme) => {
-      toast.success(t("Cửa hàng đang dùng giao diện {0}", [theme.displayName]))
+      toast.success(t("The store uses the {0} theme", [theme.displayName]))
       queryClient.invalidateQueries({ queryKey: ["themes"] })
     },
   })
 
   return (
     <>
-      <PageHeader title={t("Giao diện cửa hàng")} description={t("Xem thử một giao diện trong tab mới, hoặc áp dụng cho toàn bộ khách truy cập.")} />
+      <PageHeader title={t("Store theme")} description={t("Preview a theme in a new tab, or apply it for every visitor.")} />
       {query.error ? <ErrorState error={query.error} /> : null}
       <ul className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
         {query.isLoading
@@ -39,18 +39,18 @@ export default function ThemesPage() {
             ))
           : query.data?.map((theme) => (
               <li key={theme.name} className={`overflow-hidden rounded-xl border bg-card ${theme.isCurrent ? "ring-2 ring-primary" : ""}`}>
-                <img src={theme.thumbnailUrl} alt={t("Ảnh giao diện {0}", [theme.displayName])} className="aspect-[4/3] w-full border-b object-cover object-top" loading="lazy" />
+                <img src={theme.thumbnailUrl} alt={t("Screenshot of the {0} theme", [theme.displayName])} className="aspect-[4/3] w-full border-b object-cover object-top" loading="lazy" />
                 <div className="flex flex-wrap items-center justify-between gap-2 p-4">
                   <div className="flex items-center gap-2">
                     <span className="font-medium">{theme.displayName}</span>
-                    {theme.isCurrent ? <Badge>{t("Đang dùng")}</Badge> : null}
+                    {theme.isCurrent ? <Badge>{t("In use")}</Badge> : null}
                   </div>
                   <div className="flex gap-1">
                     <Button variant="ghost" size="sm" onClick={() => preview(theme)}>
-                      <EyeIcon aria-hidden /> {t("Xem thử")}
+                      <EyeIcon aria-hidden /> {t("Preview")}
                     </Button>
                     <Button size="sm" disabled={theme.isCurrent || use.isPending} onClick={() => use.mutate(theme)}>
-                      <CheckIcon aria-hidden /> {t("Áp dụng")}
+                      <CheckIcon aria-hidden /> {t("Apply")}
                     </Button>
                   </div>
                 </div>

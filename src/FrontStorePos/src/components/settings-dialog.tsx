@@ -34,7 +34,7 @@ export function SettingsDialog({ open, onOpenChange }: { open: boolean; onOpenCh
 
   const save = async () => {
     await saveSettings(draft)
-    toast.success(t("Đã lưu cài đặt máy."))
+    toast.success(t("Machine settings saved."))
     onOpenChange(false)
   }
 
@@ -43,9 +43,9 @@ export function SettingsDialog({ open, onOpenChange }: { open: boolean; onOpenCh
     try {
       await saveSettings(draft)
       await hardware.testPrint()
-      toast.success(t("Đã gửi trang in thử."))
+      toast.success(t("Test page sent."))
     } catch (error) {
-      toast.error(t("In thử lỗi: {0}", [errorMessage(error)]))
+      toast.error(t("Test print failed: {0}", [errorMessage(error)]))
     } finally {
       setTesting(false)
     }
@@ -55,14 +55,14 @@ export function SettingsDialog({ open, onOpenChange }: { open: boolean; onOpenCh
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[90vh] grid-rows-[auto_minmax(0,1fr)_auto] sm:max-w-xl">
         <DialogHeader>
-          <DialogTitle>{t("Cài đặt máy")}</DialogTitle>
-          <DialogDescription>{t("Chỉ áp dụng cho máy tính này.")}</DialogDescription>
+          <DialogTitle>{t("Machine settings")}</DialogTitle>
+          <DialogDescription>{t("Applies to this computer only.")}</DialogDescription>
         </DialogHeader>
-        {/* Only the fields scroll: "Lưu" stays visible on short screens (the counter window is often 800 px high). */}
+        {/* Only the fields scroll: "Save" stays visible on short screens (the counter window is often 800 px high). */}
         <div className="-mx-4 overflow-y-auto px-4">
           <FieldGroup>
             <Field>
-              <FieldLabel htmlFor="printer-kind">{t("Máy in hoá đơn")}</FieldLabel>
+              <FieldLabel htmlFor="printer-kind">{t("Receipt printer")}</FieldLabel>
               <SelectInput
                 id="printer-kind"
                 className="w-full"
@@ -71,36 +71,36 @@ export function SettingsDialog({ open, onOpenChange }: { open: boolean; onOpenCh
                   set({ printer: kind === "tcp" ? { kind: "tcp", address: draft.printer?.kind === "tcp" ? draft.printer.address : "" } : kind === "queue" ? { kind: "queue", name: queues.data?.[0] ?? "" } : null })
                 }
                 options={[
-                  { value: "none", label: t("Không dùng máy in") },
-                  { value: "tcp", label: t("Máy in mạng LAN (cổng 9100)") },
-                  { value: "queue", label: t("Máy in của hệ điều hành (USB)") },
+                  { value: "none", label: t("No printer") },
+                  { value: "tcp", label: t("Network printer (port 9100)") },
+                  { value: "queue", label: t("Operating system printer (USB)") },
                 ]}
               />
             </Field>
             {draft.printer?.kind === "tcp" && (
               <Field>
-                <FieldLabel htmlFor="printer-address">{t("Địa chỉ máy in")}</FieldLabel>
+                <FieldLabel htmlFor="printer-address">{t("Printer address")}</FieldLabel>
                 <Input id="printer-address" value={draft.printer.address} onChange={(e) => set({ printer: { kind: "tcp", address: e.target.value } })} placeholder="192.168.1.50:9100" />
               </Field>
             )}
             {draft.printer?.kind === "queue" && (
               <Field>
-                <FieldLabel htmlFor="printer-queue">{t("Máy in")}</FieldLabel>
+                <FieldLabel htmlFor="printer-queue">{t("Printer")}</FieldLabel>
                 <SelectInput
                   id="printer-queue"
                   className="w-full"
                   value={draft.printer.name}
                   onValueChange={(name) => set({ printer: { kind: "queue", name } })}
                   options={(queues.data ?? []).map((name) => ({ value: name, label: name }))}
-                  placeholder={queues.isPending ? t("Đang tìm máy in…") : t("Chọn máy in")}
+                  placeholder={queues.isPending ? t("Looking for printers…") : t("Choose a printer")}
                 />
-                <FieldDescription>{t("Máy in nhiệt ESC/POS cài trong hệ điều hành; app gửi lệnh thô (RAW).")}</FieldDescription>
+                <FieldDescription>{t("An ESC/POS thermal printer installed in the operating system; the app sends raw commands.")}</FieldDescription>
               </Field>
             )}
             {draft.printer && (
               <>
                 <Field>
-                  <FieldLabel htmlFor="paper">{t("Khổ giấy")}</FieldLabel>
+                  <FieldLabel htmlFor="paper">{t("Paper width")}</FieldLabel>
                   <SelectInput
                     id="paper"
                     className="w-full"
@@ -114,69 +114,69 @@ export function SettingsDialog({ open, onOpenChange }: { open: boolean; onOpenCh
                 </Field>
                 <Field orientation="horizontal">
                   <Switch id="auto-print" checked={draft.autoPrint} onCheckedChange={(autoPrint) => set({ autoPrint })} />
-                  <FieldLabel htmlFor="auto-print">{t("Tự in hoá đơn sau mỗi đơn")}</FieldLabel>
+                  <FieldLabel htmlFor="auto-print">{t("Print a receipt after every sale")}</FieldLabel>
                 </Field>
                 <Field orientation="horizontal">
                   <Switch id="drawer" checked={draft.openDrawerOnCash} onCheckedChange={(openDrawerOnCash) => set({ openDrawerOnCash })} />
-                  <FieldLabel htmlFor="drawer">{t("Mở két khi thu tiền mặt")}</FieldLabel>
+                  <FieldLabel htmlFor="drawer">{t("Open the drawer on cash sales")}</FieldLabel>
                 </Field>
                 <Field>
-                  <FieldLabel htmlFor="drawer-pin">{t("Chân mở két")}</FieldLabel>
+                  <FieldLabel htmlFor="drawer-pin">{t("Drawer pin")}</FieldLabel>
                   <SelectInput
                     id="drawer-pin"
                     className="w-full"
                     value={String(draft.drawerPin)}
                     onValueChange={(v) => set({ drawerPin: v === "5" ? 5 : 2 })}
                     options={[
-                      { value: "2", label: t("Chân 2 (phổ biến)") },
-                      { value: "5", label: t("Chân 5") },
+                      { value: "2", label: t("Pin 2 (most drawers)") },
+                      { value: "5", label: t("Pin 5") },
                     ]}
                   />
-                  <FieldDescription>{t("Đổi sang chân 5 nếu két không mở khi bấm \"Mở két\".")}</FieldDescription>
+                  <FieldDescription>{t("Switch to pin 5 if the drawer does not open with \"Open drawer\".")}</FieldDescription>
                 </Field>
                 <Button variant="outline" size="lg" onClick={() => void testPrint()} disabled={testing}>
                   <PrinterIcon data-icon="inline-start" />
-                  {t("In thử")}
+                  {t("Test print")}
                 </Button>
               </>
             )}
             {restaurant && <KitchenPrinters value={draft.kitchenPrinters} queues={queues.data ?? []} onChange={(kitchenPrinters) => set({ kitchenPrinters })} />}
             <FieldSeparator />
             <Field>
-              <FieldLabel htmlFor="display">{t("Màn hình cho khách")}</FieldLabel>
+              <FieldLabel htmlFor="display">{t("Customer display")}</FieldLabel>
               <SelectInput
                 id="display"
                 className="w-full"
                 value={draft.customerDisplay ?? ""}
                 onValueChange={(name) => set({ customerDisplay: name || null })}
-                clearLabel={t("Tắt")}
+                clearLabel={t("Off")}
                 options={(monitors.data ?? []).filter((m) => !m.primary).map((m) => ({ value: m.name, label: `${m.name} (${m.width}×${m.height})` }))}
               />
-              <FieldDescription>{monitors.data && monitors.data.length < 2 ? t("Máy chỉ có một màn hình: mã VietQR hiện trên màn hình chính.") : t("Cửa sổ toàn màn hình cho khách xem giỏ hàng, mã QR và tiền thối.")}</FieldDescription>
+              <FieldDescription>{monitors.data && monitors.data.length < 2 ? t("This computer has one screen: the VietQR code shows on the main screen.") : t("A full-screen window where the customer sees the cart, the QR code and the change.")}</FieldDescription>
             </Field>
             <FieldSeparator />
             <Field>
-              <FieldLabel htmlFor="scan-length">{t("Máy quét: số ký tự tối thiểu")}</FieldLabel>
+              <FieldLabel htmlFor="scan-length">{t("Scanner: minimum length")}</FieldLabel>
               <NumberInput id="scan-length" decimals={0} grouping={false} value={draft.scanner.minLength} onValueChange={(v) => set({ scanner: { ...draft.scanner, minLength: Math.max(2, v ?? 6) } })} />
             </Field>
             <Field>
-              <FieldLabel htmlFor="scan-gap">{t("Máy quét: khoảng cách tối đa giữa hai phím (ms)")}</FieldLabel>
+              <FieldLabel htmlFor="scan-gap">{t("Scanner: maximum gap between keys (ms)")}</FieldLabel>
               <NumberInput id="scan-gap" decimals={0} grouping={false} value={draft.scanner.maxIntervalMs} onValueChange={(v) => set({ scanner: { ...draft.scanner, maxIntervalMs: Math.max(5, v ?? 35) } })} />
-              <FieldDescription>{t("Tăng lên nếu máy quét chậm bị nhận nhầm là gõ tay.")}</FieldDescription>
+              <FieldDescription>{t("Raise it if a slow scanner is mistaken for typing.")}</FieldDescription>
             </Field>
             <FieldSeparator />
             <Field>
-              <FieldLabel htmlFor="lang">{t("Ngôn ngữ")}</FieldLabel>
+              <FieldLabel htmlFor="lang">{t("Language")}</FieldLabel>
               <SelectInput id="lang" className="w-full" value={language} onValueChange={(v) => setLanguage(v === "en" ? "en" : "vi")} options={POS_LANGUAGES.map((l) => ({ value: l.id, label: l.label }))} />
             </Field>
           </FieldGroup>
         </div>
         <DialogFooter>
           <Button variant="outline" size="lg" onClick={() => onOpenChange(false)}>
-            {t("Huỷ")}
+            {t("Cancel")}
           </Button>
           <Button size="lg" onClick={() => void save()}>
-            {t("Lưu")}
+            {t("Save")}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -184,7 +184,7 @@ export function SettingsDialog({ open, onOpenChange }: { open: boolean; onOpenCh
   )
 }
 
-/** Restaurant registers: the printer of each kitchen station on this computer ("Máy in hoá đơn" = the receipt printer). */
+/** Restaurant registers: the printer of each kitchen station on this computer ("Receipt printer" = the receipt printer). */
 function KitchenPrinters({ value, queues, onChange }: { value: Record<string, PrinterSettings>; queues: string[]; onChange: (value: Record<string, PrinterSettings>) => void }) {
   const menu = useMenu()
   const stations = menu.data?.stations ?? []
@@ -202,26 +202,26 @@ function KitchenPrinters({ value, queues, onChange }: { value: Record<string, Pr
         const current = value[String(station.id)] ?? null
         return (
           <Field key={station.id}>
-            <FieldLabel htmlFor={`station-${station.id}`}>{t("Máy in bếp: {0}", [station.name])}</FieldLabel>
+            <FieldLabel htmlFor={`station-${station.id}`}>{t("Kitchen printer: {0}", [station.name])}</FieldLabel>
             <SelectInput
               id={`station-${station.id}`}
               className="w-full"
               value={current?.kind ?? "receipt"}
               onValueChange={(kind) => setStation(station.id, kind === "tcp" ? { kind: "tcp", address: current?.kind === "tcp" ? current.address : "" } : kind === "queue" ? { kind: "queue", name: queues[0] ?? "" } : null)}
               options={[
-                { value: "receipt", label: t("Dùng máy in hoá đơn") },
-                { value: "tcp", label: t("Máy in mạng LAN (cổng 9100)") },
-                { value: "queue", label: t("Máy in của hệ điều hành (USB)") },
+                { value: "receipt", label: t("Use the receipt printer") },
+                { value: "tcp", label: t("Network printer (port 9100)") },
+                { value: "queue", label: t("Operating system printer (USB)") },
               ]}
             />
-            {current?.kind === "tcp" && <Input aria-label={t("Địa chỉ máy in")} value={current.address} onChange={(e) => setStation(station.id, { kind: "tcp", address: e.target.value })} placeholder="192.168.1.51:9100" />}
+            {current?.kind === "tcp" && <Input aria-label={t("Printer address")} value={current.address} onChange={(e) => setStation(station.id, { kind: "tcp", address: e.target.value })} placeholder="192.168.1.51:9100" />}
             {current?.kind === "queue" && (
-              <SelectInput className="w-full" value={current.name} onValueChange={(name) => setStation(station.id, { kind: "queue", name })} options={queues.map((name) => ({ value: name, label: name }))} placeholder={t("Chọn máy in")} />
+              <SelectInput className="w-full" value={current.name} onValueChange={(name) => setStation(station.id, { kind: "queue", name })} options={queues.map((name) => ({ value: name, label: name }))} placeholder={t("Choose a printer")} />
             )}
           </Field>
         )
       })}
-      <FieldDescription>{t("Phiếu bếp in ở máy in của từng bếp; bếp chưa chọn máy in thì in ở máy in hoá đơn.")}</FieldDescription>
+      <FieldDescription>{t("Kitchen tickets print on each station's printer; a station without one prints on the receipt printer.")}</FieldDescription>
     </>
   )
 }

@@ -512,7 +512,7 @@ public class AffiliateCommissionService(
 
         if (commission.Status != AffiliateCommissionStatus.Pending)
         {
-            return Result.Fail("Chỉ duyệt được hoa hồng đang chờ duyệt.");
+            return Result.Fail("Only pending commissions can be approved.");
         }
 
         var now = DateTimeOffset.UtcNow;
@@ -534,14 +534,14 @@ public class AffiliateCommissionService(
 
         if (commission.Status == AffiliateCommissionStatus.Paid)
         {
-            return Result.Fail("Hoa hồng đã chi trả thì không huỷ được.");
+            return Result.Fail("A commission that has been paid out cannot be canceled.");
         }
 
         if (string.IsNullOrWhiteSpace(note))
         {
             return Result.Fail(commission.Kind == AffiliateCommissionKind.Adjustment
-                ? "Nhập lý do bỏ qua khoản điều chỉnh (cộng tác viên sẽ thấy lý do này)."
-                : "Nhập lý do huỷ hoa hồng (cộng tác viên sẽ thấy lý do này).");
+                ? "Enter a reason for waiving the adjustment (the affiliate will see it)."
+                : "Enter a reason for canceling the commission (the affiliate will see it).");
         }
 
         // Rejecting an adjustment waives it: the order's later changes no longer adjust the paid commission.
@@ -570,7 +570,7 @@ public class AffiliateCommissionService(
 
         if (!commission.IsRejectedByStore)
         {
-            return Result.Fail("Hoa hồng này không bị cửa hàng huỷ.");
+            return Result.Fail("This commission was not canceled by the store.");
         }
 
         if (commission.Kind == AffiliateCommissionKind.Adjustment)
@@ -599,22 +599,22 @@ public class AffiliateCommissionService(
 
         if (commission.Kind == AffiliateCommissionKind.Adjustment)
         {
-            return Result.Fail("Khoản điều chỉnh sau chi trả được tính tự động; muốn không tính thì dùng “Bỏ qua khoản này”.");
+            return Result.Fail("Adjustments after a payout are calculated automatically; to leave one out, use “Waive this”.");
         }
 
         if (commission.Status is AffiliateCommissionStatus.Paid or AffiliateCommissionStatus.Canceled)
         {
-            return Result.Fail("Chỉ điều chỉnh được hoa hồng đang chờ duyệt hoặc đã duyệt.");
+            return Result.Fail("Only pending or approved commissions can be adjusted.");
         }
 
         if (amount <= 0)
         {
-            return Result.Fail("Số tiền hoa hồng phải lớn hơn 0; muốn bỏ hoa hồng thì dùng “Huỷ hoa hồng”.");
+            return Result.Fail("The commission must be greater than 0; to remove it, use “Cancel commission”.");
         }
 
         if (string.IsNullOrWhiteSpace(note))
         {
-            return Result.Fail("Nhập lý do điều chỉnh (cộng tác viên sẽ thấy lý do này).");
+            return Result.Fail("Enter a reason for the adjustment (the affiliate will see it).");
         }
 
         commission.Amount = Math.Round(amount, CurrencyDecimals);
@@ -698,7 +698,7 @@ public class AffiliateCommissionService(
 
         if (payout.Status != AffiliatePayoutStatus.Requested)
         {
-            return Result.Fail("Chỉ chuyển sang “Đang xử lý” được yêu cầu đang chờ duyệt.");
+            return Result.Fail("Only pending requests can be moved to “Processing”.");
         }
 
         payout.Status = AffiliatePayoutStatus.Processing;
@@ -717,12 +717,12 @@ public class AffiliateCommissionService(
 
         if (!OpenPayoutStatuses.Contains(payout.Status))
         {
-            return Result.Fail("Yêu cầu chi trả này đã được xử lý.");
+            return Result.Fail("This payout request has already been handled.");
         }
 
         if (payout.Commissions.Count == 0 || payout.Amount <= 0)
         {
-            return Result.Fail("Yêu cầu không còn hoa hồng nào để chi trả, hãy từ chối nó.");
+            return Result.Fail("The request has no commissions left to pay out; reject it.");
         }
 
         var now = DateTimeOffset.UtcNow;
@@ -752,12 +752,12 @@ public class AffiliateCommissionService(
 
         if (!OpenPayoutStatuses.Contains(payout.Status))
         {
-            return Result.Fail("Yêu cầu chi trả này đã được xử lý.");
+            return Result.Fail("This payout request has already been handled.");
         }
 
         if (string.IsNullOrWhiteSpace(note))
         {
-            return Result.Fail("Nhập lý do từ chối (cộng tác viên sẽ thấy lý do này).");
+            return Result.Fail("Enter a reason for the refusal (the affiliate will see it).");
         }
 
         var now = DateTimeOffset.UtcNow;

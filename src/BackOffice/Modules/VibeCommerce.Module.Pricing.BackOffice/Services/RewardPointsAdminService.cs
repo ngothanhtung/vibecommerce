@@ -49,22 +49,22 @@ public class RewardPointsAdminService(
     {
         if (settings == null)
         {
-            return Result.Fail("Thiếu dữ liệu cài đặt.");
+            return Result.Fail("The settings data is missing.");
         }
 
         if (settings.Enabled && settings.ExchangeRate <= 0)
         {
-            return Result.Fail("Nhập giá trị quy đổi của một điểm (lớn hơn 0).");
+            return Result.Fail("Enter the value of one point (greater than 0).");
         }
 
         if (settings.MaximumRedeemedPercent is < 0 or > 100)
         {
-            return Result.Fail("Tỷ lệ tối đa được trả bằng điểm phải từ 0 đến 100%.");
+            return Result.Fail("The maximum share payable with points must be between 0 and 100%.");
         }
 
         if (Array.IndexOf(AwardedStatuses, settings.AwardedOrderStatus) < 0)
         {
-            return Result.Fail("Trạng thái cộng điểm không hợp lệ.");
+            return Result.Fail("The order status that awards points is invalid.");
         }
 
         if (settings.ExchangeRate < 0 || settings.MinimumPointsToUse < 0 || settings.MaximumPointsPerOrder < 0
@@ -72,12 +72,12 @@ public class RewardPointsAdminService(
             || settings.MinimumOrderTotal < 0 || settings.PointsForRegistration < 0 || settings.RegistrationPointsValidityDays < 0
             || settings.ActivationDelay < 0)
         {
-            return Result.Fail("Các giá trị không được âm.");
+            return Result.Fail("Values cannot be negative.");
         }
 
         if (settings.PageSize is < 1 or > 100)
         {
-            return Result.Fail("Số dòng mỗi trang phải từ 1 đến 100.");
+            return Result.Fail("The number of rows per page must be between 1 and 100.");
         }
 
         var values = settings.ToAppSettings();
@@ -122,12 +122,12 @@ public class RewardPointsAdminService(
 
         if (form == null || form.Points == 0)
         {
-            return Result.Fail("Nhập số điểm cộng (dương) hoặc trừ (âm).");
+            return Result.Fail("Enter the points to add (positive) or subtract (negative).");
         }
 
         if (!await _rewardPoints.IsRegistered(customerId))
         {
-            return Result.Fail("Tài khoản khách vãng lai không tích điểm thưởng.");
+            return Result.Fail("Guest accounts do not earn reward points.");
         }
 
         var user = await _backOffice.GetUser();

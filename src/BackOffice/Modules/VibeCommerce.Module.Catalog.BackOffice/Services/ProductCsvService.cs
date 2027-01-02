@@ -142,12 +142,12 @@ public class ProductCsvService(
 
         if (plan.Rows.Any(x => x.Action == "error"))
         {
-            return Result.Fail<ProductImportResult>("File còn dòng lỗi nên chưa nhập dòng nào.");
+            return Result.Fail<ProductImportResult>("The file still has rows with errors, so nothing was imported.");
         }
 
         if (Fingerprint(plan) != fingerprint)
         {
-            return Result.Fail<ProductImportResult>("Sản phẩm vừa thay đổi sau khi bạn xem trước. Hãy xem trước lại.");
+            return Result.Fail<ProductImportResult>("Products changed after your preview. Look at the preview again.");
         }
 
         var user = await _backOffice.GetUser();
@@ -202,12 +202,12 @@ public class ProductCsvService(
         }
         catch (DecoderFallbackException)
         {
-            return (null, "File không phải UTF-8. Trong Excel, chọn Lưu thành > CSV UTF-8.");
+            return (null, "The file is not UTF-8. In Excel, choose Save As > CSV UTF-8.");
         }
 
         if (text.StartsWith("PK", StringComparison.Ordinal) || text.Contains('\0'))
         {
-            return (null, "Đây không phải file CSV. Trong Excel, chọn Lưu thành > CSV UTF-8.");
+            return (null, "This is not a CSV file. In Excel, choose Save As > CSV UTF-8.");
         }
 
         var delimiter = Csv.DetectDelimiter(text);
@@ -218,17 +218,17 @@ public class ProductCsvService(
         }
         catch (FormatException)
         {
-            return (null, "File có dấu ngoặc kép chưa đóng nên không đọc được.");
+            return (null, "The file has a quotation mark that is never closed, so it cannot be read.");
         }
 
         if (lines.Count < 2)
         {
-            return (null, "File không có dòng sản phẩm nào.");
+            return (null, "The file has no product rows.");
         }
 
         if (lines.Count - 1 > MaxRows)
         {
-            return (null, "File có hơn 5.000 dòng. Hãy chia nhỏ rồi nhập từng phần.");
+            return (null, "The file has more than 5,000 rows. Split it and import each part.");
         }
 
         var header = lines[0].Cells.Select(x => x.Trim()).ToList();
@@ -237,13 +237,13 @@ public class ProductCsvService(
         {
             if (header[i].Length > 0 && !index.TryAdd(header[i], i))
             {
-                return (null, "File có hai cột trùng tên.");
+                return (null, "The file has two columns with the same name.");
             }
         }
 
         if (!index.ContainsKey(Id) && !index.ContainsKey(Sku))
         {
-            return (null, "File cần có cột Id hoặc Sku để biết dòng nào là sản phẩm nào.");
+            return (null, "The file needs an Id or Sku column to tell which row is which product.");
         }
 
         var rows = lines.Skip(1).Select(x => (x.Line, Cells: new Cells(index, x.Cells, delimiter))).ToList();
@@ -266,7 +266,7 @@ public class ProductCsvService(
             Match(row, cells, byId, bySku);
             if (row.Product != null && !seenProducts.Add(row.Product.Id))
             {
-                row.Errors.Add(new ProductImportError(Id, cells[Id], "Sản phẩm này đã có ở một dòng khác trong file."));
+                row.Errors.Add(new ProductImportError(Id, cells[Id], "This product is already on another row of the file."));
             }
 
             if (row.Errors.Count == 0)
@@ -304,7 +304,7 @@ public class ProductCsvService(
             }
             else
             {
-                row.Errors.Add(new ProductImportError(Id, idText, "Không có sản phẩm nào mang Id này. Để trống Id nếu muốn tạo mới."));
+                row.Errors.Add(new ProductImportError(Id, idText, "No product has this Id. Leave Id empty to make a new one."));
             }
 
             return;
@@ -312,14 +312,14 @@ public class ProductCsvService(
 
         if (cells[Sku] is not { } sku)
         {
-            row.Errors.Add(new ProductImportError(Sku, null, "Dòng cần có Id (sản phẩm đã có) hoặc SKU (sản phẩm mới)."));
+            row.Errors.Add(new ProductImportError(Sku, null, "The row needs an Id (existing product) or a SKU (new product)."));
             return;
         }
 
         var matches = bySku[sku.ToLowerInvariant()].ToList();
         if (matches.Count > 1)
         {
-            row.Errors.Add(new ProductImportError(Sku, sku, "Có nhiều sản phẩm cùng SKU này. Hãy điền Id."));
+            row.Errors.Add(new ProductImportError(Sku, sku, "Several products have this SKU. Fill in the Id."));
         }
 
         row.Product = matches.FirstOrDefault();
@@ -337,11 +337,11 @@ public class ProductCsvService(
             {
                 if (text != null && column != Name)
                 {
-                    row.Errors.Add(new ProductImportError(column, text, "Biến thể chỉ đổi được SKU, mã vạch, giá và giá gốc; cột này theo sản phẩm chính."));
+                    row.Errors.Add(new ProductImportError(column, text, "Only the SKU, barcode, price and old price of a variant can change; this column follows its product."));
                 }
                 else if (text != null && text != product.Name)
                 {
-                    row.Errors.Add(new ProductImportError(column, text, "Không đổi được tên biến thể bằng CSV."));
+                    row.Errors.Add(new ProductImportError(column, text, "Variant names cannot be changed by CSV."));
                 }
 
                 continue;
@@ -374,7 +374,7 @@ public class ProductCsvService(
         {
             foreach (var column in new[] { Name, Price }.Where(x => cells[x] == null && row.Errors.All(e => e.Column != x)))
             {
-                row.Errors.Add(new ProductImportError(column, null, "Sản phẩm mới cần có tên, SKU và giá."));
+                row.Errors.Add(new ProductImportError(column, null, "A new product needs a name, a SKU and a price."));
             }
         }
 
@@ -382,7 +382,7 @@ public class ProductCsvService(
         var end = row.Values.TryGetValue(SpecialPriceEnd, out var e) ? (DateTimeOffset?)e : product?.SpecialPriceEnd;
         if (start > end && (row.Values.ContainsKey(SpecialPriceStart) || row.Values.ContainsKey(SpecialPriceEnd)))
         {
-            row.Errors.Add(new ProductImportError(SpecialPriceEnd, cells[SpecialPriceEnd], "Ngày kết thúc phải sau ngày bắt đầu."));
+            row.Errors.Add(new ProductImportError(SpecialPriceEnd, cells[SpecialPriceEnd], "The end date must be after the start date."));
         }
     }
 
@@ -393,25 +393,25 @@ public class ProductCsvService(
         {
             case Name:
                 value = text;
-                return text == null ? "Tên không được để trống." : text.Length > 450 ? "Nội dung dài quá 450 ký tự." : null;
+                return text == null ? "The name cannot be empty." : text.Length > 450 ? "The text is longer than 450 characters." : null;
 
             case Slug:
                 value = text.ToUrlFriendly();
-                return text.Any(char.IsLetterOrDigit) ? null : "Địa chỉ trang cần có chữ cái hoặc chữ số.";
+                return text.Any(char.IsLetterOrDigit) ? null : "The page address needs letters or digits.";
 
             case Sku or Gtin:
                 value = text;
                 // Excel shows long codes as 8.93456E+12 and saves exactly that: the real digits are gone.
                 return text != null && Regex.IsMatch(text, @"^\d([.,]\d+)?E\+\d+$", RegexOptions.IgnoreCase)
-                        ? "Excel đã đổi mã này thành số. Hãy định dạng cột là Text rồi nhập lại mã."
-                    : text?.Length > 450 ? "Nội dung dài quá 450 ký tự." : null;
+                        ? "Excel turned this code into a number. Format the column as Text and type the code again."
+                    : text?.Length > 450 ? "The text is longer than 450 characters." : null;
 
             case ShortDescription:
                 value = text?.ReplaceLineEndings("\n");
-                return text?.Length > 450 ? "Nội dung dài quá 450 ký tự." : null;
+                return text?.Length > 450 ? "The text is longer than 450 characters." : null;
 
             case Price:
-                return text == null ? "Giá không được để trống." : ReadMoney(text, delimiter, out value);
+                return text == null ? "The price cannot be empty." : ReadMoney(text, delimiter, out value);
 
             case OldPrice or SpecialPrice:
                 return text == null ? null : ReadMoney(text, delimiter, out value);
@@ -424,7 +424,7 @@ public class ProductCsvService(
 
                 if (!DateTime.TryParseExact(text, [DateFormat, "yyyy-MM-dd HH:mm", "yyyy-MM-dd"], CultureInfo.InvariantCulture, DateTimeStyles.None, out var local))
                 {
-                    return "Ngày phải có dạng 2027-01-31T09:00.";
+                    return "Dates must look like 2027-01-31T09:00.";
                 }
 
                 value = (DateTimeOffset?)new DateTimeOffset(local, StoreTime.Zone.GetUtcOffset(local)).ToUniversalTime();
@@ -439,7 +439,7 @@ public class ProductCsvService(
                     null => column is AllowToOrder or TrackStock,
                     _ => null
                 };
-                return value == null ? "Điền TRUE hoặc FALSE." : null;
+                return value == null ? "Write TRUE or FALSE." : null;
 
             case Weight:
                 if (text == null)
@@ -449,17 +449,17 @@ public class ProductCsvService(
 
                 if (!int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out var grams) || grams > 1_000_000)
                 {
-                    return "Khối lượng là số gam, từ 0 đến 1000000.";
+                    return "The weight is in grams, from 0 to 1000000.";
                 }
 
                 value = grams == 0 ? null : (int?)grams;
                 return null;
 
             case BrandName:
-                return Lookup(lookups.Brands, text, "Không có thương hiệu này. Hãy tạo trước.", out value);
+                return Lookup(lookups.Brands, text, "There is no such brand. Create it first.", out value);
 
             case TaxClassName:
-                return Lookup(lookups.TaxClasses, text, "Không có loại thuế này.", out value);
+                return Lookup(lookups.TaxClasses, text, "There is no such tax class.", out value);
 
             case Categories:
                 var ids = new List<long>();
@@ -468,7 +468,7 @@ public class ProductCsvService(
                     var found = lookups.CategoryIds[CategoryKey(path)].ToList();
                     if (found.Count != 1)
                     {
-                        return found.Count == 0 ? "Không có danh mục này. Hãy tạo trước." : "Có nhiều danh mục trùng tên. Hãy ghi đủ đường dẫn, ví dụ Rau củ >> Rau lá.";
+                        return found.Count == 0 ? "There is no such category. Create it first." : "Several categories have this name. Write the full path, for example Vegetables >> Greens.";
                     }
 
                     ids.Add(found[0]);
@@ -490,13 +490,13 @@ public class ProductCsvService(
         var decimals = _configuration.GetValue("Global.CurrencyDecimalPlace", 2);
         if (!match.Success || match.Groups[3].Length > Math.Max(decimals, 2) || (match.Groups[2].Value == "," && delimiter == ','))
         {
-            return "Giá phải là số không có dấu phân cách hàng nghìn, ví dụ 125000 hoặc 12.50.";
+            return "The price must be a number without thousands separators, for example 125000 or 12.50.";
         }
 
         var number = decimal.Parse(text.Replace(',', '.'), NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture);
         if (decimal.Round(number, decimals) != number)
         {
-            return "Giá có nhiều số lẻ hơn tiền tệ của cửa hàng.";
+            return "The price has more decimals than the store's currency.";
         }
 
         value = (decimal?)number;
@@ -514,7 +514,7 @@ public class ProductCsvService(
         var found = ids[name.ToLowerInvariant()].ToList();
         if (found.Count != 1)
         {
-            return found.Count == 0 ? missing : "Có nhiều mục trùng tên này.";
+            return found.Count == 0 ? missing : "Several items have this name.";
         }
 
         value = (long?)found[0];
@@ -536,7 +536,7 @@ public class ProductCsvService(
 
             if (!taken.TryAdd(sku, row) || bySku[sku.ToLowerInvariant()].Any(x => x.Id != row.Product?.Id && !releasing.Contains(x.Id)))
             {
-                row.Errors.Add(new ProductImportError(Sku, sku, "SKU này đã thuộc về sản phẩm khác."));
+                row.Errors.Add(new ProductImportError(Sku, sku, "This SKU already belongs to another product."));
             }
         }
     }

@@ -82,14 +82,14 @@ function PickerContent({ onPick, onClose }: { onPick: (customer: PickedCustomer)
   const columns: Column<PickedCustomer>[] = [
     {
       key: "name",
-      header: t("Họ tên"),
+      header: t("Full name"),
       cell: (row) => (
         <button type="button" className="text-left font-medium" onClick={() => onPick(row)}>
           {row.fullName}
         </button>
       ),
     },
-    { key: "phone", header: t("Điện thoại"), className: "tabular-nums", cell: (row) => row.phoneNumber || "—" },
+    { key: "phone", header: t("Phone"), className: "tabular-nums", cell: (row) => row.phoneNumber || "—" },
     { key: "email", header: "Email", className: "text-muted-foreground", cell: (row) => row.email || "—" },
   ]
   const waiting = !canList && search.length < 2
@@ -97,19 +97,19 @@ function PickerContent({ onPick, onClose }: { onPick: (customer: PickedCustomer)
   return (
     <>
       <DialogHeader className={dialogHeaderBar}>
-        <DialogTitle>{t("Chọn khách hàng")}</DialogTitle>
-        <DialogDescription>{t("Bấm vào khách để chọn. Khách chưa có trong danh sách thì tạo mới ngay tại đây.")}</DialogDescription>
+        <DialogTitle>{t("Choose customer")}</DialogTitle>
+        <DialogDescription>{t("Click a customer to choose them. If they are not in the list, create them right here.")}</DialogDescription>
       </DialogHeader>
       <div className={`${dialogBody} grid grid-cols-1 content-start gap-3`}>
         <InputGroup>
-          <InputGroupInput autoFocus aria-label={t("Tìm khách hàng")} placeholder={t("Tên, email hoặc số điện thoại…")} value={term} onChange={(e) => setTerm(e.target.value)} />
+          <InputGroupInput autoFocus aria-label={t("Find a customer")} placeholder={t("Name, email or phone number…")} value={term} onChange={(e) => setTerm(e.target.value)} />
           <InputGroupAddon>
             <SearchIcon />
           </InputGroupAddon>
         </InputGroup>
         {waiting ? null : (
           <DataTable
-            caption={t("Kết quả tìm khách hàng")}
+            caption={t("Customer search results")}
             columns={columns}
             rows={query.data?.items}
             isLoading={query.isLoading}
@@ -117,10 +117,10 @@ function PickerContent({ onPick, onClose }: { onPick: (customer: PickedCustomer)
             onRowClick={onPick}
             empty={
               <EmptyState
-                title={t("Không tìm thấy khách hàng.")}
+                title={t("Customer not found.")}
                 action={
                   <Button type="button" variant="outline" size="sm" onClick={() => setCreating(true)}>
-                    <UserRoundPlusIcon aria-hidden /> {t("Tạo khách mới")}
+                    <UserRoundPlusIcon aria-hidden /> {t("New customer")}
                   </Button>
                 }
               />
@@ -134,10 +134,10 @@ function PickerContent({ onPick, onClose }: { onPick: (customer: PickedCustomer)
       </div>
       <DialogFooter>
         <Button type="button" variant="outline" className="sm:mr-auto" onClick={() => setCreating(true)}>
-          <UserRoundPlusIcon aria-hidden /> {t("Tạo khách mới")}
+          <UserRoundPlusIcon aria-hidden /> {t("New customer")}
         </Button>
         <Button type="button" variant="outline" onClick={onClose}>
-          {t("Huỷ")}
+          {t("Cancel")}
         </Button>
       </DialogFooter>
     </>
@@ -153,7 +153,7 @@ function NewCustomerForm({ start, onBack, onCreated }: { start: NewCustomer; onB
   const create = useMutation({
     mutationFn: () => api<PickedCustomer>("/api/customers/quick", { method: "POST", json: form }),
     onSuccess: (customer) => {
-      toast.success(t("Đã tạo khách hàng {0}", [customer.fullName]))
+      toast.success(t("Customer {0} created", [customer.fullName]))
       queryClient.invalidateQueries({ queryKey: ["users"] })
       queryClient.invalidateQueries({ queryKey: ["customer-picker"] })
       onCreated(customer)
@@ -166,8 +166,8 @@ function NewCustomerForm({ start, onBack, onCreated }: { start: NewCustomer; onB
     // React passes events of a dialog on to the form it was opened from: this must not submit the order.
     event.stopPropagation()
     const next = {
-      fullName: form.fullName.trim() ? undefined : t("Nhập họ tên khách hàng."),
-      phoneNumber: form.phoneNumber.trim() ? undefined : t("Nhập số điện thoại."),
+      fullName: form.fullName.trim() ? undefined : t("Enter the customer's full name."),
+      phoneNumber: form.phoneNumber.trim() ? undefined : t("Enter a phone number."),
     }
     setErrors(next)
     if (!next.fullName && !next.phoneNumber) create.mutate()
@@ -176,8 +176,8 @@ function NewCustomerForm({ start, onBack, onCreated }: { start: NewCustomer; onB
   return (
     <form onSubmit={submit} noValidate className="contents">
       <DialogHeader className={dialogHeaderBar}>
-        <DialogTitle>{t("Tạo khách mới")}</DialogTitle>
-        <DialogDescription>{t("Chỉ cần họ tên và số điện thoại. Có email thì khách đăng nhập được sau khi đặt mật khẩu bằng “Quên mật khẩu”.")}</DialogDescription>
+        <DialogTitle>{t("New customer")}</DialogTitle>
+        <DialogDescription>{t("Only a name and a phone number are needed. With an email, the customer can sign in after setting a password through “Forgot password”.")}</DialogDescription>
       </DialogHeader>
       <div className={`${dialogBody} grid grid-cols-1 content-start gap-4`}>
         {create.error ? (
@@ -185,22 +185,22 @@ function NewCustomerForm({ start, onBack, onCreated }: { start: NewCustomer; onB
             <AlertDescription>{create.error.message}</AlertDescription>
           </Alert>
         ) : null}
-        <Field label={t("Họ tên")} htmlFor="new-customer-name" required error={errors.fullName}>
+        <Field label={t("Full name")} htmlFor="new-customer-name" required error={errors.fullName}>
           <Input id="new-customer-name" autoFocus={!start.fullName} autoComplete="off" value={form.fullName} onChange={(e) => set({ fullName: e.target.value })} />
         </Field>
-        <Field label={t("Số điện thoại")} htmlFor="new-customer-phone" required error={errors.phoneNumber}>
+        <Field label={t("Phone number")} htmlFor="new-customer-phone" required error={errors.phoneNumber}>
           <Input id="new-customer-phone" type="tel" autoFocus={!!start.fullName} autoComplete="off" value={form.phoneNumber} onChange={(e) => set({ phoneNumber: e.target.value })} />
         </Field>
         <Field label="Email" htmlFor="new-customer-email">
-          <Input id="new-customer-email" type="email" autoComplete="off" placeholder={t("Không bắt buộc")} value={form.email} onChange={(e) => set({ email: e.target.value })} />
+          <Input id="new-customer-email" type="email" autoComplete="off" placeholder={t("Optional")} value={form.email} onChange={(e) => set({ email: e.target.value })} />
         </Field>
       </div>
       <DialogFooter>
         <Button type="button" variant="outline" className="sm:mr-auto" onClick={onBack}>
-          <ArrowLeftIcon aria-hidden /> {t("Quay lại")}
+          <ArrowLeftIcon aria-hidden /> {t("Back")}
         </Button>
         <Button type="submit" disabled={create.isPending}>
-          {create.isPending ? t("Đang tạo…") : t("Tạo và chọn")}
+          {create.isPending ? t("Creating…") : t("Create and select")}
         </Button>
       </DialogFooter>
     </form>

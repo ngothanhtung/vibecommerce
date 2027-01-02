@@ -390,7 +390,7 @@ public class ProductAdminService(
     private async Task<string> CheckVendor(long? vendorId) =>
         vendorId == null || await _vendorRepository.Query().AnyAsync(x => x.Id == vendorId && !x.IsDeleted)
             ? null
-            : "Người bán không tồn tại.";
+            : "The seller does not exist.";
 
     public async Task<Result> Update(long id, ProductForm model)
     {
@@ -510,20 +510,20 @@ public class ProductAdminService(
         var ids = (model.Ids ?? []).Distinct().ToList();
         if (ids.Count is 0 or > MaxBulk)
         {
-            return Result.Fail<ProductBulkResult>("Chọn từ 1 đến 500 sản phẩm.");
+            return Result.Fail<ProductBulkResult>("Select between 1 and 500 products.");
         }
 
         foreach (var categoryId in new[] { model.AddCategoryId, model.RemoveCategoryId })
         {
             if (categoryId != null && !await _categoryRepository.Query().AnyAsync(x => x.Id == categoryId && !x.IsDeleted))
             {
-                return Result.Fail<ProductBulkResult>("Danh mục không tồn tại hoặc đã bị xoá.");
+                return Result.Fail<ProductBulkResult>("The category does not exist or was deleted.");
             }
         }
 
         if (model.BrandId != null && !await _brandRepository.Query().AnyAsync(x => x.Id == model.BrandId && !x.IsDeleted))
         {
-            return Result.Fail<ProductBulkResult>("Thương hiệu không tồn tại hoặc đã bị xoá.");
+            return Result.Fail<ProductBulkResult>("The brand does not exist or was deleted.");
         }
 
         var products = await _productRepository.Query().Include(x => x.Categories).Where(x => ids.Contains(x.Id) && !x.IsDeleted).ToListAsync();
@@ -670,7 +670,7 @@ public class ProductAdminService(
     private static string CheckTranslations(ProductForm model) =>
         model.Product.Translations.All(x => TranslationCultures().Contains(x.Culture))
             ? null
-            : "Danh sách ngôn ngữ vừa thay đổi. Hãy tải lại trang rồi lưu lại.";
+            : "The languages have just changed. Reload the page and save again.";
 
     /// <summary>Enabled languages other than the default one, which the product itself is written in.</summary>
     private static List<string> TranslationCultures() =>

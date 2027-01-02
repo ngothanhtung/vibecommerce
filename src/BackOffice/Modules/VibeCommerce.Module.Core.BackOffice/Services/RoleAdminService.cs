@@ -40,11 +40,11 @@ public interface IRoleAdminService
 public class RoleAdminService(VibeDbContext dbContext, RoleManager<Role> roleManager, IPermissionService permissions,
     IBackOfficeContext backOfficeContext) : IRoleAdminService
 {
-    public const string Escalation = "Bạn chỉ được cấp những quyền mà chính bạn đang có.";
-    public const string NotEditable = "Vai trò này có quyền mà bạn không có, bạn không thể thay đổi nó.";
-    public const string AdminNotEditable = "Vai trò quản trị viên luôn có toàn quyền, không chỉnh sửa được.";
-    public const string SystemRole = "Vai trò hệ thống không đổi tên hay xoá được.";
-    public const string DuplicateName = "Đã có vai trò mang tên này.";
+    public const string Escalation = "You can only grant permissions that you have yourself.";
+    public const string NotEditable = "This role has permissions you do not have, so you cannot change it.";
+    public const string AdminNotEditable = "The administrator role always has every permission and cannot be edited.";
+    public const string SystemRole = "System roles cannot be renamed or deleted.";
+    public const string DuplicateName = "A role with this name already exists.";
 
     private readonly VibeDbContext _dbContext = dbContext;
     private readonly RoleManager<Role> _roleManager = roleManager;
@@ -204,7 +204,7 @@ public class RoleAdminService(VibeDbContext dbContext, RoleManager<Role> roleMan
         var holders = await _dbContext.Set<UserRole>().CountAsync(x => x.RoleId == id && !x.User.IsDeleted);
         if (holders > 0)
         {
-            return Result.Fail($"Vai trò đang được gán cho {holders} tài khoản, hãy bỏ vai trò khỏi các tài khoản đó trước.");
+            return Result.Fail($"The role is assigned to {holders} accounts; remove it from them first.");
         }
 
         _dbContext.Set<UserRole>().RemoveRange(_dbContext.Set<UserRole>().Where(x => x.RoleId == id));
@@ -224,7 +224,7 @@ public class RoleAdminService(VibeDbContext dbContext, RoleManager<Role> roleMan
     {
         if (requested.FirstOrDefault(x => !_permissions.IsKnown(x)) is { } unknown)
         {
-            return $"Quyền không tồn tại: {unknown}.";
+            return $"Unknown permission: {unknown}.";
         }
 
         if (!_backOfficeContext.IsAdministrator && !Within(PermissionNames.Expand(requested), await _backOfficeContext.GetPermissions()))
@@ -239,7 +239,7 @@ public class RoleAdminService(VibeDbContext dbContext, RoleManager<Role> roleMan
     {
         if (string.IsNullOrWhiteSpace(name))
         {
-            return "Nhập tên vai trò.";
+            return "Enter a role name.";
         }
 
         var normalized = _roleManager.NormalizeKey(name.Trim());

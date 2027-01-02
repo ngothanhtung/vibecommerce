@@ -18,16 +18,16 @@ export function ServerUnreachable() {
           <EmptyMedia variant="icon">
             <ServerOffIcon />
           </EmptyMedia>
-          <EmptyTitle>{t("Chưa kết nối được máy chủ")}</EmptyTitle>
-          <EmptyDescription>{t("Máy chủ quản trị đang khởi động hoặc tạm ngừng. Trang sẽ tự mở khi kết nối lại được.")}</EmptyDescription>
+          <EmptyTitle>{t("Can't reach the server")}</EmptyTitle>
+          <EmptyDescription>{t("The admin server is starting or has stopped. This page opens by itself once it is back.")}</EmptyDescription>
         </EmptyHeader>
         <EmptyContent>
           <Button variant="outline" onClick={() => window.location.reload()}>
-            <RefreshCwIcon aria-hidden /> {t("Thử lại ngay")}
+            <RefreshCwIcon aria-hidden /> {t("Try again now")}
           </Button>
           {import.meta.env.DEV ? (
             <p className="text-muted-foreground">
-              {t("Máy phát triển: chạy BackOfficeApi bằng lệnh")} <code className="font-mono text-foreground">./scripts/dev.sh</code>
+              {t("Development machine: start BackOfficeApi with")} <code className="font-mono text-foreground">./scripts/dev.sh</code>
             </p>
           ) : null}
         </EmptyContent>
@@ -46,17 +46,17 @@ export function PageError() {
         <EmptyMedia variant="icon">
           <CircleAlertIcon />
         </EmptyMedia>
-        <EmptyTitle>{t("Trang gặp lỗi")}</EmptyTitle>
-        <EmptyDescription>{t("Hãy tải lại trang. Nếu vẫn lỗi, gửi nội dung dưới đây cho người quản trị hệ thống.")}</EmptyDescription>
+        <EmptyTitle>{t("Something went wrong on this page")}</EmptyTitle>
+        <EmptyDescription>{t("Reload the page. If it still fails, send the text below to your system administrator.")}</EmptyDescription>
       </EmptyHeader>
       <EmptyContent>
         {detail ? <code className="max-w-full rounded-md bg-muted px-3 py-2 font-mono text-xs break-words">{detail}</code> : null}
         <div className="flex flex-wrap justify-center gap-2">
           <Button onClick={() => window.location.reload()}>
-            <RefreshCwIcon aria-hidden /> {t("Tải lại")}
+            <RefreshCwIcon aria-hidden /> {t("Reload")}
           </Button>
           <Button variant="outline" render={<Link to="/" />} nativeButton={false}>
-            {t("Về trang chủ")}
+            {t("Go to the home page")}
           </Button>
         </div>
       </EmptyContent>

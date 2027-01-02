@@ -40,18 +40,18 @@ export default function AccountSecurityPage() {
 
   return (
     <>
-      <PageHeader title={t("Bảo mật tài khoản")} description={s ? t("Tài khoản {0}", [s.email]) : undefined} />
+      <PageHeader title={t("Account security")} description={s ? t("Account {0}", [s.email]) : undefined} />
       {mustEnable ? (
         <Alert variant="destructive" className="mb-6">
           <ShieldAlertIcon />
-          <AlertTitle>{t("Cần bật xác thực hai bước")}</AlertTitle>
-          <AlertDescription>{t("Cửa hàng yêu cầu mọi nhân sự bật xác thực hai bước. Bật ngay bên dưới để tiếp tục dùng trang quản trị.")}</AlertDescription>
+          <AlertTitle>{t("Two-step sign-in required")}</AlertTitle>
+          <AlertDescription>{t("The store requires every staff member to use two-step sign-in. Turn it on below to keep using the back office.")}</AlertDescription>
         </Alert>
       ) : null}
       <div className="grid max-w-3xl gap-6">
         <TwoFactorSection state={s} onChanged={refresh} onRecoveryCodes={setRecoveryCodes} />
         <ChangePasswordSection />
-        {s?.lastSignedInOn ? <p className="text-sm text-muted-foreground">{t("Lần đăng nhập gần nhất: {0}", [formatDateTime(s.lastSignedInOn)])}</p> : null}
+        {s?.lastSignedInOn ? <p className="text-sm text-muted-foreground">{t("Last sign-in: {0}", [formatDateTime(s.lastSignedInOn)])}</p> : null}
       </div>
       <RecoveryCodesDialog codes={recoveryCodes} onClose={() => setRecoveryCodes(null)} />
     </>
@@ -76,7 +76,7 @@ function TwoFactorSection({ state, onChanged, onRecoveryCodes }: { state?: Secur
       setSetup(null)
       setCode("")
       onRecoveryCodes(answer.recoveryCodes)
-      toast.success(t("Đã bật xác thực hai bước"))
+      toast.success(t("Two-step sign-in is on"))
       onChanged()
     },
   })
@@ -86,7 +86,7 @@ function TwoFactorSection({ state, onChanged, onRecoveryCodes }: { state?: Secur
     meta: { silent: true },
     onSuccess: () => {
       setPrompt(null)
-      toast.success(t("Đã tắt xác thực hai bước"))
+      toast.success(t("Two-step sign-in is off"))
       onChanged()
     },
   })
@@ -103,30 +103,30 @@ function TwoFactorSection({ state, onChanged, onRecoveryCodes }: { state?: Secur
 
   return (
     <Section
-      title={t("Xác thực hai bước")}
-      description={t("Ngoài mật khẩu, mỗi lần đăng nhập cần mã 6 số từ ứng dụng xác thực (Google Authenticator, Microsoft Authenticator, 1Password…).")}
+      title={t("Two-step sign-in")}
+      description={t("Besides your password, every sign-in needs a 6-digit code from an authenticator app (Google Authenticator, Microsoft Authenticator, 1Password…).")}
     >
-      <Field label={t("Trạng thái")}>
+      <Field label={t("Status")}>
         <div className="flex min-h-8 items-center">
-          {state ? <FlagDot on={state.twoFactorEnabled} onLabel={t("Đang bật")} offLabel={t("Chưa bật")} /> : null}
+          {state ? <FlagDot on={state.twoFactorEnabled} onLabel={t("Enabled")} offLabel={t("Not enabled")} /> : null}
         </div>
       </Field>
 
       {state?.twoFactorEnabled ? (
         <>
-          <Field label={t("Mã khôi phục còn lại")}>
+          <Field label={t("Recovery codes left")}>
             <div className="flex min-h-8 items-center gap-2 tabular-nums">
               {state.recoveryCodesLeft}
-              {state.recoveryCodesLeft <= 3 ? <span className="text-sm text-destructive">{t("Sắp hết, hãy tạo mã mới.")}</span> : null}
+              {state.recoveryCodesLeft <= 3 ? <span className="text-sm text-destructive">{t("Running low, create new codes.")}</span> : null}
             </div>
           </Field>
           <div className="flex flex-wrap gap-2">
             <Button variant="outline" onClick={() => setPrompt("codes")}>
-              <KeyRoundIcon aria-hidden /> {t("Tạo lại mã khôi phục")}
+              <KeyRoundIcon aria-hidden /> {t("New recovery codes")}
             </Button>
             {state.twoFactorRequired ? null : (
               <Button variant="outline" onClick={() => setPrompt("disable")}>
-                {t("Tắt xác thực hai bước")}
+                {t("Turn off two-step sign-in")}
               </Button>
             )}
           </div>
@@ -142,14 +142,14 @@ function TwoFactorSection({ state, onChanged, onRecoveryCodes }: { state?: Secur
         >
           <ol className="grid list-decimal gap-4 pl-5 text-sm">
             <li>
-              <p>{t("Mở ứng dụng xác thực trên điện thoại và quét mã QR này:")}</p>
-              <img src={setup.qrCode} alt={t("Mã QR xác thực hai bước")} className="mt-2 size-48 rounded-md border bg-white p-2" />
+              <p>{t("Open the authenticator app on your phone and scan this QR code:")}</p>
+              <img src={setup.qrCode} alt={t("Two-step sign-in QR code")} className="mt-2 size-48 rounded-md border bg-white p-2" />
               <p className="mt-2 text-muted-foreground">
-                {t("Không quét được? Nhập khoá này vào ứng dụng:")} <code className="font-mono text-foreground">{setup.sharedKey}</code>
+                {t("Can't scan it? Enter this key in the app:")} <code className="font-mono text-foreground">{setup.sharedKey}</code>
               </p>
             </li>
             <li>
-              <p>{t("Nhập mã 6 số ứng dụng hiển thị:")}</p>
+              <p>{t("Enter the 6-digit code the app shows:")}</p>
             </li>
           </ol>
           {enable.error ? (
@@ -158,31 +158,31 @@ function TwoFactorSection({ state, onChanged, onRecoveryCodes }: { state?: Secur
               <AlertDescription>{message(enable.error)}</AlertDescription>
             </Alert>
           ) : null}
-          <Field label={t("Mã xác thực")} htmlFor="totp">
+          <Field label={t("Authentication code")} htmlFor="totp">
             <Input id="totp" inputMode="numeric" autoComplete="one-time-code" maxLength={7} placeholder="123456" value={code} onChange={(e) => setCode(e.target.value)} />
           </Field>
           <div className="flex gap-2">
             <Button type="submit" disabled={enable.isPending || !code.trim()}>
-              {enable.isPending ? t("Đang kiểm tra…") : t("Bật xác thực hai bước")}
+              {enable.isPending ? t("Checking…") : t("Turn on two-step sign-in")}
             </Button>
             <Button type="button" variant="outline" onClick={() => setSetup(null)}>
-              {t("Huỷ")}
+              {t("Cancel")}
             </Button>
           </div>
         </form>
       ) : (
         <div>
           <Button onClick={() => start.mutate()} disabled={start.isPending}>
-            <ShieldCheckIcon aria-hidden /> {t("Thiết lập xác thực hai bước")}
+            <ShieldCheckIcon aria-hidden /> {t("Set up two-step sign-in")}
           </Button>
         </div>
       )}
 
       <PasswordPrompt
         open={prompt !== null}
-        title={prompt === "disable" ? t("Tắt xác thực hai bước?") : t("Tạo lại mã khôi phục?")}
-        description={prompt === "disable" ? t("Đăng nhập sẽ chỉ cần mật khẩu. Nhập mật khẩu để xác nhận.") : t("Các mã khôi phục cũ sẽ hết hiệu lực. Nhập mật khẩu để xác nhận.")}
-        confirmLabel={prompt === "disable" ? t("Tắt xác thực hai bước") : t("Tạo mã mới")}
+        title={prompt === "disable" ? t("Turn off two-step sign-in?") : t("Create new recovery codes?")}
+        description={prompt === "disable" ? t("Signing in will only need your password. Enter your password to confirm.") : t("Your old recovery codes will stop working. Enter your password to confirm.")}
+        confirmLabel={prompt === "disable" ? t("Turn off two-step sign-in") : t("Create new codes")}
         pending={disable.isPending || renew.isPending}
         error={prompt === "disable" ? disable.error : renew.error}
         onConfirm={(password) => (prompt === "disable" ? disable.mutate(password) : renew.mutate(password))}
@@ -207,7 +207,7 @@ export function ChangePasswordSection({ onChanged }: { onChanged?: () => void })
     mutationFn: () => api("/api/account/password", { method: "POST", json: { currentPassword: current, newPassword: next } }),
     meta: { silent: true },
     onSuccess: () => {
-      toast.success(t("Đã đổi mật khẩu. Các phiên đăng nhập khác sẽ bị đăng xuất."))
+      toast.success(t("Password changed. Your other sessions will be signed out."))
       setCurrent("")
       setNext("")
       setConfirm("")
@@ -218,9 +218,9 @@ export function ChangePasswordSection({ onChanged }: { onChanged?: () => void })
   const submit = (event: FormEvent) => {
     event.preventDefault()
     const found = {
-      current: current ? undefined : t("Nhập mật khẩu hiện tại."),
+      current: current ? undefined : t("Enter your current password."),
       next: staffPasswordProblem(next),
-      confirm: next !== confirm ? t("Mật khẩu nhập lại không khớp.") : undefined,
+      confirm: next !== confirm ? t("The passwords do not match.") : undefined,
     }
     setErrors(found)
     if (!found.current && !found.next && !found.confirm) change.mutate()
@@ -228,25 +228,25 @@ export function ChangePasswordSection({ onChanged }: { onChanged?: () => void })
 
   return (
     <form onSubmit={submit} noValidate>
-      <Section title={t("Đổi mật khẩu")} description={t("Đổi mật khẩu sẽ đăng xuất các phiên đăng nhập khác của bạn.")}>
+      <Section title={t("Change password")} description={t("Changing your password signs out your other sessions.")}>
         {change.error ? (
           <Alert variant="destructive">
             <AlertTriangleIcon />
             <AlertDescription>{message(change.error)}</AlertDescription>
           </Alert>
         ) : null}
-        <Field label={t("Mật khẩu hiện tại")} htmlFor="currentPassword" error={errors.current}>
+        <Field label={t("Current password")} htmlFor="currentPassword" error={errors.current}>
           <Input id="currentPassword" type="password" autoComplete="current-password" value={current} aria-invalid={!!errors.current} onChange={(e) => setCurrent(e.target.value)} />
         </Field>
-        <Field label={t("Mật khẩu mới")} htmlFor="newPassword" error={errors.next} hint={t("Ít nhất 8 ký tự, gồm cả chữ và số.")}>
+        <Field label={t("New password")} htmlFor="newPassword" error={errors.next} hint={t("At least 8 characters, with letters and digits.")}>
           <Input id="newPassword" type="password" autoComplete="new-password" value={next} aria-invalid={!!errors.next} onChange={(e) => setNext(e.target.value)} />
         </Field>
-        <Field label={t("Nhập lại mật khẩu mới")} htmlFor="confirmPassword" error={errors.confirm}>
+        <Field label={t("Repeat new password")} htmlFor="confirmPassword" error={errors.confirm}>
           <Input id="confirmPassword" type="password" autoComplete="new-password" value={confirm} aria-invalid={!!errors.confirm} onChange={(e) => setConfirm(e.target.value)} />
         </Field>
         <div>
           <Button type="submit" disabled={change.isPending}>
-            {change.isPending ? t("Đang lưu…") : t("Đổi mật khẩu")}
+            {change.isPending ? t("Saving…") : t("Change password")}
           </Button>
         </div>
       </Section>
@@ -304,11 +304,11 @@ function PasswordPrompt({
                 <AlertDescription>{message(error)}</AlertDescription>
               </Alert>
             ) : null}
-            <Input type="password" autoComplete="current-password" autoFocus aria-label={t("Mật khẩu")} value={password} onChange={(e) => setPassword(e.target.value)} />
+            <Input type="password" autoComplete="current-password" autoFocus aria-label={t("Password")} value={password} onChange={(e) => setPassword(e.target.value)} />
           </div>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose}>
-              {t("Huỷ")}
+              {t("Cancel")}
             </Button>
             <Button type="submit" disabled={pending || !password}>
               {confirmLabel}
@@ -327,8 +327,8 @@ function RecoveryCodesDialog({ codes, onClose }: { codes: string[] | null; onClo
     <Dialog open={!!codes} onOpenChange={(next) => !next && onClose()}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader className={dialogHeaderBar}>
-          <DialogTitle>{t("Mã khôi phục")}</DialogTitle>
-          <DialogDescription>{t("Lưu các mã này ở nơi an toàn. Mỗi mã dùng được một lần để đăng nhập khi bạn mất điện thoại. Chúng sẽ không hiện lại.")}</DialogDescription>
+          <DialogTitle>{t("Recovery code")}</DialogTitle>
+          <DialogDescription>{t("Keep these codes somewhere safe. Each one signs you in once if you lose your phone. They will not be shown again.")}</DialogDescription>
         </DialogHeader>
         <div className={dialogBody}>
           <ul className="grid grid-cols-2 gap-2 rounded-md border bg-muted/40 p-4 font-mono text-sm">
@@ -339,9 +339,9 @@ function RecoveryCodesDialog({ codes, onClose }: { codes: string[] | null; onClo
           <Button
             type="button"
             variant="outline"
-            onClick={() => navigator.clipboard.writeText(text).then(() => toast.success(t("Đã chép mã khôi phục")))}
+            onClick={() => navigator.clipboard.writeText(text).then(() => toast.success(t("Recovery codes copied")))}
           >
-            <CopyIcon aria-hidden /> {t("Chép")}
+            <CopyIcon aria-hidden /> {t("Copy")}
           </Button>
           <Button
             type="button"
@@ -355,10 +355,10 @@ function RecoveryCodesDialog({ codes, onClose }: { codes: string[] | null; onClo
               setTimeout(() => URL.revokeObjectURL(url), 1000)
             }}
           >
-            <DownloadIcon aria-hidden /> {t("Tải về")}
+            <DownloadIcon aria-hidden /> {t("Download")}
           </Button>
           <Button type="button" onClick={onClose}>
-            {t("Tôi đã lưu")}
+            {t("I saved them")}
           </Button>
         </DialogFooter>
       </DialogContent>

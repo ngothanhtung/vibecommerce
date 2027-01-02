@@ -71,7 +71,7 @@ export function RestaurantScreen({ shift }: { shift: OpenShift }) {
   useEffect(() => {
     if (!current || current.id !== tabId || current.status === TAB_OPEN) return
     if (current.status === TAB_MERGED && current.mergedIntoTabId) {
-      toast.info(t("{0} đã được gộp vào đơn khác.", [current.label]))
+      toast.info(t("{0} was merged into another order.", [current.label]))
       setTabId(current.mergedIntoTabId)
     } else {
       setTabId(null)
@@ -81,7 +81,7 @@ export function RestaurantScreen({ shift }: { shift: OpenShift }) {
   const reprintLast = async () => {
     const last = useSale.getState().done?.orderId ?? (await get<ShiftSale[]>("shifts/current/sales").catch(() => []))[0]?.orderId
     if (last) void printReceipt(last, true)
-    else toast.info(t("Chưa có đơn nào trong ca."))
+    else toast.info(t("No sales in this shift yet."))
   }
 
   const drawer = async () => {
@@ -96,19 +96,19 @@ export function RestaurantScreen({ shift }: { shift: OpenShift }) {
         <span className="font-medium">
           {cashier.register.code} · {cashier.register.name}
         </span>
-        <span className="text-muted-foreground">{t("Ca mở lúc {0}", [formatTime(shift.openedOn)])}</span>
+        <span className="text-muted-foreground">{t("Shift opened at {0}", [formatTime(shift.openedOn)])}</span>
         <Badge variant={online ? "outline" : "destructive"} className="gap-1">
           {online ? <WifiIcon /> : <WifiOffIcon />}
-          {online ? t("Trực tuyến") : t("Mất kết nối")}
+          {online ? t("Online") : t("Offline")}
         </Badge>
         <span className="flex items-center gap-1 text-xs text-muted-foreground" title={catalog.error ?? undefined}>
           <DatabaseIcon className="size-3.5" />
-          {catalog.syncing ? t("Đang tải danh mục…") : catalog.count != null ? t("{0} sản phẩm · {1}", [catalog.count, catalog.at ? formatTime(new Date(catalog.at).toISOString()) : "—"]) : t("Chưa có danh mục")}
+          {catalog.syncing ? t("Loading the catalog…") : catalog.count != null ? t("{0} products · {1}", [catalog.count, catalog.at ? formatTime(new Date(catalog.at).toISOString()) : "—"]) : t("No catalog yet")}
         </span>
         <span className="ml-auto text-muted-foreground">{cashier.fullName}</span>
         <Button variant="outline" size="lg" onClick={() => setDialog("sales")}>
           <ListIcon data-icon="inline-start" />
-          {t("Đơn trong ca")}
+          {t("Shift sales")}
         </Button>
         <DropdownMenu>
           <DropdownMenuTrigger render={<Button variant="outline" size="icon-lg" aria-label={t("Menu")} />}>
@@ -117,28 +117,28 @@ export function RestaurantScreen({ shift }: { shift: OpenShift }) {
           <DropdownMenuContent align="end" className="w-60">
             <DropdownMenuItem onClick={() => void drawer()}>
               <ArchiveIcon />
-              {t("Mở két")}
+              {t("Open drawer")}
             </DropdownMenuItem>
             <DropdownMenuItem onClick={() => setDialog("movement")}>
               <ArrowDownUpIcon />
-              {t("Thu / chi tiền mặt")}
+              {t("Cash in / out")}
             </DropdownMenuItem>
             <DropdownMenuItem onClick={() => void reprintLast()}>
               <ListIcon />
-              {t("In lại hoá đơn gần nhất")}
+              {t("Reprint the latest receipt")}
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem onClick={() => setDialog("settings")}>
               <SettingsIcon />
-              {t("Cài đặt máy")}
+              {t("Machine settings")}
             </DropdownMenuItem>
             <DropdownMenuItem disabled={locked || !online} onClick={() => setDialog("close")}>
               <LockIcon />
-              {t("Đóng ca")}
+              {t("Close shift")}
             </DropdownMenuItem>
             <DropdownMenuItem disabled={locked} onClick={() => void signOut()}>
               <LogOutIcon />
-              {t("Đăng xuất")}
+              {t("Sign out")}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
@@ -147,9 +147,9 @@ export function RestaurantScreen({ shift }: { shift: OpenShift }) {
       {!online && (
         <div role="alert" className="flex items-center gap-2 bg-destructive px-4 py-2 text-white">
           <WifiOffIcon className="size-4" />
-          <span className="flex-1">{t("Mất kết nối tới máy chủ. Vẫn ghi món chưa gửi bếp được trên máy; gửi bếp, đổi bàn và thanh toán bị khoá cho tới khi có mạng.")}</span>
+          <span className="flex-1">{t("Lost connection to the server. Items can still be noted on this computer; sending to the kitchen, moving tables and paying are locked until it is back.")}</span>
           <Button size="sm" variant="secondary" onClick={() => void pingNow()}>
-            {t("Thử lại")}
+            {t("Try again")}
           </Button>
         </div>
       )}
@@ -162,7 +162,7 @@ export function RestaurantScreen({ shift }: { shift: OpenShift }) {
         <div className="flex flex-col items-start gap-3 p-4">
           <ErrorAlert error={tab.error} />
           <Button variant="outline" size="lg" onClick={() => setTabId(null)}>
-            {t("Sơ đồ bàn")}
+            {t("Floor plan")}
           </Button>
         </div>
       ) : (

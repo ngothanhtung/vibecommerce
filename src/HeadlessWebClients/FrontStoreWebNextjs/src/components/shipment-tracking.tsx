@@ -6,16 +6,16 @@ import { LiveRefresh, ShipmentMap } from "./shipment-map";
 
 /** Shipment status (ShipmentStatus of the API) with the storefront's labels and colours. */
 const STATUS: Record<number, { label: string; tone: string }> = {
-  10: { label: "Chờ lấy hàng", tone: "bg-amber-50 text-amber-700" },
-  20: { label: "Đang lấy hàng", tone: "bg-sky-50 text-sky-700" },
-  30: { label: "Đang vận chuyển", tone: "bg-sky-50 text-sky-700" },
-  40: { label: "Đang giao", tone: "bg-sky-50 text-sky-700" },
-  50: { label: "Đã giao", tone: "bg-emerald-50 text-emerald-700" },
-  60: { label: "Giao không thành công", tone: "bg-red-50 text-red-700" },
-  70: { label: "Đang hoàn về shop", tone: "bg-amber-50 text-amber-700" },
-  80: { label: "Đã hoàn về shop", tone: "bg-stone-100 text-stone-600" },
-  90: { label: "Đã huỷ", tone: "bg-stone-100 text-stone-600" },
-  95: { label: "Sự cố giao hàng", tone: "bg-red-50 text-red-700" },
+  10: { label: "Waiting for pickup", tone: "bg-amber-50 text-amber-700" },
+  20: { label: "Picking up", tone: "bg-sky-50 text-sky-700" },
+  30: { label: "In transit", tone: "bg-sky-50 text-sky-700" },
+  40: { label: "Delivering", tone: "bg-sky-50 text-sky-700" },
+  50: { label: "Delivered", tone: "bg-emerald-50 text-emerald-700" },
+  60: { label: "Delivery failed", tone: "bg-red-50 text-red-700" },
+  70: { label: "Returning to the shop", tone: "bg-amber-50 text-amber-700" },
+  80: { label: "Returned to the shop", tone: "bg-stone-100 text-stone-600" },
+  90: { label: "Canceled", tone: "bg-stone-100 text-stone-600" },
+  95: { label: "Delivery problem", tone: "bg-red-50 text-red-700" },
 };
 
 type Props = { shipments: ShipmentTracking[]; map: MapSettings | null; t: Translate; culture: string; timeZone: string };
@@ -25,7 +25,7 @@ export function ShipmentTrackingList({ shipments, map, t, culture, timeZone }: P
   if (!shipments.length) return null;
   return (
     <div className="space-y-4">
-      <h3 className="text-xl font-semibold">{t("Giao hàng")}</h3>
+      <h3 className="text-xl font-semibold">{t("Delivery")}</h3>
       {shipments.some((s) => s.isLive) && <LiveRefresh />}
       {shipments.map((s) => {
         const status = STATUS[s.status];
@@ -35,10 +35,10 @@ export function ShipmentTrackingList({ shipments, map, t, culture, timeZone }: P
           <div key={s.id} className="card space-y-4 p-5 text-sm">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <p className="font-semibold">{s.serviceName ?? s.carrierName}</p>
+                <p className="font-semibold">{s.serviceName ?? t(s.carrierName)}</p>
                 {s.trackingNumber && (
                   <p className="text-muted">
-                    {t("Mã vận đơn")}:{" "}
+                    {t("Tracking number")}:{" "}
                     {s.trackingUrl ? (
                       <a href={s.trackingUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-ink underline">
                         {s.trackingNumber} <ExternalLink className="size-3.5" />
@@ -49,10 +49,10 @@ export function ShipmentTrackingList({ shipments, map, t, culture, timeZone }: P
                   </p>
                 )}
                 {s.deliveredOn ? (
-                  <p className="text-muted">{t("Đã giao lúc {0}", formatDate(s.deliveredOn, culture, timeZone, true))}</p>
+                  <p className="text-muted">{t("Delivered on {0}", formatDate(s.deliveredOn, culture, timeZone, true))}</p>
                 ) : (
                   s.expectedDeliveryOn &&
-                  !s.isFinal && <p className="text-muted">{t("Dự kiến giao: {0}", formatDate(s.expectedDeliveryOn, culture, timeZone))}</p>
+                  !s.isFinal && <p className="text-muted">{t("Expected delivery: {0}", formatDate(s.expectedDeliveryOn, culture, timeZone))}</p>
                 )}
               </div>
               <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium ${status?.tone ?? "bg-stone-100 text-stone-600"}`}>
@@ -83,7 +83,7 @@ export function ShipmentTrackingList({ shipments, map, t, culture, timeZone }: P
             {hasMap && (
               <div className="space-y-1">
                 <ShipmentMap settings={map} origin={s.origin} destination={s.destination} courier={courierPoint} route={s.route} />
-                {s.isLive && courierPoint && <p className="text-xs text-muted">{t("Vị trí tài xế tự cập nhật.")}</p>}
+                {s.isLive && courierPoint && <p className="text-xs text-muted">{t("The driver's position refreshes automatically.")}</p>}
               </div>
             )}
             {s.events.length > 0 && (
@@ -103,7 +103,7 @@ export function ShipmentTrackingList({ shipments, map, t, culture, timeZone }: P
             )}
             {shipments.length > 1 && s.items.length > 0 && (
               <p className="text-muted">
-                {t("Trong kiện này")}: {s.items.map((x) => `${x.productName} × ${x.quantity}`).join(", ")}
+                {t("In this parcel")}: {s.items.map((x) => `${x.productName} × ${x.quantity}`).join(", ")}
               </p>
             )}
           </div>

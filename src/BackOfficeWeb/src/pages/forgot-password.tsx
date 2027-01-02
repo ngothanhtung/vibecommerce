@@ -33,36 +33,36 @@ export default function ForgotPasswordPage() {
     <AuthShell>
       <form noValidate onSubmit={submit} aria-labelledby="forgot-title">
         <FieldGroup>
-          <AuthTitle id="forgot-title" title={t("Quên mật khẩu")} description={t("Nhập email tài khoản nhân sự, chúng tôi sẽ gửi liên kết đặt lại mật khẩu.")} />
+          <AuthTitle id="forgot-title" title={t("Forgot password")} description={t("Enter your staff account email and we'll send you a password reset link.")} />
 
           {send.isSuccess ? (
             <Alert>
               <MailCheckIcon />
-              <AlertTitle>{t("Đã gửi yêu cầu")}</AlertTitle>
-              <AlertDescription>{t("Nếu email thuộc một tài khoản nhân sự đang hoạt động, bạn sẽ nhận được liên kết trong vài phút. Liên kết có hiệu lực một ngày.")}</AlertDescription>
+              <AlertTitle>{t("Request sent")}</AlertTitle>
+              <AlertDescription>{t("If the email belongs to an active staff account, you'll get a link within a few minutes. The link is valid for one day.")}</AlertDescription>
             </Alert>
           ) : null}
           {send.error ? (
             <Alert variant="destructive">
               <AlertTriangleIcon />
-              <AlertDescription>{send.error instanceof ApiError ? send.error.message : t("Không gửi được yêu cầu. Thử lại sau.")}</AlertDescription>
+              <AlertDescription>{send.error instanceof ApiError ? send.error.message : t("Could not send the request. Try again later.")}</AlertDescription>
             </Alert>
           ) : null}
 
           <Field data-invalid={invalid || undefined}>
             <FieldLabel htmlFor="email">Email</FieldLabel>
             <Input id="email" type="email" autoComplete="username" autoFocus value={email} aria-invalid={invalid} onChange={(e) => setEmail(e.target.value)} />
-            {invalid ? <FieldError>{t("Nhập email hợp lệ.")}</FieldError> : null}
+            {invalid ? <FieldError>{t("Enter a valid email.")}</FieldError> : null}
           </Field>
 
           <Field>
             <Button type="submit" disabled={send.isPending || xsrf.isPending}>
-              {send.isPending ? t("Đang gửi…") : t("Gửi liên kết")}
+              {send.isPending ? t("Sending…") : t("Send link")}
             </Button>
           </Field>
 
           <FieldDescription className="text-center">
-            <Link to="/login">{t("Quay lại đăng nhập")}</Link>
+            <Link to="/login">{t("Back to sign-in")}</Link>
           </FieldDescription>
         </FieldGroup>
       </form>

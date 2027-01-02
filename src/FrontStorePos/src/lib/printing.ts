@@ -57,13 +57,13 @@ export const printer = {
 }
 
 /**
- * Prints the receipt of a paid order. A printer error never undoes the sale: it is reported and "In lại" stays
+ * Prints the receipt of a paid order. A printer error never undoes the sale: it is reported and "Reprint" stays
  * available (the server counts every print, so the second copy says "In lại").
  */
 export async function printReceipt(orderId: number, reprint = false): Promise<PrintOutcome> {
   const settings = useSettings.getState()
   if (!settings.printer || !printer.printReceipt) {
-    if (reprint) toast.warning(t("Chưa cài máy in hoá đơn cho máy này (Cài đặt máy)."))
+    if (reprint) toast.warning(t("No receipt printer is set up for this computer (Machine settings)."))
     return "no-printer"
   }
   try {
@@ -71,7 +71,7 @@ export async function printReceipt(orderId: number, reprint = false): Promise<Pr
     await printer.printReceipt(receipt)
     return "printed"
   } catch (error) {
-    toast.error(t("Không in được hoá đơn #{0}: {1}", [orderId, errorMessage(error)]), { duration: 10_000 })
+    toast.error(t("Could not print receipt #{0}: {1}", [orderId, errorMessage(error)]), { duration: 10_000 })
     return "failed"
   }
 }
@@ -79,14 +79,14 @@ export async function printReceipt(orderId: number, reprint = false): Promise<Pr
 export async function openDrawer(): Promise<boolean> {
   const settings = useSettings.getState()
   if (!settings.printer || !printer.openDrawer) {
-    toast.warning(t("Chưa cài máy in hoá đơn cho máy này (Cài đặt máy)."))
+    toast.warning(t("No receipt printer is set up for this computer (Machine settings)."))
     return false
   }
   try {
     await printer.openDrawer()
     return true
   } catch (error) {
-    toast.error(t("Không mở được két: {0}", [errorMessage(error)]))
+    toast.error(t("Could not open the drawer: {0}", [errorMessage(error)]))
     return false
   }
 }
@@ -98,7 +98,7 @@ export async function printShiftReport(report: ShiftReport): Promise<PrintOutcom
     await printer.printShiftReport(report)
     return "printed"
   } catch (error) {
-    toast.error(t("Không in được báo cáo ca: {0}", [errorMessage(error)]))
+    toast.error(t("Could not print the shift report: {0}", [errorMessage(error)]))
     return "failed"
   }
 }

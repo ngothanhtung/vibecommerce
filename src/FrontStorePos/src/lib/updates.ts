@@ -45,8 +45,8 @@ export async function checkForUpdate() {
 function updateError(error: unknown) {
   const detail = error instanceof Error ? error.message : String(error)
   return /signature/i.test(detail)
-    ? t("Gói cập nhật không đúng chữ ký nên đã bị từ chối. Báo cho người quản trị.")
-    : t("Không cập nhật được ({0}). Thử lại sau.", [detail])
+    ? t("The update package has a wrong signature and was refused. Tell your administrator.")
+    : t("Could not update ({0}). Try again later.", [detail])
 }
 
 export async function installUpdate() {

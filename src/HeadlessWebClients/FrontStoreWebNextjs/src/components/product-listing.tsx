@@ -40,7 +40,7 @@ export async function ListingView({ basePath, scope, query, keep = {} }: Listing
     getCurrency(),
     listProducts({ ...scope, ...params, pageSize: PAGE_SIZE, facets: true }),
   ]);
-  const labels = { callForPricing: t("Liên hệ"), outOfStock: t("Hết hàng") };
+  const labels = { callForPricing: t("Call for price"), outOfStock: t("Out of stock") };
   const facets = list.facets;
   const values = { categories: params.categories, brands: params.brands, minPrice: params.minPrice, maxPrice: params.maxPrice };
 
@@ -60,14 +60,14 @@ export async function ListingView({ basePath, scope, query, keep = {} }: Listing
       </aside>
       <div>
         <div className="mb-6 flex items-center justify-between gap-4">
-          <p className="text-sm text-muted">{t("{0} sản phẩm", list.total)}</p>
+          <p className="text-sm text-muted">{t("{0} products", list.total)}</p>
           <SortSelect value={params.sort} />
         </div>
-        <h2 className="sr-only">{t("Danh sách sản phẩm")}</h2>
+        <h2 className="sr-only">{t("Products")}</h2>
         {list.items.length === 0 ? (
           <div className="card flex flex-col items-center gap-3 px-6 py-16 text-center text-muted">
             <PackageSearch className="size-10" />
-            <p>{t("Không có sản phẩm nào phù hợp.")}</p>
+            <p>{t("No products match.")}</p>
           </div>
         ) : (
           <ProductGrid products={list.items} labels={labels} columns={3} eager={2} />

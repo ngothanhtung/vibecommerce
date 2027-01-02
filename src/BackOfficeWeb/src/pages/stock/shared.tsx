@@ -48,30 +48,30 @@ export function dayToInstant(day: string) {
 /* ---------------------------------------------------------------- Ledger rows */
 
 export const MOVEMENT_TYPE: Record<number, string> = {
-  1: t("Tồn đầu kỳ"),
-  10: t("Nhập kho"),
-  20: t("Xuất kho"),
-  30: t("Chuyển đi"),
-  31: t("Chuyển đến"),
-  40: t("Xuất bán (trừ lùi)"),
-  45: t("Vận đơn huỷ / hoàn về kho"),
-  50: t("Khách trả hàng"),
-  60: t("Kiểm kê"),
-  70: t("Điều chỉnh"),
-  80: t("Giữ hàng cho đơn"),
-  81: t("Bỏ giữ hàng"),
+  1: t("Opening stock"),
+  10: t("Receive stock"),
+  20: t("Issue"),
+  30: t("Transfer out"),
+  31: t("Transfer in"),
+  40: t("Sale (automatic deduction)"),
+  45: t("Shipment cancelled / returned"),
+  50: t("Customer return"),
+  60: t("Count"),
+  70: t("Adjustment"),
+  80: t("Held for order"),
+  81: t("Released"),
 }
 
 export const MOVEMENT_TYPE_OPTIONS: FilterOption[] = Object.entries(MOVEMENT_TYPE).map(([value, label]) => ({ value, label }))
 
 export const SOURCE_LABEL: Record<string, string> = {
-  system: t("Hệ thống"),
-  order: t("Đơn hàng"),
-  shipment: t("Vận đơn"),
-  "return-request": t("Trả hàng"),
-  "stock-document": t("Phiếu kho"),
-  "stock-count": t("Kiểm kê"),
-  adjustment: t("Điều chỉnh tay"),
+  system: t("System"),
+  order: t("Orders"),
+  shipment: t("Shipments"),
+  "return-request": t("Returns"),
+  "stock-document": t("Stock documents"),
+  "stock-count": t("Count"),
+  adjustment: t("Manual adjustment"),
 }
 
 /** Route of a stock document by its type (1 receipt, 2 issue, 3 transfer). */
@@ -139,7 +139,7 @@ export function LedgerSource({ row }: { row: LedgerRow }) {
       ) : null}
       {row.orderId && row.sourceType !== "order" ? (
         <Link to={`/orders/${row.orderId}`} className="text-xs text-muted-foreground hover:underline">
-          {t("Đơn #{0}", [row.orderId])}
+          {t("Order #{0}", [row.orderId])}
         </Link>
       ) : null}
     </span>
@@ -152,9 +152,9 @@ export function MovementTypeCell({ row }: { row: LedgerRow }) {
     <span className="grid">
       <span>
         {MOVEMENT_TYPE[row.type] ?? row.type}
-        {row.isReversal ? <span className="text-muted-foreground"> · {t("bút toán đảo")}</span> : null}
+        {row.isReversal ? <span className="text-muted-foreground"> · {t("reversal")}</span> : null}
       </span>
-      {row.bundleName ? <span className="text-xs text-muted-foreground">{t("Thành phần của combo {0}", [row.bundleName])}</span> : null}
+      {row.bundleName ? <span className="text-xs text-muted-foreground">{t("Component of bundle {0}", [row.bundleName])}</span> : null}
     </span>
   )
 }
@@ -162,30 +162,30 @@ export function MovementTypeCell({ row }: { row: LedgerRow }) {
 /* ---------------------------------------------------------------- Documents */
 
 export const DOCUMENT_STATUS: Record<number, { label: string; tone: StatusTone }> = {
-  10: { label: t("Nháp"), tone: "grey" },
-  20: { label: t("Chờ duyệt"), tone: "amber" },
-  25: { label: t("Đang chuyển"), tone: "blue" },
-  30: { label: t("Đã ghi sổ"), tone: "green" },
-  40: { label: t("Đã huỷ"), tone: "red" },
+  10: { label: t("Draft"), tone: "grey" },
+  20: { label: t("Pending approval"), tone: "amber" },
+  25: { label: t("Being transferred"), tone: "blue" },
+  30: { label: t("Posted"), tone: "green" },
+  40: { label: t("Canceled"), tone: "red" },
 }
 
 export const COUNT_STATUS: Record<number, { label: string; tone: StatusTone }> = {
-  10: { label: t("Đang kiểm"), tone: "blue" },
-  20: { label: t("Chờ duyệt"), tone: "amber" },
-  30: { label: t("Đã ghi sổ"), tone: "green" },
-  40: { label: t("Đã huỷ"), tone: "red" },
+  10: { label: t("Counting"), tone: "blue" },
+  20: { label: t("Pending approval"), tone: "amber" },
+  30: { label: t("Posted"), tone: "green" },
+  40: { label: t("Canceled"), tone: "red" },
 }
 
 export const DOCUMENT_REASON: Record<number, string> = {
-  10: t("Mua hàng"),
-  19: t("Nhập khác"),
-  20: t("Hàng hỏng"),
-  21: t("Hết hạn"),
-  22: t("Dùng nội bộ"),
-  23: t("Trả nhà cung cấp"),
-  24: t("Tặng / khuyến mãi"),
-  29: t("Xuất khác"),
-  30: t("Chuyển kho"),
+  10: t("Purchase"),
+  19: t("Other receipt"),
+  20: t("Damaged"),
+  21: t("Expired"),
+  22: t("Internal use"),
+  23: t("Return to supplier"),
+  24: t("Gift / promotion"),
+  29: t("Other issue"),
+  30: t("Transfers"),
 }
 
 export const REASONS_BY_TYPE: Record<number, number[]> = { 1: [10, 19], 2: [20, 21, 22, 23, 24, 29], 3: [30] }
@@ -281,17 +281,17 @@ export function StockProductPicker({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[calc(100svh-2rem)] grid-rows-[auto_minmax(0,1fr)_auto] sm:max-w-3xl">
         <DialogHeader className={dialogHeaderBar}>
-          <DialogTitle>{t("Thêm sản phẩm")}</DialogTitle>
+          <DialogTitle>{t("Add product")}</DialogTitle>
           <DialogDescription>
-            {source === "stock" ? t("Sản phẩm đang có trong kho. Sản phẩm có biến thể được liệt kê theo từng biến thể.") : t("Mọi sản phẩm kho này được phép chứa, kể cả sản phẩm chưa từng nhập.")}
+            {source === "stock" ? t("Products stocked in the warehouse. Products with variants are listed per variant.") : t("Every product this warehouse may stock, including ones never received.")}
           </DialogDescription>
         </DialogHeader>
         <div className={`${dialogBody} grid content-start gap-3`}>
           <InputGroup>
             <InputGroupInput
               autoFocus
-              aria-label={t("Tìm sản phẩm")}
-              placeholder={source === "stock" ? t("Tên sản phẩm hoặc SKU…") : t("Tên sản phẩm…")}
+              aria-label={t("Find products")}
+              placeholder={source === "stock" ? t("Product name or SKU…") : t("Product name…")}
               value={term}
               onChange={(e) => setTerm(e.target.value)}
             />
@@ -300,11 +300,11 @@ export function StockProductPicker({
             </InputGroupAddon>
           </InputGroup>
           <DataTable
-            caption={t("Kết quả tìm sản phẩm")}
+            caption={t("Product search results")}
             rows={query.data?.items}
             isLoading={query.isLoading}
             getRowKey={(r) => r.productId}
-            empty={<EmptyState title={t("Không tìm thấy sản phẩm phù hợp.")} />}
+            empty={<EmptyState title={t("No matching products found.")} />}
             page={page}
             pageCount={query.data?.numberOfPages}
             total={query.data?.totalRecord}
@@ -312,12 +312,12 @@ export function StockProductPicker({
             columns={[
               {
                 key: "pick",
-                header: <span className="sr-only">{t("Chọn")}</span>,
+                header: <span className="sr-only">{t("Select")}</span>,
                 className: "w-10",
                 cell: (r) => (
                   <Checkbox
                     id={`stock-pick-${r.productId}`}
-                    aria-label={t("Chọn {0}", [r.name])}
+                    aria-label={t("Choose {0}", [r.name])}
                     disabled={exclude.includes(r.productId)}
                     checked={exclude.includes(r.productId) || isPicked(r.productId)}
                     onCheckedChange={(on) => toggle(r, Boolean(on))}
@@ -326,7 +326,7 @@ export function StockProductPicker({
               },
               {
                 key: "name",
-                header: t("Sản phẩm"),
+                header: t("Products"),
                 cell: (r) => (
                   <label htmlFor={`stock-pick-${r.productId}`} className="grid cursor-pointer">
                     <span className="font-medium">{r.name}</span>
@@ -336,20 +336,20 @@ export function StockProductPicker({
               },
               {
                 key: "qty",
-                header: source === "stock" ? t("Có thể xuất") : t("Tồn trong kho"),
+                header: source === "stock" ? t("Available to issue") : t("Stock in warehouse"),
                 className: "text-right tabular-nums",
-                cell: (r) => (source === "stock" ? qty(r.available) : r.quantity === null ? <span className="text-muted-foreground">{t("Chưa có")}</span> : qty(r.quantity)),
+                cell: (r) => (source === "stock" ? qty(r.available) : r.quantity === null ? <span className="text-muted-foreground">{t("None yet")}</span> : qty(r.quantity)),
               },
             ]}
           />
         </div>
         <DialogFooter>
-          <p className="text-sm text-muted-foreground sm:mr-auto sm:self-center">{t("Đã chọn {0} sản phẩm", [picked.length])}</p>
+          <p className="text-sm text-muted-foreground sm:mr-auto sm:self-center">{t("{0} products selected", [picked.length])}</p>
           <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-            {t("Huỷ")}
+            {t("Cancel")}
           </Button>
           <Button type="button" disabled={!picked.length} onClick={() => onConfirm(picked)}>
-            {t("Thêm vào phiếu")}
+            {t("Add to document")}
           </Button>
         </DialogFooter>
       </DialogContent>

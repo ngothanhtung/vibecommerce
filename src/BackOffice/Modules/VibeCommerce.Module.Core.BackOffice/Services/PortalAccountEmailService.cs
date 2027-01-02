@@ -3,6 +3,7 @@ using System.Net;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging;
 using VibeCommerce.Infrastructure;
 using VibeCommerce.Infrastructure.Security;
@@ -24,13 +25,14 @@ public interface IPortalAccountEmailService
 }
 
 public class PortalAccountEmailService(UserManager<User> userManager, IEmailSender emailSender, IConfiguration configuration,
-    ILogger<PortalAccountEmailService> logger) : IPortalAccountEmailService
+    IStringLocalizerFactory localizerFactory, ILogger<PortalAccountEmailService> logger) : IPortalAccountEmailService
 {
-    public const string NoBaseUrl = "Chưa cấu hình địa chỉ cửa hàng (FrontStore:BaseUrl), không gửi được email.";
+    public const string NoBaseUrl = "The store address (FrontStore:BaseUrl) is not configured, so the email could not be sent.";
 
     private readonly UserManager<User> _userManager = userManager;
     private readonly IEmailSender _emailSender = emailSender;
     private readonly IConfiguration _configuration = configuration;
+    private readonly IStringLocalizer _localizer = localizerFactory.Create(null);
     private readonly ILogger<PortalAccountEmailService> _logger = logger;
 
     public Task<Result> SendInvite(User user) => Send(user, invite: true);
@@ -42,7 +44,7 @@ public class PortalAccountEmailService(UserManager<User> userManager, IEmailSend
         var audience = AccountTypes.Audience(user.AccountType);
         if (Array.IndexOf(AccountAudiences.Portals, audience) < 0)
         {
-            return Result.Fail("Tài khoản này không thuộc cổng người bán hay người giao hàng.");
+            return Result.Fail("This account belongs to neither the seller portal nor the shipper portal.");
         }
 
         var baseUrl = _configuration["FrontStore:BaseUrl"]?.TrimEnd('/');
@@ -55,16 +57,19 @@ public class PortalAccountEmailService(UserManager<User> userManager, IEmailSend
         var link = $"{baseUrl}{AccountAudiences.PortalPath(audience)}/reset-password?email={Uri.EscapeDataString(user.Email)}&code={PasswordResetCode.Encode(token)}"
             + (invite ? "&invite=1" : "");
 
-        var portal = user.AccountType == AccountType.Shipper ? "cổng người giao hàng" : "cổng người bán";
+        var shipper = user.AccountType == AccountType.Shipper;
         var name = WebUtility.HtmlEncode(user.FullName ?? user.Email);
         var href = WebUtility.HtmlEncode(link);
+        var account = $"<b>{WebUtility.HtmlEncode(user.Email)}</b>";
+        var greeting = $"<p>{_localizer["Hello {0},", name]}</p>";
+        var validity = _localizer["The link is valid for one day."].Value;
         var (subject, body) = invite
-            ? ($"Tài khoản {portal}",
-                $"<p>Chào {name},</p><p>Cửa hàng đã tạo cho bạn tài khoản {portal} <b>{WebUtility.HtmlEncode(user.Email)}</b>.</p>"
-                + $"<p>Đặt mật khẩu để bắt đầu: <a href=\"{href}\">{href}</a></p><p>Liên kết có hiệu lực trong một ngày.</p>")
-            : ($"Đặt lại mật khẩu {portal}",
-                $"<p>Chào {name},</p><p>Cửa hàng vừa gửi cho bạn liên kết đặt lại mật khẩu {portal}.</p>"
-                + $"<p>Đặt mật khẩu mới: <a href=\"{href}\">{href}</a></p><p>Liên kết có hiệu lực trong một ngày. Nếu bạn không cần, hãy bỏ qua email này.</p>");
+            ? ((shipper ? _localizer["Your shipper portal account"] : _localizer["Your seller portal account"]).Value,
+                greeting + $"<p>{(shipper ? _localizer["The store created the shipper portal account {0} for you.", account] : _localizer["The store created the seller portal account {0} for you.", account])}</p>"
+                + $"<p>{_localizer["Set a password to get started:"]} <a href=\"{href}\">{href}</a></p><p>{validity}</p>")
+            : ((shipper ? _localizer["Reset your shipper portal password"] : _localizer["Reset your seller portal password"]).Value,
+                greeting + $"<p>{_localizer["The store sent you a link to reset your password."]}</p>"
+                + $"<p>{_localizer["Set a new password:"]} <a href=\"{href}\">{href}</a></p><p>{validity} {_localizer["If you do not need it, ignore this email."]}</p>");
         try
         {
             await _emailSender.SendEmailAsync(user.Email, subject, body, true);

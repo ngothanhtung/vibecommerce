@@ -18,7 +18,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /**
- * Home page = hero, then the widgets of the three zones managed in the back office ("Khối trang chủ"), like
+ * Home page = hero, then the widgets of the three zones managed in the back office ("Home page blocks"), like
  * the theme shop: HomeFeatured under the hero, HomeMainContent, HomeAfterMainContent. A published HeroWidget
  * in a home zone replaces the built-in hero and shows where it is placed (HomeFeatured with the lowest order =
  * the top of the page). A store without other widgets gets built-in sections instead.
@@ -67,11 +67,11 @@ async function Hero({ t, image }: { t: Translate; image: string | null | undefin
       <div className="container-page grid items-center gap-10 py-14 md:grid-cols-2 md:py-20">
         <div>
           <p className="text-sm font-semibold uppercase tracking-[0.2em] text-brand">{SITE_NAME}</p>
-          <h1 className="mt-4 text-4xl font-semibold sm:text-5xl lg:text-6xl">{t("Bộ sưu tập mới đã về")}</h1>
-          <p className="mt-5 max-w-md text-lg leading-8 text-stone-600">{t("Chọn món đồ yêu thích, thanh toán nhanh chóng và nhận hàng tận nhà.")}</p>
+          <h1 className="mt-4 text-4xl font-semibold sm:text-5xl lg:text-6xl">{t("The new collection has arrived")}</h1>
+          <p className="mt-5 max-w-md text-lg leading-8 text-stone-600">{t("Pick your favourites, check out in a minute and get them delivered to your door.")}</p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link href="/search?sort=newest" className="btn-primary px-7 py-3">
-              {t("Mua sắm ngay")} <ArrowRight className="size-4" />
+              {t("Shop now")} <ArrowRight className="size-4" />
             </Link>
             {first && (
               <Link href={`/${first.slug}`} className="btn-outline px-7 py-3">
@@ -95,9 +95,9 @@ function FeatureStrip({ t }: { t: Translate }) {
   return (
     <section className="container-page grid gap-6 border-b border-line py-8 sm:grid-cols-3">
       {[
-        { icon: Truck, title: t("Giao hàng toàn quốc"), text: t("Theo dõi đơn hàng trong tài khoản của bạn") },
-        { icon: RotateCcw, title: t("Đổi trả dễ dàng"), text: t("Đổi size miễn phí trong 7 ngày") },
-        { icon: ShieldCheck, title: t("Thanh toán an toàn"), text: t("COD, MoMo, Ngân Lượng…") },
+        { icon: Truck, title: t("Nationwide delivery"), text: t("Track your orders in your account") },
+        { icon: RotateCcw, title: t("Easy returns"), text: t("Free size exchange within 7 days") },
+        { icon: ShieldCheck, title: t("Secure payment"), text: t("Cash on delivery, MoMo, Ngân Lượng…") },
       ].map(({ icon: Icon, title, text }) => (
         <div key={title} className="flex items-center gap-4">
           <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-brand-soft text-brand">
@@ -116,7 +116,7 @@ function FeatureStrip({ t }: { t: Translate }) {
 /** Store without widgets (or an API without GET widgets): categories, new arrivals, products on sale. */
 async function BuiltInSections({ t, newest }: { t: Translate; newest: Awaited<ReturnType<typeof listProducts>>["items"] }) {
   const [tree, all] = await Promise.all([getCategoryTree(), listProducts({ sort: "price-desc", pageSize: 48 })]);
-  const labels = { callForPricing: t("Liên hệ"), outOfStock: t("Hết hàng") };
+  const labels = { callForPricing: t("Call for price"), outOfStock: t("Out of stock") };
   const onSale = all.items.filter((p) => p.price.percentOfSaving > 0).slice(0, 4);
   const categories = tree.filter((c) => c.includeInMenu).slice(0, 4);
 
@@ -124,7 +124,7 @@ async function BuiltInSections({ t, newest }: { t: Translate; newest: Awaited<Re
     <>
       {categories.length > 0 && (
         <section className="container-page py-14">
-          <h2 className="text-3xl font-semibold">{t("Danh mục nổi bật")}</h2>
+          <h2 className="text-3xl font-semibold">{t("Featured categories")}</h2>
           <div className="mt-8 grid grid-cols-2 gap-4 lg:grid-cols-4">
             {categories.map((c) => (
               <Link
@@ -149,9 +149,9 @@ async function BuiltInSections({ t, newest }: { t: Translate; newest: Awaited<Re
 
       <section className="container-page py-6">
         <div className="mb-8 flex items-end justify-between">
-          <h2 className="text-3xl font-semibold">{t("Sản phẩm mới")}</h2>
+          <h2 className="text-3xl font-semibold">{t("New arrivals")}</h2>
           <Link href="/search?sort=newest" className="text-sm font-medium text-brand hover:underline">
-            {t("Xem tất cả")}
+            {t("View all")}
           </Link>
         </div>
         <ProductGrid products={newest} labels={labels} />
@@ -159,7 +159,7 @@ async function BuiltInSections({ t, newest }: { t: Translate; newest: Awaited<Re
 
       {onSale.length > 0 && (
         <section className="container-page py-14">
-          <h2 className="mb-8 text-3xl font-semibold">{t("Đang giảm giá")}</h2>
+          <h2 className="mb-8 text-3xl font-semibold">{t("On sale")}</h2>
           <ProductGrid products={onSale} labels={labels} />
         </section>
       )}

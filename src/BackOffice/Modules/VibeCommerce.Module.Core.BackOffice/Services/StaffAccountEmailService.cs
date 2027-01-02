@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging;
 using VibeCommerce.Infrastructure;
 using VibeCommerce.Module.Core.Models;
@@ -30,14 +31,15 @@ public interface IStaffAccountEmailService
 }
 
 public class StaffAccountEmailService(UserManager<User> userManager, IEmailSender emailSender, IConfiguration configuration,
-    ILogger<StaffAccountEmailService> logger) : IStaffAccountEmailService
+    IStringLocalizerFactory localizerFactory, ILogger<StaffAccountEmailService> logger) : IStaffAccountEmailService
 {
-    public const string NoBaseUrl = "Chưa cấu hình địa chỉ trang quản trị (BackOffice:BaseUrl), không gửi được email.";
-    public const string SendFailed = "Không gửi được email, kiểm tra cấu hình email của cửa hàng.";
+    public const string NoBaseUrl = "The admin address (BackOffice:BaseUrl) is not configured, so the email could not be sent.";
+    public const string SendFailed = "The email could not be sent; check the store's email settings.";
 
     private readonly UserManager<User> _userManager = userManager;
     private readonly IEmailSender _emailSender = emailSender;
     private readonly IConfiguration _configuration = configuration;
+    private readonly IStringLocalizer _localizer = localizerFactory.Create(null);
     private readonly ILogger<StaffAccountEmailService> _logger = logger;
 
     public async Task<Result<string>> CreateResetLink(User user, bool invite)
@@ -80,13 +82,15 @@ public class StaffAccountEmailService(UserManager<User> userManager, IEmailSende
 
         var name = WebUtility.HtmlEncode(user.FullName ?? user.Email);
         var href = WebUtility.HtmlEncode(link.Value);
+        var greeting = $"<p>{_localizer["Hello {0},", name]}</p>";
+        var validity = _localizer["The link is valid for one day."].Value;
         var (subject, body) = invite
-            ? ("Lời mời quản trị cửa hàng",
-                $"<p>Chào {name},</p><p>Bạn được mời làm nhân sự quản trị cửa hàng với tài khoản <b>{WebUtility.HtmlEncode(user.Email)}</b>.</p>"
-                + $"<p>Đặt mật khẩu để bắt đầu: <a href=\"{href}\">{href}</a></p><p>Liên kết có hiệu lực trong một ngày.</p>")
-            : ("Đặt lại mật khẩu trang quản trị",
-                $"<p>Chào {name},</p><p>Bạn (hoặc quản trị viên) vừa yêu cầu đặt lại mật khẩu trang quản trị.</p>"
-                + $"<p>Đặt mật khẩu mới: <a href=\"{href}\">{href}</a></p><p>Liên kết có hiệu lực trong một ngày. Nếu bạn không yêu cầu, hãy bỏ qua email này.</p>");
+            ? (_localizer["Invitation to manage the store"].Value,
+                greeting + $"<p>{_localizer["You have been invited to manage the store with the account {0}.", $"<b>{WebUtility.HtmlEncode(user.Email)}</b>"]}</p>"
+                + $"<p>{_localizer["Set a password to get started:"]} <a href=\"{href}\">{href}</a></p><p>{validity}</p>")
+            : (_localizer["Reset your back office password"].Value,
+                greeting + $"<p>{_localizer["You (or an administrator) asked to reset your back office password."]}</p>"
+                + $"<p>{_localizer["Set a new password:"]} <a href=\"{href}\">{href}</a></p><p>{validity} {_localizer["If you did not ask for this, ignore this email."]}</p>");
         try
         {
             await _emailSender.SendEmailAsync(user.Email, subject, body, true);

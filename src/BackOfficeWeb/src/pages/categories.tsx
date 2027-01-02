@@ -65,7 +65,7 @@ export function CategoryListPage() {
   const remove = useMutation({
     mutationFn: (c: CategoryRow) => api(`/api/categories/${c.id}`, { method: "DELETE" }),
     onSuccess: (_, c) => {
-      toast.success(t("Đã xoá danh mục “{0}”", [c.name]))
+      toast.success(t("Deleted the category “{0}”", [c.name]))
       queryClient.invalidateQueries({ queryKey: ["categories"] })
     },
   })
@@ -73,11 +73,11 @@ export function CategoryListPage() {
   return (
     <>
       <PageHeader
-        title={t("Danh mục")}
-        description={t("Danh mục hiện trên menu cửa hàng theo thứ tự hiển thị, số lớn đứng trước.")}
+        title={t("Category")}
+        description={t("Categories appear in the store menu by display order, higher numbers first.")}
         actions={
           <Can permission="catalog.categories.manage"><Button render={<Link to="/categories/new" />}>
-            <PlusIcon aria-hidden /> {t("Thêm danh mục")}
+            <PlusIcon aria-hidden /> {t("Add category")}
           </Button></Can>
         }
       />
@@ -85,16 +85,16 @@ export function CategoryListPage() {
         <ErrorState error={query.error} />
       ) : (
         <DataTable
-          caption={t("Danh sách danh mục")}
+          caption={t("Category list")}
           rows={rows}
           isLoading={query.isLoading}
           getRowKey={(c) => c.id}
           rowHref={(c) => `/categories/${c.id}`}
-          empty={<EmptyState title={t("Chưa có danh mục")} action={<Can permission="catalog.categories.manage"><Button render={<Link to="/categories/new" />}>{t("Thêm danh mục")}</Button></Can>} />}
+          empty={<EmptyState title={t("No categories")} action={<Can permission="catalog.categories.manage"><Button render={<Link to="/categories/new" />}>{t("Add category")}</Button></Can>} />}
           columns={[
             {
               key: "name", sortValue: (c) => c.name,
-              header: t("Tên danh mục"),
+              header: t("Category name"),
               cell: (c) => (
                 <Link to={`/categories/${c.id}`} className="font-medium hover:text-primary hover:underline" style={{ paddingLeft: c.depth * 20 }}>
                   {c.depth > 0 ? <span className="mr-1 text-muted-foreground" aria-hidden>└</span> : null}
@@ -102,27 +102,27 @@ export function CategoryListPage() {
                 </Link>
               ),
             },
-            { key: "order", header: t("Thứ tự"), className: "tabular-nums", cell: (c) => c.displayOrder },
-            { key: "menu", header: t("Trên menu"), cell: (c) => <FlagDot on={c.includeInMenu} onLabel={t("Có")} offLabel={t("Không")} /> },
-            { key: "status", header: t("Trạng thái"), cell: (c) => <FlagDot on={c.isPublished} onLabel={t("Đang hiển thị")} offLabel={t("Đang ẩn")} /> },
+            { key: "order", header: t("Order"), className: "tabular-nums", cell: (c) => c.displayOrder },
+            { key: "menu", header: t("In menu"), cell: (c) => <FlagDot on={c.includeInMenu} onLabel={t("Yes")} offLabel={t("No")} /> },
+            { key: "status", header: t("Status"), cell: (c) => <FlagDot on={c.isPublished} onLabel={t("Visible")} offLabel={t("Hidden")} /> },
             {
               key: "actions",
-              header: <span className="sr-only">{t("Thao tác")}</span>,
+              header: <span className="sr-only">{t("Actions")}</span>,
               className: "w-24 text-right",
               cell: (c) => (
                 <div className="flex justify-end gap-1">
-                  <Button variant="ghost" size="icon-sm" aria-label={t("Sửa {0}", [c.name])} render={<Link to={`/categories/${c.id}`} />}>
+                  <Button variant="ghost" size="icon-sm" aria-label={t("Edit {0}", [c.name])} render={<Link to={`/categories/${c.id}`} />}>
                     <PencilIcon />
                   </Button>
                   <ConfirmAction
                     trigger={
-                      <Button variant="ghost" size="icon-sm" aria-label={t("Xoá {0}", [c.name])} className="text-destructive hover:text-destructive">
+                      <Button variant="ghost" size="icon-sm" aria-label={t("Delete {0}", [c.name])} className="text-destructive hover:text-destructive">
                         <Trash2Icon />
                       </Button>
                     }
-                    title={t("Xoá danh mục “{0}”?", [c.name])}
-                    description={t("Chỉ xoá được danh mục không còn danh mục con. Sản phẩm trong danh mục không bị xoá.")}
-                    confirmLabel={t("Xoá danh mục")}
+                    title={t("Delete the category “{0}”?", [c.name])}
+                    description={t("Only categories without subcategories can be deleted. Products in the category are not deleted.")}
+                    confirmLabel={t("Delete category")}
                     onConfirm={() => remove.mutateAsync(c)}
                   />
                 </div>
@@ -177,7 +177,7 @@ export function CategoryFormPage() {
       return isNew ? api("/api/categories", { method: "POST", form: payload }) : api(`/api/categories/${form.id}`, { method: "PUT", form: payload })
     },
     onSuccess: () => {
-      toast.success(isNew ? t("Đã thêm danh mục “{0}”", [form.name]) : t("Đã lưu danh mục “{0}”", [form.name]))
+      toast.success(isNew ? t("Added the category “{0}”", [form.name]) : t("Saved the category “{0}”", [form.name]))
       queryClient.invalidateQueries({ queryKey: ["categories"] })
       queryClient.invalidateQueries({ queryKey: ["category", id] })
       close()
@@ -187,26 +187,26 @@ export function CategoryFormPage() {
   const submit = (event: FormEvent) => {
     event.preventDefault()
     const next: Record<string, string> = {}
-    if (!form.name.trim()) next.name = t("Nhập tên danh mục.")
-    if (!form.slug.trim()) next.slug = t("Nhập đường dẫn (slug).")
+    if (!form.name.trim()) next.name = t("Enter the category name.")
+    if (!form.slug.trim()) next.slug = t("Enter the slug.")
     setErrors(next)
     if (!Object.keys(next).length) save.mutate()
   }
-  if (!isNew && !detail.data) return <DialogLoading title={t("Sửa danh mục")} error={detail.error} />
+  if (!isNew && !detail.data) return <DialogLoading title={t("Edit category")} error={detail.error} />
 
   const parents = treeRows(all.data ?? []).filter((c) => c.id !== form.id)
 
   return (
     <DialogForm
-      title={isNew ? t("Thêm danh mục") : form.name}
+      title={isNew ? t("Add category") : form.name}
       onSubmit={submit}
       submitting={save.isPending}
-      submitLabel={isNew ? t("Thêm danh mục") : t("Lưu thay đổi")}
+      submitLabel={isNew ? t("Add category") : t("Save changes")}
       extra={
           <>
             {!isNew ? (
               <Button variant="outline" render={<Link to={`/translations/category/${form.id}`} />}>
-                <LanguagesIcon aria-hidden /> {t("Bản dịch")}
+                <LanguagesIcon aria-hidden /> {t("Translations")}
               </Button>
             ) : null}
           </>
@@ -214,8 +214,8 @@ export function CategoryFormPage() {
     >
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] 2xl:grid-cols-[minmax(0,1fr)_24rem]">
         <div className="grid min-w-0 content-start gap-6">
-          <Section title={t("Thông tin chung")}>
-            <Field label={t("Tên danh mục")} htmlFor="name" required error={errors.name}>
+          <Section title={t("General information")}>
+            <Field label={t("Category name")} htmlFor="name" required error={errors.name}>
               <Input
                 id="name"
                 value={form.name}
@@ -226,7 +226,7 @@ export function CategoryFormPage() {
                 }}
               />
             </Field>
-            <Field label={t("Đường dẫn (slug)")} htmlFor="slug" required error={errors.slug} hint={t("Trang danh mục: /{0}", [form.slug || "…"])}>
+            <Field label={t("Slug")} htmlFor="slug" required error={errors.slug} hint={t("Category page: /{0}", [form.slug || "…"])}>
               <Input
                 id="slug"
                 value={form.slug}
@@ -237,13 +237,13 @@ export function CategoryFormPage() {
                 }}
               />
             </Field>
-            <Field label={t("Danh mục cha")} htmlFor="parent">
+            <Field label={t("Parent category")} htmlFor="parent">
               <SelectInput
                 id="parent"
                 className="w-full"
                 value={form.parentId}
                 onValueChange={(value) => set("parentId", value ? Number(value) : null)}
-                clearLabel={t("Không có (danh mục gốc)")}
+                clearLabel={t("None (top-level category)")}
                 options={parents.map((c) => ({
                   value: c.id,
                   label: <span style={{ paddingLeft: c.depth * 16 }}>{shortName(c.name)}</span>,
@@ -251,38 +251,38 @@ export function CategoryFormPage() {
                 }))}
               />
             </Field>
-            <Field label={t("Mô tả")} htmlFor="description" hint={t("Hiện ở đầu trang danh mục.")}>
+            <Field label={t("Description")} htmlFor="description" hint={t("Shown at the top of the category page.")}>
               <RichTextEditor id="description" mediaSource="categories" minHeight="8rem" value={form.description ?? ""} onChange={(v) => set("description", v || null)} />
             </Field>
           </Section>
           {!isNew ? <CategoryProducts categoryId={form.id} /> : null}
-          <Section title={t("Tối ưu tìm kiếm (SEO)")}>
-            <Field label={t("Tiêu đề trang")} htmlFor="metaTitle">
+          <Section title={t("Search engine optimization (SEO)")}>
+            <Field label={t("Page title")} htmlFor="metaTitle">
               <Input id="metaTitle" value={form.metaTitle ?? ""} onChange={(e) => set("metaTitle", e.target.value || null)} />
             </Field>
-            <Field label={t("Từ khoá")} htmlFor="metaKeywords">
+            <Field label={t("Keyword")} htmlFor="metaKeywords">
               <Input id="metaKeywords" value={form.metaKeywords ?? ""} onChange={(e) => set("metaKeywords", e.target.value || null)} />
             </Field>
-            <Field label={t("Mô tả")} htmlFor="metaDescription">
+            <Field label={t("Description")} htmlFor="metaDescription">
               <Textarea id="metaDescription" rows={2} value={form.metaDescription ?? ""} onChange={(e) => set("metaDescription", e.target.value || null)} />
             </Field>
           </Section>
         </div>
         <div className="grid content-start gap-6">
-          <Section title={t("Hiển thị")}>
-            <SwitchField id="published" label={t("Hiển thị trên cửa hàng")} checked={form.isPublished} onCheckedChange={(v) => set("isPublished", v)} />
-            <SwitchField id="menu" label={t("Đưa vào menu")} checked={form.includeInMenu} onCheckedChange={(v) => set("includeInMenu", v)} />
-            <Field label={t("Thứ tự hiển thị")} htmlFor="order" hint={t("Số lớn hiện trước trên menu.")}>
+          <Section title={t("Visibility")}>
+            <SwitchField id="published" label={t("Visible in the store")} checked={form.isPublished} onCheckedChange={(v) => set("isPublished", v)} />
+            <SwitchField id="menu" label={t("Add to menu")} checked={form.includeInMenu} onCheckedChange={(v) => set("includeInMenu", v)} />
+            <Field label={t("Display order")} htmlFor="order" hint={t("Higher numbers appear first in the menu.")}>
               <NumberInput id="order" decimals={0} allowNegative value={form.displayOrder} onValueChange={(v) => set("displayOrder", v ?? 0)} />
             </Field>
           </Section>
-          <Section title={t("Ảnh đại diện")}>
+          <Section title={t("Thumbnail")}>
             <label htmlFor="thumb" className="grid aspect-video cursor-pointer place-items-center overflow-hidden rounded-lg border border-dashed bg-muted/40 hover:border-primary">
               {preview || (form.thumbnailImageUrl && !form.thumbnailImageUrl.endsWith("no-image.png")) ? (
-                <img src={preview ?? form.thumbnailImageUrl ?? ""} alt={t("Ảnh danh mục")} className="size-full object-cover" />
+                <img src={preview ?? form.thumbnailImageUrl ?? ""} alt={t("Category image")} className="size-full object-cover" />
               ) : (
                 <span className="flex flex-col items-center gap-1 text-xs text-muted-foreground">
-                  <ImagePlusIcon className="size-5" aria-hidden /> {t("Chọn ảnh")}
+                  <ImagePlusIcon className="size-5" aria-hidden /> {t("Choose image")}
                 </span>
               )}
               <input id="thumb" type="file" accept="image/*" className="sr-only" onChange={(e) => setThumbnail(e.target.files?.[0] ?? null)} />
@@ -310,15 +310,15 @@ function CategoryProducts({ categoryId }: { categoryId: number }) {
   const update = useMutation({
     mutationFn: (row: CategoryProduct) => api(`/api/categories/update-product/${row.id}`, { method: "PUT", json: { isFeaturedProduct: row.isFeaturedProduct, displayOrder: row.displayOrder } }),
     onSuccess: (_, row) => {
-      toast.success(t("Đã lưu “{0}”", [row.productName]))
+      toast.success(t("Saved “{0}”", [row.productName]))
       queryClient.invalidateQueries({ queryKey: ["category-products", categoryId] })
     },
   })
 
   return (
-    <Section title={t("Sản phẩm trong danh mục")} description={t("Đánh dấu nổi bật và sắp xếp sản phẩm trong riêng danh mục này. Thêm sản phẩm vào danh mục từ form sản phẩm.")}>
+    <Section title={t("Products in category")} description={t("Mark products as featured and sort them within this category. Add products to the category from the product form.")}>
       <DataTable
-        caption={t("Sản phẩm trong danh mục")}
+        caption={t("Products in category")}
         sort={sort}
         onSortChange={(next) => {
           setSort(next)
@@ -327,7 +327,7 @@ function CategoryProducts({ categoryId }: { categoryId: number }) {
         rows={query.data?.items}
         isLoading={query.isLoading}
         getRowKey={(r) => r.id}
-        empty={<EmptyState title={t("Danh mục chưa có sản phẩm")} />}
+        empty={<EmptyState title={t("This category has no products")} />}
         page={page}
         pageCount={query.data?.numberOfPages}
         total={query.data?.totalRecord}
@@ -335,20 +335,20 @@ function CategoryProducts({ categoryId }: { categoryId: number }) {
         columns={[
           {
             key: "name", sortKey: "Product.Name",
-            header: t("Sản phẩm"),
+            header: t("Products"),
             cell: (r) => (
               <span className={r.isProductPublished ? "font-medium" : "text-muted-foreground"}>
                 {r.productName}
-                {r.isProductPublished ? null : t(" (đang ẩn)")}
+                {r.isProductPublished ? null : t(" (hidden)")}
               </span>
             ),
           },
           {
             key: "featured", sortKey: "IsFeaturedProduct",
-            header: t("Nổi bật"),
+            header: t("Featured"),
             cell: (r) => (
               <Checkbox
-                aria-label={t("Nổi bật {0} trong danh mục", [r.productName])}
+                aria-label={t("Featured {0} in the category", [r.productName])}
                 checked={r.isFeaturedProduct}
                 onCheckedChange={(v) => update.mutate({ ...r, isFeaturedProduct: Boolean(v) })}
               />
@@ -356,13 +356,13 @@ function CategoryProducts({ categoryId }: { categoryId: number }) {
           },
           {
             key: "order", sortKey: "DisplayOrder",
-            header: t("Thứ tự"),
+            header: t("Order"),
             cell: (r) => (
               <NumberInput
                 className="w-20"
                 decimals={0}
                 allowNegative
-                aria-label={t("Thứ tự của {0}", [r.productName])}
+                aria-label={t("Order of {0}", [r.productName])}
                 value={r.displayOrder}
                 onValueCommit={(value) => {
                   if (value !== null && value !== r.displayOrder) update.mutate({ ...r, displayOrder: value })

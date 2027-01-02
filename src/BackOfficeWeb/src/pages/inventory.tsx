@@ -34,24 +34,24 @@ const STOCK_FILTERS: FilterDef[] = [
   {
     key: "stock",
     field: "Stock",
-    label: t("Tình trạng"),
+    label: t("Availability"),
     type: "multi",
     options: [
-      { value: "in", label: t("Còn hàng") },
-      { value: "out", label: t("Hết hàng") },
-      { value: "low", label: t("Dưới mức tối thiểu") },
-      { value: "reserved", label: t("Đang giữ cho đơn") },
+      { value: "in", label: t("In stock") },
+      { value: "out", label: t("Out of stock") },
+      { value: "low", label: t("Below reorder level") },
+      { value: "reserved", label: t("Held for orders") },
     ],
   },
-  { key: "quantity", field: "Quantity", label: t("Tồn thực tế"), type: "range" },
+  { key: "quantity", field: "Quantity", label: t("On hand"), type: "range" },
   {
     key: "kind",
     field: "Kind",
-    label: t("Loại"),
+    label: t("Type"),
     type: "multi",
     options: [
-      { value: "simple", label: t("Sản phẩm đơn") },
-      { value: "variant", label: t("Biến thể") },
+      { value: "simple", label: t("Simple product") },
+      { value: "variant", label: t("Variations") },
     ],
   },
 ]
@@ -95,7 +95,7 @@ export default function InventoryPage() {
     {
       key: "name",
       sortKey: "Product.Name",
-      header: t("Sản phẩm"),
+      header: t("Products"),
       cell: (s) => (
         <div className="grid">
           <Link to={`/inventory/card/${warehouseId}/${s.productId}`} className="font-medium hover:underline">
@@ -103,25 +103,25 @@ export default function InventoryPage() {
           </Link>
           <span className="flex items-center gap-2 text-xs text-muted-foreground">
             {s.productSku ?? ""}
-            {s.isVariant ? <Badge variant="outline">{t("Biến thể")}</Badge> : null}
+            {s.isVariant ? <Badge variant="outline">{t("Variations")}</Badge> : null}
           </span>
         </div>
       ),
     },
-    { key: "qty", sortKey: "Quantity", header: t("Tồn thực tế"), className: "text-right tabular-nums", cell: (s) => qty(s.quantity) },
+    { key: "qty", sortKey: "Quantity", header: t("On hand"), className: "text-right tabular-nums", cell: (s) => qty(s.quantity) },
     {
       key: "reserved",
       sortKey: "ReservedQuantity",
-      header: t("Đang giữ cho đơn"),
+      header: t("Held for orders"),
       className: "text-right tabular-nums",
       cell: (s) => (s.reservedQuantity ? qty(s.reservedQuantity) : <span className="text-muted-foreground">0</span>),
     },
-    { key: "available", header: t("Có thể bán"), className: "text-right tabular-nums", cell: availability },
-    { key: "min", sortKey: "MinQuantity", header: t("Tối thiểu"), className: "text-right tabular-nums text-muted-foreground", cell: (s) => (s.minQuantity ? qty(s.minQuantity) : "—") },
+    { key: "available", header: t("Available"), className: "text-right tabular-nums", cell: availability },
+    { key: "min", sortKey: "MinQuantity", header: t("Reorder level"), className: "text-right tabular-nums text-muted-foreground", cell: (s) => (s.minQuantity ? qty(s.minQuantity) : "—") },
     ...(canSeeCost
       ? [
-          { key: "cost", sortKey: "AverageCost", header: t("Giá vốn BQ"), className: "text-right tabular-nums", cell: (s: StockRow) => money(s.averageCost) } satisfies Column<StockRow>,
-          { key: "value", header: t("Giá trị tồn"), className: "text-right tabular-nums", cell: (s: StockRow) => money(s.stockValue) } satisfies Column<StockRow>,
+          { key: "cost", sortKey: "AverageCost", header: t("Avg. cost"), className: "text-right tabular-nums", cell: (s: StockRow) => money(s.averageCost) } satisfies Column<StockRow>,
+          { key: "value", header: t("Stock value"), className: "text-right tabular-nums", cell: (s: StockRow) => money(s.stockValue) } satisfies Column<StockRow>,
         ]
       : []),
   ]
@@ -129,15 +129,15 @@ export default function InventoryPage() {
   return (
     <>
       <PageHeader
-        title={t("Tồn kho")}
-        description={t("Tồn thực tế, phần đang giữ cho đơn chưa giao và số có thể bán của từng sản phẩm trong kho. Bấm vào một dòng để xem thẻ kho, đặt mức tồn tối thiểu hoặc điều chỉnh.")}
+        title={t("Stock")}
+        description={t("On hand, held for orders not shipped yet, and available for each product in the warehouse. Click a row for its stock card, reorder level and adjustments.")}
         actions={
           <Can permission="inventory.manage">
             <Button variant="outline" render={<Link to="/stock-counts/new" />} nativeButton={false}>
-              <ClipboardListIcon aria-hidden /> {t("Kiểm kê")}
+              <ClipboardListIcon aria-hidden /> {t("Count")}
             </Button>
             <Button render={<Link to="/stock-receipts/new" />} nativeButton={false}>
-              <PackagePlusIcon aria-hidden /> {t("Nhập kho")}
+              <PackagePlusIcon aria-hidden /> {t("Receive stock")}
             </Button>
           </Can>
         }
@@ -146,20 +146,20 @@ export default function InventoryPage() {
         <FilterBar defs={STOCK_FILTERS} filters={filters}>
           {/* The warehouse is the page's scope, not a removable filter. */}
           <SelectInput
-            aria-label={t("Chọn kho")}
+            aria-label={t("Choose warehouse")}
             className="w-52"
             value={warehouseId || ""}
             onValueChange={(value) => update({ warehouse: value, page: 1 })}
-            options={(warehouses.data ?? []).map((w) => ({ value: w.id, label: w.isActive ? w.name : t("{0} (ngừng dùng)", [w.name]) }))}
+            options={(warehouses.data ?? []).map((w) => ({ value: w.id, label: w.isActive ? w.name : t("{0} (inactive)", [w.name]) }))}
           />
-          <SearchInput label={t("Tìm theo tên hoặc SKU")} placeholder={t("Tên sản phẩm hoặc SKU…")} value={q} onChange={(value) => update({ q: value, page: 1 })} />
+          <SearchInput label={t("Search by name or SKU")} placeholder={t("Product name or SKU…")} value={q} onChange={(value) => update({ q: value, page: 1 })} />
         </FilterBar>
       </div>
       {stock.error ? (
         <ErrorState error={stock.error} />
       ) : (
         <DataTable
-          caption={t("Tồn kho theo sản phẩm")}
+          caption={t("Stock by product")}
           sort={sort}
           onSortChange={setSort}
           rows={stock.data?.items}
@@ -172,11 +172,11 @@ export default function InventoryPage() {
           rowHref={(s) => `/inventory/card/${warehouseId}/${s.productId}`}
           empty={
             <EmptyState
-              title={t("Kho chưa có sản phẩm")}
-              description={t("Nhập hàng bằng phiếu nhập, hoặc thêm sản phẩm vào kho với số lượng 0.")}
+              title={t("No products in this warehouse")}
+              description={t("Receive goods with a stock receipt, or add products to the warehouse with quantity 0.")}
               action={
                 <Button variant="outline" render={<Link to={`/warehouses/${warehouseId}/products`} />} nativeButton={false}>
-                  {t("Thêm sản phẩm vào kho")}
+                  {t("Add products to warehouse")}
                 </Button>
               }
             />

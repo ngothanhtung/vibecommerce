@@ -123,7 +123,7 @@ export function OrderView({ tab, online, catalogAt, vietQrEnabled, onBack, onSwi
       batch.current = null
       await drafts.clear(tab.id)
       const failed = await printKitchenTickets(change.tickets.filter((x) => x.kind === TICKET_ORDER))
-      if (!failed.length) toast.success(change.replayed ? t("Món đã được gửi bếp trước đó.") : t("Đã gửi bếp."))
+      if (!failed.length) toast.success(change.replayed ? t("These items were already sent to the kitchen.") : t("Sent to the kitchen."))
     },
   })
 
@@ -154,13 +154,13 @@ export function OrderView({ tab, online, catalogAt, vietQrEnabled, onBack, onSwi
 
   return (
     <div className="grid min-h-0 flex-1 grid-cols-[11rem_1fr_24rem] xl:grid-cols-[13rem_1fr_28rem]">
-      <nav className="flex min-h-0 flex-col gap-1 overflow-auto border-r p-2" aria-label={t("Danh mục món")}>
+      <nav className="flex min-h-0 flex-col gap-1 overflow-auto border-r p-2" aria-label={t("Menu categories")}>
         <Button variant="ghost" className="justify-start" onClick={onBack}>
           <ArrowLeftIcon data-icon="inline-start" />
-          {t("Sơ đồ bàn")}
+          {t("Floor plan")}
         </Button>
         <div className="my-1 border-t" />
-        {[{ id: null as number | null, name: t("Tất cả") }, ...categories].map((c) => (
+        {[{ id: null as number | null, name: t("All") }, ...categories].map((c) => (
           <Button key={c.id ?? "all"} variant={category === c.id ? "secondary" : "ghost"} className="h-auto min-h-11 justify-start text-left whitespace-normal" onClick={() => setCategory(c.id)}>
             {c.name}
           </Button>
@@ -169,13 +169,13 @@ export function OrderView({ tab, online, catalogAt, vietQrEnabled, onBack, onSwi
 
       <section className="flex min-h-0 flex-col gap-3 p-3">
         <InputGroup className="h-11">
-          <InputGroupInput value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t("Tìm món…")} aria-label={t("Tìm món")} />
+          <InputGroupInput value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t("Search the menu…")} aria-label={t("Search the menu")} />
           <InputGroupAddon>
             <SearchIcon />
           </InputGroupAddon>
           {search && (
             <InputGroupAddon align="inline-end">
-              <Button variant="ghost" size="icon-sm" onClick={() => setSearch("")} aria-label={t("Xoá")}>
+              <Button variant="ghost" size="icon-sm" onClick={() => setSearch("")} aria-label={t("Clear")}>
                 <XIcon />
               </Button>
             </InputGroupAddon>
@@ -195,13 +195,13 @@ export function OrderView({ tab, online, catalogAt, vietQrEnabled, onBack, onSwi
                 <ProductImage url={tile.image} className="aspect-4/3 w-full border-b" />
                 <span className="flex flex-1 flex-col justify-between gap-1 p-2.5">
                   <span className="line-clamp-2 leading-snug font-medium">{tile.name}</span>
-                  <span className="text-sm text-muted-foreground tabular-nums">{tile.items.length > 1 ? t("từ {0}", [money(tile.from)]) : money(tile.from)}</span>
+                  <span className="text-sm text-muted-foreground tabular-nums">{tile.items.length > 1 ? t("from {0}", [money(tile.from)]) : money(tile.from)}</span>
                 </span>
               </button>
             ))}
           </div>
         ) : (
-          <p className="p-4 text-center text-muted-foreground">{search ? t("Không có món nào khớp.") : t("Danh mục chưa có món nào.")}</p>
+          <p className="p-4 text-center text-muted-foreground">{search ? t("No matching items.") : t("No items in this category.")}</p>
         )}
       </section>
 
@@ -210,38 +210,38 @@ export function OrderView({ tab, online, catalogAt, vietQrEnabled, onBack, onSwi
           <div className="min-w-0 flex-1">
             <div className="truncate text-lg font-medium">{tab.label}</div>
             <div className="truncate text-xs text-muted-foreground">
-              {[tab.type === TAB_DINE_IN ? t("{0} khách", [tab.guests]) : null, t("mở lúc {0}", [formatTime(tab.openedOn)]), tab.openedByName, tab.contactName, tab.contactPhone].filter(Boolean).join(" · ")}
+              {[tab.type === TAB_DINE_IN ? t("{0} guests", [tab.guests]) : null, t("opened at {0}", [formatTime(tab.openedOn)]), tab.openedByName, tab.contactName, tab.contactPhone].filter(Boolean).join(" · ")}
             </div>
             {tab.deliveryAddress && <div className="truncate text-xs text-muted-foreground">{tab.deliveryAddress}</div>}
             {tab.note && <div className="truncate text-xs">{tab.note}</div>}
           </div>
           <DropdownMenu>
-            <DropdownMenuTrigger render={<Button variant="outline" size="icon-lg" aria-label={t("Thao tác với đơn")} disabled={offline} />}>
+            <DropdownMenuTrigger render={<Button variant="outline" size="icon-lg" aria-label={t("Order actions")} disabled={offline} />}>
               <EllipsisVerticalIcon />
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-56">
               <DropdownMenuItem onClick={() => setDialog("info")}>
                 <UserRoundPenIcon />
-                {t("Sửa thông tin")}
+                {t("Edit details")}
               </DropdownMenuItem>
               {tab.type === TAB_DINE_IN && (
                 <DropdownMenuItem disabled={pendingPay} onClick={() => setDialog("move")}>
                   <ArrowRightLeftIcon />
-                  {t("Chuyển bàn")}
+                  {t("Move table")}
                 </DropdownMenuItem>
               )}
               <DropdownMenuItem disabled={pendingPay || draft.length > 0} onClick={() => setDialog("merge")}>
                 <CombineIcon />
-                {t("Gộp vào đơn khác")}
+                {t("Merge into another order")}
               </DropdownMenuItem>
               <DropdownMenuItem onClick={() => setDialog("tickets")}>
                 <ChefHatIcon />
-                {t("Phiếu bếp đã gửi")}
+                {t("Kitchen tickets sent")}
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem variant="destructive" disabled={pendingPay || tab.paidOrderIds.length > 0 || remaining > 0} onClick={() => setDialog("cancel")}>
                 <BanIcon />
-                {t("Huỷ đơn")}
+                {t("Cancel order")}
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -257,12 +257,12 @@ export function OrderView({ tab, online, catalogAt, vietQrEnabled, onBack, onSwi
                     <div className="truncate">{line.name}</div>
                     {(line.options.length > 0 || line.note) && <div className="text-xs text-muted-foreground">{[...line.options.map((o) => `+ ${o.name}`), line.note && `“${line.note}”`].filter(Boolean).join(" · ")}</div>}
                     <div className="flex flex-wrap gap-1 pt-0.5">
-                      {line.paidQuantity > 0 && <Badge variant="secondary">{t("Đã trả {0}", [line.paidQuantity])}</Badge>}
-                      {line.voidedQuantity > 0 && <Badge variant="outline">{t("Huỷ {0}", [line.voidedQuantity])}</Badge>}
+                      {line.paidQuantity > 0 && <Badge variant="secondary">{t("{0} paid", [line.paidQuantity])}</Badge>}
+                      {line.voidedQuantity > 0 && <Badge variant="outline">{t("{0} voided", [line.voidedQuantity])}</Badge>}
                     </div>
                   </div>
                   <span className="pt-0.5 tabular-nums">{money(line.unitPrice * (line.quantity - line.voidedQuantity))}</span>
-                  <Button variant="ghost" size="icon" aria-label={t("Huỷ món")} disabled={offline || line.remaining === 0} onClick={() => setVoiding(line)}>
+                  <Button variant="ghost" size="icon" aria-label={t("Void item")} disabled={offline || line.remaining === 0} onClick={() => setVoiding(line)}>
                     <Trash2Icon />
                   </Button>
                 </li>
@@ -271,7 +271,7 @@ export function OrderView({ tab, online, catalogAt, vietQrEnabled, onBack, onSwi
           )}
           {draft.length > 0 && (
             <div className="border-t-4 border-dashed border-primary/30">
-              <div className="flex items-center gap-2 px-3 pt-2 text-xs font-medium text-primary uppercase">{t("Chưa gửi bếp")}</div>
+              <div className="flex items-center gap-2 px-3 pt-2 text-xs font-medium text-primary uppercase">{t("Not sent to kitchen")}</div>
               <ul className="divide-y">
                 {draft.map((line) => (
                   <li key={line.key} className="flex items-center gap-2 px-3 py-2">
@@ -280,14 +280,14 @@ export function OrderView({ tab, online, catalogAt, vietQrEnabled, onBack, onSwi
                       {(line.options.length > 0 || line.note) && <div className="text-xs text-muted-foreground">{[...line.options.map((o) => `+ ${o.name}`), line.note && `“${line.note}”`].filter(Boolean).join(" · ")}</div>}
                       <div className="text-xs text-muted-foreground tabular-nums">{money(lineTotal(line))}</div>
                     </div>
-                    <Button variant="ghost" size="icon" aria-label={t("Ghi chú")} onClick={() => setNoting(line)}>
+                    <Button variant="ghost" size="icon" aria-label={t("Note")} onClick={() => setNoting(line)}>
                       <PencilIcon />
                     </Button>
-                    <Button variant="outline" size="icon" aria-label={t("Bớt")} onClick={() => drafts.setQuantity(line.key, line.quantity - 1)}>
+                    <Button variant="outline" size="icon" aria-label={t("Less")} onClick={() => drafts.setQuantity(line.key, line.quantity - 1)}>
                       {line.quantity === 1 ? <Trash2Icon /> : <MinusIcon />}
                     </Button>
                     <span className="w-6 text-center font-medium tabular-nums">{line.quantity}</span>
-                    <Button variant="outline" size="icon" aria-label={t("Thêm")} onClick={() => drafts.setQuantity(line.key, line.quantity + 1)}>
+                    <Button variant="outline" size="icon" aria-label={t("More")} onClick={() => drafts.setQuantity(line.key, line.quantity + 1)}>
                       <PlusIcon />
                     </Button>
                   </li>
@@ -295,18 +295,18 @@ export function OrderView({ tab, online, catalogAt, vietQrEnabled, onBack, onSwi
               </ul>
             </div>
           )}
-          {!sentActive.length && !draft.length && <p className="p-6 text-center text-muted-foreground">{t("Chọn món bên trái để thêm vào đơn.")}</p>}
+          {!sentActive.length && !draft.length && <p className="p-6 text-center text-muted-foreground">{t("Pick items on the left to add them to the order.")}</p>}
         </div>
 
         <div className="flex flex-col gap-2 border-t p-3">
-          {pendingPay && <ErrorAlert error={t("Có hoá đơn đang chờ chuyển khoản VietQR.")} />}
-          <ErrorAlert error={send.error instanceof NetworkError ? t("Chưa rõ bếp đã nhận chưa. Bấm \"Gửi bếp\" lại: các món được gửi với cùng mã nên không bị làm hai lần.") : send.error} />
+          {pendingPay && <ErrorAlert error={t("A bill is waiting for a VietQR transfer.")} />}
+          <ErrorAlert error={send.error instanceof NetworkError ? t("Not sure the kitchen got it. Press \"Send to kitchen\" again: the items are sent with the same id, so nothing is made twice.") : send.error} />
           <dl className="grid grid-cols-[1fr_auto] gap-x-3 text-sm tabular-nums">
-            <dt className="text-muted-foreground">{t("Còn phải trả (tạm tính)")}</dt>
+            <dt className="text-muted-foreground">{t("Left to pay (estimate)")}</dt>
             <dd className="text-right text-base font-medium">{money(tab.remainingTotal)}</dd>
             {draft.length > 0 && (
               <>
-                <dt className="text-muted-foreground">{t("Chưa gửi bếp")}</dt>
+                <dt className="text-muted-foreground">{t("Not sent to kitchen")}</dt>
                 <dd className="text-right">+{money(draftTotal)}</dd>
               </>
             )}
@@ -314,17 +314,17 @@ export function OrderView({ tab, online, catalogAt, vietQrEnabled, onBack, onSwi
           {draft.length > 0 ? (
             <Button size="lg" className="h-14 text-base" disabled={offline || send.isPending} onClick={() => send.mutate()}>
               {send.isPending ? <Spinner data-icon="inline-start" /> : <SendIcon data-icon="inline-start" />}
-              {t("Gửi bếp ({0} món)", [draft.reduce((s, l) => s + l.quantity, 0)])}
+              {t("Send to kitchen ({0} items)", [draft.reduce((s, l) => s + l.quantity, 0)])}
             </Button>
           ) : (
             <div className="grid grid-cols-[auto_1fr] gap-2">
               <Button variant="outline" size="lg" className="h-14" disabled={offline || remaining === 0 || printing} onClick={() => void prebill()}>
                 {printing ? <Spinner data-icon="inline-start" /> : <PrinterIcon data-icon="inline-start" />}
-                {t("Tạm tính")}
+                {t("Subtotal")}
               </Button>
               <Button size="lg" className="h-14 text-base" disabled={offline || remaining === 0} onClick={() => setDialog("bill")}>
                 <ReceiptTextIcon data-icon="inline-start" />
-                {t("Thanh toán")}
+                {t("Payment")}
               </Button>
             </div>
           )}
@@ -336,9 +336,9 @@ export function OrderView({ tab, online, catalogAt, vietQrEnabled, onBack, onSwi
       <TextDialog
         open={!!noting}
         title={noting?.name ?? ""}
-        label={t("Ghi chú cho bếp")}
+        label={t("Note for the kitchen")}
         initial={noting?.note ?? ""}
-        confirm={t("Lưu")}
+        confirm={t("Save")}
         onOpenChange={(open) => !open && setNoting(null)}
         onSubmit={(note) => {
           if (noting) drafts.setNote(noting.key, note)
@@ -347,11 +347,11 @@ export function OrderView({ tab, online, catalogAt, vietQrEnabled, onBack, onSwi
       />
       <TextDialog
         open={dialog === "cancel"}
-        title={t("Huỷ {0}?", [tab.label])}
-        label={t("Lý do")}
+        title={t("Cancel {0}?", [tab.label])}
+        label={t("Reason")}
         required={tab.lines.length > 0}
         destructive
-        confirm={t("Huỷ đơn")}
+        confirm={t("Cancel order")}
         busy={cancel.isPending}
         error={cancel.error}
         onOpenChange={(open) => setDialog(open ? "cancel" : null)}

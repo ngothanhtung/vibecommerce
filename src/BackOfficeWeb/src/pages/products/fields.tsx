@@ -60,20 +60,20 @@ function TextFields({
 }) {
   const id = (name: string) => (culture ? `${name}-${culture}` : name)
   // Only where there is an original to fall back on.
-  const hint = (key: keyof ProductTexts, text?: string) => (original ? (original[key] ? t("Để trống để dùng bản gốc.") : undefined) : text)
+  const hint = (key: keyof ProductTexts, text?: string) => (original ? (original[key] ? t("Leave empty to use the original.") : undefined) : text)
   return (
     <>
-      <Field label={t("Tên sản phẩm")} htmlFor={id("name")} required={!culture} error={error} hint={hint("name")}>
+      <Field label={t("Product name")} htmlFor={id("name")} required={!culture} error={error} hint={hint("name")}>
         <Input id={id("name")} value={texts.name ?? ""} placeholder={original?.name ?? undefined} aria-invalid={!!error} onChange={(e) => onChange("name", e.target.value)} />
       </Field>
       {children}
-      <Field label={t("Mô tả ngắn")} htmlFor={id("short")} hint={hint("shortDescription", t("Hiện cạnh giá trên trang sản phẩm."))}>
+      <Field label={t("Short description")} htmlFor={id("short")} hint={hint("shortDescription", t("Shown next to the price on the product page."))}>
         <RichTextEditor id={id("short")} mediaSource="products" minHeight="6rem" value={texts.shortDescription ?? ""} onChange={(v) => onChange("shortDescription", v)} />
       </Field>
-      <Field label={t("Mô tả chi tiết")} htmlFor={id("desc")} hint={hint("description")}>
+      <Field label={t("Full description")} htmlFor={id("desc")} hint={hint("description")}>
         <RichTextEditor id={id("desc")} mediaSource="products" minHeight="14rem" value={texts.description ?? ""} onChange={(v) => onChange("description", v)} />
       </Field>
-      <Field label={t("Thông số")} htmlFor={id("spec")} hint={hint("specification", t("Ví dụ bảng xuất xứ, chất liệu, cách bảo quản."))}>
+      <Field label={t("Specifications")} htmlFor={id("spec")} hint={hint("specification", t("For example a table of origin, material, storage instructions."))}>
         <RichTextEditor id={id("spec")} mediaSource="products" minHeight="8rem" value={texts.specification ?? ""} onChange={(v) => onChange("specification", v)} />
       </Field>
     </>
@@ -107,7 +107,7 @@ export function GeneralFields({
         else set(key, value || null)
       }}
     >
-      <Field label={t("Đường dẫn (slug)")} htmlFor="slug" required error={errors.slug} hint={t("Trang sản phẩm: /{0}", [form.slug || "…"])}>
+      <Field label={t("Slug")} htmlFor="slug" required error={errors.slug} hint={t("Product page: /{0}", [form.slug || "…"])}>
         <Input
           id="slug"
           value={form.slug}
@@ -127,12 +127,12 @@ export function GeneralFields({
 
   return (
     <Tabs value={tab} onValueChange={(value) => setTab(String(value))} className="gap-4">
-      <TabsList aria-label={t("Ngôn ngữ nội dung")}>
-        <TabsTrigger value={ORIGINAL}>{t("{0} (gốc)", [main?.name ?? ""])}</TabsTrigger>
+      <TabsList aria-label={t("Content language")}>
+        <TabsTrigger value={ORIGINAL}>{t("{0} (original)", [main?.name ?? ""])}</TabsTrigger>
         {others.map((l) => (
           <TabsTrigger key={l.id} value={l.id}>
             {l.name}
-            {form.name.trim() && isMissingTranslation(form, l.id) ? <span className="size-2 rounded-[2px] bg-amber-500" role="img" aria-label={t("Chưa dịch đủ")} title={t("Chưa dịch đủ")} /> : null}
+            {form.name.trim() && isMissingTranslation(form, l.id) ? <span className="size-2 rounded-[2px] bg-amber-500" role="img" aria-label={t("Not fully translated")} title={t("Not fully translated")} /> : null}
           </TabsTrigger>
         ))}
       </TabsList>
@@ -151,40 +151,40 @@ export function GeneralFields({
 export function PricingFields({ form, set, errors = {} }: Props) {
   return (
     <>
-      <Field label={t("Giá bán")} htmlFor="price" required error={errors.price}>
+      <Field label={t("Price")} htmlFor="price" required error={errors.price}>
         <NumberInput money id="price" value={form.price} onValueChange={(v) => set("price", v ?? 0)} />
       </Field>
-      <Field label={t("Giá gốc (gạch ngang)")} htmlFor="oldPrice" hint={t("Để trống nếu không giảm giá.")}>
+      <Field label={t("Original price (struck through)")} htmlFor="oldPrice" hint={t("Leave empty for no discount.")}>
         <NumberInput money id="oldPrice" value={form.oldPrice} onValueChange={(v) => set("oldPrice", v)} />
       </Field>
-      <Field label={t("Giá khuyến mãi")} htmlFor="specialPrice">
+      <Field label={t("Sale price")} htmlFor="specialPrice">
         <NumberInput money id="specialPrice" value={form.specialPrice} onValueChange={(v) => set("specialPrice", v)} />
       </Field>
-      <Field label={t("Từ ngày")} htmlFor="spStart">
+      <Field label={t("From date")} htmlFor="spStart">
         <DateTimePicker id="spStart" value={form.specialPriceStart} onChange={(v) => set("specialPriceStart", v)} />
       </Field>
-      <Field label={t("Đến ngày")} htmlFor="spEnd">
+      <Field label={t("To date")} htmlFor="spEnd">
         <DateTimePicker id="spEnd" value={form.specialPriceEnd} defaultTime="23:59" onChange={(v) => set("specialPriceEnd", v)} />
       </Field>
-      <SwitchField id="allowOrder" label={t("Cho phép đặt hàng")} checked={form.isAllowToOrder} onCheckedChange={(v) => set("isAllowToOrder", v)} />
-      <SwitchField id="callForPricing" label={t("Liên hệ để báo giá")} description={t("Ẩn giá trên cửa hàng.")} checked={form.isCallForPricing} onCheckedChange={(v) => set("isCallForPricing", v)} />
+      <SwitchField id="allowOrder" label={t("Allow ordering")} checked={form.isAllowToOrder} onCheckedChange={(v) => set("isAllowToOrder", v)} />
+      <SwitchField id="callForPricing" label={t("Contact for a quote")} description={t("Hide the price in the store.")} checked={form.isCallForPricing} onCheckedChange={(v) => set("isCallForPricing", v)} />
       <SwitchField
         id="giftCard"
-        label={t("Là thẻ quà tặng")}
-        description={t("Mỗi sản phẩm khách mua tạo một thẻ quà tặng có giá trị bằng giá bán (xem Bán hàng > Thẻ quà tặng). Biến thể theo sản phẩm này.")}
+        label={t("Is gift card")}
+        description={t("Each unit bought creates a gift card worth the selling price (see Sales > Gift cards). Variants follow this product.")}
         checked={form.isGiftCard}
         onCheckedChange={(v) => set("isGiftCard", v)}
       />
       {form.isGiftCard ? (
-        <Field label={t("Loại thẻ quà tặng")} htmlFor="giftCardType" hint={t("Không nên đổi loại khi thẻ đã được bán.")}>
+        <Field label={t("Gift card type")} htmlFor="giftCardType" hint={t("Avoid changing the type once cards have been sold.")}>
           <SelectInput
             id="giftCardType"
             className="w-full"
             value={form.giftCardType}
             onValueChange={(v) => set("giftCardType", Number(v))}
             options={[
-              { value: 0, label: t("Điện tử (gửi mã qua email)") },
-              { value: 1, label: t("Vật lý (gửi thẻ kèm đơn hàng)") },
+              { value: 0, label: t("Virtual (code sent by email)") },
+              { value: 1, label: t("Physical (shipped with the order)") },
             ]}
           />
         </Field>
@@ -196,8 +196,8 @@ export function PricingFields({ form, set, errors = {} }: Props) {
 export function StatusFields({ form, set }: Props) {
   return (
     <>
-      <SwitchField id="published" label={t("Hiển thị trên cửa hàng")} checked={form.isPublished} onCheckedChange={(v) => set("isPublished", v)} />
-      <SwitchField id="featured" label={t("Sản phẩm nổi bật")} checked={form.isFeatured} onCheckedChange={(v) => set("isFeatured", v)} />
+      <SwitchField id="published" label={t("Visible in the store")} checked={form.isPublished} onCheckedChange={(v) => set("isPublished", v)} />
+      <SwitchField id="featured" label={t("Featured products")} checked={form.isFeatured} onCheckedChange={(v) => set("isFeatured", v)} />
     </>
   )
 }
@@ -213,13 +213,13 @@ export function MediaFields({ form, set, files, setFiles }: FileProps) {
   return (
     <div className="grid gap-4 sm:grid-cols-[10rem_minmax(0,1fr)]">
       <div className="grid content-start gap-2">
-        <Label htmlFor="thumbnail">{t("Ảnh đại diện")}</Label>
+        <Label htmlFor="thumbnail">{t("Thumbnail")}</Label>
         <label htmlFor="thumbnail" className="group relative grid aspect-square cursor-pointer place-items-center overflow-hidden rounded-lg border border-dashed bg-muted/40 hover:border-primary">
           {thumbnailPreview || form.thumbnailImageUrl ? (
-            <img src={thumbnailPreview ?? form.thumbnailImageUrl ?? ""} alt={t("Ảnh đại diện hiện tại")} className="size-full object-cover" />
+            <img src={thumbnailPreview ?? form.thumbnailImageUrl ?? ""} alt={t("Current thumbnail")} className="size-full object-cover" />
           ) : (
             <span className="flex flex-col items-center gap-1 text-xs text-muted-foreground">
-              <ImagePlusIcon className="size-5" aria-hidden /> {t("Chọn ảnh")}
+              <ImagePlusIcon className="size-5" aria-hidden /> {t("Choose image")}
             </span>
           )}
         </label>
@@ -227,8 +227,8 @@ export function MediaFields({ form, set, files, setFiles }: FileProps) {
       </div>
 
       <div className="grid content-start gap-2">
-        <Label htmlFor="images">{t("Thư viện ảnh")}</Label>
-        <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4 xl:grid-cols-6" aria-label={t("Ảnh sản phẩm")}>
+        <Label htmlFor="images">{t("Image gallery")}</Label>
+        <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4 xl:grid-cols-6" aria-label={t("Product images")}>
           {form.productImages
             .filter((m) => !form.deletedMediaIds.includes(m.id))
             .map((m) => (
@@ -239,7 +239,7 @@ export function MediaFields({ form, set, files, setFiles }: FileProps) {
                   size="icon-xs"
                   variant="secondary"
                   className="absolute top-1 right-1"
-                  aria-label={t("Gỡ ảnh này")}
+                  aria-label={t("Remove this image")}
                   onClick={() => set("deletedMediaIds", [...form.deletedMediaIds, m.id])}
                 >
                   <XIcon />
@@ -254,7 +254,7 @@ export function MediaFields({ form, set, files, setFiles }: FileProps) {
                 size="icon-xs"
                 variant="secondary"
                 className="absolute top-1 right-1"
-                aria-label={t("Bỏ ảnh mới này")}
+                aria-label={t("Discard this new image")}
                 onClick={() => setFiles((f) => ({ ...f, images: f.images.filter((_, i) => i !== index) }))}
               >
                 <XIcon />
@@ -264,7 +264,7 @@ export function MediaFields({ form, set, files, setFiles }: FileProps) {
           <li>
             <label htmlFor="images" className="grid aspect-square cursor-pointer place-items-center rounded-lg border border-dashed bg-muted/40 text-xs text-muted-foreground hover:border-primary">
               <span className="flex flex-col items-center gap-1">
-                <ImagePlusIcon className="size-5" aria-hidden /> {t("Thêm ảnh")}
+                <ImagePlusIcon className="size-5" aria-hidden /> {t("Add image")}
               </span>
             </label>
             <input
@@ -295,42 +295,42 @@ export function OrganizeFields({ form, set }: Props) {
 
   return (
     <>
-      <Field label={t("Thương hiệu")} htmlFor="brand">
+      <Field label={t("Brands")} htmlFor="brand">
         <SelectInput
           id="brand"
           className="w-full"
           value={form.brandId}
           onValueChange={(value) => set("brandId", numberOrNull(value))}
-          clearLabel={t("Không có")}
+          clearLabel={t("None")}
           options={(brands.data ?? []).map((b) => ({ value: b.id, label: b.name }))}
         />
       </Field>
-      <Field label={t("Nhóm thuế")} htmlFor="tax">
+      <Field label={t("Tax class")} htmlFor="tax">
         <SelectInput
           id="tax"
           className="w-full"
           value={form.taxClassId}
           onValueChange={(value) => set("taxClassId", numberOrNull(value))}
-          clearLabel={t("Không áp dụng")}
+          clearLabel={t("Not applicable")}
           options={(taxClasses.data ?? []).map((tc) => ({ value: tc.id, label: tc.name }))}
         />
       </Field>
       {vendors.data?.length || form.vendorId ? (
-        <Field label={t("Người bán")} htmlFor="vendor" hint={t("Sản phẩm của người bán trên sàn hiện trong cổng người bán của họ; đơn có sản phẩm này được tách cho họ.")}>
+        <Field label={t("Sellers")} htmlFor="vendor" hint={t("A seller's products show in their seller portal; orders with these products are split for them.")}>
           <SelectInput
             id="vendor"
             className="w-full"
             value={form.vendorId}
             onValueChange={(value) => set("vendorId", numberOrNull(value))}
-            clearLabel={t("Cửa hàng (không có người bán)")}
+            clearLabel={t("The store (no seller)")}
             options={(vendors.data ?? []).map((v) => ({ value: v.id, label: v.name }))}
           />
         </Field>
       ) : null}
       <FieldSet>
-        <FieldLegend variant="label">{t("Danh mục")}</FieldLegend>
+        <FieldLegend variant="label">{t("Category")}</FieldLegend>
         <div className="grid max-h-64 gap-1.5 overflow-y-auto rounded-lg border p-3">
-          {tree.length === 0 ? <p className="text-sm text-muted-foreground">{t("Chưa có danh mục.")}</p> : null}
+          {tree.length === 0 ? <p className="text-sm text-muted-foreground">{t("No categories yet.")}</p> : null}
           {tree.map(({ category, depth }) => (
             <CheckboxField
               key={category.id}
@@ -349,20 +349,20 @@ export function OrganizeFields({ form, set }: Props) {
 export function InventoryFields({ form, set }: Props) {
   return (
     <>
-      <Field label={t("Mã SKU")} htmlFor="sku" hint={form.options.length ? t("Biến thể mới lấy mã này cộng hậu tố -01, -02…") : undefined}>
+      <Field label={t("SKU")} htmlFor="sku" hint={form.options.length ? t("New variants use this code plus -01, -02…") : undefined}>
         <Input id="sku" value={form.sku ?? ""} onChange={(e) => set("sku", e.target.value || null)} />
       </Field>
-      <Field label={t("Mã vạch (GTIN)")} htmlFor="gtin" hint={t("EAN, UPC hoặc mã vạch khác.")}>
+      <Field label={t("Barcode (GTIN)")} htmlFor="gtin" hint={t("EAN, UPC or another barcode.")}>
         <Input id="gtin" value={form.gtin ?? ""} onChange={(e) => set("gtin", e.target.value || null)} />
       </Field>
       <SwitchField
         id="stockTracking"
-        label={t("Theo dõi tồn kho")}
-        description={t("Bật: trừ tồn kho khi có đơn và không bán quá số đang có. Áp dụng cho mọi biến thể.")}
+        label={t("Track stock")}
+        description={t("On: orders reduce stock and cannot exceed what is on hand. Applies to every variant.")}
         checked={form.stockTrackingIsEnabled}
         onCheckedChange={(v) => set("stockTrackingIsEnabled", v)}
       />
-      <Field label={t("Khối lượng (gram)")} htmlFor="weight" hint={t("Khối lượng một sản phẩm đã đóng gói, để tính phí GHN / Grab. Các biến thể dùng chung.")}>
+      <Field label={t("Weight (grams)")} htmlFor="weight" hint={t("Weight of one packed unit, for GHN / Grab fees. Variants share it.")}>
         <NumberInput id="weight" className="w-40" decimals={0} value={form.weight ?? null} onValueChange={(v) => set("weight", v && v > 0 ? v : null)} />
       </Field>
     </>
@@ -381,7 +381,7 @@ export function DocumentsFields({ form, set, files, setFiles }: FileProps) {
               <a className="text-primary underline-offset-4 hover:underline" href={m.mediaUrl} target="_blank" rel="noreferrer">
                 {m.caption || m.mediaUrl.split("/").at(-1)}
               </a>
-              <Button type="button" variant="ghost" size="icon-xs" aria-label={t("Gỡ tài liệu này")} onClick={() => set("deletedMediaIds", [...form.deletedMediaIds, m.id])}>
+              <Button type="button" variant="ghost" size="icon-xs" aria-label={t("Remove this document")} onClick={() => set("deletedMediaIds", [...form.deletedMediaIds, m.id])}>
                 <XIcon />
               </Button>
             </li>
@@ -389,12 +389,12 @@ export function DocumentsFields({ form, set, files, setFiles }: FileProps) {
         {files.documents.map((file, index) => (
           <li key={file.name + index} className="flex items-center gap-2 text-sm">
             <FileIcon className="size-4 text-primary" aria-hidden />
-            {file.name} <span className="text-xs text-muted-foreground">{t("(mới)")}</span>
+            {file.name} <span className="text-xs text-muted-foreground">{t("(new)")}</span>
             <Button
               type="button"
               variant="ghost"
               size="icon-xs"
-              aria-label={t("Bỏ tài liệu mới này")}
+              aria-label={t("Discard this new document")}
               onClick={() => setFiles((f) => ({ ...f, documents: f.documents.filter((_, i) => i !== index) }))}
             >
               <XIcon />
@@ -404,7 +404,7 @@ export function DocumentsFields({ form, set, files, setFiles }: FileProps) {
       </ul>
       <div>
         <Label htmlFor="docs" className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-dashed px-3 py-2 text-sm hover:border-primary">
-          <FileIcon className="size-4" aria-hidden /> {t("Thêm tài liệu")}
+          <FileIcon className="size-4" aria-hidden /> {t("Add document")}
         </Label>
         <input
           id="docs"
@@ -426,13 +426,13 @@ export function DocumentsFields({ form, set, files, setFiles }: FileProps) {
 export function SeoFields({ form, set }: Props) {
   return (
     <>
-      <Field label={t("Tiêu đề trang")} htmlFor="metaTitle">
+      <Field label={t("Page title")} htmlFor="metaTitle">
         <Input id="metaTitle" value={form.metaTitle ?? ""} onChange={(e) => set("metaTitle", e.target.value || null)} />
       </Field>
-      <Field label={t("Từ khoá")} htmlFor="metaKeywords">
+      <Field label={t("Keyword")} htmlFor="metaKeywords">
         <Input id="metaKeywords" value={form.metaKeywords ?? ""} onChange={(e) => set("metaKeywords", e.target.value || null)} />
       </Field>
-      <Field label={t("Mô tả")} htmlFor="metaDescription">
+      <Field label={t("Description")} htmlFor="metaDescription">
         <Textarea id="metaDescription" rows={3} value={form.metaDescription ?? ""} onChange={(e) => set("metaDescription", e.target.value || null)} />
       </Field>
     </>

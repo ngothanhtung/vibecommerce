@@ -14,9 +14,9 @@ export default function ForgotPasswordPage() {
 
   return (
     <>
-      <h1 className="text-3xl font-semibold">{t("Quên mật khẩu")}</h1>
+      <h1 className="text-3xl font-semibold">{t("Forgot password")}</h1>
       {sent ? (
-        <p className="alert-success mt-8">{t("Nếu email tồn tại, chúng tôi đã gửi hướng dẫn đặt lại mật khẩu. Vui lòng kiểm tra hộp thư.")}</p>
+        <p className="alert-success mt-8">{t("If this email has an account, we have sent password reset instructions. Please check your inbox.")}</p>
       ) : (
         <form
           className="mt-8 space-y-5"
@@ -30,17 +30,17 @@ export default function ForgotPasswordPage() {
             });
           }}
         >
-          <p className="text-sm text-muted">{t("Nhập email của bạn, chúng tôi sẽ gửi liên kết đặt lại mật khẩu.")}</p>
+          <p className="text-sm text-muted">{t("Enter your email and we will send you a link to reset your password.")}</p>
           {error && <p className="alert-error">{error}</p>}
           <TextField label={t("Email")} name="email" type="email" required autoComplete="email" />
           <SubmitButton pending={pending} className="w-full">
-            {t("Gửi liên kết")}
+            {t("Send link")}
           </SubmitButton>
         </form>
       )}
       <p className="mt-8 text-center text-sm">
         <Link href="/login" className="text-brand hover:underline">
-          {t("Quay lại đăng nhập")}
+          {t("Back to sign in")}
         </Link>
       </p>
     </>

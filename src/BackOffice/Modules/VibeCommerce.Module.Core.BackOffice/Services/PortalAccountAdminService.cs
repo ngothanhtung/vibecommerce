@@ -49,8 +49,8 @@ public class PortalAccountAdminService(IRepository<User> userRepository, IReposi
     public const long VendorRoleId = 4;
     public const long ShipperRoleId = 5;
 
-    public const string NotPortalType = "Loại tài khoản không hợp lệ.";
-    public const string VendorRequired = "Chọn người bán cho tài khoản.";
+    public const string NotPortalType = "Invalid account type.";
+    public const string VendorRequired = "Choose the seller for this account.";
 
     private readonly IRepository<User> _userRepository = userRepository;
     private readonly IRepository<Vendor> _vendorRepository = vendorRepository;
@@ -134,7 +134,7 @@ public class PortalAccountAdminService(IRepository<User> userRepository, IReposi
 
         if (string.IsNullOrEmpty(model.Password) && !model.SendInvite)
         {
-            return Result.Fail<StaffCreated>("Nhập mật khẩu cho tài khoản mới hoặc chọn gửi lời mời qua email.");
+            return Result.Fail<StaffCreated>("Enter a password for the new account or choose to send an invitation by email.");
         }
 
         var vendorId = type == AccountType.Vendor ? model.VendorId : null;
@@ -167,7 +167,7 @@ public class PortalAccountAdminService(IRepository<User> userRepository, IReposi
         if (model.SendInvite)
         {
             var sent = await _accountEmails.SendInvite(user);
-            warning = sent.Success ? null : "Đã tạo tài khoản nhưng chưa gửi được lời mời: " + sent.Error;
+            warning = sent.Success ? null : "The account was created but the invitation could not be sent: " + sent.Error;
         }
 
         return Result.Ok(new StaffCreated(user.Id, warning));
@@ -261,7 +261,7 @@ public class PortalAccountAdminService(IRepository<User> userRepository, IReposi
 
         if (!user.IsActive)
         {
-            return Result.Fail("Tài khoản đang bị khoá, hãy mở khoá trước khi gửi email.");
+            return Result.Fail("The account is disabled; enable it before sending the email.");
         }
 
         return user.PasswordHash == null ? await _accountEmails.SendInvite(user) : await _accountEmails.SendPasswordReset(user);
@@ -270,7 +270,7 @@ public class PortalAccountAdminService(IRepository<User> userRepository, IReposi
     private async Task<string> CheckVendor(long? vendorId) =>
         vendorId == null ? VendorRequired
         : await _vendorRepository.Query().AnyAsync(x => x.Id == vendorId && !x.IsDeleted) ? null
-        : "Người bán không tồn tại.";
+        : "The seller does not exist.";
 
     private static string Clean(string value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 }

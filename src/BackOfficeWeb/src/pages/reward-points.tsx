@@ -50,7 +50,7 @@ const AWARDED_STATUSES: { value: number; key: keyof typeof ORDER_STATUS }[] = [
 
 const count = (value: number) => value.toLocaleString(locale)
 
-/** "Khuyến mãi > Điểm thưởng": the reward points program (nopCommerce-style). */
+/** "Promotions > Reward points": the reward points program (nopCommerce-style). */
 export function RewardPointsSettingsPage() {
   const queryClient = useQueryClient()
   const money = useMoney()
@@ -69,7 +69,7 @@ export function RewardPointsSettingsPage() {
     meta: { silent: true },
     onSuccess: () => {
       setError(null)
-      toast.success(t("Đã lưu cài đặt điểm thưởng"))
+      toast.success(t("Reward points settings saved"))
       queryClient.invalidateQueries({ queryKey: ["reward-points-settings"] })
     },
     onError: (e) => setError(e instanceof Error ? e.message : String(e)),
@@ -86,11 +86,11 @@ export function RewardPointsSettingsPage() {
   return (
     <>
       <PageHeader
-        title={t("Điểm thưởng")}
-        description={t("Khách hàng có tài khoản tích điểm khi đăng ký và mua hàng, rồi dùng điểm để trả một phần đơn hàng ở bước thanh toán. Đơn bị huỷ hoặc hoàn tiền sẽ bị thu hồi điểm đã tích và được hoàn điểm đã dùng.")}
+        title={t("Reward points")}
+        description={t("Customers with an account earn points when they register and buy, then use them to pay part of an order at the payment step. Canceled or refunded orders lose the points they earned and get back the points they used.")}
         actions={
           <Button disabled={!dirty || save.isPending} onClick={() => save.mutate(form)}>
-            {save.isPending ? t("Đang lưu…") : t("Lưu cài đặt")}
+            {save.isPending ? t("Saving…") : t("Save settings")}
           </Button>
         }
       />
@@ -100,45 +100,45 @@ export function RewardPointsSettingsPage() {
         </Alert>
       ) : null}
       <div className="grid items-start gap-6 xl:grid-cols-2">
-        <Section title={t("Chung")} description={t("Giá trị của điểm và giới hạn khi dùng điểm.")}>
+        <Section title={t("General")} description={t("What a point is worth and the limits on using points.")}>
           <SwitchField
             id="rp-enabled"
-            label={t("Bật điểm thưởng")}
-            description={t("Tắt: khách không tích, không dùng được điểm; điểm đã có vẫn được giữ.")}
+            label={t("Enable reward points")}
+            description={t("Off: customers neither earn nor use points; existing points are kept.")}
             checked={form.enabled}
             onCheckedChange={(value) => set("enabled", value)}
           />
-          <Field label={t("Giá trị 1 điểm")} htmlFor="rp-rate" hint={t("Số tiền được giảm cho mỗi điểm khách dùng.")}>
+          <Field label={t("Value of 1 point")} htmlFor="rp-rate" hint={t("Amount taken off for each point used.")}>
             <NumberInput id="rp-rate" money min={0} value={form.exchangeRate} onValueChange={(value) => set("exchangeRate", value ?? 0)} />
           </Field>
-          <Field label={t("Số điểm tối thiểu để dùng")} htmlFor="rp-min" hint={t("Khách cần có ít nhất số điểm này mới dùng được. 0 = không yêu cầu.")}>
+          <Field label={t("Minimum points to use")} htmlFor="rp-min" hint={t("Customers need at least this many points to use them. 0 = no minimum.")}>
             <NumberInput id="rp-min" decimals={0} min={0} value={form.minimumPointsToUse} onValueChange={(value) => set("minimumPointsToUse", value ?? 0)} />
           </Field>
-          <Field label={t("Số điểm tối đa mỗi đơn")} htmlFor="rp-max" hint={t("0 = không giới hạn.")}>
+          <Field label={t("Maximum points per order")} htmlFor="rp-max" hint={t("0 = no limit.")}>
             <NumberInput id="rp-max" decimals={0} min={0} value={form.maximumPointsPerOrder} onValueChange={(value) => set("maximumPointsPerOrder", value ?? 0)} />
           </Field>
-          <Field label={t("Tối đa % đơn hàng trả bằng điểm")} htmlFor="rp-percent" hint={t("Ví dụ 60: điểm trả tối đa 60% tổng đơn. 0 = không giới hạn.")}>
+          <Field label={t("Maximum % of the order paid with points")} htmlFor="rp-percent" hint={t("E.g. 60: points pay at most 60% of the order total. 0 = no limit.")}>
             <NumberInput id="rp-percent" decimals={2} min={0} max={100} value={form.maximumRedeemedPercent} onValueChange={(value) => set("maximumRedeemedPercent", value ?? 0)} />
           </Field>
         </Section>
 
         <Section
-          title={t("Tích điểm khi mua hàng")}
-          description={exampleTotal ? t("Ví dụ: đơn {0} (không tính phí vận chuyển, phí thanh toán) được {1} điểm.", [money(exampleTotal), count(examplePoints)]) : t("Nhập số tiền và số điểm để bật tích điểm khi mua hàng.")}
+          title={t("Points for purchases")}
+          description={exampleTotal ? t("Example: an order of {0} (without shipping and payment fees) earns {1} points.", [money(exampleTotal), count(examplePoints)]) : t("Enter an amount and a number of points to award points for purchases.")}
         >
-          <Field label={t("Mỗi số tiền")} htmlFor="rp-step" hint={t("Số tiền khách trả (không gồm phí vận chuyển, phí thanh toán) cho mỗi lần cộng điểm. 0 = không tích điểm khi mua hàng.")}>
+          <Field label={t("For every")} htmlFor="rp-step" hint={t("Amount paid (without shipping and payment fees) for each award of points. 0 = no points for purchases.")}>
             <NumberInput id="rp-step" money min={0} value={form.pointsForPurchasesAmount} onValueChange={(value) => set("pointsForPurchasesAmount", value ?? 0)} />
           </Field>
-          <Field label={t("Được số điểm")} htmlFor="rp-step-points">
+          <Field label={t("Earn points")} htmlFor="rp-step-points">
             <NumberInput id="rp-step-points" decimals={0} min={0} value={form.pointsForPurchasesPoints} onValueChange={(value) => set("pointsForPurchasesPoints", value ?? 0)} />
           </Field>
-          <Field label={t("Đơn tối thiểu để tích điểm")} htmlFor="rp-min-order" hint={t("Tổng đơn không gồm phí vận chuyển, phí thanh toán. 0 = không yêu cầu.")}>
+          <Field label={t("Minimum order to earn points")} htmlFor="rp-min-order" hint={t("Order total without shipping and payment fees. 0 = no minimum.")}>
             <NumberInput id="rp-min-order" money min={0} value={form.minimumOrderTotal} onValueChange={(value) => set("minimumOrderTotal", value ?? 0)} />
           </Field>
-          <Field label={t("Hạn dùng (ngày)")} htmlFor="rp-purchase-days" hint={t("Số ngày điểm mua hàng còn hiệu lực. 0 = không hết hạn.")}>
+          <Field label={t("Valid for (days)")} htmlFor="rp-purchase-days" hint={t("Days purchase points stay valid. 0 = never expire.")}>
             <NumberInput id="rp-purchase-days" decimals={0} min={0} value={form.purchasesPointsValidityDays} onValueChange={(value) => set("purchasesPointsValidityDays", value ?? 0)} />
           </Field>
-          <Field label={t("Cộng điểm khi đơn hàng")} htmlFor="rp-status" hint={t("Đơn được cộng điểm khi chuyển sang trạng thái này hoặc các trạng thái sau (đến Hoàn tất).")}>
+          <Field label={t("Award points when the order is")} htmlFor="rp-status" hint={t("Orders earn their points when they reach this status or a later one (up to Complete).")}>
             <SelectInput
               id="rp-status"
               className="w-full"
@@ -149,38 +149,38 @@ export function RewardPointsSettingsPage() {
           </Field>
         </Section>
 
-        <Section title={t("Tích điểm khi đăng ký")} description={t("Tặng điểm cho khách tạo tài khoản ở cửa hàng (web, ứng dụng, đăng nhập mạng xã hội).")}>
-          <Field label={t("Điểm thưởng đăng ký")} htmlFor="rp-register" hint={t("0 = không tặng.")}>
+        <Section title={t("Points for registration")} description={t("Points for customers who create an account (web, apps, social login).")}>
+          <Field label={t("Registration points")} htmlFor="rp-register" hint={t("0 = none.")}>
             <NumberInput id="rp-register" decimals={0} min={0} value={form.pointsForRegistration} onValueChange={(value) => set("pointsForRegistration", value ?? 0)} />
           </Field>
-          <Field label={t("Hạn dùng (ngày)")} htmlFor="rp-register-days" hint={t("0 = không hết hạn.")}>
+          <Field label={t("Valid for (days)")} htmlFor="rp-register-days" hint={t("0 = never expire.")}>
             <NumberInput id="rp-register-days" decimals={0} min={0} value={form.registrationPointsValidityDays} onValueChange={(value) => set("registrationPointsValidityDays", value ?? 0)} />
           </Field>
         </Section>
 
-        <Section title={t("Kích hoạt và hiển thị")}>
-          <Field label={t("Kích hoạt điểm sau")} htmlFor="rp-delay" hint={t("Điểm vừa tích chỉ dùng được sau khoảng thời gian này. 0 = dùng được ngay.")}>
+        <Section title={t("Activation and display")}>
+          <Field label={t("Activate points after")} htmlFor="rp-delay" hint={t("New points become usable after this delay. 0 = right away.")}>
             <div className="flex gap-2">
               <NumberInput id="rp-delay" className="w-32" decimals={0} min={0} value={form.activationDelay} onValueChange={(value) => set("activationDelay", value ?? 0)} />
               <SelectInput
-                aria-label={t("Đơn vị")}
+                aria-label={t("Unit")}
                 value={form.activationDelayPeriod}
                 onValueChange={(value) => set("activationDelayPeriod", Number(value))}
                 options={[
-                  { value: 0, label: t("ngày") },
-                  { value: 1, label: t("giờ") },
+                  { value: 0, label: t("days") },
+                  { value: 1, label: t("hours") },
                 ]}
               />
             </div>
           </Field>
           <SwitchField
             id="rp-display"
-            label={t("Hiện số điểm sẽ nhận")}
-            description={t("Trang thanh toán cho khách biết đơn hàng sẽ được cộng bao nhiêu điểm.")}
+            label={t("Show the points to earn")}
+            description={t("The payment page tells customers how many points the order will earn.")}
             checked={form.displayHowMuchWillBeEarned}
             onCheckedChange={(value) => set("displayHowMuchWillBeEarned", value)}
           />
-          <Field label={t("Số dòng lịch sử mỗi trang")} htmlFor="rp-page-size" hint={t("Trang “Điểm thưởng” trong tài khoản của khách.")}>
+          <Field label={t("History rows per page")} htmlFor="rp-page-size" hint={t("The “Reward points” page of the customer's account.")}>
             <NumberInput id="rp-page-size" decimals={0} min={1} max={100} value={form.pageSize} onValueChange={(value) => set("pageSize", value ?? 10)} />
           </Field>
         </Section>
@@ -191,20 +191,20 @@ export function RewardPointsSettingsPage() {
 
 /** RewardPointsType values. */
 const TYPE_LABEL: Record<number, string> = {
-  1: t("Thưởng đăng ký"),
-  2: t("Tích từ đơn hàng"),
-  3: t("Dùng cho đơn hàng"),
-  4: t("Cửa hàng điều chỉnh"),
-  5: t("Thu hồi điểm của đơn"),
-  6: t("Hoàn điểm đã dùng"),
-  7: t("Hết hạn"),
+  1: t("Registration bonus"),
+  2: t("Earned with an order"),
+  3: t("Used on an order"),
+  4: t("Adjusted by the store"),
+  5: t("Order points taken back"),
+  6: t("Used points given back"),
+  7: t("Expired"),
 }
 
 const STATE: Record<string, { label: string; tone: StatusTone }> = {
-  pending: { label: t("Chờ kích hoạt"), tone: "amber" },
-  active: { label: t("Còn hiệu lực"), tone: "green" },
-  used: { label: t("Đã dùng hết"), tone: "grey" },
-  expired: { label: t("Hết hạn"), tone: "red" },
+  pending: { label: t("Pending activation"), tone: "amber" },
+  active: { label: t("Still valid"), tone: "green" },
+  used: { label: t("Used up"), tone: "grey" },
+  expired: { label: t("Expired"), tone: "red" },
 }
 
 type HistoryItem = {
@@ -247,7 +247,7 @@ export function CustomerRewardPointsSection({ customerId }: { customerId: number
     queryFn: () => api<CustomerRewardPoints>(`/api/reward-points/customers/${customerId}?page=${page}&pageSize=${PAGE_SIZE}`),
     placeholderData: keepPreviousData,
   })
-  const title = t("Điểm thưởng")
+  const title = t("Reward points")
   if (data.error) return <DetailSection title={title}><div className="p-4"><ErrorState error={data.error} /></div></DetailSection>
   if (!data.data) return <Skeleton className="h-40" />
 
@@ -256,41 +256,41 @@ export function CustomerRewardPointsSection({ customerId }: { customerId: number
   return (
     <DetailSection
       title={title}
-      description={points.enabled ? undefined : t("Chương trình điểm thưởng đang tắt.")}
+      description={points.enabled ? undefined : t("The reward points program is off.")}
       actions={
         points.isRegistered && canAdjust ? (
           <Button type="button" variant="outline" size="sm" onClick={() => setAdjusting(true)}>
             <PlusIcon />
-            {t("Cộng / trừ điểm")}
+            {t("Add / subtract points")}
           </Button>
         ) : null
       }
     >
       {!points.isRegistered ? (
         <div className="p-4">
-          <EmptyState title={t("Tài khoản khách vãng lai")} description={t("Chỉ khách hàng có tài khoản mới tích và dùng điểm thưởng.")} />
+          <EmptyState title={t("Guest account")} description={t("Only customers with an account earn and use reward points.")} />
         </div>
       ) : (
         <>
           <DetailList>
-            <DetailRow label={t("Điểm dùng được")}>
+            <DetailRow label={t("Usable points")}>
               <span className="font-medium tabular-nums">{count(points.balance)}</span>{" "}
               <span className="text-muted-foreground tabular-nums">({money(points.balanceAmount)})</span>
             </DetailRow>
-            <DetailRow label={t("Chờ kích hoạt")}>{points.pending ? <span className="tabular-nums">{count(points.pending)}</span> : null}</DetailRow>
-            <DetailRow label={t("Sắp hết hạn")}>
-              {points.nextExpiry ? <span className="tabular-nums">{t("{0} điểm vào {1}", [count(points.expiringPoints), formatDate(points.nextExpiry)])}</span> : null}
+            <DetailRow label={t("Pending activation")}>{points.pending ? <span className="tabular-nums">{count(points.pending)}</span> : null}</DetailRow>
+            <DetailRow label={t("Expiring next")}>
+              {points.nextExpiry ? <span className="tabular-nums">{t("{0} points on {1}", [count(points.expiringPoints), formatDate(points.nextExpiry)])}</span> : null}
             </DetailRow>
           </DetailList>
           {points.history.totalCount ? (
             <div className="border-t">
-              <Table aria-label={t("Lịch sử điểm thưởng")}>
+              <Table aria-label={t("Reward points history")}>
                 <TableHeader>
                   <TableRow className="bg-muted/50 hover:bg-muted/50">
-                    <TableHead className="pl-4">{t("Thời gian")}</TableHead>
-                    <TableHead>{t("Nội dung")}</TableHead>
-                    <TableHead className="text-right">{t("Điểm")}</TableHead>
-                    <TableHead className="pr-4">{t("Trạng thái")}</TableHead>
+                    <TableHead className="pl-4">{t("Time")}</TableHead>
+                    <TableHead>{t("Content")}</TableHead>
+                    <TableHead className="text-right">{t("Points")}</TableHead>
+                    <TableHead className="pr-4">{t("Status")}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -303,13 +303,13 @@ export function CustomerRewardPointsSection({ customerId }: { customerId: number
                           <>
                             {" · "}
                             <Link className="text-primary hover:underline" to={`/orders/${item.orderId}`}>
-                              {t("Đơn #{0}", [item.orderId])}
+                              {t("Order #{0}", [item.orderId])}
                             </Link>
                           </>
                         ) : null}
                         {item.usedAmount ? <span className="block text-xs text-muted-foreground tabular-nums">{money(item.usedAmount)}</span> : null}
                         {item.message ? <span className="block text-xs text-muted-foreground">{item.message}</span> : null}
-                        {item.createdByName ? <span className="block text-xs text-muted-foreground">{t("Bởi {0}", [item.createdByName])}</span> : null}
+                        {item.createdByName ? <span className="block text-xs text-muted-foreground">{t("By {0}", [item.createdByName])}</span> : null}
                       </TableCell>
                       <TableCell className={`text-right align-top font-medium tabular-nums ${item.points < 0 ? "text-destructive" : ""}`}>
                         {item.points > 0 ? "+" : "−"}
@@ -321,11 +321,11 @@ export function CustomerRewardPointsSection({ customerId }: { customerId: number
                             <StatusDot tone={STATE[item.state].tone}>{STATE[item.state].label}</StatusDot>
                             <span className="block text-xs text-muted-foreground tabular-nums">
                               {item.state === "pending"
-                                ? t("Dùng được từ {0}", [formatDateTime(item.activatedOn)])
+                                ? t("Usable from {0}", [formatDateTime(item.activatedOn)])
                                 : item.state === "active"
                                   ? item.endOn
-                                    ? t("Còn {0} · hết hạn {1}", [count(item.remainingPoints ?? 0), formatDate(item.endOn)])
-                                    : t("Còn {0} · không hết hạn", [count(item.remainingPoints ?? 0)])
+                                    ? t("{0} left · expires {1}", [count(item.remainingPoints ?? 0), formatDate(item.endOn)])
+                                    : t("{0} left · never expires", [count(item.remainingPoints ?? 0)])
                                   : null}
                             </span>
                           </>
@@ -337,11 +337,11 @@ export function CustomerRewardPointsSection({ customerId }: { customerId: number
               </Table>
               {pages > 1 ? (
                 <div className="flex items-center justify-end gap-2 border-t px-4 py-2 text-sm">
-                  <span className="text-muted-foreground">{t("Trang {0}/{1}", [points.history.page, pages])}</span>
-                  <Button type="button" variant="outline" size="icon-sm" aria-label={t("Trang trước")} disabled={page <= 1} onClick={() => setPage(page - 1)}>
+                  <span className="text-muted-foreground">{t("Page {0}/{1}", [points.history.page, pages])}</span>
+                  <Button type="button" variant="outline" size="icon-sm" aria-label={t("Previous page")} disabled={page <= 1} onClick={() => setPage(page - 1)}>
                     <ChevronLeftIcon />
                   </Button>
-                  <Button type="button" variant="outline" size="icon-sm" aria-label={t("Trang sau")} disabled={page >= pages} onClick={() => setPage(page + 1)}>
+                  <Button type="button" variant="outline" size="icon-sm" aria-label={t("Next page")} disabled={page >= pages} onClick={() => setPage(page + 1)}>
                     <ChevronRightIcon />
                   </Button>
                 </div>
@@ -349,7 +349,7 @@ export function CustomerRewardPointsSection({ customerId }: { customerId: number
             </div>
           ) : (
             <div className="border-t p-4">
-              <EmptyState title={t("Chưa có điểm thưởng")} description={t("Khách tích điểm khi đăng ký và khi đơn hàng đạt trạng thái cộng điểm.")} />
+              <EmptyState title={t("No reward points yet")} description={t("Customers earn points when they register and when an order reaches the awarding status.")} />
             </div>
           )}
         </>
@@ -400,7 +400,7 @@ function AdjustPointsForm({ customerId, balance, onClose, onSaved }: { customerI
     mutationFn: () => api(`/api/reward-points/customers/${customerId}/adjust`, { method: "POST", json: { points, validityDays, message } }),
     meta: { silent: true },
     onSuccess: () => {
-      toast.success((points ?? 0) > 0 ? t("Đã cộng {0} điểm", [count(points ?? 0)]) : t("Đã trừ {0} điểm", [count(-(points ?? 0))]))
+      toast.success((points ?? 0) > 0 ? t("Added {0} points", [count(points ?? 0)]) : t("Subtracted {0} points", [count(-(points ?? 0))]))
       queryClient.invalidateQueries({ queryKey: ["reward-points", customerId] })
       onSaved()
       onClose()
@@ -410,11 +410,11 @@ function AdjustPointsForm({ customerId, balance, onClose, onSaved }: { customerI
 
   const submit = () => {
     if (!points) {
-      setError(t("Nhập số điểm cộng (dương) hoặc trừ (âm)."))
+      setError(t("Enter the points to add (positive) or subtract (negative)."))
       return
     }
     if (points < 0 && -points > balance) {
-      setError(t("Khách hàng chỉ còn {0} điểm dùng được.", [count(balance)]))
+      setError(t("The customer only has {0} usable points.", [count(balance)]))
       return
     }
     save.mutate()
@@ -423,8 +423,8 @@ function AdjustPointsForm({ customerId, balance, onClose, onSaved }: { customerI
   return (
     <>
       <DialogHeader className={dialogHeaderBar}>
-        <DialogTitle>{t("Cộng / trừ điểm thưởng")}</DialogTitle>
-        <DialogDescription>{t("Số dương để cộng, số âm để trừ. Điểm cộng dùng được ngay. Số dư hiện tại: {0} điểm.", [count(balance)])}</DialogDescription>
+        <DialogTitle>{t("Add / subtract reward points")}</DialogTitle>
+        <DialogDescription>{t("Positive to add, negative to subtract. Added points are usable right away. Current balance: {0} points.", [count(balance)])}</DialogDescription>
       </DialogHeader>
       <div className={`${dialogBody} grid gap-4`}>
         {error ? (
@@ -432,24 +432,24 @@ function AdjustPointsForm({ customerId, balance, onClose, onSaved }: { customerI
             <AlertDescription>{error}</AlertDescription>
           </Alert>
         ) : null}
-        <Field label={t("Số điểm")} htmlFor="rp-adjust-points" required>
+        <Field label={t("Number of points")} htmlFor="rp-adjust-points" required>
           <NumberInput id="rp-adjust-points" autoFocus decimals={0} allowNegative value={points} onValueChange={setPoints} />
         </Field>
         {(points ?? 0) > 0 ? (
-          <Field label={t("Hạn dùng (ngày)")} htmlFor="rp-adjust-days" hint={t("Để trống hoặc 0 = không hết hạn.")}>
+          <Field label={t("Valid for (days)")} htmlFor="rp-adjust-days" hint={t("Empty or 0 = never expire.")}>
             <NumberInput id="rp-adjust-days" decimals={0} min={0} value={validityDays} onValueChange={setValidityDays} />
           </Field>
         ) : null}
-        <Field label={t("Ghi chú")} htmlFor="rp-adjust-message" hint={t("Khách hàng thấy ghi chú này trong lịch sử điểm thưởng.")}>
+        <Field label={t("Note")} htmlFor="rp-adjust-message" hint={t("The customer sees this note in their reward points history.")}>
           <Textarea id="rp-adjust-message" rows={2} maxLength={1000} value={message} onChange={(e) => setMessage(e.target.value)} />
         </Field>
       </div>
       <DialogFooter>
         <Button type="button" variant="outline" onClick={onClose}>
-          {t("Huỷ")}
+          {t("Cancel")}
         </Button>
         <Button type="button" disabled={save.isPending} onClick={submit}>
-          {save.isPending ? t("Đang lưu…") : t("Lưu")}
+          {save.isPending ? t("Saving…") : t("Save")}
         </Button>
       </DialogFooter>
     </>

@@ -36,12 +36,12 @@ export type ShiftSale = {
 const PENDING_PAYMENT = 20
 const PAID = new Set([30, 40, 50, 60, 70, 100])
 
-export const paymentName = (method: string) => (method === "PosCash" ? t("Tiền mặt") : method === "PosVietQr" ? t("VietQR") : method)
+export const paymentName = (method: string) => (method === "PosCash" ? t("Cash") : method === "PosVietQr" ? t("VietQR") : method)
 
 function saleStatus(status: number) {
-  if (status === PENDING_PAYMENT) return <Badge variant="outline">{t("Chờ chuyển khoản")}</Badge>
-  if (status === 80) return <Badge variant="secondary">{t("Đã huỷ")}</Badge>
-  if (status === 90) return <Badge variant="secondary">{t("Đã hoàn tiền")}</Badge>
+  if (status === PENDING_PAYMENT) return <Badge variant="outline">{t("Awaiting transfer")}</Badge>
+  if (status === 80) return <Badge variant="secondary">{t("Canceled")}</Badge>
+  if (status === 90) return <Badge variant="secondary">{t("Refunded")}</Badge>
   return null
 }
 
@@ -62,7 +62,7 @@ export function CashMovementDialog({ open, onOpenChange }: { open: boolean; onOp
     mutationFn: () => post("shifts/current/cash-movements", { type: Number(type), amount, reason }),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: CURRENT_SHIFT_KEY })
-      toast.success(type === "1" ? t("Đã ghi thu tiền vào két.") : t("Đã ghi chi tiền từ két."))
+      toast.success(type === "1" ? t("Cash in recorded.") : t("Cash out recorded."))
       onOpenChange(false)
     },
   })
@@ -74,30 +74,30 @@ export function CashMovementDialog({ open, onOpenChange }: { open: boolean; onOp
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>{t("Thu / chi tiền mặt")}</DialogTitle>
-          <DialogDescription>{t("Tiền đưa vào hoặc lấy ra khỏi két ngoài bán hàng (thêm tiền lẻ, mua đồ vặt, nộp ngân hàng).")}</DialogDescription>
+          <DialogTitle>{t("Cash in / out")}</DialogTitle>
+          <DialogDescription>{t("Money put into or taken out of the drawer outside of sales (float, small purchases, bank deposits).")}</DialogDescription>
         </DialogHeader>
         <form id="cash-movement" onSubmit={submit}>
           <FieldGroup>
             <Field>
-              <FieldLabel htmlFor="mv-type">{t("Loại")}</FieldLabel>
+              <FieldLabel htmlFor="mv-type">{t("Type")}</FieldLabel>
               <SelectInput
                 id="mv-type"
                 value={type}
                 onValueChange={setType}
                 options={[
-                  { value: "1", label: t("Thu vào két") },
-                  { value: "2", label: t("Chi ra khỏi két") },
+                  { value: "1", label: t("Cash in") },
+                  { value: "2", label: t("Cash out") },
                 ]}
                 className="w-full"
               />
             </Field>
             <Field>
-              <FieldLabel htmlFor="mv-amount">{t("Số tiền")}</FieldLabel>
+              <FieldLabel htmlFor="mv-amount">{t("Amount")}</FieldLabel>
               <NumberInput id="mv-amount" money value={amount} onValueChange={setAmount} required />
             </Field>
             <Field>
-              <FieldLabel htmlFor="mv-reason">{t("Lý do")}</FieldLabel>
+              <FieldLabel htmlFor="mv-reason">{t("Reason")}</FieldLabel>
               <Input id="mv-reason" value={reason} onChange={(e) => setReason(e.target.value)} maxLength={500} required />
             </Field>
             <ErrorAlert error={save.error} />
@@ -105,11 +105,11 @@ export function CashMovementDialog({ open, onOpenChange }: { open: boolean; onOp
         </form>
         <DialogFooter>
           <Button variant="outline" size="lg" onClick={() => onOpenChange(false)}>
-            {t("Huỷ")}
+            {t("Cancel")}
           </Button>
           <Button type="submit" form="cash-movement" size="lg" disabled={save.isPending || !amount || amount <= 0 || !reason.trim()}>
             {save.isPending && <Spinner data-icon="inline-start" />}
-            {t("Ghi nhận")}
+            {t("Record")}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -141,19 +141,19 @@ export function ShiftSalesDialog({ open, onOpenChange }: { open: boolean; onOpen
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-3xl">
         <DialogHeader>
-          <DialogTitle>{t("Đơn trong ca")}</DialogTitle>
-          <DialogDescription>{t("Phím F10 in lại hoá đơn của đơn mới nhất.")}</DialogDescription>
+          <DialogTitle>{t("Shift sales")}</DialogTitle>
+          <DialogDescription>{t("F10 reprints the receipt of the latest sale.")}</DialogDescription>
         </DialogHeader>
         <ErrorAlert error={sales.error ?? confirm.error ?? cancel.error} />
         <div className="max-h-[60vh] overflow-auto">
           <table className="w-full">
             <thead className="sticky top-0 bg-background text-left text-muted-foreground">
               <tr className="[&>th]:border-b [&>th]:px-2 [&>th]:py-2 [&>th]:font-medium">
-                <th>{t("Đơn")}</th>
-                <th>{t("Giờ")}</th>
-                <th>{t("Khách")}</th>
-                <th>{t("Thanh toán")}</th>
-                <th className="text-right">{t("Tổng")}</th>
+                <th>{t("Order")}</th>
+                <th>{t("Time")}</th>
+                <th>{t("Customer")}</th>
+                <th>{t("Payment")}</th>
+                <th className="text-right">{t("Total")}</th>
                 <th />
               </tr>
             </thead>
@@ -168,7 +168,7 @@ export function ShiftSalesDialog({ open, onOpenChange }: { open: boolean; onOpen
               {sales.data?.length === 0 && (
                 <tr>
                   <td colSpan={6} className="py-6 text-center text-muted-foreground">
-                    {t("Chưa có đơn nào trong ca.")}
+                    {t("No sales in this shift yet.")}
                   </td>
                 </tr>
               )}
@@ -187,16 +187,16 @@ export function ShiftSalesDialog({ open, onOpenChange }: { open: boolean; onOpen
                     {s.status === PENDING_PAYMENT ? (
                       <div className="flex justify-end gap-1">
                         <Button variant="outline" size="lg" disabled={cancel.isPending || confirm.isPending} onClick={() => cancel.mutate(s.orderId)}>
-                          {t("Huỷ")}
+                          {t("Cancel")}
                         </Button>
                         <Button size="lg" disabled={cancel.isPending || confirm.isPending} onClick={() => confirm.mutate(s.orderId)}>
-                          {t("Đã nhận tiền")}
+                          {t("Money received")}
                         </Button>
                       </div>
                     ) : PAID.has(s.status) ? (
                       <Button variant="outline" size="lg" disabled={printing === s.orderId} onClick={() => void reprint(s.orderId)}>
                         {printing === s.orderId ? <Spinner data-icon="inline-start" /> : <PrinterIcon data-icon="inline-start" />}
-                        {s.printCount ? t("In lại ({0})", [s.printCount]) : t("In")}
+                        {s.printCount ? t("Reprint ({0})", [s.printCount]) : t("Print")}
                       </Button>
                     ) : null}
                   </td>
@@ -206,7 +206,7 @@ export function ShiftSalesDialog({ open, onOpenChange }: { open: boolean; onOpen
           </table>
         </div>
         <DialogFooter>
-          <DialogClose render={<Button variant="outline" />}>{t("Đóng")}</DialogClose>
+          <DialogClose render={<Button variant="outline" />}>{t("Close")}</DialogClose>
         </DialogFooter>
       </DialogContent>
     </Dialog>
@@ -217,21 +217,21 @@ export function ShiftSalesDialog({ open, onOpenChange }: { open: boolean; onOpen
 export function ShiftReportList({ report }: { report: ShiftReport }) {
   const money = useMoney()
   const rows: [string, number | null, boolean?][] = [
-    [t("Tiền đầu ca"), report.openingCash],
-    [t("Bán tiền mặt"), report.cashSales],
-    [t("Thu vào két"), report.payIns],
-    [t("Chi ra khỏi két"), -report.payOuts],
-    [t("Tiền mặt phải có"), report.expectedCash, true],
+    [t("Opening cash"), report.openingCash],
+    [t("Cash sales"), report.cashSales],
+    [t("Cash in"), report.payIns],
+    [t("Cash out"), -report.payOuts],
+    [t("Expected cash"), report.expectedCash, true],
   ]
   return (
     <dl className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1.5 tabular-nums">
-      <dt className="text-muted-foreground">{t("Số đơn / doanh số")}</dt>
+      <dt className="text-muted-foreground">{t("Orders / sales")}</dt>
       <dd className="text-right">
         {report.orderCount} · {money(report.salesTotal)}
       </dd>
       {report.vietQrSales > 0 && (
         <>
-          <dt className="text-muted-foreground">{t("Chuyển khoản VietQR")}</dt>
+          <dt className="text-muted-foreground">{t("VietQR transfer")}</dt>
           <dd className="text-right">{money(report.vietQrSales)}</dd>
         </>
       )}
@@ -262,7 +262,7 @@ export function CloseShiftDialog({ open, shift, onOpenChange }: { open: boolean;
     mutationFn: () => post<ShiftReport>("shifts/current/close", { countedCash: counted, note: note.trim() || null }),
     onSuccess: async (closed) => {
       await printShiftReport(closed)
-      toast.success(t("Đã đóng ca. Chênh lệch {0}.", [money(closed.difference ?? 0)]))
+      toast.success(t("Shift closed. Difference {0}.", [money(closed.difference ?? 0)]))
       onOpenChange(false)
       await queryClient.invalidateQueries({ queryKey: CURRENT_SHIFT_KEY })
       void checkForUpdate()
@@ -281,37 +281,37 @@ export function CloseShiftDialog({ open, shift, onOpenChange }: { open: boolean;
     <Dialog open={open} onOpenChange={(next) => !close.isPending && onOpenChange(next)}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>{t("Đóng ca")}</DialogTitle>
-          <DialogDescription>{t("Ca mở lúc {0}. Đếm tiền trong két rồi nhập số tiền đếm được.", [formatDateTime(shift.openedOn)])}</DialogDescription>
+          <DialogTitle>{t("Close shift")}</DialogTitle>
+          <DialogDescription>{t("Shift opened at {0}. Count the drawer and enter the amount counted.", [formatDateTime(shift.openedOn)])}</DialogDescription>
         </DialogHeader>
         {report.isPending ? <Spinner className="mx-auto" /> : report.data ? <ShiftReportList report={report.data} /> : <ErrorAlert error={report.error} />}
         <form id="close-shift" onSubmit={submit}>
           <FieldGroup>
             <Field>
-              <FieldLabel htmlFor="counted">{t("Tiền mặt đếm được")}</FieldLabel>
+              <FieldLabel htmlFor="counted">{t("Cash counted")}</FieldLabel>
               <NumberInput id="counted" money value={counted} onValueChange={setCounted} autoFocus required />
               {difference != null && (
                 <FieldDescription className={difference === 0 ? undefined : "text-destructive"}>
-                  {difference === 0 ? t("Khớp với số phải có.") : difference > 0 ? t("Thừa {0}", [money(difference)]) : t("Thiếu {0}", [money(-difference)])}
+                  {difference === 0 ? t("Matches the expected cash.") : difference > 0 ? t("Over by {0}", [money(difference)]) : t("Short by {0}", [money(-difference)])}
                 </FieldDescription>
               )}
             </Field>
             <Field>
-              <FieldLabel htmlFor="close-note">{t("Ghi chú")}</FieldLabel>
+              <FieldLabel htmlFor="close-note">{t("Note")}</FieldLabel>
               <Textarea id="close-note" value={note} onChange={(e) => setNote(e.target.value)} maxLength={1000} required={difference != null && difference !== 0} />
-              <FieldDescription>{t("Bắt buộc khi tiền đếm khác số phải có.")}</FieldDescription>
+              <FieldDescription>{t("Required when the counted cash differs from the expected cash.")}</FieldDescription>
             </Field>
             <ErrorAlert error={close.error} />
-            {pendingIds.length > 0 && <p className="text-muted-foreground">{t("Đơn chờ chuyển khoản: {0}. Xác nhận hoặc huỷ trong \"Đơn trong ca\".", [pendingIds.map((id) => `#${id}`).join(", ")])}</p>}
+            {pendingIds.length > 0 && <p className="text-muted-foreground">{t("Orders awaiting transfer: {0}. Confirm or cancel them in \"Shift sales\".", [pendingIds.map((id) => `#${id}`).join(", ")])}</p>}
           </FieldGroup>
         </form>
         <DialogFooter>
           <Button variant="outline" size="lg" disabled={close.isPending} onClick={() => onOpenChange(false)}>
-            {t("Huỷ")}
+            {t("Cancel")}
           </Button>
           <Button type="submit" form="close-shift" size="lg" disabled={close.isPending || counted == null || (difference !== 0 && difference != null && !note.trim())}>
             {close.isPending && <Spinner data-icon="inline-start" />}
-            {t("Đóng ca và in báo cáo")}
+            {t("Close shift and print the report")}
           </Button>
         </DialogFooter>
       </DialogContent>

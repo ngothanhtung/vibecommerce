@@ -73,7 +73,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/[currency]
   if (!entry) return {};
   const pick = (name: string, meta?: { title: string | null; description: string | null } | null, fallback?: string | null) => ({
     title: meta?.title || name,
-    description: meta?.description || htmlToText(fallback).slice(0, 160) || t("{0} tại {1}: xem thông tin và mua sắm trực tuyến.", name, SITE_NAME),
+    description: meta?.description || htmlToText(fallback).slice(0, 160) || t("{0} at {1}: see the details and shop online.", name, SITE_NAME),
     alternates,
   });
   switch (entry.type) {

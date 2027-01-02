@@ -11,7 +11,7 @@ import { CheckoutForm } from "./checkout-form";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getT();
-  return { title: t("Thanh toán"), robots: { index: false } };
+  return { title: t("Checkout"), robots: { index: false } };
 }
 
 export default async function CheckoutPage({ params }: PageProps<"/[lang]/[currency]/checkout/[id]">) {
@@ -31,7 +31,7 @@ export default async function CheckoutPage({ params }: PageProps<"/[lang]/[curre
 
   return (
     <div className="container-page py-10">
-      <h1 className="text-4xl font-semibold">{t("Thanh toán")}</h1>
+      <h1 className="text-4xl font-semibold">{t("Checkout")}</h1>
       <WidgetSlot zone={ZONE.checkoutTop} inset />
       <CheckoutForm
         checkout={checkout}

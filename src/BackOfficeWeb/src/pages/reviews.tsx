@@ -28,7 +28,7 @@ type ReviewRow = {
 
 function Stars({ rating }: { rating: number }) {
   return (
-    <span className="inline-flex items-center gap-0.5" aria-label={t("{0} trên 5 sao", [rating])}>
+    <span className="inline-flex items-center gap-0.5" aria-label={t("{0} out of 5 stars", [rating])}>
       {Array.from({ length: 5 }).map((_, i) => (
         <StarIcon key={i} aria-hidden className={i < rating ? "size-3.5 fill-amber-400 text-amber-400" : "size-3.5 text-border"} />
       ))}
@@ -41,7 +41,7 @@ const REVIEW_FILTERS: FilterDef[] = [
   {
     key: "status",
     field: "Statuses",
-    label: t("Trạng thái"),
+    label: t("Status"),
     type: "multi",
     numeric: true,
     options: Object.values(REVIEW_STATUS).map((s) => ({ value: String(s.id), label: s.label })),
@@ -49,12 +49,12 @@ const REVIEW_FILTERS: FilterDef[] = [
   {
     key: "rating",
     field: "Ratings",
-    label: t("Số sao"),
+    label: t("Rating"),
     type: "multi",
     numeric: true,
-    options: [5, 4, 3, 2, 1].map((n) => ({ value: String(n), label: t("{0} sao", [n]) })),
+    options: [5, 4, 3, 2, 1].map((n) => ({ value: String(n), label: t("{0} stars", [n]) })),
   },
-  { key: "created", field: "Created", label: t("Ngày gửi"), type: "date" },
+  { key: "created", field: "Created", label: t("Submitted"), type: "date" },
 ]
 
 export default function ReviewsPage() {
@@ -83,7 +83,7 @@ export default function ReviewsPage() {
     mutationFn: ({ review, statusId }: { review: ReviewRow; statusId: number }) =>
       api(`/api/reviews/change-status/${review.id}`, { method: "POST", json: statusId }),
     onSuccess: (_, { statusId }) => {
-      toast.success(statusId === REVIEW_STATUS.Approved.id ? t("Đã duyệt đánh giá") : t("Đã từ chối đánh giá"))
+      toast.success(statusId === REVIEW_STATUS.Approved.id ? t("Review approved") : t("Review rejected"))
       queryClient.invalidateQueries({ queryKey: ["reviews"] })
       queryClient.invalidateQueries({ queryKey: ["count"] })
     },
@@ -98,12 +98,12 @@ export default function ReviewsPage() {
 
   return (
     <>
-      <PageHeader title={t("Đánh giá")} description={t("Đánh giá chỉ hiện trên cửa hàng sau khi được duyệt.")} />
+      <PageHeader title={t("Reviews")} description={t("Reviews appear in the store only after approval.")} />
       <div className="mb-4">
         <FilterBar defs={REVIEW_FILTERS} filters={filters}>
           <SearchInput
-            label={t("Tìm theo người viết hoặc sản phẩm")}
-            placeholder={t("Người viết hoặc sản phẩm…")}
+            label={t("Search by author or product")}
+            placeholder={t("Author or product…")}
             value={q}
             onChange={(value) => {
               const merged = new URLSearchParams(params)
@@ -119,7 +119,7 @@ export default function ReviewsPage() {
         <ErrorState error={query.error} />
       ) : (
         <DataTable
-          caption={t("Danh sách đánh giá")}
+          caption={t("Review list")}
           sort={sort}
           onSortChange={setSort}
           rows={query.data?.items}
@@ -129,11 +129,11 @@ export default function ReviewsPage() {
           pageCount={query.data?.numberOfPages ?? 1}
           total={query.data?.totalRecord}
           onPageChange={setPage}
-          empty={<EmptyState title={q || Object.keys(filters.values).length ? t("Không có đánh giá khớp bộ lọc") : t("Chưa có đánh giá nào")} />}
+          empty={<EmptyState title={q || Object.keys(filters.values).length ? t("No reviews match the filters") : t("No reviews yet")} />}
           columns={[
             {
               key: "review", sortKey: "Rating",
-              header: t("Đánh giá"),
+              header: t("Reviews"),
               className: "max-w-md whitespace-normal",
               cell: (r) => (
                 <div className="grid gap-1">
@@ -145,7 +145,7 @@ export default function ReviewsPage() {
             },
             {
               key: "product", sortKey: "EntityName",
-              header: t("Sản phẩm"),
+              header: t("Products"),
               className: "whitespace-normal",
               cell: (r) => (
                 <a href={`/${r.entitySlug}`} target="_blank" rel="noreferrer" className="hover:text-primary hover:underline">
@@ -155,7 +155,7 @@ export default function ReviewsPage() {
             },
             {
               key: "by", sortKey: "ReviewerName",
-              header: t("Người viết"),
+              header: t("Author"),
               cell: (r) => (
                 <div className="grid">
                   <span>{r.reviewerName}</span>
@@ -163,10 +163,10 @@ export default function ReviewsPage() {
                 </div>
               ),
             },
-            { key: "status", sortKey: "Status", header: t("Trạng thái"), cell: (r) => <StatusDot tone={REVIEW_STATUS[r.status]?.tone ?? "grey"}>{REVIEW_STATUS[r.status]?.label ?? r.status}</StatusDot> },
+            { key: "status", sortKey: "Status", header: t("Status"), cell: (r) => <StatusDot tone={REVIEW_STATUS[r.status]?.tone ?? "grey"}>{REVIEW_STATUS[r.status]?.label ?? r.status}</StatusDot> },
             {
               key: "actions",
-              header: <span className="sr-only">{t("Thao tác")}</span>,
+              header: <span className="sr-only">{t("Actions")}</span>,
               className: "text-right",
               cell: (r) => (
                 <div className="flex justify-end gap-1">
@@ -176,7 +176,7 @@ export default function ReviewsPage() {
                     disabled={r.status === "Approved" || change.isPending}
                     onClick={() => change.mutate({ review: r, statusId: REVIEW_STATUS.Approved.id })}
                   >
-                    <CheckIcon aria-hidden /> {t("Duyệt")}
+                    <CheckIcon aria-hidden /> {t("Approve")}
                   </Button>
                   <Button
                     variant="ghost"
@@ -185,7 +185,7 @@ export default function ReviewsPage() {
                     disabled={r.status === "NotApproved" || change.isPending}
                     onClick={() => change.mutate({ review: r, statusId: REVIEW_STATUS.NotApproved.id })}
                   >
-                    <XIcon aria-hidden /> {t("Từ chối")}
+                    <XIcon aria-hidden /> {t("Reject")}
                   </Button>
                 </div>
               ),

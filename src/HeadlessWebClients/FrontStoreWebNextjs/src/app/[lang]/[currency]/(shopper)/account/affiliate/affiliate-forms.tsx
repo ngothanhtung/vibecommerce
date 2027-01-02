@@ -16,19 +16,19 @@ function PayoutFields({ values }: { values?: { payoutBankName: string | null; pa
     <div className="grid gap-4 sm:grid-cols-3">
       <div>
         <label className="label" htmlFor="aff-bank">
-          {t("Ngân hàng")}
+          {t("Bank")}
         </label>
         <input id="aff-bank" name="payoutBankName" className="input" maxLength={450} defaultValue={values?.payoutBankName ?? ""} />
       </div>
       <div>
         <label className="label" htmlFor="aff-account">
-          {t("Số tài khoản")}
+          {t("Account number")}
         </label>
         <input id="aff-account" name="payoutAccountNumber" className="input" maxLength={450} defaultValue={values?.payoutAccountNumber ?? ""} />
       </div>
       <div>
         <label className="label" htmlFor="aff-holder">
-          {t("Chủ tài khoản")}
+          {t("Account holder")}
         </label>
         <input id="aff-holder" name="payoutAccountHolder" className="input" maxLength={450} defaultValue={values?.payoutAccountHolder ?? ""} />
       </div>
@@ -68,24 +68,24 @@ export function AffiliateApplyForm({ countries, termsHtml, fullName, phone }: { 
         });
       }}
     >
-      <h3 className="font-sans text-base font-semibold">{t("Đăng ký làm cộng tác viên")}</h3>
+      <h3 className="font-sans text-base font-semibold">{t("Apply to become an affiliate")}</h3>
       {message && <p className={message.ok ? "alert-success" : "alert-error"}>{message.text}</p>}
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <label className="label" htmlFor="aff-name">
-            {t("Họ tên")}
+            {t("Full name")}
           </label>
           <input id="aff-name" name="fullName" className="input" required maxLength={450} autoComplete="name" defaultValue={fullName} />
         </div>
         <div>
           <label className="label" htmlFor="aff-phone">
-            {t("Số điện thoại")}
+            {t("Phone number")}
           </label>
           <input id="aff-phone" name="phone" type="tel" className="input" required maxLength={450} autoComplete="tel" defaultValue={phone ?? ""} />
         </div>
         <div>
           <label className="label" htmlFor="aff-country">
-            {t("Quốc gia")}
+            {t("Country")}
           </label>
           <select
             id="aff-country"
@@ -105,10 +105,10 @@ export function AffiliateApplyForm({ countries, termsHtml, fullName, phone }: { 
         </div>
         <div>
           <label className="label" htmlFor="aff-state">
-            {t("Tỉnh / thành phố")}
+            {t("Province / state")}
           </label>
           <select id="aff-state" className="input" required value={stateId} onChange={(e) => setStateId(e.target.value)}>
-            <option value="">{t("Chọn tỉnh / thành phố")}</option>
+            <option value="">{t("Choose a state / province")}</option>
             {states.map((s) => (
               <option key={s.id} value={s.id}>
                 {s.name}
@@ -118,34 +118,34 @@ export function AffiliateApplyForm({ countries, termsHtml, fullName, phone }: { 
         </div>
         <div className="sm:col-span-2">
           <label className="label" htmlFor="aff-channels">
-            {t("Bạn sẽ giới thiệu cửa hàng ở đâu?")}
+            {t("Where will you share our store?")}
           </label>
-          <textarea id="aff-channels" name="channels" className="input" rows={3} maxLength={2000} placeholder={t("Ví dụ: trang Facebook, kênh TikTok, địa chỉ blog…")} />
+          <textarea id="aff-channels" name="channels" className="input" rows={3} maxLength={2000} placeholder={t("For example: Facebook page, TikTok channel, blog address…")} />
         </div>
         <div className="sm:col-span-2">
           <label className="label" htmlFor="aff-link">
-            {t("Tên trong link (không bắt buộc)")}
+            {t("Name in your links (optional)")}
           </label>
           <input id="aff-link" name="friendlyUrlName" className="input" maxLength={200} placeholder="blog-me-bim" />
-          <p className="mt-1 text-sm text-muted">{t("Chữ thường, số và dấu gạch ngang. Để trống thì link dùng mã cộng tác viên của bạn.")}</p>
+          <p className="mt-1 text-sm text-muted">{t("Lower-case letters, digits and dashes. Without one, your links use your affiliate number.")}</p>
         </div>
       </div>
       <div>
-        <p className="label">{t("Tài khoản nhận hoa hồng")}</p>
+        <p className="label">{t("Where we pay your commissions")}</p>
         <PayoutFields />
-        <p className="mt-1 text-sm text-muted">{t("Có thể bổ sung sau, cần có trước lần chi trả đầu tiên.")}</p>
+        <p className="mt-1 text-sm text-muted">{t("You can add these later, they are needed before your first payout.")}</p>
       </div>
       {termsHtml && (
         <div>
-          <p className="label">{t("Điều khoản chương trình")}</p>
+          <p className="label">{t("Program terms")}</p>
           <div className="rich-text max-h-60 overflow-y-auto rounded-lg border border-line p-4 text-sm" dangerouslySetInnerHTML={{ __html: termsHtml }} />
           <label className="mt-3 flex items-center gap-2 text-sm">
             <input type="checkbox" name="acceptTerms" value="true" required className="size-4 accent-brand" />
-            {t("Tôi đồng ý điều khoản chương trình cộng tác viên")}
+            {t("I accept the affiliate program terms")}
           </label>
         </div>
       )}
-      <SubmitButton pending={pending}>{t("Gửi đăng ký")}</SubmitButton>
+      <SubmitButton pending={pending}>{t("Send my application")}</SubmitButton>
     </form>
   );
 }
@@ -159,7 +159,7 @@ export function AffiliateProfileForm({ affiliate }: { affiliate: Profile }) {
   const [pending, start] = useTransition();
   return (
     <details className="card" open={message !== null && !message.ok}>
-      <summary className="cursor-pointer px-6 py-4 font-medium">{t("Thông tin cộng tác viên và tài khoản ngân hàng")}</summary>
+      <summary className="cursor-pointer px-6 py-4 font-medium">{t("Affiliate details and bank account")}</summary>
       <form
         className="space-y-5 border-t border-line p-6"
         onSubmit={(e) => {
@@ -174,7 +174,7 @@ export function AffiliateProfileForm({ affiliate }: { affiliate: Profile }) {
               payoutAccountNumber: v.payoutAccountNumber,
               payoutAccountHolder: v.payoutAccountHolder,
             });
-            setMessage(result.ok ? { ok: true, text: t("Đã lưu thông tin cộng tác viên.") } : { ok: false, text: result.error });
+            setMessage(result.ok ? { ok: true, text: t("Your affiliate details were saved.") } : { ok: false, text: result.error });
           });
         }}
       >
@@ -182,26 +182,26 @@ export function AffiliateProfileForm({ affiliate }: { affiliate: Profile }) {
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <label className="label" htmlFor="pf-phone">
-              {t("Số điện thoại")}
+              {t("Phone number")}
             </label>
             <input id="pf-phone" name="phone" type="tel" className="input" required maxLength={450} defaultValue={affiliate.phone ?? ""} />
           </div>
           <div>
             <label className="label" htmlFor="pf-link">
-              {t("Tên trong link (không bắt buộc)")}
+              {t("Name in your links (optional)")}
             </label>
             <input id="pf-link" name="friendlyUrlName" className="input" maxLength={200} defaultValue={affiliate.friendlyUrlName ?? ""} />
-            <p className="mt-1 text-sm text-muted">{t("Đổi tên sẽ làm hỏng các link đã chia sẻ với tên cũ.")}</p>
+            <p className="mt-1 text-sm text-muted">{t("Changing it breaks the links you already shared with the old name.")}</p>
           </div>
           <div className="sm:col-span-2">
             <label className="label" htmlFor="pf-channels">
-              {t("Bạn sẽ giới thiệu cửa hàng ở đâu?")}
+              {t("Where will you share our store?")}
             </label>
             <textarea id="pf-channels" name="channels" className="input" rows={2} maxLength={2000} defaultValue={affiliate.channels ?? ""} />
           </div>
         </div>
         <PayoutFields values={affiliate} />
-        <SubmitButton pending={pending}>{t("Lưu thay đổi")}</SubmitButton>
+        <SubmitButton pending={pending}>{t("Save changes")}</SubmitButton>
       </form>
     </details>
   );
@@ -221,7 +221,7 @@ export function AffiliatePayoutButton({ disabled, label }: { disabled: boolean; 
         onClick={() =>
           start(async () => {
             const result = await requestAffiliatePayout();
-            setMessage(result.ok ? { ok: true, text: t("Đã gửi yêu cầu chi trả. Bạn sẽ nhận email khi tiền được chuyển.") } : { ok: false, text: result.error });
+            setMessage(result.ok ? { ok: true, text: t("Payout requested. You will get an email when it is paid.") } : { ok: false, text: result.error });
           })
         }
       >
@@ -246,7 +246,7 @@ function CopyButton({ value }: { value: string }) {
         setTimeout(() => setCopied(false), 1500);
       }}
     >
-      {copied ? <Check className="size-4" /> : <Copy className="size-4" />} {copied ? t("Đã sao chép") : t("Sao chép")}
+      {copied ? <Check className="size-4" /> : <Copy className="size-4" />} {copied ? t("Copied") : t("Copy")}
     </button>
   );
 }
@@ -278,10 +278,10 @@ export function AffiliateLinks({ parameter, value, homeQr }: { parameter: string
 
   return (
     <div className="card space-y-4 p-6">
-      <h3 className="font-sans text-base font-semibold">{t("Link giới thiệu của bạn")}</h3>
+      <h3 className="font-sans text-base font-semibold">{t("Your affiliate links")}</h3>
       <div>
         <label className="label" htmlFor="aff-home">
-          {t("Trang chủ")}
+          {t("Home")}
         </label>
         <div className="flex gap-2">
           <input id="aff-home" className="input font-mono" readOnly value={home} onFocus={(e) => e.target.select()} />
@@ -298,18 +298,18 @@ export function AffiliateLinks({ parameter, value, homeQr }: { parameter: string
         }}
       >
         <label className="label" htmlFor="aff-url">
-          {t("Link tới trang bất kỳ của cửa hàng")}
+          {t("Link to any page of our store")}
         </label>
         <div className="flex gap-2">
-          <input id="aff-url" className="input" value={input} onChange={(e) => setInput(e.target.value)} placeholder={t("Dán địa chỉ trang sản phẩm hoặc danh mục")} />
+          <input id="aff-url" className="input" value={input} onChange={(e) => setInput(e.target.value)} placeholder={t("Paste the address of a product or category page")} />
           <button type="submit" className="btn-outline shrink-0">
-            {t("Tạo link")}
+            {t("Create link")}
           </button>
         </div>
-        {invalid && <p className="mt-2 text-sm text-danger">{t("Hãy dùng địa chỉ một trang của cửa hàng này.")}</p>}
+        {invalid && <p className="mt-2 text-sm text-danger">{t("Use the address of a page of this store.")}</p>}
         {built && (
           <div className="mt-3 flex gap-2">
-            <input className="input font-mono" readOnly value={built} aria-label={t("Link giới thiệu")} onFocus={(e) => e.target.select()} />
+            <input className="input font-mono" readOnly value={built} aria-label={t("Affiliate link")} onFocus={(e) => e.target.select()} />
             <CopyButton value={built} />
           </div>
         )}
@@ -324,14 +324,14 @@ function QrPopover({ src, name }: { src: string; name: string }) {
   const id = useId();
   return (
     <>
-      <button type="button" className="btn-outline shrink-0" popoverTarget={id} title={t("Mã QR")}>
+      <button type="button" className="btn-outline shrink-0" popoverTarget={id} title={t("QR code")}>
         <QrCode className="size-4" /> <span className="sr-only sm:not-sr-only">QR</span>
       </button>
       <div id={id} popover="auto" className="card m-auto w-64 space-y-3 p-4 shadow-xl backdrop:bg-black/30">
         {/* eslint-disable-next-line @next/next/no-img-element -- data URL generated on the server */}
-        <img src={src} alt={t("Mã QR")} className="aspect-square w-full" />
+        <img src={src} alt={t("QR code")} className="aspect-square w-full" />
         <a className="btn-outline w-full justify-center" href={src} download={`${name}.png`}>
-          <Download className="size-4" /> {t("Tải về")}
+          <Download className="size-4" /> {t("Download")}
         </a>
       </div>
     </>
@@ -356,8 +356,8 @@ export function AffiliateShortLinks({ links }: { links: ShortLinkRow[] }) {
   return (
     <div id="short-links" className="card space-y-4 p-6">
       <div>
-        <h3 className="font-sans text-base font-semibold">{t("Link rút gọn và mã QR")}</h3>
-        <p className="mt-1 text-sm text-muted">{t("Link rút gọn dễ chia sẻ trong bài đăng, video và ấn phẩm in. Mỗi bài đăng một link riêng để biết bài nào mang lại lượt truy cập.")}</p>
+        <h3 className="font-sans text-base font-semibold">{t("Short links and QR codes")}</h3>
+        <p className="mt-1 text-sm text-muted">{t("Short links are easy to share in posts, videos and on print. Give each post its own link to see which one brings visits.")}</p>
       </div>
       <form
         className="grid gap-4 sm:grid-cols-[2fr_1fr_1fr_auto] sm:items-end"
@@ -374,7 +374,7 @@ export function AffiliateShortLinks({ links }: { links: ShortLinkRow[] }) {
             path = null;
           }
           if (!path) {
-            setMessage({ ok: false, text: t("Hãy dùng địa chỉ một trang của cửa hàng này.") });
+            setMessage({ ok: false, text: t("Use the address of a page of this store.") });
             return;
           }
           start(async () => {
@@ -382,7 +382,7 @@ export function AffiliateShortLinks({ links }: { links: ShortLinkRow[] }) {
             if (result.ok) {
               form.reset();
               setCreated(result.data.code);
-              setMessage({ ok: true, text: t("Link rút gọn đã sẵn sàng: sao chép hoặc tải mã QR bên dưới.") });
+              setMessage({ ok: true, text: t("Your short link is ready: copy it or download its QR code below.") });
             } else {
               setMessage({ ok: false, text: result.error });
             }
@@ -391,24 +391,24 @@ export function AffiliateShortLinks({ links }: { links: ShortLinkRow[] }) {
       >
         <div>
           <label className="label" htmlFor="sl-url">
-            {t("Trang của cửa hàng")}
+            {t("Store page")}
           </label>
-          <input id="sl-url" name="url" className="input" maxLength={2000} placeholder={t("Dán địa chỉ trang sản phẩm hoặc danh mục")} />
+          <input id="sl-url" name="url" className="input" maxLength={2000} placeholder={t("Paste the address of a product or category page")} />
         </div>
         <div>
           <label className="label" htmlFor="sl-name">
-            {t("Tên (không bắt buộc)")}
+            {t("Name (optional)")}
           </label>
-          <input id="sl-name" name="name" className="input" maxLength={200} placeholder={t("Bài Facebook 12/12")} />
+          <input id="sl-name" name="name" className="input" maxLength={200} placeholder={t("Facebook post 12/12")} />
         </div>
         <div>
           <label className="label" htmlFor="sl-source">
-            {t("Nguồn (không bắt buộc)")}
+            {t("Source (optional)")}
           </label>
           <input id="sl-source" name="source" className="input" maxLength={100} placeholder="facebook" />
         </div>
         <SubmitButton pending={pending} className="py-2.5">
-          {t("Tạo link rút gọn")}
+          {t("Create short link")}
         </SubmitButton>
       </form>
       {message && <p className={message.ok ? "alert-success" : "alert-error"}>{message.text}</p>}
@@ -417,11 +417,11 @@ export function AffiliateShortLinks({ links }: { links: ShortLinkRow[] }) {
           <table className="w-full text-sm">
             <thead className="border-b border-line text-left text-muted">
               <tr>
-                <th className="py-3 pr-4 font-medium">{t("Link rút gọn")}</th>
-                <th className="py-3 pr-4 font-medium">{t("Trang đích")}</th>
-                <th className="py-3 pr-4 text-right font-medium">{t("Lượt mở")}</th>
+                <th className="py-3 pr-4 font-medium">{t("Short link")}</th>
+                <th className="py-3 pr-4 font-medium">{t("Target page")}</th>
+                <th className="py-3 pr-4 text-right font-medium">{t("Opens")}</th>
                 <th className="py-3 font-medium">
-                  <span className="sr-only">{t("Thao tác")}</span>
+                  <span className="sr-only">{t("Actions")}</span>
                 </th>
               </tr>
             </thead>
@@ -449,11 +449,11 @@ export function AffiliateShortLinks({ links }: { links: ShortLinkRow[] }) {
                       <button
                         type="button"
                         className="btn-ghost shrink-0 text-danger"
-                        title={t("Xoá")}
-                        aria-label={t("Xoá")}
+                        title={t("Remove")}
+                        aria-label={t("Remove")}
                         disabled={pending}
                         onClick={() => {
-                          if (!confirm(t("Xoá link rút gọn này? Link đã chia sẻ sẽ chỉ dẫn về trang chủ."))) return;
+                          if (!confirm(t("Delete this short link? Shared copies will lead to the home page."))) return;
                           start(async () => {
                             const result = await deleteAffiliateShortLink(link.id);
                             setMessage(result.ok ? null : { ok: false, text: result.error });

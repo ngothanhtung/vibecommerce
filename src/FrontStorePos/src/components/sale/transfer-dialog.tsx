@@ -13,7 +13,7 @@ import { t } from "@/lib/i18n"
 import { cancelTransfer, confirmTransfer, type OpenTransfer } from "@/lib/sale"
 
 /**
- * A VietQR sale waiting for the transfer: the QR (also on the customer display), then "Đã nhận tiền" once the
+ * A VietQR sale waiting for the transfer: the QR (also on the customer display), then "Money received" once the
  * cashier sees the money arrive (bank app / SMS), with the bank's transaction code if they want; or "Huỷ chuyển
  * khoản", which cancels the order and puts the cart back to take another payment.
  */
@@ -37,24 +37,24 @@ export function TransferDialog({ transfer }: { transfer: OpenTransfer | null }) 
       <Dialog open={!!transfer} onOpenChange={() => {}} disablePointerDismissal>
         <DialogContent className="sm:max-w-2xl" showCloseButton={false}>
           <DialogHeader>
-            <DialogTitle>{t("Chuyển khoản VietQR · đơn #{0}", [sale?.orderId])}</DialogTitle>
-            <DialogDescription>{t("Khách quét mã bằng ứng dụng ngân hàng. Bấm \"Đã nhận tiền\" khi thấy tiền vào tài khoản.")}</DialogDescription>
+            <DialogTitle>{t("VietQR transfer · order #{0}", [sale?.orderId])}</DialogTitle>
+            <DialogDescription>{t("The customer scans the code with their banking app. Press \"Money received\" once the money reaches the account.")}</DialogDescription>
           </DialogHeader>
           {qr && (
             <div className="flex flex-col items-center gap-6 sm:flex-row sm:items-start">
               <QrImage payload={qr.payload} size={260} className="rounded-lg border" />
               <dl className="grid flex-1 grid-cols-[auto_1fr] gap-x-4 gap-y-2">
-                <dt className="text-muted-foreground">{t("Số tiền")}</dt>
+                <dt className="text-muted-foreground">{t("Amount")}</dt>
                 <dd className="text-2xl font-medium tabular-nums">{money(qr.amount)}</dd>
-                <dt className="text-muted-foreground">{t("Ngân hàng")}</dt>
+                <dt className="text-muted-foreground">{t("Bank")}</dt>
                 <dd>{qr.bankName}</dd>
-                <dt className="text-muted-foreground">{t("Số tài khoản")}</dt>
+                <dt className="text-muted-foreground">{t("Account number")}</dt>
                 <dd className="tabular-nums" data-selectable>
                   {qr.accountNumber}
                 </dd>
-                <dt className="text-muted-foreground">{t("Chủ tài khoản")}</dt>
+                <dt className="text-muted-foreground">{t("Account holder")}</dt>
                 <dd>{qr.accountName}</dd>
-                <dt className="text-muted-foreground">{t("Nội dung")}</dt>
+                <dt className="text-muted-foreground">{t("Transfer note")}</dt>
                 <dd className="font-medium" data-selectable>
                   {qr.content}
                 </dd>
@@ -63,19 +63,19 @@ export function TransferDialog({ transfer }: { transfer: OpenTransfer | null }) 
           )}
           <form id="transfer-confirm" onSubmit={submit}>
             <Field>
-              <FieldLabel htmlFor="reference">{t("Mã giao dịch ngân hàng")}</FieldLabel>
+              <FieldLabel htmlFor="reference">{t("Bank transaction reference")}</FieldLabel>
               <Input id="reference" value={reference} onChange={(e) => setReference(e.target.value)} maxLength={100} autoComplete="off" />
-              <FieldDescription>{t("Không bắt buộc. Giúp đối chiếu sao kê khi cần.")}</FieldDescription>
+              <FieldDescription>{t("Optional. Helps match the bank statement later.")}</FieldDescription>
             </Field>
           </form>
           <ErrorAlert error={confirm.error ?? cancel.error} />
           <DialogFooter>
             <Button variant="outline" size="lg" disabled={busy} onClick={() => setConfirmCancel(true)}>
-              {t("Huỷ chuyển khoản")}
+              {t("Cancel transfer")}
             </Button>
             <Button type="submit" form="transfer-confirm" size="lg" disabled={busy}>
               {confirm.isPending && <Spinner data-icon="inline-start" />}
-              {t("Đã nhận tiền")}
+              {t("Money received")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -83,18 +83,18 @@ export function TransferDialog({ transfer }: { transfer: OpenTransfer | null }) 
       <AlertDialog open={confirmCancel} onOpenChange={setConfirmCancel}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>{t("Huỷ chuyển khoản?")}</AlertDialogTitle>
+            <AlertDialogTitle>{t("Cancel the transfer?")}</AlertDialogTitle>
             <AlertDialogDescription>
               {transfer?.cart.lines.length
-                ? t("Đơn #{0} bị huỷ và hàng được trả lại kho. Giỏ hàng được giữ để chọn cách thanh toán khác. Chỉ huỷ khi chắc chắn khách chưa chuyển tiền.", [sale?.orderId])
-                : t("Đơn #{0} bị huỷ và các món quay lại bàn để thanh toán lại. Chỉ huỷ khi chắc chắn khách chưa chuyển tiền.", [sale?.orderId])}
+                ? t("Order #{0} is canceled and its goods go back into stock. The cart is kept so another payment method can be chosen. Only cancel when you are sure the customer has not paid.", [sale?.orderId])
+                : t("Order #{0} is canceled and its items go back to the table to be paid again. Only cancel when you are sure the customer has not transferred the money.", [sale?.orderId])}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={busy}>{t("Quay lại")}</AlertDialogCancel>
+            <AlertDialogCancel disabled={busy}>{t("Back")}</AlertDialogCancel>
             <AlertDialogAction variant="destructive" disabled={busy} onClick={() => sale && cancel.mutate(sale.orderId)}>
               {cancel.isPending && <Spinner data-icon="inline-start" />}
-              {t("Huỷ chuyển khoản")}
+              {t("Cancel transfer")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

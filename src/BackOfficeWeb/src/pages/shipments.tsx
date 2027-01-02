@@ -22,7 +22,7 @@ import { DialogForm, DialogLoading, DialogView, useRouteDialog } from "@/compone
 import { NumberInput } from "@/components/number-input"
 import { usePageSize } from "@/lib/ui-store"
 import { Can } from "@/lib/session"
-import { t } from "@/lib/i18n"
+import { t, translateMessage } from "@/lib/i18n"
 
 /* =====================================================================
  * Types (Shipments.BackOffice view models)
@@ -122,7 +122,7 @@ type ShipmentDetail = {
   canAssignShipper: boolean
 }
 
-const EVENT_SOURCE: Record<number, string> = { 1: t("Nhân viên"), 2: t("Hãng báo về"), 3: t("Đồng bộ"), 4: t("Hệ thống"), 5: t("Người giao hàng") }
+const EVENT_SOURCE: Record<number, string> = { 1: t("Staff member"), 2: t("Carrier webhook"), 3: t("Sync"), 4: t("System"), 5: t("Shippers") }
 
 const carrierName = (id: string, fallback?: string | null) => CARRIER_LABEL[id] ?? fallback ?? id
 
@@ -140,7 +140,7 @@ function shipmentFilters(): FilterDef[] {
     {
       key: "status",
       field: "Status",
-      label: t("Trạng thái"),
+      label: t("Status"),
       type: "multi",
       numeric: true,
       options: Object.entries(SHIPMENT_STATUS).map(([value, s]) => ({ value, label: s.label })),
@@ -148,14 +148,14 @@ function shipmentFilters(): FilterDef[] {
     {
       key: "carrier",
       field: "Carrier",
-      label: t("Đơn vị vận chuyển"),
+      label: t("Carriers"),
       type: "multi",
       options: Object.entries(CARRIER_LABEL).map(([value, label]) => ({ value, label })),
     },
     {
       key: "shipper",
       field: "Shipper",
-      label: t("Người giao hàng"),
+      label: t("Shippers"),
       type: "multi",
       numeric: true,
       load: async () => (await api<ShipperOption[]>("/api/shipments/shippers")).map((s) => ({ value: String(s.id), label: s.name })),
@@ -163,11 +163,11 @@ function shipmentFilters(): FilterDef[] {
     {
       key: "cod",
       field: "Cod",
-      label: t("Tiền thu hộ"),
+      label: t("Cash to collect"),
       type: "multi",
-      options: [{ value: "held", label: t("Đã giao, chưa nộp tiền thu hộ") }],
+      options: [{ value: "held", label: t("Delivered, cash not handed over") }],
     },
-    { key: "created", field: "Created", label: t("Ngày tạo"), type: "date" },
+    { key: "created", field: "Created", label: t("Created"), type: "date" },
   ]
 }
 
@@ -199,44 +199,44 @@ export function ShipmentListPage() {
   return (
     <>
       <PageHeader
-        title={t("Vận đơn")}
-        description={t("Các lần xuất hàng giao cho khách: tự giao, GHN hoặc Grab. Tạo vận đơn từ trang chi tiết đơn hàng.")}
+        title={t("Shipments")}
+        description={t("Deliveries to customers: by your staff, GHN or Grab. Create shipments from the order detail.")}
         actions={
           <Can permission="settings.store.manage">
             <Button variant="outline" render={<Link to="/shipping" />}>
-              <Settings2Icon aria-hidden /> {t("Đơn vị vận chuyển")}
+              <Settings2Icon aria-hidden /> {t("Carriers")}
             </Button>
           </Can>
         }
       />
       <div className="mb-4">
         <FilterBar defs={defs} filters={filters}>
-          <SearchInput label={t("Tìm vận đơn")} placeholder={t("Mã đơn hàng hoặc mã vận đơn…")} value={q} onChange={(value) => update({ q: value, page: 1 })} />
+          <SearchInput label={t("Find shipments")} placeholder={t("Order ID or tracking number…")} value={q} onChange={(value) => update({ q: value, page: 1 })} />
         </FilterBar>
       </div>
       {query.error ? (
         <ErrorState error={query.error} />
       ) : (
         <DataTable
-          caption={t("Vận đơn")}
+          caption={t("Shipments")}
           sort={sort}
           onSortChange={(next) => update({ sort: formatSort(next), page: 1 })}
           rows={query.data?.items}
           isLoading={query.isLoading}
           getRowKey={(r) => r.id}
           rowHref={(r) => `/shipments/${r.id}`}
-          empty={<EmptyState title={filtered ? t("Không có vận đơn phù hợp") : t("Chưa có vận đơn nào")} />}
+          empty={<EmptyState title={filtered ? t("No matching shipments") : t("No shipments yet")} />}
           page={page}
           pageCount={query.data?.numberOfPages}
           total={query.data?.totalRecord}
           onPageChange={(p) => update({ page: p })}
           columns={[
-            { key: "id", sortKey: "Id", header: t("Vận đơn"), cell: (r) => <Link className="font-medium text-primary hover:underline" to={`/shipments/${r.id}`}>#{r.id}</Link> },
-            { key: "order", sortKey: "OrderId", header: t("Đơn hàng"), cell: (r) => <Link className="hover:underline" to={`/orders/${r.orderId}`}>#{r.orderId}</Link> },
+            { key: "id", sortKey: "Id", header: t("Shipments"), cell: (r) => <Link className="font-medium text-primary hover:underline" to={`/shipments/${r.id}`}>#{r.id}</Link> },
+            { key: "order", sortKey: "OrderId", header: t("Orders"), cell: (r) => <Link className="hover:underline" to={`/orders/${r.orderId}`}>#{r.orderId}</Link> },
             {
               key: "carrier",
               sortKey: "CarrierId",
-              header: t("Đơn vị vận chuyển"),
+              header: t("Carriers"),
               cell: (r) => (
                 <span>
                   {carrierName(r.carrierId)}
@@ -248,33 +248,33 @@ export function ShipmentListPage() {
                 </span>
               ),
             },
-            { key: "tracking", sortKey: "TrackingNumber", header: t("Mã vận đơn"), cell: (r) => r.trackingNumber ?? <span className="text-muted-foreground">—</span> },
+            { key: "tracking", sortKey: "TrackingNumber", header: t("Tracking number"), cell: (r) => r.trackingNumber ?? <span className="text-muted-foreground">—</span> },
             {
               key: "status",
               sortKey: "Status",
-              header: t("Trạng thái"),
+              header: t("Status"),
               cell: (r) => (
                 <span className="inline-flex items-center gap-1.5">
                   <ShipmentStatusDot status={r.status} />
-                  {r.lastSyncError ? <AlertTriangleIcon className="size-3.5 text-amber-500" aria-label={t("Lỗi đồng bộ: {0}", [r.lastSyncError])} /> : null}
+                  {r.lastSyncError ? <AlertTriangleIcon className="size-3.5 text-amber-500" aria-label={t("Sync error: {0}", [translateMessage(r.lastSyncError)])} /> : null}
                 </span>
               ),
             },
-            { key: "receiver", header: t("Người nhận"), cell: (r) => r.receiverName ?? "—" },
-            { key: "cod", sortKey: "CodAmount", header: t("Thu hộ"), className: "text-right tabular-nums", cell: (r) =>
+            { key: "receiver", header: t("Recipient"), cell: (r) => r.receiverName ?? "—" },
+            { key: "cod", sortKey: "CodAmount", header: t("COD"), className: "text-right tabular-nums", cell: (r) =>
                 r.codAmount ? (
                   <span className="grid justify-items-end">
                     {money(r.codAmount)}
                     {r.status === 50 ? (
-                      <span className="text-xs text-muted-foreground">{r.codTransferredOn ? t("Đã nộp") : t("Chưa nộp")}</span>
+                      <span className="text-xs text-muted-foreground">{r.codTransferredOn ? t("Handed over") : t("Not handed over")}</span>
                     ) : null}
                   </span>
                 ) : (
                   "—"
                 ) },
-            { key: "fee", sortKey: "ShippingCost", header: t("Phí giao"), className: "text-right tabular-nums", cell: (r) => money(r.shippingCost) },
-            { key: "warehouse", sortKey: "Warehouse.Name", header: t("Kho hàng"), cell: (r) => r.warehouseName },
-            { key: "created", sortKey: "CreatedOn", header: t("Tạo lúc"), className: "text-right text-muted-foreground", cell: (r) => formatDateTime(r.createdOn) },
+            { key: "fee", sortKey: "ShippingCost", header: t("Delivery fee"), className: "text-right tabular-nums", cell: (r) => money(r.shippingCost) },
+            { key: "warehouse", sortKey: "Warehouse.Name", header: t("Inventory"), cell: (r) => r.warehouseName },
+            { key: "created", sortKey: "CreatedOn", header: t("Created"), className: "text-right text-muted-foreground", cell: (r) => formatDateTime(r.createdOn) },
           ]}
         />
       )}
@@ -299,7 +299,7 @@ export function ShipmentDetailPage() {
   const sync = useMutation({
     mutationFn: () => api(`/api/shipments/${id}/sync`, { method: "POST" }),
     onSuccess: () => {
-      toast.success(t("Đã cập nhật trạng thái từ đơn vị vận chuyển"))
+      toast.success(t("Status updated from the carrier"))
       void queryClient.invalidateQueries({ queryKey: ["shipments"] })
     },
     onSettled: () => void queryClient.invalidateQueries({ queryKey: ["shipments", id] }),
@@ -311,7 +311,7 @@ export function ShipmentDetailPage() {
   const codReceived = useMutation({
     mutationFn: (received: boolean) => api(`/api/shipments/${id}/cod-received`, { method: "PUT", json: { received } }),
     onSuccess: (_, received) => {
-      toast.success(received ? t("Đã ghi nhận tiền thu hộ đã nộp về cửa hàng") : t("Đã bỏ ghi nhận tiền thu hộ"))
+      toast.success(received ? t("Cash on delivery recorded as handed over to the store") : t("Cash on delivery record undone"))
       void queryClient.invalidateQueries({ queryKey: ["shipments"] })
       void queryClient.invalidateQueries({ queryKey: ["shippers"] })
     },
@@ -323,13 +323,13 @@ export function ShipmentDetailPage() {
   const markers = useMemo<MapMarker[]>(() => {
     if (!tr) return []
     const list: MapMarker[] = []
-    if (tr.origin) list.push({ point: tr.origin, tone: "origin", label: t("Kho gửi") })
-    if (tr.destination) list.push({ point: tr.destination, tone: "destination", label: t("Điểm giao") })
-    if (tr.courier?.location && !tr.isFinal) list.push({ point: tr.courier.location, tone: "courier", label: tr.courier.name ?? t("Tài xế") })
+    if (tr.origin) list.push({ point: tr.origin, tone: "origin", label: t("Sending warehouse") })
+    if (tr.destination) list.push({ point: tr.destination, tone: "destination", label: t("Drop-off point") })
+    if (tr.courier?.location && !tr.isFinal) list.push({ point: tr.courier.location, tone: "courier", label: tr.courier.name ?? t("Driver") })
     return list
   }, [tr])
 
-  if (!s || !tr) return <DialogLoading title={t("Vận đơn")} error={query.error} />
+  if (!s || !tr) return <DialogLoading title={t("Shipments")} error={query.error} />
   const a = s.shippingAddress
   const status = SHIPMENT_STATUS[tr.status] ?? { label: String(tr.status), tone: "grey" as const }
   const booked = !!s.carrier?.canBook && !!s.trackingNumber
@@ -338,40 +338,40 @@ export function ShipmentDetailPage() {
     <DialogView
       title={
         <span className="inline-flex flex-wrap items-center gap-2">
-          {t("Vận đơn #{0}", [s.id])}
+          {t("Shipment #{0}", [s.id])}
           <StatusChip tone={status.tone}>{status.label}</StatusChip>
         </span>
       }
-      description={t("Tạo lúc {0}", [formatDateTime(s.createdOn)])}
+      description={t("Created {0}", [formatDateTime(s.createdOn)])}
       actions={
         <>
           <Button variant="outline" render={<Link to={`/orders/${s.orderId}`} />}>
-            {t("Đơn hàng #")}
+            {t("Order #")}
             {s.orderId}
           </Button>
           {booked ? (
             <Can permission="shipments.manage">
               <Button variant="outline" disabled={sync.isPending} onClick={() => sync.mutate()}>
-                <RefreshCwIcon aria-hidden className={sync.isPending ? "animate-spin" : undefined} /> {t("Cập nhật từ hãng")}
+                <RefreshCwIcon aria-hidden className={sync.isPending ? "animate-spin" : undefined} /> {t("Update from carrier")}
               </Button>
             </Can>
           ) : null}
           {booked && s.carrier?.canPrintLabel && !tr.isFinal ? (
             <Button variant="outline" disabled={label.isPending} onClick={() => label.mutate()}>
-              <PrinterIcon aria-hidden /> {t("In nhãn")}
+              <PrinterIcon aria-hidden /> {t("Print label")}
             </Button>
           ) : null}
           {s.canSetStatus && !tr.isFinal ? (
             <Can permission="shipments.manage">
               <Button variant="outline" render={<Link to="status" />}>
-                <TruckIcon aria-hidden /> {t("Cập nhật trạng thái")}
+                <TruckIcon aria-hidden /> {t("Update status")}
               </Button>
             </Can>
           ) : null}
           {s.canCancel ? (
             <Can permission="shipments.manage">
               <Button variant="outline" render={<Link to="cancel" />}>
-                <XCircleIcon aria-hidden /> {t("Huỷ vận đơn")}
+                <XCircleIcon aria-hidden /> {t("Cancel shipment")}
               </Button>
             </Can>
           ) : null}
@@ -383,27 +383,27 @@ export function ShipmentDetailPage() {
           {s.lastSyncError && !tr.isFinal ? (
             <Alert variant="destructive">
               <AlertTriangleIcon />
-              <AlertTitle>{t("Không cập nhật được từ đơn vị vận chuyển")}</AlertTitle>
+              <AlertTitle>{t("Could not update from the carrier")}</AlertTitle>
               <AlertDescription>
-                {s.lastSyncError}
+                {translateMessage(s.lastSyncError)}
                 {s.lastSyncedOn ? ` (${formatDateTime(s.lastSyncedOn)})` : null}
               </AlertDescription>
             </Alert>
           ) : null}
           <Section
-            title={t("Bản đồ")}
+            title={t("Map")}
             description={
               tr.isLive && tr.courier?.location
-                ? t("Vị trí tài xế tự cập nhật mỗi 30 giây.")
+                ? t("The driver's position refreshes every 30 seconds.")
                 : markers.length && !tr.origin
-                  ? t("Kho xuất chưa ghim vị trí: ghim ở Kho > Danh sách kho để thấy điểm đi.")
+                  ? t("The shipping warehouse has no map pin: pin it under Inventory > Warehouses to see the starting point.")
                   : undefined
             }
             actions={
               markers.length ? (
                 <Can permission="shipments.manage">
                   <Button variant="outline" size="sm" render={<Link to="destination" />}>
-                    <MapPinIcon aria-hidden /> {tr.destination ? t("Sửa điểm giao") : t("Ghim điểm giao")}
+                    <MapPinIcon aria-hidden /> {tr.destination ? t("Edit drop-off point") : t("Pin drop-off point")}
                   </Button>
                 </Can>
               ) : undefined
@@ -413,19 +413,19 @@ export function ShipmentDetailPage() {
               <MapView markers={markers} route={tr.route} follow={tr.isLive ? tr.courier?.location : null} />
             ) : (
               <EmptyState
-                title={t("Chưa có vị trí trên bản đồ")}
-                description={t("Không tìm được địa chỉ giao trên bản đồ và kho xuất chưa ghim vị trí. Ghim điểm giao để xem vận đơn trên bản đồ.")}
+                title={t("Not on the map yet")}
+                description={t("The delivery address was not found on the map and the shipping warehouse has no pin. Pin the drop-off point to see the shipment on the map.")}
                 action={
                   <Can permission="shipments.manage">
                     <Button variant="outline" render={<Link to="destination" />}>
-                      <MapPinIcon aria-hidden /> {t("Ghim điểm giao")}
+                      <MapPinIcon aria-hidden /> {t("Pin drop-off point")}
                     </Button>
                   </Can>
                 }
               />
             )}
           </Section>
-          <Section title={t("Hành trình")}>
+          <Section title={t("Journey")}>
             {tr.events.length ? (
               <ol className="grid gap-4">
                 {tr.events.map((e, i) => {
@@ -449,10 +449,10 @@ export function ShipmentDetailPage() {
                 })}
               </ol>
             ) : (
-              <p className="text-sm text-muted-foreground">{t("Chưa có cập nhật nào.")}</p>
+              <p className="text-sm text-muted-foreground">{t("No updates yet.")}</p>
             )}
           </Section>
-          <Section title={t("Sản phẩm trong vận đơn")}>
+          <Section title={t("Products in the shipment")}>
             <ul className="divide-y">
               {s.items.map((item) => (
                 <li key={item.id} className="flex items-center justify-between gap-3 py-2.5 text-sm first:pt-0 last:pb-0">
@@ -469,11 +469,11 @@ export function ShipmentDetailPage() {
           </Section>
         </div>
         <div className="grid content-start gap-6">
-          <Section title={t("Vận chuyển")}>
+          <Section title={t("Shipping")}>
             <dl className="grid gap-1.5 text-sm">
-              <Row label={t("Đơn vị")}>{carrierName(s.carrierId, tr.carrierName)}</Row>
-              {tr.serviceName ? <Row label={t("Dịch vụ")}>{tr.serviceName}</Row> : null}
-              <Row label={t("Mã vận đơn")}>
+              <Row label={t("Unit")}>{carrierName(s.carrierId, tr.carrierName)}</Row>
+              {tr.serviceName ? <Row label={t("Service")}>{tr.serviceName}</Row> : null}
+              <Row label={t("Tracking number")}>
                 {s.trackingNumber ? (
                   tr.trackingUrl ? (
                     <a href={tr.trackingUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-primary hover:underline">
@@ -486,48 +486,48 @@ export function ShipmentDetailPage() {
                   "—"
                 )}
               </Row>
-              {tr.carrierStatus ? <Row label={t("Trạng thái của hãng")}>{tr.carrierStatus}</Row> : null}
-              {tr.statusReason ? <Row label={t("Lý do")}>{tr.statusReason}</Row> : null}
-              <Row label={t("Kho xuất")}>{s.warehouseName}</Row>
-              <Row label={t("Phí giao")}>{money(s.shippingCost)}</Row>
-              <Row label={t("Thu hộ (COD)")}>{s.codAmount ? money(s.codAmount) : "—"}</Row>
+              {tr.carrierStatus ? <Row label={t("Carrier status")}>{tr.carrierStatus}</Row> : null}
+              {tr.statusReason ? <Row label={t("Reason")}>{tr.statusReason}</Row> : null}
+              <Row label={t("Ship from")}>{s.warehouseName}</Row>
+              <Row label={t("Delivery fee")}>{money(s.shippingCost)}</Row>
+              <Row label={t("COD amount")}>{s.codAmount ? money(s.codAmount) : "—"}</Row>
               {s.carrierId === "Manual" && s.codAmount > 0 && tr.status === 50 ? (
-                <Row label={t("Tiền thu hộ")}>
+                <Row label={t("Cash to collect")}>
                   <span className="grid justify-items-start gap-1">
-                    {s.codTransferredOn ? t("Đã nộp {0}", [formatDate(s.codTransferredOn)]) : <StatusDot tone="amber">{t("Chưa nộp về cửa hàng")}</StatusDot>}
+                    {s.codTransferredOn ? t("Handed over {0}", [formatDate(s.codTransferredOn)]) : <StatusDot tone="amber">{t("Not handed over to the store")}</StatusDot>}
                     <Can permission="shipments.manage">
                       <Button variant="link" size="sm" className="h-auto p-0" disabled={codReceived.isPending} onClick={() => codReceived.mutate(!s.codTransferredOn)}>
-                        {s.codTransferredOn ? t("Bỏ ghi nhận") : t("Ghi nhận đã nộp")}
+                        {s.codTransferredOn ? t("Mark as not received") : t("Record as handed over")}
                       </Button>
                     </Can>
                   </span>
                 </Row>
               ) : s.codTransferredOn ? (
-                <Row label={t("Hãng đã trả COD")}>{formatDate(s.codTransferredOn)}</Row>
+                <Row label={t("COD paid out by carrier")}>{formatDate(s.codTransferredOn)}</Row>
               ) : null}
               {s.weight ? (
-                <Row label={t("Gói hàng")}>
+                <Row label={t("Parcel")}>
                   {t("{0} g", [s.weight.toLocaleString()])}
                   {s.length && s.width && s.height ? ` · ${s.length}×${s.width}×${s.height} cm` : ""}
                 </Row>
               ) : null}
-              {tr.expectedDeliveryOn && !tr.isFinal ? <Row label={t("Dự kiến giao")}>{formatDateTime(tr.expectedDeliveryOn)}</Row> : null}
-              {tr.pickedUpOn ? <Row label={t("Đã lấy hàng")}>{formatDateTime(tr.pickedUpOn)}</Row> : null}
-              {tr.deliveredOn ? <Row label={t("Đã giao")}>{formatDateTime(tr.deliveredOn)}</Row> : null}
-              {s.restockedOn ? <Row label={t("Đã nhập lại kho")}>{formatDateTime(s.restockedOn)}</Row> : null}
-              {s.lastSyncedOn ? <Row label={s.carrierId === "Manual" ? t("Cập nhật gần nhất") : t("Cập nhật từ hãng")}>{formatDateTime(s.lastSyncedOn)}</Row> : null}
+              {tr.expectedDeliveryOn && !tr.isFinal ? <Row label={t("Expected delivery")}>{formatDateTime(tr.expectedDeliveryOn)}</Row> : null}
+              {tr.pickedUpOn ? <Row label={t("Picked up")}>{formatDateTime(tr.pickedUpOn)}</Row> : null}
+              {tr.deliveredOn ? <Row label={t("Delivered")}>{formatDateTime(tr.deliveredOn)}</Row> : null}
+              {s.restockedOn ? <Row label={t("Back in stock")}>{formatDateTime(s.restockedOn)}</Row> : null}
+              {s.lastSyncedOn ? <Row label={s.carrierId === "Manual" ? t("Last update") : t("Update from carrier")}>{formatDateTime(s.lastSyncedOn)}</Row> : null}
             </dl>
             {s.note ? <p className="text-sm text-muted-foreground">{s.note}</p> : null}
           </Section>
           {s.carrierId === "Manual" ? (
             <Section
-              title={t("Người giao hàng")}
-              description={s.shipperId ? t("Vận đơn hiện trong cổng người giao hàng của người này.") : t("Giao cho người giao hàng của cửa hàng để họ cập nhật trạng thái từ điện thoại.")}
+              title={t("Shippers")}
+              description={s.shipperId ? t("The shipment shows in this person's shipper portal.") : t("Hand it to one of the store's shippers so they update the status from their phone.")}
               actions={
                 s.canAssignShipper ? (
                   <Can permission="shipments.manage">
                     <Button variant="outline" size="sm" render={<Link to="shipper" />}>
-                      {s.shipperId ? t("Đổi người giao") : t("Chọn người giao")}
+                      {s.shipperId ? t("Change shipper") : t("Choose shipper")}
                     </Button>
                   </Can>
                 ) : undefined
@@ -541,24 +541,24 @@ export function ShipmentDetailPage() {
                   {s.shipperPhone ? <a href={`tel:${s.shipperPhone}`} className="text-primary hover:underline">{s.shipperPhone}</a> : null}
                 </div>
               ) : (
-                <p className="text-sm text-muted-foreground">{t("Chưa giao cho ai.")}</p>
+                <p className="text-sm text-muted-foreground">{t("Not assigned yet.")}</p>
               )}
             </Section>
           ) : null}
           {tr.courier && (tr.courier.name || tr.courier.phone) && !(s.carrierId === "Manual" && s.shipperId) ? (
-            <Section title={t("Tài xế")}>
+            <Section title={t("Driver")}>
               <div className="flex items-center gap-3 text-sm">
                 {tr.courier.photoUrl ? <img src={tr.courier.photoUrl} alt="" className="size-10 rounded-full object-cover" /> : null}
                 <div className="grid">
                   <span className="font-medium">{tr.courier.name ?? "—"}</span>
                   {tr.courier.phone ? <a href={`tel:${tr.courier.phone}`} className="text-primary hover:underline">{tr.courier.phone}</a> : null}
                   {tr.courier.vehicle ? <span className="text-muted-foreground">{tr.courier.vehicle}</span> : null}
-                  {tr.courier.locatedOn ? <span className="text-xs text-muted-foreground">{t("Vị trí lúc {0}", [formatDateTime(tr.courier.locatedOn)])}</span> : null}
+                  {tr.courier.locatedOn ? <span className="text-xs text-muted-foreground">{t("Position at {0}", [formatDateTime(tr.courier.locatedOn)])}</span> : null}
                 </div>
               </div>
             </Section>
           ) : null}
-          <Section title={t("Giao tới")}>
+          <Section title={t("Ship to")}>
             <div className="grid gap-0.5 text-sm">
               <span className="font-medium">{a?.contactName ?? "—"}</span>
               {a?.phone ? <span>{a.phone}</span> : null}
@@ -589,7 +589,7 @@ export function ShipmentCancelPage() {
   const cancel = useMutation({
     mutationFn: () => api(`/api/shipments/${id}/cancel`, { method: "POST", json: { reason } }),
     onSuccess: () => {
-      toast.success(t("Đã huỷ vận đơn, hàng đã nhập lại kho"))
+      toast.success(t("Shipment cancelled, goods back in stock"))
       void queryClient.invalidateQueries({ queryKey: ["shipments"] })
       void queryClient.invalidateQueries({ queryKey: ["order"] })
       void queryClient.invalidateQueries({ queryKey: ["stocks"] })
@@ -598,19 +598,19 @@ export function ShipmentCancelPage() {
   })
   return (
     <DialogForm
-      title={t("Huỷ vận đơn #{0}", [id])}
-      description={t("Vận đơn đặt qua GHN / Grab được huỷ bên hãng trước. Hàng trong vận đơn được nhập lại kho và giữ lại cho đơn hàng.")}
+      title={t("Cancel shipment #{0}", [id])}
+      description={t("Shipments booked with GHN / Grab are cancelled at the carrier first. The goods go back into stock and stay held for the order.")}
       onSubmit={(e: FormEvent) => {
         e.preventDefault()
         cancel.mutate()
       }}
       submitting={cancel.isPending}
-      submitLabel={t("Huỷ vận đơn")}
+      submitLabel={t("Cancel shipment")}
       submitDisabled={!reason.trim()}
     >
-      <Section title={t("Lý do")}>
-        <Field label={t("Lý do huỷ")} htmlFor="reason" required>
-          <Textarea id="reason" value={reason} onChange={(e) => setReason(e.target.value)} placeholder={t("VD: khách đổi địa chỉ, giao lại bằng đơn vị khác…")} />
+      <Section title={t("Reason")}>
+        <Field label={t("Reason for canceling")} htmlFor="reason" required>
+          <Textarea id="reason" value={reason} onChange={(e) => setReason(e.target.value)} placeholder={t("E.g. customer changed address, resending with another carrier…")} />
         </Field>
       </Section>
     </DialogForm>
@@ -628,7 +628,7 @@ export function ShipmentShipperPage() {
   const save = useMutation({
     mutationFn: (value: number | null) => api(`/api/shipments/${id}/shipper`, { method: "PUT", json: { shipperId: value } }),
     onSuccess: (_, value) => {
-      toast.success(value ? t("Đã giao vận đơn cho người giao hàng") : t("Đã bỏ người giao hàng của vận đơn"))
+      toast.success(value ? t("Shipment assigned to the shipper") : t("Shipper removed from the shipment"))
       void queryClient.invalidateQueries({ queryKey: ["shipments"] })
       void queryClient.invalidateQueries({ queryKey: ["shipment-shippers"] })
       void queryClient.invalidateQueries({ queryKey: ["shippers"] })
@@ -636,31 +636,31 @@ export function ShipmentShipperPage() {
     },
   })
   const s = query.data
-  if (!s) return <DialogLoading title={t("Người giao hàng")} error={query.error} />
+  if (!s) return <DialogLoading title={t("Shippers")} error={query.error} />
   const value = shipperId ?? (s.shipperId ? String(s.shipperId) : "")
   return (
     <DialogForm
-      title={t("Người giao hàng của vận đơn #{0}", [s.id])}
-      description={t("Người được chọn thấy vận đơn trong cổng người giao hàng và cập nhật lấy hàng, giao hàng từ điện thoại.")}
+      title={t("Shipper of shipment #{0}", [s.id])}
+      description={t("The chosen person sees the shipment in the shipper portal and reports pickup and delivery from their phone.")}
       onSubmit={(e: FormEvent) => {
         e.preventDefault()
         save.mutate(value ? Number(value) : null)
       }}
       submitting={save.isPending}
-      submitLabel={t("Lưu")}
+      submitLabel={t("Save")}
     >
-      <Section title={t("Người giao hàng")}>
-        <Field label={t("Giao cho")} htmlFor="shipper" hint={shippers.data && !shippers.data.length ? t("Chưa có người giao hàng nào: thêm ở Vận đơn > Người giao hàng.") : undefined}>
+      <Section title={t("Shippers")}>
+        <Field label={t("Assign to")} htmlFor="shipper" hint={shippers.data && !shippers.data.length ? t("No shippers yet: add them under Shipments > Shippers.") : undefined}>
           <SelectInput
             id="shipper"
             className="w-full"
             value={value}
             onValueChange={setShipperId}
-            placeholder={shippers.isLoading ? t("Đang tải…") : undefined}
-            clearLabel={t("Không giao cho ai")}
+            placeholder={shippers.isLoading ? t("Loading…") : undefined}
+            clearLabel={t("Nobody")}
             options={(shippers.data ?? []).map((o) => ({
               value: String(o.id),
-              label: o.openShipments ? t("{0} (đang giao {1})", [o.name, o.openShipments]) : o.name,
+              label: o.openShipments ? t("{0} ({1} in progress)", [o.name, o.openShipments]) : o.name,
             }))}
           />
         </Field>
@@ -679,28 +679,28 @@ export function ShipmentDestinationPage() {
   const save = useMutation({
     mutationFn: (value: LatLng | null) => api(`/api/shipments/${id}/destination`, { method: "PUT", json: value ?? {} }),
     onSuccess: () => {
-      toast.success(t("Đã lưu điểm giao"))
+      toast.success(t("Drop-off point saved"))
       void queryClient.invalidateQueries({ queryKey: ["shipments"] })
       close()
     },
   })
   const s = query.data
-  if (!s) return <DialogLoading title={t("Điểm giao trên bản đồ")} error={query.error} />
+  if (!s) return <DialogLoading title={t("Drop-off point on the map")} error={query.error} />
   const a = s.shippingAddress
   const address = [a?.addressLine1, a?.districtName, a?.stateOrProvinceName].filter(Boolean).join(", ")
   const value = point === undefined ? s.tracking.destination : point
   return (
     <DialogForm
-      title={t("Điểm giao trên bản đồ")}
+      title={t("Drop-off point on the map")}
       description={address || undefined}
       onSubmit={(e: FormEvent) => {
         e.preventDefault()
         save.mutate(value)
       }}
       submitting={save.isPending}
-      submitLabel={t("Lưu điểm giao")}
+      submitLabel={t("Save drop-off point")}
     >
-      <Section title={t("Điểm giao")} description={t("Tìm địa chỉ, bấm lên bản đồ hoặc kéo ghim đến đúng cổng nhà khách.")}>
+      <Section title={t("Drop-off point")} description={t("Search the address, click the map or drag the pin to the customer's door.")}>
         <PointPicker value={value} onChange={setPoint} query={address} />
       </Section>
     </DialogForm>
@@ -732,19 +732,19 @@ export function ShipmentManualStatusPage() {
   const save = useMutation({
     mutationFn: () => api(`/api/shipments/${id}/status`, { method: "POST", json: { ...form, status: Number(form.status) } }),
     onSuccess: () => {
-      toast.success(t("Đã cập nhật vận đơn"))
+      toast.success(t("Shipment updated"))
       void queryClient.invalidateQueries({ queryKey: ["shipments"] })
       void queryClient.invalidateQueries({ queryKey: ["order"] })
       void queryClient.invalidateQueries({ queryKey: ["orders"] })
       close()
     },
   })
-  if (!query.data) return <DialogLoading title={t("Cập nhật trạng thái")} error={query.error} />
+  if (!query.data) return <DialogLoading title={t("Update status")} error={query.error} />
   const set = (patch: Partial<typeof form>) => setForm((f) => ({ ...f, ...patch }))
   return (
     <DialogForm
-      title={t("Cập nhật vận đơn #{0}", [id])}
-      description={t("Vận đơn tự giao hoặc đặt tài xế bên ngoài: ghi lại trạng thái để khách theo dõi. Huỷ / hoàn hàng thì hàng tự nhập lại kho.")}
+      title={t("Update shipment #{0}", [id])}
+      description={t("Own delivery or a driver booked elsewhere: record the status so the customer can follow. Cancelled / returned goods go back into stock automatically.")}
       onSubmit={(e: FormEvent) => {
         e.preventDefault()
         save.mutate()
@@ -752,8 +752,8 @@ export function ShipmentManualStatusPage() {
       submitting={save.isPending}
     >
       <div className="grid gap-6">
-        <Section title={t("Trạng thái")}>
-          <Field label={t("Trạng thái")} htmlFor="status">
+        <Section title={t("Status")}>
+          <Field label={t("Status")} htmlFor="status">
             <SelectInput
               id="status"
               className="w-full"
@@ -762,30 +762,30 @@ export function ShipmentManualStatusPage() {
               options={Object.entries(SHIPMENT_STATUS).map(([value, s]) => ({ value, label: s.label }))}
             />
           </Field>
-          <Field label={t("Ghi chú cho khách")} htmlFor="note" hint={t("Hiện trong hành trình giao hàng của khách.")}>
+          <Field label={t("Note for the customer")} htmlFor="note" hint={t("Shown in the customer's delivery journey.")}>
             <Textarea id="note" value={form.note} onChange={(e) => set({ note: e.target.value })} />
           </Field>
         </Section>
-        <Section title={t("Tài xế và mã vận đơn")}>
-          <Field label={t("Dịch vụ")} htmlFor="svc">
-            <Input id="svc" value={form.serviceName} onChange={(e) => set({ serviceName: e.target.value })} placeholder={t("VD: Grab (đặt qua app), nhân viên shop")} />
+        <Section title={t("Driver and tracking number")}>
+          <Field label={t("Service")} htmlFor="svc">
+            <Input id="svc" value={form.serviceName} onChange={(e) => set({ serviceName: e.target.value })} placeholder={t("E.g. Grab (booked in the app), shop staff")} />
           </Field>
-          <Field label={t("Mã vận đơn")} htmlFor="tn">
+          <Field label={t("Tracking number")} htmlFor="tn">
             <Input id="tn" value={form.trackingNumber} onChange={(e) => set({ trackingNumber: e.target.value })} />
           </Field>
-          <Field label={t("Link theo dõi")} htmlFor="url" hint={t("Link chia sẻ chuyến đi của Grab / hãng, khách bấm để xem.")}>
+          <Field label={t("Tracking link")} htmlFor="url" hint={t("Trip sharing link of Grab / the carrier, opened by the customer.")}>
             <Input id="url" type="url" value={form.trackingUrl} onChange={(e) => set({ trackingUrl: e.target.value })} placeholder="https://" />
           </Field>
-          <Field label={t("Tên tài xế")} htmlFor="cn">
+          <Field label={t("Driver name")} htmlFor="cn">
             <Input id="cn" value={form.courierName} onChange={(e) => set({ courierName: e.target.value })} />
           </Field>
-          <Field label={t("Điện thoại tài xế")} htmlFor="cp">
+          <Field label={t("Driver phone")} htmlFor="cp">
             <Input id="cp" value={form.courierPhone} onChange={(e) => set({ courierPhone: e.target.value })} />
           </Field>
-          <Field label={t("Phương tiện")} htmlFor="cv">
-            <Input id="cv" value={form.courierVehicle} onChange={(e) => set({ courierVehicle: e.target.value })} placeholder={t("VD: Honda Wave 59X1-123.45")} />
+          <Field label={t("Vehicle")} htmlFor="cv">
+            <Input id="cv" value={form.courierVehicle} onChange={(e) => set({ courierVehicle: e.target.value })} placeholder={t("E.g. Honda Wave 59X1-123.45")} />
           </Field>
-          <Field label={t("Phí giao")} htmlFor="cost">
+          <Field label={t("Delivery fee")} htmlFor="cost">
             <NumberInput id="cost" money value={form.shippingCost} onValueChange={(shippingCost) => set({ shippingCost })} />
           </Field>
         </Section>
@@ -888,7 +888,7 @@ export function ShipmentCreatePage() {
       const cheapest = mine?.quotes.slice().sort((a, b) => a.fee - b.fee)[0]
       setServiceCode(cheapest?.serviceCode ?? "")
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : t("Không lấy được giá."))
+      toast.error(error instanceof Error ? error.message : t("Could not get prices."))
     } finally {
       setQuoting(false)
     }
@@ -922,7 +922,7 @@ export function ShipmentCreatePage() {
         },
       }),
     onSuccess: () => {
-      toast.success(booking ? t("Đã đặt giao hàng với {0}", [carrier?.name ?? carrierId]) : t("Đã tạo vận đơn"))
+      toast.success(booking ? t("Booked with {0}", [carrier?.name ?? carrierId]) : t("Shipment created"))
       void queryClient.invalidateQueries({ queryKey: ["order", orderId] })
       void queryClient.invalidateQueries({ queryKey: ["shipments"] })
       void queryClient.invalidateQueries({ queryKey: ["order-stock", orderId] })
@@ -934,19 +934,19 @@ export function ShipmentCreatePage() {
   const d = draft.data
   return (
     <DialogForm
-      title={t("Tạo vận đơn cho đơn #{0}", [orderId])}
-      description={t("Chọn kho, đơn vị giao và số lượng giao lần này; hàng được trừ khỏi kho ngay khi tạo vận đơn. Có thể giao một đơn thành nhiều lần.")}
+      title={t("Create shipment for order #{0}", [orderId])}
+      description={t("Pick the warehouse, the carrier and the quantities of this delivery; stock is deducted when the shipment is created. An order can ship in several parts.")}
       onSubmit={(e) => {
         e.preventDefault()
         if (total) create.mutate()
       }}
       submitting={create.isPending}
-      submitLabel={booking ? t("Đặt giao hàng") : t("Tạo vận đơn")}
+      submitLabel={booking ? t("Book delivery") : t("Create shipment")}
       submitDisabled={!total || (booking && carrier?.needsCoordinates && !destination && !carrierQuotes?.quotes.length)}
     >
       <div className="grid gap-6">
-        <Section title={t("Kho xuất hàng")}>
-          <Field label={t("Kho xuất hàng")} htmlFor="wh" hint={d?.originAddress ?? undefined}>
+        <Section title={t("Ship-from warehouse")}>
+          <Field label={t("Ship-from warehouse")} htmlFor="wh" hint={d?.originAddress ?? undefined}>
             <SelectInput
               id="wh"
               className="w-full"
@@ -958,31 +958,31 @@ export function ShipmentCreatePage() {
         </Section>
         {draft.error ? <ErrorState error={draft.error} /> : null}
         <DataTable
-          caption={t("Sản phẩm cần giao")}
+          caption={t("Products to ship")}
           rows={items}
           isLoading={draft.isLoading}
           getRowKey={(i) => i.orderItemId}
-          empty={<EmptyState title={t("Không còn sản phẩm nào cần giao từ kho này")} />}
+          empty={<EmptyState title={t("Nothing left to ship from this warehouse")} />}
           columns={[
-            { key: "name", header: t("Sản phẩm"), cell: (i) => <span className="font-medium">{i.productName}</span> },
-            { key: "ordered", header: t("Đã đặt"), className: "text-right", cell: (i) => i.orderedQuantity },
-            { key: "shipped", header: t("Đã giao"), className: "text-right", cell: (i) => i.shippedQuantity },
+            { key: "name", header: t("Products"), cell: (i) => <span className="font-medium">{i.productName}</span> },
+            { key: "ordered", header: t("Ordered"), className: "text-right", cell: (i) => i.orderedQuantity },
+            { key: "shipped", header: t("Shipped"), className: "text-right", cell: (i) => i.shippedQuantity },
             {
               key: "available",
-              header: t("Có thể xuất từ kho này"),
+              header: t("Available in this warehouse"),
               className: "text-right tabular-nums",
-              cell: (i) => (i.isStockTracked ? i.availableQuantity : <span className="text-muted-foreground">{t("Không theo dõi")}</span>),
+              cell: (i) => (i.isStockTracked ? i.availableQuantity : <span className="text-muted-foreground">{t("Not tracked")}</span>),
             },
             {
               key: "qty",
-              header: t("Giao lần này"),
+              header: t("Ship now"),
               cell: (i) => (
                 <NumberInput
                   className="w-24"
                   decimals={0}
                   min={0}
                   max={Math.min(i.orderedQuantity - i.shippedQuantity, i.availableQuantity)}
-                  aria-label={t("Số lượng giao {0}", [i.productName])}
+                  aria-label={t("Quantity to ship of {0}", [i.productName])}
                   value={i.quantityToShip}
                   onValueChange={(v) => {
                     setItems(items.map((x) => (x.orderItemId === i.orderItemId ? { ...x, quantityToShip: Math.max(0, v ?? 0) } : x)))
@@ -993,7 +993,7 @@ export function ShipmentCreatePage() {
             },
           ]}
         />
-        <Section title={t("Đơn vị giao hàng")} description={d ? t("Người nhận: {0}", [[d.receiverName, d.receiverPhone, d.destinationAddress].filter(Boolean).join(" · ")]) : undefined}>
+        <Section title={t("Carrier")} description={d ? t("Receiver: {0}", [[d.receiverName, d.receiverPhone, d.destinationAddress].filter(Boolean).join(" · ")]) : undefined}>
           <RadioGroup
             value={carrierId}
             onValueChange={(value) => {
@@ -1009,12 +1009,12 @@ export function ShipmentCreatePage() {
                     <FieldTitle>{carrierName(c.id, c.name)}</FieldTitle>
                     <FieldDescription>
                       {!c.isAvailable
-                        ? t("Chưa bật hoặc chưa cấu hình")
+                        ? t("Not enabled or not configured")
                         : c.id === "Manual"
-                          ? t("Nhân viên giao, gọi xe bên ngoài: tự cập nhật trạng thái")
+                          ? t("Your staff or a driver booked elsewhere: update the status yourself")
                           : c.hasLiveLocation
-                            ? t("Giao nhanh nội thành, xem tài xế trên bản đồ")
-                            : t("Đặt đơn, in nhãn, trạng thái tự cập nhật")}
+                            ? t("Fast in-city delivery, driver on a map")
+                            : t("Booking, labels, automatic statuses")}
                     </FieldDescription>
                   </FieldContent>
                   <RadioGroupItem value={c.id} id={`carrier-${c.id}`} disabled={!c.isAvailable} />
@@ -1024,83 +1024,83 @@ export function ShipmentCreatePage() {
           </RadioGroup>
           {!booking ? (
             <>
-              <Field label={t("Dịch vụ")} htmlFor="svc">
-                <Input id="svc" value={manual.serviceName} onChange={(e) => setManual({ ...manual, serviceName: e.target.value })} placeholder={t("VD: Grab (đặt qua app), nhân viên shop")} />
+              <Field label={t("Service")} htmlFor="svc">
+                <Input id="svc" value={manual.serviceName} onChange={(e) => setManual({ ...manual, serviceName: e.target.value })} placeholder={t("E.g. Grab (booked in the app), shop staff")} />
               </Field>
-              <Field label={t("Mã vận đơn")} htmlFor="tracking">
-                <Input id="tracking" value={manual.trackingNumber} onChange={(e) => setManual({ ...manual, trackingNumber: e.target.value })} placeholder={t("Không bắt buộc")} />
+              <Field label={t("Tracking number")} htmlFor="tracking">
+                <Input id="tracking" value={manual.trackingNumber} onChange={(e) => setManual({ ...manual, trackingNumber: e.target.value })} placeholder={t("Optional")} />
               </Field>
-              <Field label={t("Link theo dõi")} htmlFor="turl" hint={t("Link chia sẻ chuyến đi của Grab / hãng, khách bấm để xem.")}>
+              <Field label={t("Tracking link")} htmlFor="turl" hint={t("Trip sharing link of Grab / the carrier, opened by the customer.")}>
                 <Input id="turl" type="url" value={manual.trackingUrl} onChange={(e) => setManual({ ...manual, trackingUrl: e.target.value })} placeholder="https://" />
               </Field>
               <Field
-                label={t("Người giao hàng")}
+                label={t("Shippers")}
                 htmlFor="shipper"
-                hint={t("Người giao hàng của cửa hàng thấy vận đơn trong cổng /shipper và tự cập nhật trạng thái. Để trống nếu giao bằng tài xế bên ngoài.")}
+                hint={t("The store's shipper sees the shipment in the /shipper portal and updates its status. Leave empty for an outside driver.")}
               >
                 <SelectInput
                   id="shipper"
                   className="w-full"
                   value={shipperId}
                   onValueChange={setShipperId}
-                  clearLabel={t("Tài xế bên ngoài / không chọn")}
+                  clearLabel={t("Outside driver / none")}
                   options={(shippers.data ?? []).map((o) => ({
                     value: String(o.id),
-                    label: o.openShipments ? t("{0} (đang giao {1})", [o.name, o.openShipments]) : o.name,
+                    label: o.openShipments ? t("{0} ({1} in progress)", [o.name, o.openShipments]) : o.name,
                   }))}
                 />
               </Field>
               {shipperId ? null : (
                 <>
-                  <Field label={t("Tên tài xế")} htmlFor="cname">
+                  <Field label={t("Driver name")} htmlFor="cname">
                     <Input id="cname" value={manual.courierName} onChange={(e) => setManual({ ...manual, courierName: e.target.value })} />
                   </Field>
-                  <Field label={t("Điện thoại tài xế")} htmlFor="cphone">
+                  <Field label={t("Driver phone")} htmlFor="cphone">
                     <Input id="cphone" value={manual.courierPhone} onChange={(e) => setManual({ ...manual, courierPhone: e.target.value })} />
                   </Field>
                 </>
               )}
-              <Field label={t("Phí giao")} htmlFor="cost">
+              <Field label={t("Delivery fee")} htmlFor="cost">
                 <NumberInput id="cost" money value={manual.shippingCost} onValueChange={(shippingCost) => setManual({ ...manual, shippingCost })} />
               </Field>
             </>
           ) : null}
         </Section>
-        <Section title={t("Gói hàng và thu hộ")}>
-          <Field label={t("Khối lượng (gram)")} htmlFor="weight" hint={t("Ước tính từ khối lượng sản phẩm; sản phẩm chưa nhập khối lượng thì lấy mặc định.")}>
+        <Section title={t("Parcel and cash on delivery")}>
+          <Field label={t("Weight (grams)")} htmlFor="weight" hint={t("Estimated from the products' weights; products without a weight use the default.")}>
             <NumberInput id="weight" decimals={0} value={parcel.weight} onValueChange={(weight) => { setParcel({ ...parcel, weight }); setQuotes(null) }} />
           </Field>
-          <Field label={t("Kích thước (cm)")} htmlFor="length" hint={t("Dài × rộng × cao")}>
+          <Field label={t("Size (cm)")} htmlFor="length" hint={t("Length × width × height")}>
             <div className="flex items-center gap-2">
-              <NumberInput id="length" className="w-24" decimals={0} aria-label={t("Dài")} value={parcel.length} onValueChange={(length) => { setParcel({ ...parcel, length }); setQuotes(null) }} />
+              <NumberInput id="length" className="w-24" decimals={0} aria-label={t("Length")} value={parcel.length} onValueChange={(length) => { setParcel({ ...parcel, length }); setQuotes(null) }} />
               ×
-              <NumberInput className="w-24" decimals={0} aria-label={t("Rộng")} value={parcel.width} onValueChange={(width) => { setParcel({ ...parcel, width }); setQuotes(null) }} />
+              <NumberInput className="w-24" decimals={0} aria-label={t("Width")} value={parcel.width} onValueChange={(width) => { setParcel({ ...parcel, width }); setQuotes(null) }} />
               ×
-              <NumberInput className="w-24" decimals={0} aria-label={t("Cao")} value={parcel.height} onValueChange={(height) => { setParcel({ ...parcel, height }); setQuotes(null) }} />
+              <NumberInput className="w-24" decimals={0} aria-label={t("Height")} value={parcel.height} onValueChange={(height) => { setParcel({ ...parcel, height }); setQuotes(null) }} />
             </div>
           </Field>
           <Field
-            label={t("Thu hộ (COD)")}
+            label={t("COD amount")}
             htmlFor="cod"
             hint={
               d
-                ? t("Đơn {0} · đã thanh toán {1} · vận đơn khác đã thu {2}", [money(d.orderTotal), money(d.paidAmount), money(d.codOnOtherShipments)])
+                ? t("Order {0} · paid {1} · collected by other shipments {2}", [money(d.orderTotal), money(d.paidAmount), money(d.codOnOtherShipments)])
                 : undefined
             }
           >
             <NumberInput id="cod" money value={cod} onValueChange={(v) => { setCod(v); setQuotes(null) }} />
           </Field>
-          <Field label={t("Ghi chú cho tài xế")} htmlFor="note">
-            <Textarea id="note" value={note} onChange={(e) => setNote(e.target.value)} placeholder={t("VD: gọi trước khi giao, giao giờ hành chính…")} />
+          <Field label={t("Note for the driver")} htmlFor="note">
+            <Textarea id="note" value={note} onChange={(e) => setNote(e.target.value)} placeholder={t("E.g. call before delivering, office hours only…")} />
           </Field>
         </Section>
         {booking && carrier?.needsCoordinates ? (
           <Section
-            title={t("Điểm giao trên bản đồ")}
+            title={t("Drop-off point on the map")}
             description={
               d?.originLatitude == null
-                ? t("Kho này chưa ghim vị trí: Grab cần vị trí kho (Kho > Danh sách kho).")
-                : t("Grab giao theo toạ độ: kiểm tra và kéo ghim đúng cổng nhà khách. Không ghim thì hệ thống tự tìm theo địa chỉ.")
+                ? t("This warehouse is not pinned: Grab needs its location (Inventory > Warehouses).")
+                : t("Grab delivers to coordinates: check the pin and drag it to the customer's door. Without a pin the address is looked up.")
             }
           >
             <PointPicker
@@ -1115,17 +1115,17 @@ export function ShipmentCreatePage() {
         ) : null}
         {booking && carrier?.canQuote ? (
           <Section
-            title={t("Giá và dịch vụ")}
+            title={t("Prices and services")}
             actions={
               <Button type="button" variant="outline" size="sm" disabled={quoting || !total} onClick={() => void getQuotes()}>
-                <RefreshCwIcon aria-hidden className={quoting ? "animate-spin" : undefined} /> {quotes ? t("Lấy lại giá") : t("Lấy giá")}
+                <RefreshCwIcon aria-hidden className={quoting ? "animate-spin" : undefined} /> {quotes ? t("Refresh prices") : t("Get prices")}
               </Button>
             }
           >
             {carrierQuotes?.error ? (
               <Alert variant="destructive">
                 <AlertTriangleIcon />
-                <AlertDescription>{carrierQuotes.error}</AlertDescription>
+                <AlertDescription>{translateMessage(carrierQuotes.error)}</AlertDescription>
               </Alert>
             ) : carrierQuotes?.quotes.length ? (
               <RadioGroup value={serviceCode} onValueChange={(v) => setServiceCode(String(v))} className="grid gap-2">
@@ -1138,7 +1138,7 @@ export function ShipmentCreatePage() {
                         </FieldTitle>
                         <FieldDescription>
                           {[
-                            q.expectedDeliveryOn ? t("Dự kiến giao {0}", [formatDateTime(q.expectedDeliveryOn)]) : null,
+                            q.expectedDeliveryOn ? t("Expected delivery {0}", [formatDateTime(q.expectedDeliveryOn)]) : null,
                             q.distance ? t("{0} km", [(q.distance / 1000).toFixed(1)]) : null,
                           ]
                             .filter(Boolean)
@@ -1151,7 +1151,7 @@ export function ShipmentCreatePage() {
                 ))}
               </RadioGroup>
             ) : (
-              <p className="text-sm text-muted-foreground">{t("Bấm “Lấy giá” để xem phí và chọn dịch vụ (không bắt buộc: bỏ qua thì dùng dịch vụ mặc định).")}</p>
+              <p className="text-sm text-muted-foreground">{t("Click “Get prices” to see the fees and pick a service (optional: otherwise the default service is used).")}</p>
             )}
           </Section>
         ) : null}
@@ -1200,14 +1200,14 @@ type GrabForm = {
 type TestResult = { message: string; shops: { id: number; name: string; phone: string | null; address: string | null }[] }
 
 function WebhookInfo({ url, secret, hint }: { url: string | null; secret?: string | null; hint: string }) {
-  if (!url) return <p className="text-sm text-muted-foreground">{t("Lưu cấu hình một lần để có địa chỉ webhook.")}</p>
+  if (!url) return <p className="text-sm text-muted-foreground">{t("Save the settings once to get the webhook address.")}</p>
   return (
     <div className="grid gap-2 text-sm">
       <p className="text-muted-foreground">{hint}</p>
       <code className="block break-all rounded-md bg-muted px-2 py-1.5 text-xs">{url}</code>
       {secret ? (
         <p>
-          {t("Giá trị header Authorization")}: <code className="break-all rounded bg-muted px-1 text-xs">{secret}</code>
+          {t("Authorization header value")}: <code className="break-all rounded bg-muted px-1 text-xs">{secret}</code>
         </p>
       ) : null}
     </div>
@@ -1226,7 +1226,7 @@ export function GhnSettingsPage() {
   const save = useMutation({
     mutationFn: () => api("/api/shipping-carriers/ghn/settings", { method: "PUT", json: form }),
     onSuccess: () => {
-      toast.success(t("Đã lưu cấu hình GHN"))
+      toast.success(t("GHN settings saved"))
       void queryClient.invalidateQueries({ queryKey: ["carrier-settings"] })
       void queryClient.invalidateQueries({ queryKey: ["shipping", "providers"] })
       close()
@@ -1241,23 +1241,23 @@ export function GhnSettingsPage() {
   return (
     <DialogForm
       title="Giao Hàng Nhanh (GHN)"
-      description={t("Kết nối tài khoản GHN của shop: đặt đơn, in nhãn, tính phí lúc thanh toán và nhận trạng thái tự động.")}
+      description={t("Connect the shop's GHN account: book shipments, print labels, price at checkout and get statuses automatically.")}
       onSubmit={(e: FormEvent) => {
         e.preventDefault()
         save.mutate()
       }}
       submitting={save.isPending}
-      submitLabel={t("Lưu cấu hình")}
+      submitLabel={t("Save configuration")}
       extra={
         <Button type="button" variant="outline" disabled={check.isPending} onClick={() => check.mutate()}>
-          {check.isPending ? t("Đang kiểm tra…") : t("Kiểm tra kết nối")}
+          {check.isPending ? t("Checking…") : t("Test connection")}
         </Button>
       }
     >
       <div className="grid gap-6">
         {test ? (
           <Alert>
-            <AlertTitle>{test.message}</AlertTitle>
+            <AlertTitle>{translateMessage(test.message)}</AlertTitle>
             {test.shops.length ? (
               <AlertDescription>
                 <ul className="mt-1 grid gap-1">
@@ -1276,67 +1276,67 @@ export function GhnSettingsPage() {
             ) : null}
           </Alert>
         ) : null}
-        <Section title={t("Kết nối")}>
-          <SwitchField id="ghn-enabled" label={t("Bật GHN")} description={t("Cho phép tạo vận đơn GHN trong trang đơn hàng.")} checked={form.isEnabled} onCheckedChange={(isEnabled) => set({ isEnabled })} />
+        <Section title={t("Connection")}>
+          <SwitchField id="ghn-enabled" label={t("Enable GHN")} description={t("Lets staff book GHN shipments from the order page.")} checked={form.isEnabled} onCheckedChange={(isEnabled) => set({ isEnabled })} />
           <SwitchField
             id="ghn-sandbox"
-            label={t("Môi trường thử")}
-            description={t("Dùng dev-online-gateway.ghn.vn với tài khoản thử (5sao.ghn.dev). Tắt khi chạy thật.")}
+            label={t("Test environment")}
+            description={t("Uses dev-online-gateway.ghn.vn with a test account (5sao.ghn.dev). Turn off in production.")}
             checked={form.isSandbox}
             onCheckedChange={(isSandbox) => set({ isSandbox })}
           />
-          <Field label={t("Token API")} htmlFor="ghn-token" hint={form.hasToken ? t("Đã lưu token. Để trống để giữ nguyên.") : t("Trang GHN: Chủ cửa hàng > Xem token API.")}>
+          <Field label={t("API token")} htmlFor="ghn-token" hint={form.hasToken ? t("Token saved. Leave empty to keep it.") : t("GHN portal: Shop owner > View API token.")}>
             <Input id="ghn-token" type="password" autoComplete="off" value={form.token} onChange={(e) => set({ token: e.target.value })} placeholder={form.hasToken ? "••••••••" : ""} />
           </Field>
-          <Field label={t("Shop ID")} htmlFor="ghn-shop" hint={t("Cửa hàng gửi hàng trên GHN; bấm “Kiểm tra kết nối” để chọn.")}>
+          <Field label={t("Shop ID")} htmlFor="ghn-shop" hint={t("Sending shop on GHN; click “Test connection” to pick one.")}>
             <NumberInput id="ghn-shop" decimals={0} grouping={false} value={form.shopId || null} onValueChange={(v) => set({ shopId: v ?? 0 })} />
           </Field>
         </Section>
-        <Section title={t("Đặt đơn")}>
-          <Field label={t("Ghi chú bắt buộc")} htmlFor="ghn-note">
+        <Section title={t("Booking")}>
+          <Field label={t("Delivery instruction")} htmlFor="ghn-note">
             <SelectInput
               id="ghn-note"
               className="w-full"
               value={form.requiredNote}
               onValueChange={(requiredNote) => set({ requiredNote })}
               options={[
-                { value: "CHOXEMHANGKHONGTHU", label: t("Cho xem hàng, không cho thử") },
-                { value: "CHOTHUHANG", label: t("Cho thử hàng") },
-                { value: "KHONGCHOXEMHANG", label: t("Không cho xem hàng") },
+                { value: "CHOXEMHANGKHONGTHU", label: t("Receiver may look, not try") },
+                { value: "CHOTHUHANG", label: t("Receiver may try the goods") },
+                { value: "KHONGCHOXEMHANG", label: t("Receiver may not look") },
               ]}
             />
           </Field>
-          <Field label={t("Bên trả phí giao")} htmlFor="ghn-payer">
+          <Field label={t("Who pays the delivery fee")} htmlFor="ghn-payer">
             <SelectInput
               id="ghn-payer"
               className="w-full"
               value={String(form.paymentTypeId)}
               onValueChange={(v) => set({ paymentTypeId: Number(v) })}
               options={[
-                { value: "1", label: t("Shop trả") },
-                { value: "2", label: t("Người nhận trả") },
+                { value: "1", label: t("Shop pays") },
+                { value: "2", label: t("Receiver pays") },
               ]}
             />
           </Field>
-          <SwitchField id="ghn-declare" label={t("Khai giá hàng")} description={t("Khai giá trị đơn để được đền bù khi mất / hỏng (tối đa 5.000.000 đ, GHN tính phí bảo hiểm).")} checked={form.declareValue} onCheckedChange={(declareValue) => set({ declareValue })} />
+          <SwitchField id="ghn-declare" label={t("Declare goods value")} description={t("Declare the order value for compensation if lost or damaged (up to 5,000,000 VND; GHN charges insurance).")} checked={form.declareValue} onCheckedChange={(declareValue) => set({ declareValue })} />
         </Section>
-        <Section title={t("Phí lúc thanh toán")}>
+        <Section title={t("Fee at checkout")}>
           <SwitchField
             id="ghn-checkout"
-            label={t("Cho khách chọn GHN")}
-            description={t("Lấy phí GHN theo phường / xã của khách và khối lượng sản phẩm, từ kho ưu tiên. Cần bật GHN trong danh sách đơn vị vận chuyển.")}
+            label={t("Offer GHN to shoppers")}
+            description={t("GHN's fee for the shopper's ward and the products' weight, from the first warehouse. GHN must be enabled in the shipping methods list.")}
             checked={form.offerAtCheckout}
             onCheckedChange={(offerAtCheckout) => set({ offerAtCheckout })}
           />
-          <Field label={t("Tên hiển thị")} htmlFor="ghn-name">
+          <Field label={t("Display name")} htmlFor="ghn-name">
             <Input id="ghn-name" value={form.checkoutName ?? ""} onChange={(e) => set({ checkoutName: e.target.value })} />
           </Field>
         </Section>
-        <Section title={t("Webhook trạng thái")}>
-          <WebhookInfo url={form.webhookUrl} hint={t("Khai báo địa chỉ này ở trang GHN (Cấu hình > Webhook) để trạng thái về ngay; không có webhook thì hệ thống tự hỏi GHN định kỳ.")} />
+        <Section title={t("Status webhook")}>
+          <WebhookInfo url={form.webhookUrl} hint={t("Register this address in GHN (Settings > Webhook) so statuses arrive right away; without it the system asks GHN periodically.")} />
         </Section>
-        <Section title={t("Nâng cao")}>
-          <Field label={t("Địa chỉ API")} htmlFor="ghn-url" hint={t("Để trống: dùng địa chỉ chính thức hoặc môi trường thử của GHN.")}>
+        <Section title={t("Advanced")}>
+          <Field label={t("API address")} htmlFor="ghn-url" hint={t("Empty: GHN's production or test address.")}>
             <Input id="ghn-url" value={form.apiBaseUrl ?? ""} onChange={(e) => set({ apiBaseUrl: e.target.value })} placeholder="https://online-gateway.ghn.vn/shiip/public-api" />
           </Field>
         </Section>
@@ -1356,7 +1356,7 @@ export function GrabSettingsPage() {
   const save = useMutation({
     mutationFn: () => api("/api/shipping-carriers/grab/settings", { method: "PUT", json: form }),
     onSuccess: () => {
-      toast.success(t("Đã lưu cấu hình GrabExpress"))
+      toast.success(t("GrabExpress settings saved"))
       void queryClient.invalidateQueries({ queryKey: ["carrier-settings"] })
       void queryClient.invalidateQueries({ queryKey: ["shipping", "providers"] })
       close()
@@ -1364,99 +1364,99 @@ export function GrabSettingsPage() {
   })
   const check = useMutation({
     mutationFn: () => api<TestResult>("/api/shipping-carriers/grab/test", { method: "POST", json: form }),
-    onSuccess: (r) => toast.success(r.message),
+    onSuccess: (r) => toast.success(translateMessage(r.message)),
   })
   if (!form) return <DialogLoading title="GrabExpress" error={query.error} />
   const set = (patch: Partial<GrabForm>) => setForm({ ...form, ...patch })
   return (
     <DialogForm
       title="GrabExpress"
-      description={t("Giao nhanh nội thành bằng tài xế Grab: đặt xe từ trang đơn hàng, theo dõi tài xế trên bản đồ. Cần hợp đồng GrabExpress cho doanh nghiệp và tài khoản GrabPlatform.")}
+      description={t("Fast in-city delivery by Grab drivers: book from the order page and follow the driver on a map. Needs a GrabExpress business agreement and a GrabPlatform account.")}
       onSubmit={(e: FormEvent) => {
         e.preventDefault()
         save.mutate()
       }}
       submitting={save.isPending}
-      submitLabel={t("Lưu cấu hình")}
+      submitLabel={t("Save configuration")}
       extra={
         <Button type="button" variant="outline" disabled={check.isPending} onClick={() => check.mutate()}>
-          {check.isPending ? t("Đang kiểm tra…") : t("Kiểm tra kết nối")}
+          {check.isPending ? t("Checking…") : t("Test connection")}
         </Button>
       }
     >
       <div className="grid gap-6">
-        <Section title={t("Kết nối")}>
-          <SwitchField id="grab-enabled" label={t("Bật GrabExpress")} description={t("Cho phép đặt tài xế Grab trong trang đơn hàng.")} checked={form.isEnabled} onCheckedChange={(isEnabled) => set({ isEnabled })} />
-          <SwitchField id="grab-sandbox" label={t("Môi trường thử")} description={t("Dùng sandbox của Grab (không có tài xế thật). Tắt khi chạy thật.")} checked={form.isSandbox} onCheckedChange={(isSandbox) => set({ isSandbox })} />
+        <Section title={t("Connection")}>
+          <SwitchField id="grab-enabled" label={t("Enable GrabExpress")} description={t("Lets staff book Grab drivers from the order page.")} checked={form.isEnabled} onCheckedChange={(isEnabled) => set({ isEnabled })} />
+          <SwitchField id="grab-sandbox" label={t("Test environment")} description={t("Uses Grab's sandbox (no real drivers). Turn off in production.")} checked={form.isSandbox} onCheckedChange={(isSandbox) => set({ isSandbox })} />
           <Field label="Client ID" htmlFor="grab-id">
             <Input id="grab-id" autoComplete="off" value={form.clientId ?? ""} onChange={(e) => set({ clientId: e.target.value })} />
           </Field>
-          <Field label="Client secret" htmlFor="grab-secret" hint={form.hasClientSecret ? t("Đã lưu. Để trống để giữ nguyên.") : undefined}>
+          <Field label="Client secret" htmlFor="grab-secret" hint={form.hasClientSecret ? t("Saved. Leave empty to keep it.") : undefined}>
             <Input id="grab-secret" type="password" autoComplete="off" value={form.clientSecret} onChange={(e) => set({ clientSecret: e.target.value })} placeholder={form.hasClientSecret ? "••••••••" : ""} />
           </Field>
         </Section>
-        <Section title={t("Đặt xe")}>
-          <Field label={t("Loại dịch vụ")} htmlFor="grab-service">
+        <Section title={t("Driver booking")}>
+          <Field label={t("Service type")} htmlFor="grab-service">
             <SelectInput
               id="grab-service"
               className="w-full"
               value={form.serviceType}
               onValueChange={(serviceType) => set({ serviceType })}
               options={[
-                { value: "INSTANT", label: t("Giao ngay (INSTANT)") },
-                { value: "SAME_DAY", label: t("Trong ngày (SAME_DAY)") },
-                { value: "BULK", label: t("Nhiều điểm (BULK)") },
+                { value: "INSTANT", label: t("Instant (INSTANT)") },
+                { value: "SAME_DAY", label: t("Same day (SAME_DAY)") },
+                { value: "BULK", label: t("Multi-stop (BULK)") },
               ]}
             />
           </Field>
-          <Field label={t("Phương tiện")} htmlFor="grab-vehicle" hint={t("Theo hợp đồng với Grab, ví dụ BIKE, CAR.")}>
+          <Field label={t("Vehicle")} htmlFor="grab-vehicle" hint={t("As agreed with Grab, e.g. BIKE, CAR.")}>
             <Input id="grab-vehicle" value={form.vehicleType} onChange={(e) => set({ vehicleType: e.target.value })} />
           </Field>
-          <Field label={t("Cách trả phí")} htmlFor="grab-pay">
+          <Field label={t("Fee payment")} htmlFor="grab-pay">
             <SelectInput
               id="grab-pay"
               className="w-full"
               value={form.paymentMethod}
               onValueChange={(paymentMethod) => set({ paymentMethod })}
               options={[
-                { value: "CASHLESS", label: t("Grab tính vào hoá đơn của shop (CASHLESS)") },
-                { value: "CASH", label: t("Trả tiền mặt cho tài xế (CASH)") },
+                { value: "CASHLESS", label: t("Billed to the shop by Grab (CASHLESS)") },
+                { value: "CASH", label: t("Cash to the driver (CASH)") },
               ]}
             />
           </Field>
-          <Field label={t("Tên người gửi")} htmlFor="grab-sname" hint={t("Để trống: dùng người liên hệ của kho.")}>
+          <Field label={t("Sender's name")} htmlFor="grab-sname" hint={t("Empty: the warehouse contact.")}>
             <Input id="grab-sname" value={form.senderName ?? ""} onChange={(e) => set({ senderName: e.target.value })} />
           </Field>
-          <Field label={t("Điện thoại người gửi")} htmlFor="grab-sphone">
+          <Field label={t("Sender phone")} htmlFor="grab-sphone">
             <Input id="grab-sphone" value={form.senderPhone ?? ""} onChange={(e) => set({ senderPhone: e.target.value })} />
           </Field>
-          <Field label={t("Email người gửi")} htmlFor="grab-semail">
+          <Field label={t("Sender's email")} htmlFor="grab-semail">
             <Input id="grab-semail" type="email" value={form.senderEmail ?? ""} onChange={(e) => set({ senderEmail: e.target.value })} />
           </Field>
         </Section>
-        <Section title={t("Phí lúc thanh toán")}>
+        <Section title={t("Fee at checkout")}>
           <SwitchField
             id="grab-checkout"
-            label={t("Cho khách chọn Grab")}
-            description={t("Chỉ hiện cho địa chỉ cùng tỉnh / thành với kho ưu tiên; phí do Grab báo theo khoảng cách. Cần bật GrabExpress trong danh sách đơn vị vận chuyển.")}
+            label={t("Offer Grab to shoppers")}
+            description={t("Only for addresses in the same province as the first warehouse; Grab quotes the fee by distance. GrabExpress must be enabled in the shipping methods list.")}
             checked={form.offerAtCheckout}
             onCheckedChange={(offerAtCheckout) => set({ offerAtCheckout })}
           />
-          <Field label={t("Tên hiển thị")} htmlFor="grab-name">
+          <Field label={t("Display name")} htmlFor="grab-name">
             <Input id="grab-name" value={form.checkoutName ?? ""} onChange={(e) => set({ checkoutName: e.target.value })} />
           </Field>
         </Section>
-        <Section title={t("Webhook trạng thái")}>
-          <WebhookInfo url={form.webhookUrl} secret={form.webhookSecret} hint={t("Gửi Grab địa chỉ này và giá trị header Authorization để vị trí tài xế và trạng thái về ngay.")} />
-          <Field label={t("Khoá webhook")} htmlFor="grab-wh" hint={t("Để trống để hệ thống tự tạo.")}>
+        <Section title={t("Status webhook")}>
+          <WebhookInfo url={form.webhookUrl} secret={form.webhookSecret} hint={t("Give Grab this address and the Authorization header value so driver positions and statuses arrive right away.")} />
+          <Field label={t("Webhook secret")} htmlFor="grab-wh" hint={t("Leave empty to generate one.")}>
             <Input id="grab-wh" value={form.webhookSecret ?? ""} onChange={(e) => set({ webhookSecret: e.target.value })} />
           </Field>
         </Section>
-        <Section title={t("Nâng cao")}>
-          <Field label={t("Địa chỉ API")} htmlFor="grab-url" hint={t("Để trống: dùng địa chỉ chính thức hoặc sandbox của Grab.")}>
+        <Section title={t("Advanced")}>
+          <Field label={t("API address")} htmlFor="grab-url" hint={t("Empty: Grab's production or sandbox address.")}>
             <Input id="grab-url" value={form.apiBaseUrl ?? ""} onChange={(e) => set({ apiBaseUrl: e.target.value })} placeholder="https://partner-api.grab.com/grab-express" />
           </Field>
-          <Field label={t("Địa chỉ lấy token")} htmlFor="grab-token">
+          <Field label={t("Token address")} htmlFor="grab-token">
             <Input id="grab-token" value={form.tokenUrl ?? ""} onChange={(e) => set({ tokenUrl: e.target.value })} placeholder="https://partner-api.grab.com/grabid/v1/oauth2/token" />
           </Field>
         </Section>
@@ -1490,19 +1490,19 @@ export function ShipmentSettingsPage() {
   const save = useMutation({
     mutationFn: () => api("/api/shipments/settings", { method: "PUT", json: form }),
     onSuccess: () => {
-      toast.success(t("Đã lưu cài đặt giao hàng"))
+      toast.success(t("Delivery settings saved"))
       void queryClient.invalidateQueries({ queryKey: ["shipment-settings"] })
       void queryClient.invalidateQueries({ queryKey: ["map-settings"] })
       close()
     },
   })
-  if (!form) return <DialogLoading title={t("Cài đặt giao hàng")} error={query.error} />
+  if (!form) return <DialogLoading title={t("Delivery settings")} error={query.error} />
   const set = (patch: Partial<ShipmentSettings>) => setForm({ ...form, ...patch })
   const int = (key: keyof ShipmentSettings) => (v: number | null) => set({ [key]: v ?? 0 } as Partial<ShipmentSettings>)
   return (
     <DialogForm
-      title={t("Cài đặt giao hàng")}
-      description={t("Trạng thái đơn theo vận đơn, gói hàng mặc định, chu kỳ hỏi trạng thái và bản đồ.")}
+      title={t("Delivery settings")}
+      description={t("Order status from shipments, default parcel, status polling and maps.")}
       onSubmit={(e: FormEvent) => {
         e.preventDefault()
         save.mutate()
@@ -1510,58 +1510,58 @@ export function ShipmentSettingsPage() {
       submitting={save.isPending}
     >
       <div className="grid gap-6">
-        <Section title={t("Trạng thái đơn hàng")}>
+        <Section title={t("Order status")}>
           <SwitchField
             id="set-shipping"
-            label={t("Chuyển đơn sang “Đang giao”")}
-            description={t("Khi tạo vận đơn cho đơn mới / đã thanh toán / đã xuất hoá đơn.")}
+            label={t("Move the order to “Shipping”")}
+            description={t("When a shipment is created for a new / paid / invoiced order.")}
             checked={form.setOrderShipping}
             onCheckedChange={(setOrderShipping) => set({ setOrderShipping })}
           />
-          <Field label={t("Khi giao xong toàn bộ")} htmlFor="delivered" hint={t("Trạng thái của đơn khi mọi vận đơn đã giao và không còn hàng chờ giao.")}>
+          <Field label={t("When fully delivered")} htmlFor="delivered" hint={t("Order status once every shipment is delivered and nothing is left to ship.")}>
             <SelectInput
               id="delivered"
               className="w-full"
               value={String(form.deliveredOrderStatus)}
               onValueChange={(v) => set({ deliveredOrderStatus: Number(v) })}
               options={[
-                { value: "60", label: t("Đã gửi vận chuyển") },
-                { value: "70", label: t("Hoàn tất") },
-                { value: "50", label: t("Đang giao (giữ nguyên)") },
+                { value: "60", label: t("Sent to carrier") },
+                { value: "70", label: t("Complete") },
+                { value: "50", label: t("Shipping (unchanged)") },
               ]}
             />
           </Field>
         </Section>
-        <Section title={t("Gói hàng mặc định")} description={t("Dùng khi sản phẩm chưa nhập khối lượng.")}>
-          <Field label={t("Khối lượng (gram)")} htmlFor="dw">
+        <Section title={t("Default parcel")} description={t("Used when a product has no weight.")}>
+          <Field label={t("Weight (grams)")} htmlFor="dw">
             <NumberInput id="dw" decimals={0} value={form.defaultWeight} onValueChange={int("defaultWeight")} />
           </Field>
-          <Field label={t("Kích thước (cm)")} htmlFor="dl" hint={t("Dài × rộng × cao")}>
+          <Field label={t("Size (cm)")} htmlFor="dl" hint={t("Length × width × height")}>
             <div className="flex items-center gap-2">
-              <NumberInput id="dl" className="w-24" decimals={0} aria-label={t("Dài")} value={form.defaultLength} onValueChange={int("defaultLength")} />
+              <NumberInput id="dl" className="w-24" decimals={0} aria-label={t("Length")} value={form.defaultLength} onValueChange={int("defaultLength")} />
               ×
-              <NumberInput className="w-24" decimals={0} aria-label={t("Rộng")} value={form.defaultWidth} onValueChange={int("defaultWidth")} />
+              <NumberInput className="w-24" decimals={0} aria-label={t("Width")} value={form.defaultWidth} onValueChange={int("defaultWidth")} />
               ×
-              <NumberInput className="w-24" decimals={0} aria-label={t("Cao")} value={form.defaultHeight} onValueChange={int("defaultHeight")} />
+              <NumberInput className="w-24" decimals={0} aria-label={t("Height")} value={form.defaultHeight} onValueChange={int("defaultHeight")} />
             </div>
           </Field>
         </Section>
-        <Section title={t("Đồng bộ trạng thái")} description={t("Ngoài webhook, hệ thống tự hỏi hãng về các vận đơn chưa xong.")}>
-          <Field label={t("Chu kỳ (phút)")} htmlFor="sync">
+        <Section title={t("Status sync")} description={t("Besides webhooks, the system asks carriers about open shipments.")}>
+          <Field label={t("Every (minutes)")} htmlFor="sync">
             <NumberInput id="sync" decimals={0} value={form.syncMinutes} onValueChange={int("syncMinutes")} />
           </Field>
-          <Field label={t("Khi tài xế đang giao (giây)")} htmlFor="live" hint={t("Cập nhật vị trí tài xế Grab; tối thiểu 15 giây.")}>
+          <Field label={t("While a driver is delivering (seconds)")} htmlFor="live" hint={t("Refreshes the Grab driver's position; at least 15 seconds.")}>
             <NumberInput id="live" decimals={0} value={form.liveSyncSeconds} onValueChange={int("liveSyncSeconds")} />
           </Field>
         </Section>
-        <Section title={t("Bản đồ")} description={t("Mặc định dùng OpenStreetMap (miễn phí, mã nguồn mở). Cửa hàng nhiều lượt xem nên dùng máy chủ bản đồ riêng.")}>
-          <Field label={t("Lớp bản đồ")} htmlFor="tiles" hint={t("Địa chỉ ảnh bản đồ dạng https://…/{z}/{x}/{y}.png")}>
+        <Section title={t("Map")} description={t("OpenStreetMap by default (free, open source). Busy stores should use their own tile server.")}>
+          <Field label={t("Tile layer")} htmlFor="tiles" hint={t("Tile address like https://…/{z}/{x}/{y}.png")}>
             <Input id="tiles" value={form.mapTileUrl} onChange={(e) => set({ mapTileUrl: e.target.value })} />
           </Field>
-          <Field label={t("Ghi công bản đồ")} htmlFor="attr">
+          <Field label={t("Map attribution")} htmlFor="attr">
             <Input id="attr" value={form.mapAttribution} onChange={(e) => set({ mapAttribution: e.target.value })} />
           </Field>
-          <Field label={t("Dịch vụ tìm địa điểm")} htmlFor="geo" hint={t("Máy chủ Nominatim (tìm toạ độ theo địa chỉ). Để trống để tắt.")}>
+          <Field label={t("Geocoding service")} htmlFor="geo" hint={t("Nominatim server (coordinates from addresses). Empty to turn off.")}>
             <Input id="geo" value={form.geocoderUrl} onChange={(e) => set({ geocoderUrl: e.target.value })} />
           </Field>
         </Section>

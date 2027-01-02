@@ -46,7 +46,7 @@ for arg in "$@"; do
     api) for a in admin-api store-api pos-api; do add "$a"; done ;;
     web) for a in store admin next nuxt; do add "$a"; done ;;
     store|admin-api|store-api|pos-api|admin|next|nuxt|pos) add "$arg" ;;
-    *) echo "Không biết app '$arg'." >&2; usage >&2; exit 2 ;;
+    *) echo "Unknown app '$arg'." >&2; usage >&2; exit 2 ;;
   esac
 done
 [ -z "$WANTED" ] && for a in admin-api store-api pos-api store admin next nuxt; do add "$a"; done
@@ -59,17 +59,22 @@ case " $WANTED " in *" pos "*) add pos-api ;; esac
 # name -> kind | directory | port | url | label | color
 app_info() {
   case "$1" in
-    store)     echo "dotnet|src/FrontStoreWeb/VibeCommerce.FrontStoreWeb|7100|https://localhost:7100|Cửa hàng (FrontStoreWeb)|32" ;;
-    admin-api) echo "dotnet|src/BackOfficeApi/VibeCommerce.BackOfficeApi|7200|https://localhost:7200/docs|API quản trị (BackOfficeApi)|35" ;;
-    store-api) echo "dotnet|src/FrontStoreApi/VibeCommerce.FrontStoreApi|7300|https://localhost:7300/docs|Store API (FrontStoreApi)|36" ;;
-    pos-api)   echo "dotnet|src/FrontStorePosApi/VibeCommerce.FrontStorePosApi|7400|https://localhost:7400/docs|POS API (FrontStorePosApi)|33" ;;
-    admin)     echo "npm|src/BackOfficeWeb|5173|http://localhost:5173|Trang quản trị (BackOfficeWeb)|95" ;;
-    next)      echo "npm|src/HeadlessWebClients/FrontStoreWebNextjs|3000|http://localhost:3000|Cửa hàng Next.js|96" ;;
-    nuxt)      echo "npm|src/HeadlessWebClients/FrontStoreWebNuxtjs|3001|http://localhost:3001|Cửa hàng Nuxt|92" ;;
-    pos)       echo "tauri|src/FrontStorePos|1420|cửa sổ app|Máy bán hàng (Tauri)|93" ;;
+    store)     echo "dotnet|src/FrontStoreWeb/VibeCommerce.FrontStoreWeb|7100|https://localhost:7100|FrontStoreWeb: shop web server|32" ;;
+    admin-api) echo "dotnet|src/BackOfficeApi/VibeCommerce.BackOfficeApi|7200|https://localhost:7200/docs|BackOfficeApi: admin API server|35" ;;
+    store-api) echo "dotnet|src/FrontStoreApi/VibeCommerce.FrontStoreApi|7300|https://localhost:7300/docs|FrontStoreApi: store API server|36" ;;
+    pos-api)   echo "dotnet|src/FrontStorePosApi/VibeCommerce.FrontStorePosApi|7400|https://localhost:7400/docs|FrontStorePosApi: POS API server|33" ;;
+    admin)     echo "npm|src/BackOfficeWeb|5173|http://localhost:5173|BackOfficeWeb: admin frontend|95" ;;
+    next)      echo "npm|src/HeadlessWebClients/FrontStoreWebNextjs|3000|http://localhost:3000|FrontStoreWebNextjs: Next.js shop|96" ;;
+    nuxt)      echo "npm|src/HeadlessWebClients/FrontStoreWebNuxtjs|3001|http://localhost:3001|FrontStoreWebNuxtjs: Nuxt shop|92" ;;
+    pos)       echo "tauri|src/FrontStorePos|1420|app window|FrontStorePos: POS desktop app|93" ;;
   esac
 }
 field() { app_info "$1" | cut -d'|' -f"$2"; }
+
+# One line about an app: mark, short name, what it is, address, note.
+app_line() { # mark app [note]
+  printf '  %s %-10s %-36s %-28s %s\n' "$1" "$2" "$(field "$2" 5)" "$(field "$2" 4)" "${3:-}"
+}
 
 # The API an app waits for before it starts (Next.js and Nuxt read the Store API's dev certificate at start).
 needs_port() {
@@ -119,7 +124,7 @@ db_endpoint() {
 # The database must answer before a .NET host starts, otherwise it dies at startup.
 ensure_db() {
   local endpoint host port container names
-  endpoint="$(db_endpoint)" || { echo "• Không đọc được ConnectionStrings:DefaultConnection: bỏ qua bước kiểm tra database."; return 0; }
+  endpoint="$(db_endpoint)" || { echo "• Could not read ConnectionStrings:DefaultConnection: skipping the database check."; return 0; }
   host="${endpoint% *}"; port="${endpoint#* }"
   case "$host" in localhost|127.0.0.1|::1) ;; *) return 0 ;; esac
   port_busy "$port" && return 0
@@ -132,7 +137,7 @@ ensure_db() {
     done
     set -- $names
     if [ "$#" = 1 ]; then
-      say "▶ Bật container database $1 (cổng $port)"
+      say "▶ Starting database container $1 (port $port)"
       docker start "$1" >/dev/null || return 1
       wait_port "$port" 60 || return 1
       # The port opens a moment before PostgreSQL accepts connections.
@@ -140,11 +145,11 @@ ensure_db() {
       until docker exec "$1" pg_isready -q >/dev/null 2>&1 || [ "$i" -ge 30 ]; do sleep 1; i=$((i + 1)); done
       return 0
     elif [ "$#" -gt 1 ]; then
-      echo "Có nhiều container dùng cổng $port:$names. Hãy bật đúng container rồi chạy lại." >&2
+      echo "Several containers use port $port:$names. Start the right one, then run this again." >&2
       return 1
     fi
   fi
-  echo "Database $host:$port không trả lời. Hãy bật PostgreSQL rồi chạy lại." >&2
+  echo "Database $host:$port is not answering. Start PostgreSQL, then run this again." >&2
   return 1
 }
 
@@ -158,13 +163,13 @@ START=""
 for a in $ORDERED; do
   port="$(field "$a" 3)"
   if port_busy "$port"; then
-    printf '\033[33m• %-10s cổng %s đang có tiến trình khác: bỏ qua (chắc đã chạy sẵn)\033[0m\n' "$a" "$port"
+    printf '\033[33m• %s (%s): port %s is already in use, skipped (probably running already)\033[0m\n' "$a" "$(field "$a" 5)" "$port"
   else
     START="$START $a"
   fi
 done
 if [ -z "$START" ]; then
-  say "Không còn app nào cần bật."
+  say "Nothing left to start."
   exit 0
 fi
 
@@ -177,8 +182,8 @@ case " $START " in
 esac
 
 if [ "$MIGRATE" = 1 ]; then
-  say "▶ Áp migration"
-  dotnet run --project src/Core/VibeCommerce.Migrations || { echo "Migration lỗi, dừng." >&2; exit 1; }
+  say "▶ Applying migrations"
+  dotnet run --project src/Core/VibeCommerce.Migrations || { echo "Migration failed, stopping." >&2; exit 1; }
 fi
 
 # Build the .NET hosts one after the other: several `dotnet run` building the shared modules at once
@@ -186,8 +191,8 @@ fi
 if [ "$BUILD" = 1 ]; then
   for a in $START; do
     [ "$(field "$a" 1)" = dotnet ] || continue
-    say "▶ Build $(field "$a" 5)"
-    dotnet build "$(field "$a" 2)" --nologo -v quiet "-clp:ErrorsOnly;NoSummary" || { echo "Build $a lỗi, dừng." >&2; exit 1; }
+    say "▶ Building $(field "$a" 5)"
+    dotnet build "$(field "$a" 2)" --nologo -v quiet "-clp:ErrorsOnly;NoSummary" || { echo "Build of $a failed, stopping." >&2; exit 1; }
   done
 fi
 
@@ -196,7 +201,7 @@ for a in $START; do
   dir="$(field "$a" 2)"
   if [ ! -d "$dir/node_modules" ]; then
     say "▶ npm install ($dir)"
-    (cd "$dir" && npm install) || { echo "npm install $dir lỗi, dừng." >&2; exit 1; }
+    (cd "$dir" && npm install) || { echo "npm install in $dir failed, stopping." >&2; exit 1; }
   fi
 done
 
@@ -210,13 +215,13 @@ run_app() {
   : > "$log"
 
   if [ -n "$need" ] && ! port_busy "$need"; then
-    printf '%schờ cổng %s...\n' "$prefix" "$need"
-    wait_port "$need" 300 || printf '%scổng %s vẫn chưa mở, vẫn bật tiếp\n' "$prefix" "$need"
+    printf '%s%s is waiting for the API on port %s...\n' "$prefix" "$label" "$need"
+    wait_port "$need" 300 || printf '%sport %s is still not open, starting anyway\n' "$prefix" "$need"
   fi
 
   (
     if wait_port "$port" 600; then
-      printf '\033[1;32m✓ %-10s %-28s %s\033[0m\n' "$name" "$url" "$label"
+      printf '\033[1;32m✓ %s is running at %s (%s)\033[0m\n' "$label" "$url" "$name"
     fi
   ) &
   local watcher=$!
@@ -228,13 +233,43 @@ run_app() {
   esac 2>&1 | tee -a "$log" | awk -v p="$prefix" '{ print p $0; fflush() }'
   code="${PIPESTATUS[0]}"
   kill "$watcher" 2>/dev/null
-  printf '\033[31m✗ %s đã dừng (mã %s). Log: %s\033[0m\n' "$name" "$code" "${log#"$ROOT"/}"
+  : > "$LOG_DIR/$name.stopped"
+  printf '\033[31m✗ %s (%s) stopped (exit code %s). Log: %s\033[0m\n' "$label" "$name" "$code" "${log#"$ROOT"/}"
+}
+
+# Once every started app is up or has stopped (10 minutes at most), list what is running: the "is running"
+# lines are lost among the logs by then.
+summary() {
+  local a i=0 waiting=1
+  while [ "$waiting" = 1 ] && [ "$i" -lt 600 ]; do
+    sleep 1
+    i=$((i + 1))
+    waiting=0
+    for a in $START; do
+      [ -e "$LOG_DIR/$a.stopped" ] || port_busy "$(field "$a" 3)" || waiting=1
+    done
+  done
+  echo
+  say "Running apps (Ctrl+C stops the ones started here):"
+  for a in $ORDERED; do
+    if [ -e "$LOG_DIR/$a.stopped" ]; then
+      printf '\033[31m%s\033[0m\n' "$(app_line ✗ "$a" "stopped, see .data/logs/$a.log")"
+    elif ! port_busy "$(field "$a" 3)"; then
+      printf '\033[33m%s\033[0m\n' "$(app_line … "$a" "not answering yet")"
+    else
+      case " $START " in
+        *" $a "*) printf '\033[32m%s\033[0m\n' "$(app_line ✓ "$a")" ;;
+        *) printf '\033[33m%s\033[0m\n' "$(app_line • "$a" "port already in use before")" ;;
+      esac
+    fi
+  done
+  echo
 }
 
 stop_all() {
   trap - INT TERM EXIT
   echo
-  say "■ Đang tắt các app..."
+  say "■ Stopping the apps..."
   local pgs
   pgs="$(jobs -p)"
   exec 2>/dev/null # no "Terminated" job notices
@@ -248,9 +283,12 @@ stop_all() {
 set -m
 trap stop_all INT TERM EXIT
 
-say "▶ Bật:$START   (Ctrl+C để tắt hết; log ở .data/logs/)"
+say "▶ Starting (Ctrl+C stops them all; logs in .data/logs/):"
+for a in $START; do app_line "-" "$a"; done
+for a in $ORDERED; do rm -f "$LOG_DIR/$a.stopped"; done
 for a in $START; do
   run_app "$a" &
 done
+summary &
 
 wait

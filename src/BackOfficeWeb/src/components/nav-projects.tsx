@@ -20,14 +20,14 @@ import { MoreHorizontalIcon, ArrowRightIcon, ExternalLinkIcon, LinkIcon } from "
 import type { NavItem } from "@/lib/nav"
 import { t } from "@/lib/i18n"
 
-/** sidebar-07 NavProjects, used for "Thao tác nhanh": shortcuts to the add dialogs, each with a small action menu. */
+/** sidebar-07 NavProjects, used for "Quick actions": shortcuts to the add dialogs, each with a small action menu. */
 export function NavProjects({ items }: { items: NavItem[] }) {
   const { isMobile } = useSidebar()
   const navigate = useNavigate()
   if (!items.length) return null
   return (
     <SidebarGroup className="group-data-[collapsible=icon]:hidden">
-      <SidebarGroupLabel>{t("Thao tác nhanh")}</SidebarGroupLabel>
+      <SidebarGroupLabel>{t("Quick actions")}</SidebarGroupLabel>
       <SidebarMenu>
         {items.map((item) => (
           <SidebarMenuItem key={item.to}>
@@ -45,7 +45,7 @@ export function NavProjects({ items }: { items: NavItem[] }) {
                 }
               >
                 <MoreHorizontalIcon />
-                <span className="sr-only">{t("Thêm thao tác")}</span>
+                <span className="sr-only">{t("More actions")}</span>
               </DropdownMenuTrigger>
               <DropdownMenuContent
                 className="w-fit"
@@ -55,23 +55,23 @@ export function NavProjects({ items }: { items: NavItem[] }) {
                 <DropdownMenuItem onClick={() => navigate(item.to)}>
                   <ArrowRightIcon
                   />
-                  <span>{t("Mở")}</span>
+                  <span>{t("Open")}</span>
                 </DropdownMenuItem>
                 <DropdownMenuItem onClick={() => window.open(item.to, "_blank", "noopener")}>
                   <ExternalLinkIcon
                   />
-                  <span>{t("Mở trong tab mới")}</span>
+                  <span>{t("Open in new tab")}</span>
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem
                   onClick={async () => {
                     await navigator.clipboard.writeText(new URL(item.to, window.location.origin).href)
-                    toast.success(t("Đã sao chép liên kết"))
+                    toast.success(t("Link copied"))
                   }}
                 >
                   <LinkIcon
                   />
-                  <span>{t("Sao chép liên kết")}</span>
+                  <span>{t("Copy link")}</span>
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>

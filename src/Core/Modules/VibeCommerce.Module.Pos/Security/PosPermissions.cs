@@ -23,8 +23,8 @@ public class PosPermissionProvider : IPermissionProvider
 {
     public IEnumerable<PermissionDefinition> Permissions { get; } =
     [
-        new(PosPermissions.View, "Bán tại quầy", "Xem máy bán hàng, ca bán hàng và báo cáo ca"),
-        new(PosPermissions.Manage, "Bán tại quầy", "Thêm, sửa máy bán hàng, ghép / thu hồi thiết bị, cài đặt POS, đóng hộ ca"),
-        new(PosPermissions.Sell, "Bán tại quầy", "Đăng nhập máy bán hàng, mở / đóng ca của mình và bán hàng")
+        new(PosPermissions.View, "Point of sale", "View registers, shifts and shift reports"),
+        new(PosPermissions.Manage, "Point of sale", "Add and edit registers, pair / revoke devices, POS settings, close other people's shifts"),
+        new(PosPermissions.Sell, "Point of sale", "Sign in at a register, open / close their own shift and sell")
     ];
 }

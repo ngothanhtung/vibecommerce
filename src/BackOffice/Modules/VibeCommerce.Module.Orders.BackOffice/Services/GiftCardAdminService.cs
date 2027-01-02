@@ -181,7 +181,7 @@ public class GiftCardAdminService(
         }
         catch (DbUpdateConcurrencyException)
         {
-            return Result.Fail("Thẻ vừa được dùng cho một đơn hàng. Hãy tải lại rồi lưu lại.");
+            return Result.Fail("The card has just been used for an order. Reload and save again.");
         }
 
         return Result.Ok();
@@ -191,22 +191,22 @@ public class GiftCardAdminService(
     {
         if (form == null)
         {
-            return Result.Fail("Thiếu dữ liệu thẻ quà tặng.");
+            return Result.Fail("The gift card data is missing.");
         }
 
         if (!Enum.IsDefined(form.Type))
         {
-            return Result.Fail("Loại thẻ không hợp lệ.");
+            return Result.Fail("Invalid card type.");
         }
 
         if (form.Amount <= 0)
         {
-            return Result.Fail("Nhập giá trị ban đầu của thẻ (lớn hơn 0).");
+            return Result.Fail("Enter the card's initial value (greater than 0).");
         }
 
         if (form.Amount < used)
         {
-            return Result.Fail("Giá trị ban đầu không được nhỏ hơn số tiền các đơn hàng đã dùng.");
+            return Result.Fail("The initial value cannot be less than the amount orders have already used.");
         }
 
         var info = new GiftCardInfo
@@ -220,9 +220,9 @@ public class GiftCardAdminService(
         switch (info.Validate())
         {
             case "gift-card-recipient-email-invalid":
-                return Result.Fail("Email người nhận không hợp lệ.");
+                return Result.Fail("The recipient's email is invalid.");
             case "gift-card-sender-email-invalid":
-                return Result.Fail("Email người gửi không hợp lệ.");
+                return Result.Fail("The sender's email is invalid.");
         }
 
         var code = GiftCardCodes.Normalize(form.Code);
@@ -230,12 +230,12 @@ public class GiftCardAdminService(
         {
             if (code.Length > 64 || code.Contains(','))
             {
-                return Result.Fail("Mã thẻ tối đa 64 ký tự và không chứa dấu phẩy.");
+                return Result.Fail("The card code can have up to 64 characters and no commas.");
             }
 
             if (await _giftCardRepository.Query().AnyAsync(x => x.Code == code && x.Id != card.Id))
             {
-                return Result.Fail("Mã thẻ này đã được dùng cho thẻ khác.");
+                return Result.Fail("This code is already used by another card.");
             }
         }
         else if (form.IsActivated)
@@ -268,7 +268,7 @@ public class GiftCardAdminService(
 
         if (await _usageRepository.Query().AnyAsync(x => x.GiftCardId == id))
         {
-            return Result.Fail("Thẻ đã được dùng cho đơn hàng nên không xoá được; hãy tắt kích hoạt thay vì xoá.");
+            return Result.Fail("The card has been used for an order and cannot be deleted; deactivate it instead.");
         }
 
         _giftCardRepository.Remove(card);
@@ -288,17 +288,17 @@ public class GiftCardAdminService(
 
         if (!card.IsActivated || string.IsNullOrEmpty(card.Code))
         {
-            return Result.Fail("Hãy kích hoạt thẻ (có mã) trước khi gửi cho người nhận.");
+            return Result.Fail("Activate the card (with a code) before sending it to the recipient.");
         }
 
         if (string.IsNullOrEmpty(card.RecipientEmail))
         {
-            return Result.Fail("Thẻ chưa có email người nhận.");
+            return Result.Fail("The card has no recipient email yet.");
         }
 
         return await _giftCardEmails.NotifyRecipient(card)
             ? Result.Ok()
-            : Result.Fail("Không gửi được email. Kiểm tra cấu hình gửi email rồi thử lại.");
+            : Result.Fail("The email could not be sent. Check the email settings and try again.");
     }
 
     public GiftCardSettings GetSettings() => _giftCardService.Settings;
@@ -307,12 +307,12 @@ public class GiftCardAdminService(
     {
         if (settings == null)
         {
-            return Result.Fail("Thiếu dữ liệu cài đặt.");
+            return Result.Fail("The settings data is missing.");
         }
 
         if (Array.IndexOf(ActivationStatuses, settings.ActivationOrderStatus) < 0)
         {
-            return Result.Fail("Trạng thái kích hoạt thẻ không hợp lệ.");
+            return Result.Fail("The order status that activates cards is invalid.");
         }
 
         var existing = await _appSettingRepository.Query().Where(x => x.Id.StartsWith(GiftCardSettings.Prefix)).ToDictionaryAsync(x => x.Id);

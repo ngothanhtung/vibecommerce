@@ -26,7 +26,7 @@ public class StaffPasswordValidator : IPasswordValidator<User>
             return Task.FromResult(IdentityResult.Failed(new IdentityError
             {
                 Code = "StaffPasswordTooWeak",
-                Description = "Mật khẩu cần ít nhất 8 ký tự, gồm cả chữ và số."
+                Description = "The password needs at least 8 characters with letters and digits."
             }));
         }
 
@@ -35,7 +35,7 @@ public class StaffPasswordValidator : IPasswordValidator<User>
             return Task.FromResult(IdentityResult.Failed(new IdentityError
             {
                 Code = "StaffPasswordIsDefault",
-                Description = "Đây là mật khẩu mặc định, ai cũng biết. Hãy chọn mật khẩu khác."
+                Description = "This is the default password, which everyone knows. Choose another one."
             }));
         }
 

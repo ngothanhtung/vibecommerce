@@ -66,7 +66,7 @@ public sealed class PosSessionDeviceMiddleware(RequestDelegate next)
         if (context.User.Identity?.IsAuthenticated == true && posContext.Device is { } device
             && context.User.FindFirstValue(PosClaims.Device) != device.DeviceId.ToString(System.Globalization.CultureInfo.InvariantCulture))
         {
-            await PosDeviceMiddleware.Reject(context, TokenDeviceMismatch, "Phiên đăng nhập này thuộc máy khác, đăng nhập lại.");
+            await PosDeviceMiddleware.Reject(context, TokenDeviceMismatch, "This session belongs to another register, sign in again.");
             return;
         }
 

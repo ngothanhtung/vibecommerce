@@ -25,7 +25,7 @@ export function usePageSeo(page: PageSeo | (() => PageSeo)) {
 
   useHead({ title: () => seo.value.title ?? "", link: links });
   useSeoMeta({
-    description: () => seo.value.description || t("Cửa hàng trực tuyến"),
+    description: () => seo.value.description || t("Online store"),
     robots: () => (seo.value.index === false ? "noindex" : undefined),
     ogImage: () => seo.value.image,
   });

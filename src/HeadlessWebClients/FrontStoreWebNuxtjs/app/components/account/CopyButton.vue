@@ -13,6 +13,6 @@ async function copy() {
 
 <template>
   <button type="button" class="btn-outline shrink-0" :disabled="!value" @click="copy">
-    <component :is="copied ? Check : Copy" class="size-4" /> {{ copied ? t("Đã sao chép") : t("Sao chép") }}
+    <component :is="copied ? Check : Copy" class="size-4" /> {{ copied ? t("Copied") : t("Copy") }}
   </button>
 </template>

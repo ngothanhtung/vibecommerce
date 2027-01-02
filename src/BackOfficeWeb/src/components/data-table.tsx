@@ -102,14 +102,14 @@ export function SelectionBar<T>({ selection, children }: { selection: RowSelecti
     <div className="pointer-events-none sticky bottom-4 z-20 mt-4 flex justify-center">
       <div
         role="toolbar"
-        aria-label={t("Thao tác với các dòng đã chọn")}
+        aria-label={t("Actions for the selected rows")}
         className="pointer-events-auto flex max-w-full flex-wrap items-center gap-2 rounded-lg border bg-popover p-2 pl-4 text-sm text-popover-foreground shadow-lg"
       >
         <span className="mr-2 font-medium whitespace-nowrap tabular-nums" role="status">
-          {t("Đã chọn {0}", [count.toLocaleString(locale)])}
+          {t("{0} selected", [count.toLocaleString(locale)])}
         </span>
         {children}
-        <Button variant="ghost" size="icon-sm" aria-label={t("Bỏ chọn tất cả")} onClick={() => selection.setSelected(nothing)}>
+        <Button variant="ghost" size="icon-sm" aria-label={t("Clear selection")} onClick={() => selection.setSelected(nothing)}>
           <XIcon />
         </Button>
       </div>
@@ -194,7 +194,7 @@ export function DataTable<T extends RowData>({
               id: SELECT_COLUMN,
               header: () => (
                 <Checkbox
-                  aria-label={t("Chọn tất cả dòng của trang")}
+                  aria-label={t("Select every row on this page")}
                   checked={!!rows?.length && pagePicked === rows.length}
                   indeterminate={pagePicked > 0 && pagePicked < (rows?.length ?? 0)}
                   onCheckedChange={(on) => pick(rows ?? [], on)}
@@ -202,7 +202,7 @@ export function DataTable<T extends RowData>({
               ),
               cell: ({ row }) => (
                 <Checkbox
-                  aria-label={t("Chọn {0}", [selection.rowLabel(row.original)])}
+                  aria-label={t("Choose {0}", [selection.rowLabel(row.original)])}
                   checked={selection.selected.has(getRowKey(row.original))}
                   onCheckedChange={(on) => pick([row.original], on)}
                 />
@@ -363,38 +363,38 @@ export function DataTable<T extends RowData>({
         // Pager from the shadcn/ui data-table example (rows per page, page x of y, first/previous/next/last).
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 px-2 py-4">
           <div className="flex-1 text-sm whitespace-nowrap text-muted-foreground">
-            {total ? t("{0}–{1} / {2} bản ghi", [(pagination.pageIndex * pageSize + 1).toLocaleString(locale), Math.min((pagination.pageIndex + 1) * pageSize, total).toLocaleString(locale), total.toLocaleString(locale)]) : total === 0 ? t("0 bản ghi") : null}
+            {total ? t("{0}–{1} of {2} records", [(pagination.pageIndex * pageSize + 1).toLocaleString(locale), Math.min((pagination.pageIndex + 1) * pageSize, total).toLocaleString(locale), total.toLocaleString(locale)]) : total === 0 ? t("0 records") : null}
           </div>
           <div className="flex flex-wrap items-center gap-x-6 gap-y-3 lg:gap-x-8">
             <div className="flex items-center gap-2">
-              <p className="text-sm font-medium whitespace-nowrap">{t("Số dòng mỗi trang")}</p>
+              <p className="text-sm font-medium whitespace-nowrap">{t("Rows per page")}</p>
               <SelectInput
                 size="sm"
                 className="w-20"
-                aria-label={t("Số dòng mỗi trang")}
+                aria-label={t("Rows per page")}
                 value={pageSize}
                 onValueChange={(value) => table.setPageSize(Number(value))}
                 options={PAGE_SIZES.map((size) => ({ value: size, label: size }))}
               />
             </div>
             <div className="flex min-w-24 items-center justify-center text-sm font-medium whitespace-nowrap">
-              {t("Trang {0} / {1}", [page, Math.max(pageCount, 1)])}
+              {t("Page {0} of {1}", [page, Math.max(pageCount, 1)])}
             </div>
             <div className="flex items-center gap-2">
               <Button variant="outline" size="icon-sm" className="hidden lg:flex" disabled={!table.getCanPreviousPage()} onClick={() => table.firstPage()}>
-                <span className="sr-only">{t("Trang đầu")}</span>
+                <span className="sr-only">{t("First page")}</span>
                 <ChevronsLeftIcon />
               </Button>
               <Button variant="outline" size="icon-sm" disabled={!table.getCanPreviousPage()} onClick={() => table.previousPage()}>
-                <span className="sr-only">{t("Trang trước")}</span>
+                <span className="sr-only">{t("Previous page")}</span>
                 <ChevronLeftIcon />
               </Button>
               <Button variant="outline" size="icon-sm" disabled={!table.getCanNextPage()} onClick={() => table.nextPage()}>
-                <span className="sr-only">{t("Trang sau")}</span>
+                <span className="sr-only">{t("Next page")}</span>
                 <ChevronRightIcon />
               </Button>
               <Button variant="outline" size="icon-sm" className="hidden lg:flex" disabled={!table.getCanNextPage()} onClick={() => table.lastPage()}>
-                <span className="sr-only">{t("Trang cuối")}</span>
+                <span className="sr-only">{t("Last page")}</span>
                 <ChevronsRightIcon />
               </Button>
             </div>

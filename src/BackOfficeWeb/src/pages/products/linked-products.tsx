@@ -33,7 +33,7 @@ export function ProductThumb({ url }: { url: string | null | undefined }) {
   )
 }
 
-const status = (published: boolean) => <FlagDot on={published} onLabel={t("Đang bán")} offLabel={t("Đang ẩn")} />
+const status = (published: boolean) => <FlagDot on={published} onLabel={t("For sale")} offLabel={t("Hidden")} />
 
 /** Linked products as a grid: image, name, SKU, price, status and a row menu. */
 export function LinkedProductsTable({ items, caption, onRemove }: { items: ProductLink[]; caption: string; onRemove: (item: ProductLink) => void }) {
@@ -44,14 +44,14 @@ export function LinkedProductsTable({ items, caption, onRemove }: { items: Produ
       <TableHeader>
         <TableRow className="bg-muted/50 hover:bg-muted/50">
           <TableHead className="w-14 pl-4">
-            <span className="sr-only">{t("Ảnh")}</span>
+            <span className="sr-only">{t("Image")}</span>
           </TableHead>
-          <TableHead>{t("Sản phẩm")}</TableHead>
+          <TableHead>{t("Products")}</TableHead>
           <TableHead className="w-40">SKU</TableHead>
-          <TableHead className="w-36 text-right">{t("Giá bán")}</TableHead>
-          <TableHead className="w-32">{t("Trạng thái")}</TableHead>
+          <TableHead className="w-36 text-right">{t("Price")}</TableHead>
+          <TableHead className="w-32">{t("Status")}</TableHead>
           <TableHead className="w-12 pr-4">
-            <span className="sr-only">{t("Thao tác")}</span>
+            <span className="sr-only">{t("Actions")}</span>
           </TableHead>
         </TableRow>
       </TableHeader>
@@ -72,11 +72,11 @@ export function LinkedProductsTable({ items, caption, onRemove }: { items: Produ
             <TableCell className="pr-4">
               <SectionMenu label={item.name}>
                 <DropdownMenuItem onClick={() => navigate(`/products/${item.id}`)}>
-                  <ExternalLinkIcon aria-hidden /> {t("Mở sản phẩm")}
+                  <ExternalLinkIcon aria-hidden /> {t("Open product")}
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem variant="destructive" onClick={() => onRemove(item)}>
-                  <Trash2Icon aria-hidden /> {t("Bỏ khỏi danh sách")}
+                  <Trash2Icon aria-hidden /> {t("Remove from list")}
                 </DropdownMenuItem>
               </SectionMenu>
             </TableCell>
@@ -167,32 +167,32 @@ export function ProductPickerDialog({
   const columns: Column<Row>[] = [
     {
       key: "pick",
-      header: <span className="sr-only">{t("Chọn")}</span>,
+      header: <span className="sr-only">{t("Select")}</span>,
       className: "w-10",
       cell: (row) => (
         <Checkbox
           id={`pick-${row.id}`}
-          aria-label={t("Chọn {0}", [row.name])}
+          aria-label={t("Choose {0}", [row.name])}
           disabled={row.id === excludeId}
           checked={isPicked(row.id)}
           onCheckedChange={(on) => toggle(row, Boolean(on))}
         />
       ),
     },
-    { key: "image", header: <span className="sr-only">{t("Ảnh")}</span>, className: "w-14", cell: (row) => <ProductThumb url={row.thumbnailImageUrl} /> },
+    { key: "image", header: <span className="sr-only">{t("Image")}</span>, className: "w-14", cell: (row) => <ProductThumb url={row.thumbnailImageUrl} /> },
     {
       key: "name",
-      header: t("Sản phẩm"),
+      header: t("Products"),
       cell: (row) => (
         <label htmlFor={`pick-${row.id}`} className="cursor-pointer font-medium">
           {row.name}
-          {row.id === excludeId ? <span className="ml-2 text-xs text-muted-foreground">{t("(sản phẩm đang sửa)")}</span> : null}
+          {row.id === excludeId ? <span className="ml-2 text-xs text-muted-foreground">{t("(this product)")}</span> : null}
         </label>
       ),
     },
     { key: "sku", header: "SKU", className: "text-muted-foreground", cell: (row) => row.sku || "—" },
-    { key: "price", header: t("Giá bán"), className: "text-right tabular-nums", cell: (row) => (row.price !== undefined ? money(row.price) : "—") },
-    { key: "status", header: t("Trạng thái"), cell: (row) => status(row.isPublished) },
+    { key: "price", header: t("Price"), className: "text-right tabular-nums", cell: (row) => (row.price !== undefined ? money(row.price) : "—") },
+    { key: "status", header: t("Status"), cell: (row) => status(row.isPublished) },
   ]
 
   return (
@@ -204,18 +204,18 @@ export function ProductPickerDialog({
         </DialogHeader>
         <div className={`${dialogBody} grid grid-cols-1 content-start gap-3`}>
           <InputGroup>
-            <InputGroupInput autoFocus aria-label={t("Tìm theo tên, SKU hoặc mã vạch")} placeholder={t("Tên, SKU, mã vạch…")} value={term} onChange={(e) => setTerm(e.target.value)} />
+            <InputGroupInput autoFocus aria-label={t("Search by name, SKU or barcode")} placeholder={t("Name, SKU, barcode…")} value={term} onChange={(e) => setTerm(e.target.value)} />
             <InputGroupAddon>
               <SearchIcon />
             </InputGroupAddon>
           </InputGroup>
           <DataTable
-            caption={t("Kết quả tìm sản phẩm")}
+            caption={t("Product search results")}
             columns={columns}
             rows={query.data?.items}
             isLoading={query.isLoading}
             getRowKey={(row) => row.id}
-            empty={<EmptyState title={t("Không tìm thấy sản phẩm phù hợp.")} description={search ? t("Thử từ khoá khác.") : undefined} />}
+            empty={<EmptyState title={t("No matching products found.")} description={search ? t("Try another search term.") : undefined} />}
             page={page}
             pageCount={query.data?.numberOfPages}
             total={query.data?.totalRecord}
@@ -223,12 +223,12 @@ export function ProductPickerDialog({
           />
         </div>
         <DialogFooter>
-          <p className="text-sm text-muted-foreground sm:mr-auto sm:self-center">{t("Đã chọn {0} sản phẩm", [picked.length])}</p>
+          <p className="text-sm text-muted-foreground sm:mr-auto sm:self-center">{t("{0} products selected", [picked.length])}</p>
           <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-            {t("Huỷ")}
+            {t("Cancel")}
           </Button>
           <Button type="button" disabled={saving} onClick={() => onConfirm(picked)}>
-            {saving ? t("Đang lưu…") : t("Lưu lựa chọn")}
+            {saving ? t("Saving…") : t("Save selection")}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -237,7 +237,7 @@ export function ProductPickerDialog({
 }
 
 /**
- * One panel ("Sản phẩm liên quan" or "Gợi ý bán kèm"): header with "Chọn sản phẩm", the linked products
+ * One panel ("Related products" or "Cross-sell suggestions"): header with "Choose products", the linked products
  * as a table. `onChange` may return a promise (the detail view saves right away); the picker closes when it resolves.
  */
 export function LinkedProductsPanel({
@@ -262,7 +262,7 @@ export function LinkedProductsPanel({
       description={description}
       actions={
         <Button type="button" variant="outline" size="sm" onClick={() => setPicking(true)}>
-          <ListPlusIcon aria-hidden /> {t("Chọn sản phẩm")}
+          <ListPlusIcon aria-hidden /> {t("Choose products")}
         </Button>
       }
     >
@@ -270,7 +270,7 @@ export function LinkedProductsPanel({
         <LinkedProductsTable items={items} caption={title} onRemove={(item) => void onChange(items.filter((p) => p.id !== item.id))} />
       ) : (
         <DetailBody>
-          <p className="text-sm text-muted-foreground">{t("Chưa có sản phẩm nào. Bấm “Chọn sản phẩm” để tìm và thêm.")}</p>
+          <p className="text-sm text-muted-foreground">{t("No products yet. Click “Choose products” to search and add.")}</p>
         </DetailBody>
       )}
       <ProductPickerDialog

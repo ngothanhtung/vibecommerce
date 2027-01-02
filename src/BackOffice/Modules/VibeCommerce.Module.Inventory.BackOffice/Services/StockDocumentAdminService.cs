@@ -5,6 +5,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Localization;
 using VibeCommerce.Infrastructure;
 using VibeCommerce.Infrastructure.Data;
 using VibeCommerce.Infrastructure.Templates;
@@ -59,6 +60,7 @@ public class StockDocumentAdminService(
     IBackOfficeContext backOffice,
     IConfiguration configuration,
     ITemplateRenderer templateRenderer,
+    IStringLocalizerFactory localizerFactory,
     IPdfConverter pdfConverter) : IStockDocumentAdminService
 {
     private static readonly IDictionary<StockDocumentType, StockDocumentReason[]> Reasons = new Dictionary<StockDocumentType, StockDocumentReason[]>
@@ -79,6 +81,7 @@ public class StockDocumentAdminService(
     private readonly IBackOfficeContext _backOffice = backOffice;
     private readonly IConfiguration _configuration = configuration;
     private readonly ITemplateRenderer _templateRenderer = templateRenderer;
+    private readonly IStringLocalizer _localizer = localizerFactory.Create(null);
     private readonly IPdfConverter _pdfConverter = pdfConverter;
 
     public static string Prefix(StockDocumentType type) => type switch
@@ -205,7 +208,7 @@ public class StockDocumentAdminService(
     {
         if (!Enum.IsDefined(typeof(StockDocumentType), form.Type))
         {
-            return Result.Fail<long>("Loại phiếu không hợp lệ.");
+            return Result.Fail<long>("Invalid document type.");
         }
 
         var document = new StockDocument
@@ -240,7 +243,7 @@ public class StockDocumentAdminService(
 
         if (document.Status != StockDocumentStatus.Draft)
         {
-            return Result.Fail("Chỉ sửa được phiếu nháp.");
+            return Result.Fail("Only draft documents can be edited.");
         }
 
         var applied = await Apply(document, form);
@@ -263,7 +266,7 @@ public class StockDocumentAdminService(
 
         if (document.Status != StockDocumentStatus.Draft)
         {
-            return Result.Fail("Chỉ xoá được phiếu nháp; phiếu đã gửi duyệt hoặc đã ghi sổ thì huỷ.");
+            return Result.Fail("Only draft documents can be deleted; cancel one that was submitted or posted.");
         }
 
         _documentRepository.Remove(document);
@@ -281,7 +284,7 @@ public class StockDocumentAdminService(
 
         if (document.Status != StockDocumentStatus.Draft)
         {
-            return Result.Fail("Phiếu không còn là nháp.");
+            return Result.Fail("The document is no longer a draft.");
         }
 
         var valid = await Validate(document);
@@ -306,7 +309,7 @@ public class StockDocumentAdminService(
 
         if (document.Status is not (StockDocumentStatus.Draft or StockDocumentStatus.Pending))
         {
-            return Result.Fail("Phiếu đã được duyệt hoặc đã huỷ.");
+            return Result.Fail("The document has already been approved or canceled.");
         }
 
         var user = await _backOffice.GetUser();
@@ -360,7 +363,7 @@ public class StockDocumentAdminService(
 
         if (document.Status != StockDocumentStatus.InTransit || document.ToWarehouseId is not { } destination)
         {
-            return Result.Fail("Chỉ nhận được phiếu chuyển kho đang chuyển.");
+            return Result.Fail("Only transfers in transit can be received.");
         }
 
         var user = await _backOffice.GetUser();
@@ -391,7 +394,7 @@ public class StockDocumentAdminService(
 
         if (document.Status == StockDocumentStatus.Cancelled)
         {
-            return Result.Fail("Phiếu đã huỷ.");
+            return Result.Fail("The document has been canceled.");
         }
 
         var posted = document.Status is StockDocumentStatus.Completed or StockDocumentStatus.InTransit;
@@ -402,7 +405,7 @@ public class StockDocumentAdminService(
 
         if (posted && string.IsNullOrWhiteSpace(form?.Reason))
         {
-            return Result.Fail("Nhập lý do huỷ phiếu đã ghi sổ.");
+            return Result.Fail("Enter a reason for canceling a posted document.");
         }
 
         var user = await _backOffice.GetUser();
@@ -439,7 +442,7 @@ public class StockDocumentAdminService(
                 var moved = batch.Move(move);
                 if (!moved.Success)
                 {
-                    return Result.Fail("Không huỷ được phiếu: " + moved.Error);
+                    return Result.Fail("The document could not be canceled: " + moved.Error);
                 }
             }
         }
@@ -460,13 +463,13 @@ public class StockDocumentAdminService(
         {
             Title = (StockDocumentType)d.Type switch
             {
-                StockDocumentType.Receipt => "PHIẾU NHẬP KHO",
-                StockDocumentType.Issue => "PHIẾU XUẤT KHO",
-                _ => "PHIẾU CHUYỂN KHO"
+                StockDocumentType.Receipt => _localizer["Goods receipt"],
+                StockDocumentType.Issue => _localizer["Goods issue"],
+                _ => _localizer["Stock transfer"]
             },
             Number = d.Number,
-            Status = StatusLabel((StockDocumentStatus)d.Status),
-            Reason = ReasonLabel((StockDocumentReason)d.Reason),
+            Status = _localizer[StatusLabel((StockDocumentStatus)d.Status)],
+            Reason = _localizer[ReasonLabel((StockDocumentReason)d.Reason)],
             DocumentDate = d.DocumentDate,
             WarehouseName = d.WarehouseName,
             ToWarehouseName = d.ToWarehouseName,
@@ -485,29 +488,29 @@ public class StockDocumentAdminService(
 
     public static string StatusLabel(StockDocumentStatus status) => status switch
     {
-        StockDocumentStatus.Draft => "Nháp",
-        StockDocumentStatus.Pending => "Chờ duyệt",
-        StockDocumentStatus.InTransit => "Đang chuyển",
-        StockDocumentStatus.Completed => "Đã ghi sổ",
-        _ => "Đã huỷ"
+        StockDocumentStatus.Draft => "Draft",
+        StockDocumentStatus.Pending => "Pending approval",
+        StockDocumentStatus.InTransit => "Being transferred",
+        StockDocumentStatus.Completed => "Posted",
+        _ => "Canceled"
     };
 
     public static string ReasonLabel(StockDocumentReason reason) => reason switch
     {
-        StockDocumentReason.Purchase => "Mua hàng",
-        StockDocumentReason.OtherReceipt => "Nhập khác",
-        StockDocumentReason.Damaged => "Hàng hỏng",
-        StockDocumentReason.Expired => "Hết hạn",
-        StockDocumentReason.InternalUse => "Dùng nội bộ",
-        StockDocumentReason.ReturnToSupplier => "Trả nhà cung cấp",
-        StockDocumentReason.Gift => "Tặng / khuyến mãi",
-        StockDocumentReason.OtherIssue => "Xuất khác",
-        _ => "Chuyển kho"
+        StockDocumentReason.Purchase => "Purchase",
+        StockDocumentReason.OtherReceipt => "Other receipt",
+        StockDocumentReason.Damaged => "Damaged",
+        StockDocumentReason.Expired => "Expired",
+        StockDocumentReason.InternalUse => "Internal use",
+        StockDocumentReason.ReturnToSupplier => "Return to supplier",
+        StockDocumentReason.Gift => "Gift / promotion",
+        StockDocumentReason.OtherIssue => "Other issue",
+        _ => "Transfers"
     };
 
     private string ApproveBlocked(StockDocument document, long userId) =>
         InventorySettings.Read(_configuration).RequireSeparateApprover && document.CreatedById == userId
-            ? "Cửa hàng yêu cầu người duyệt khác người lập phiếu."
+            ? "The store requires someone other than the document's author to approve it."
             : null;
 
     private static StockMove Move(StockDocument document, StockDocumentItem item, long warehouseId, StockMovementType type, int quantity, decimal? unitCost, bool reversal, long userId) => new()
@@ -530,25 +533,25 @@ public class StockDocumentAdminService(
     {
         if (!Enum.IsDefined(typeof(StockDocumentReason), form.Reason) || !Reasons[document.Type].Contains((StockDocumentReason)form.Reason))
         {
-            return Result.Fail("Chọn lý do của phiếu.");
+            return Result.Fail("Choose the document's reason.");
         }
 
         var warehouses = await _warehouseRepository.Query().ToDictionaryAsync(x => x.Id);
         if (!warehouses.TryGetValue(form.WarehouseId, out var warehouse))
         {
-            return Result.Fail("Chọn kho.");
+            return Result.Fail("Choose a warehouse.");
         }
 
         if (document.Type == StockDocumentType.Transfer)
         {
             if (form.ToWarehouseId is not { } to || !warehouses.TryGetValue(to, out var destination))
             {
-                return Result.Fail("Chọn kho nhận.");
+                return Result.Fail("Choose the destination warehouse.");
             }
 
             if (to == form.WarehouseId)
             {
-                return Result.Fail("Kho nhận phải khác kho xuất.");
+                return Result.Fail("The destination must be a different warehouse from the source.");
             }
         }
 
@@ -557,45 +560,45 @@ public class StockDocumentAdminService(
         {
             if (!await _supplierRepository.Query().AnyAsync(x => x.Id == supplierId))
             {
-                return Result.Fail("Nhà cung cấp không tồn tại.");
+                return Result.Fail("The supplier does not exist.");
             }
         }
         else if (reason is StockDocumentReason.Purchase or StockDocumentReason.ReturnToSupplier)
         {
-            return Result.Fail("Chọn nhà cung cấp.");
+            return Result.Fail("Choose a supplier.");
         }
 
         var lines = form.Items ?? [];
         if (lines.Count == 0)
         {
-            return Result.Fail("Thêm ít nhất một sản phẩm.");
+            return Result.Fail("Add at least one product.");
         }
 
         if (lines.GroupBy(x => x.ProductId).Any(g => g.Count() > 1))
         {
-            return Result.Fail("Mỗi sản phẩm chỉ có một dòng trên phiếu.");
+            return Result.Fail("Each product can only have one line on the document.");
         }
 
         if (lines.Any(x => x.Quantity <= 0))
         {
-            return Result.Fail("Số lượng phải lớn hơn 0.");
+            return Result.Fail("The quantity must be greater than 0.");
         }
 
         if (lines.Any(x => x.UnitCost < 0))
         {
-            return Result.Fail("Đơn giá không được âm.");
+            return Result.Fail("The unit cost cannot be negative.");
         }
 
         var productIds = lines.Select(x => x.ProductId).ToList();
         var products = await _productRepository.Query().Where(x => productIds.Contains(x.Id) && !x.IsDeleted && !x.HasOptions).Select(x => x.Id).ToListAsync();
         if (products.Count != productIds.Count)
         {
-            return Result.Fail("Có sản phẩm không hợp lệ (đã xoá, hoặc là sản phẩm có biến thể: hãy chọn biến thể).");
+            return Result.Fail("A product is invalid (deleted, or it has variants: choose a variant).");
         }
 
         if (await _componentRepository.Query().AnyAsync(x => productIds.Contains(x.ProductId)))
         {
-            return Result.Fail("Combo không có tồn riêng: hãy nhập / xuất các thành phần của nó.");
+            return Result.Fail("A bundle has no stock of its own: receive / issue its components instead.");
         }
 
         document.Reason = reason;
@@ -638,10 +641,10 @@ public class StockDocumentAdminService(
         var inactive = await _warehouseRepository.Query().Where(x => ids.Contains(x.Id) && !x.IsActive).Select(x => x.Name).FirstOrDefaultAsync();
         if (inactive != null)
         {
-            return Result.Fail($"Kho {inactive} đang ngừng dùng.");
+            return Result.Fail($"Warehouse {inactive} is inactive.");
         }
 
-        return document.Items.Count == 0 ? Result.Fail("Phiếu chưa có sản phẩm.") : Result.Ok();
+        return document.Items.Count == 0 ? Result.Fail("The document has no products yet.") : Result.Ok();
     }
 
     private Task<StockDocument> Load(long id) => _documentRepository.Query()

@@ -59,28 +59,28 @@ const PAGE_FILTERS: FilterDef[] = [
   {
     key: "category",
     field: "category",
-    label: t("Chuyên mục"),
+    label: t("Content category"),
     type: "multi",
     load: async () => [
       ...(await api<PageCategory[]>("/api/page-categories")).map((c) => ({ value: String(c.id), label: c.path })),
-      { value: NONE, label: t("Chưa có chuyên mục") },
+      { value: NONE, label: t("No category") },
     ],
   },
   {
     key: "group",
     field: "group",
-    label: t("Nhóm"),
+    label: t("Group"),
     type: "multi",
-    load: async () => [...(await api<PageGroup[]>("/api/page-groups")).map((g) => ({ value: String(g.id), label: g.name })), { value: NONE, label: t("Chưa có nhóm") }],
+    load: async () => [...(await api<PageGroup[]>("/api/page-groups")).map((g) => ({ value: String(g.id), label: g.name })), { value: NONE, label: t("No group") }],
   },
   {
     key: "status",
     field: "status",
-    label: t("Trạng thái"),
+    label: t("Status"),
     type: "multi",
     options: [
-      { value: "published", label: t("Đã đăng") },
-      { value: "draft", label: t("Bản nháp") },
+      { value: "published", label: t("Published") },
+      { value: "draft", label: t("Draft") },
     ],
   },
 ]
@@ -109,7 +109,7 @@ export function PageListPage() {
   const remove = useMutation({
     mutationFn: (p: PageRow) => api(`/api/pages/${p.id}`, { method: "DELETE" }),
     onSuccess: (_, p) => {
-      toast.success(t("Đã xoá trang “{0}”", [p.name]))
+      toast.success(t("Deleted the page “{0}”", [p.name]))
       queryClient.invalidateQueries({ queryKey: ["pages"] })
     },
   })
@@ -117,15 +117,15 @@ export function PageListPage() {
   return (
     <>
       <PageHeader
-        title={t("Trang nội dung")}
-        description={t("Các trang như Hỗ trợ, Giới thiệu, Điều khoản. Xếp trang vào chuyên mục để cửa hàng có trang chuyên mục và breadcrumb; nhóm chỉ để lọc trong quản trị. Gắn trang vào menu ở mục Menu.")}
+        title={t("Content pages")}
+        description={t("Pages such as Support, About us, Terms. Put pages in a category to give the store a category page and breadcrumbs; groups are only for filtering in the admin. Add pages to menus under Menu.")}
         actions={
           <>
             <Button variant="outline" render={<Link to="/page-categories" />}>
-              {t("Chuyên mục trang")}
+              {t("Page categories")}
             </Button>
             <Can permission="cms.pages.manage"><Button render={<Link to="/pages/new" />}>
-              <PlusIcon aria-hidden /> {t("Thêm trang")}
+              <PlusIcon aria-hidden /> {t("Add page")}
             </Button></Can>
           </>
         }
@@ -137,17 +137,17 @@ export function PageListPage() {
         <ErrorState error={query.error} />
       ) : (
         <DataTable
-          caption={t("Danh sách trang nội dung")}
+          caption={t("Content page list")}
           rows={query.data ? rows : undefined}
           isLoading={query.isLoading}
           getRowKey={(p) => p.id}
           rowHref={(p) => `/pages/${p.id}`}
-          empty={<EmptyState title={t("Chưa có trang nào")} action={<Can permission="cms.pages.manage"><Button render={<Link to="/pages/new" />}>{t("Thêm trang")}</Button></Can>} />}
+          empty={<EmptyState title={t("No pages yet")} action={<Can permission="cms.pages.manage"><Button render={<Link to="/pages/new" />}>{t("Add page")}</Button></Can>} />}
           columns={[
-            { key: "name", sortValue: (p) => p.name, header: t("Tiêu đề"), cell: (p) => <Link to={`/pages/${p.id}`} className="font-medium hover:text-primary hover:underline">{p.name}</Link> },
+            { key: "name", sortValue: (p) => p.name, header: t("Title"), cell: (p) => <Link to={`/pages/${p.id}`} className="font-medium hover:text-primary hover:underline">{p.name}</Link> },
             {
               key: "slug", sortValue: (p) => p.slug,
-              header: t("Đường dẫn"),
+              header: t("Slug"),
               cell: (p) => (
                 <a href={`/${p.slug}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-muted-foreground hover:text-primary">
                   /{p.slug} <ExternalLinkIcon className="size-3" aria-hidden />
@@ -157,36 +157,36 @@ export function PageListPage() {
             {
               key: "category",
               sortValue: (p) => (p.pageCategoryId ? categoryPath.get(p.pageCategoryId) ?? p.pageCategory : null),
-              header: t("Chuyên mục"),
+              header: t("Content category"),
               cell: (p) => (p.pageCategoryId ? categoryPath.get(p.pageCategoryId) ?? p.pageCategory : muted),
             },
             {
               key: "group",
               sortValue: (p) => p.pageGroup,
-              header: t("Nhóm"),
+              header: t("Group"),
               cell: (p) => (p.pageGroup ? <Badge variant="outline">{p.pageGroup}</Badge> : muted),
             },
-            { key: "order", sortValue: (p) => p.displayOrder, header: t("Thứ tự"), className: "text-right tabular-nums", cell: (p) => p.displayOrder },
-            { key: "status", sortValue: (p) => p.isPublished, header: t("Trạng thái"), cell: (p) => <FlagDot on={p.isPublished} onLabel={t("Đã đăng")} offLabel={t("Bản nháp")} /> },
-            { key: "created", sortValue: (p) => p.createdOn, header: t("Ngày tạo"), className: "text-muted-foreground", cell: (p) => formatDate(p.createdOn) },
+            { key: "order", sortValue: (p) => p.displayOrder, header: t("Order"), className: "text-right tabular-nums", cell: (p) => p.displayOrder },
+            { key: "status", sortValue: (p) => p.isPublished, header: t("Status"), cell: (p) => <FlagDot on={p.isPublished} onLabel={t("Published")} offLabel={t("Draft")} /> },
+            { key: "created", sortValue: (p) => p.createdOn, header: t("Created"), className: "text-muted-foreground", cell: (p) => formatDate(p.createdOn) },
             {
               key: "actions",
-              header: <span className="sr-only">{t("Thao tác")}</span>,
+              header: <span className="sr-only">{t("Actions")}</span>,
               className: "w-24 text-right",
               cell: (p) => (
                 <div className="flex justify-end gap-1">
-                  <Button variant="ghost" size="icon-sm" aria-label={t("Sửa {0}", [p.name])} render={<Link to={`/pages/${p.id}`} />}>
+                  <Button variant="ghost" size="icon-sm" aria-label={t("Edit {0}", [p.name])} render={<Link to={`/pages/${p.id}`} />}>
                     <PencilIcon />
                   </Button>
                   <ConfirmAction
                     trigger={
-                      <Button variant="ghost" size="icon-sm" aria-label={t("Xoá {0}", [p.name])} className="text-destructive hover:text-destructive">
+                      <Button variant="ghost" size="icon-sm" aria-label={t("Delete {0}", [p.name])} className="text-destructive hover:text-destructive">
                         <Trash2Icon />
                       </Button>
                     }
-                    title={t("Xoá trang “{0}”?", [p.name])}
-                    description={t("Liên kết tới trang này trên cửa hàng sẽ không còn hoạt động.")}
-                    confirmLabel={t("Xoá trang")}
+                    title={t("Delete the page “{0}”?", [p.name])}
+                    description={t("Links to this page in the store will stop working.")}
+                    confirmLabel={t("Delete page")}
                     onConfirm={() => remove.mutateAsync(p)}
                   />
                 </div>
@@ -234,7 +234,7 @@ export function PageFormPage() {
   const save = useMutation({
     mutationFn: () => (isNew ? api("/api/pages", { method: "POST", json: form }) : api(`/api/pages/${form.id}`, { method: "PUT", json: form })),
     onSuccess: () => {
-      toast.success(isNew ? t("Đã thêm trang “{0}”", [form.name]) : t("Đã lưu trang “{0}”", [form.name]))
+      toast.success(isNew ? t("Added the page “{0}”", [form.name]) : t("Saved the page “{0}”", [form.name]))
       queryClient.invalidateQueries({ queryKey: ["pages"] })
       queryClient.invalidateQueries({ queryKey: ["page", id] })
       queryClient.invalidateQueries({ queryKey: ["page-categories"] })
@@ -246,33 +246,33 @@ export function PageFormPage() {
   const submit = (event: FormEvent) => {
     event.preventDefault()
     const next: Record<string, string> = {}
-    if (!form.name.trim()) next.name = t("Nhập tiêu đề trang.")
-    if (!form.slug.trim()) next.slug = t("Nhập đường dẫn (slug).")
-    if (!form.body.trim()) next.body = t("Nhập nội dung trang.")
+    if (!form.name.trim()) next.name = t("Enter the page title.")
+    if (!form.slug.trim()) next.slug = t("Enter the slug.")
+    if (!form.body.trim()) next.body = t("Enter the page content.")
     setErrors(next)
     if (!Object.keys(next).length) save.mutate()
   }
-  if (!isNew && !detail.data) return <DialogLoading title={t("Sửa trang")} error={detail.error} />
+  if (!isNew && !detail.data) return <DialogLoading title={t("Edit page")} error={detail.error} />
 
   return (
     <DialogForm
-      title={isNew ? t("Thêm trang") : form.name}
+      title={isNew ? t("Add page") : form.name}
       onSubmit={submit}
       submitting={save.isPending}
-      submitLabel={isNew ? t("Thêm trang") : t("Lưu thay đổi")}
+      submitLabel={isNew ? t("Add page") : t("Save changes")}
       extra={
           <>
             {!isNew ? (
               <Button variant="outline" render={<Link to={`/translations/page/${form.id}`} />}>
-                <LanguagesIcon aria-hidden /> {t("Bản dịch")}
+                <LanguagesIcon aria-hidden /> {t("Translations")}
               </Button>
             ) : null}
           </>
         }
     >
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] 2xl:grid-cols-[minmax(0,1fr)_24rem]">
-        <Section title={t("Nội dung")}>
-          <Field label={t("Tiêu đề")} htmlFor="name" required error={errors.name}>
+        <Section title={t("Content")}>
+          <Field label={t("Title")} htmlFor="name" required error={errors.name}>
             <Input
               id="name"
               value={form.name}
@@ -283,7 +283,7 @@ export function PageFormPage() {
               }}
             />
           </Field>
-          <Field label={t("Đường dẫn (slug)")} htmlFor="slug" required error={errors.slug} hint={`/${form.slug || "…"}`}>
+          <Field label={t("Slug")} htmlFor="slug" required error={errors.slug} hint={`/${form.slug || "…"}`}>
             <Input
               id="slug"
               value={form.slug}
@@ -294,22 +294,22 @@ export function PageFormPage() {
               }}
             />
           </Field>
-          <Field label={t("Nội dung trang")} htmlFor="body" required error={errors.body}>
+          <Field label={t("Page content")} htmlFor="body" required error={errors.body}>
             <RichTextEditor id="body" mediaSource="pages" minHeight="22rem" value={form.body} aria-invalid={!!errors.body} onChange={(v) => set("body", v)} />
           </Field>
         </Section>
         <div className="grid content-start gap-6">
-          <Section title={t("Xuất bản")}>
-            <SwitchField id="published" label={t("Đăng trên cửa hàng")} checked={form.isPublished} onCheckedChange={(v) => set("isPublished", v)} />
+          <Section title={t("Publish")}>
+            <SwitchField id="published" label={t("Published in the store")} checked={form.isPublished} onCheckedChange={(v) => set("isPublished", v)} />
           </Section>
-          <Section title={t("Phân loại")}>
+          <Section title={t("Classification")}>
             <Field
-              label={t("Chuyên mục")}
+              label={t("Content category")}
               htmlFor="pageCategoryId"
               hint={
                 categories.data?.length === 0
-                  ? t("Chưa có chuyên mục: tạo ở CMS > Trang > Chuyên mục trang.")
-                  : t("Hiện trong breadcrumb và trang chuyên mục trên cửa hàng.")
+                  ? t("No categories yet: create them under CMS > Pages > Page categories.")
+                  : t("Shown in the breadcrumb and on the category page of the store.")
               }
             >
               <SelectInput
@@ -317,33 +317,33 @@ export function PageFormPage() {
                 className="w-full"
                 value={form.pageCategoryId ? String(form.pageCategoryId) : ""}
                 onValueChange={(v) => set("pageCategoryId", v ? Number(v) : null)}
-                clearLabel={t("Không có chuyên mục")}
+                clearLabel={t("No category")}
                 options={(categories.data ?? []).map((c) => ({ value: String(c.id), label: c.path }))}
               />
             </Field>
             <Field
-              label={t("Nhóm")}
+              label={t("Group")}
               htmlFor="pageGroupId"
-              hint={groups.data?.length === 0 ? t("Chưa có nhóm: tạo ở CMS > Trang > Nhóm trang.") : t("Chỉ dùng để lọc trong quản trị.")}
+              hint={groups.data?.length === 0 ? t("No groups yet: create them under CMS > Pages > Page groups.") : t("Only used for filtering in the admin.")}
             >
               <SelectInput
                 id="pageGroupId"
                 className="w-full"
                 value={form.pageGroupId ? String(form.pageGroupId) : ""}
                 onValueChange={(v) => set("pageGroupId", v ? Number(v) : null)}
-                clearLabel={t("Không có nhóm")}
+                clearLabel={t("No group")}
                 options={(groups.data ?? []).map((g) => ({ value: String(g.id), label: g.name }))}
               />
             </Field>
-            <Field label={t("Thứ tự")} htmlFor="displayOrder" hint={t("Thứ tự trong chuyên mục, số nhỏ đứng trước.")}>
+            <Field label={t("Order")} htmlFor="displayOrder" hint={t("Order within the category, smaller first.")}>
               <NumberInput id="displayOrder" decimals={0} allowNegative value={form.displayOrder} onValueChange={(v) => set("displayOrder", v ?? 0)} />
             </Field>
           </Section>
-          <Section title={t("Tối ưu tìm kiếm (SEO)")}>
-            <Field label={t("Tiêu đề trang")} htmlFor="metaTitle">
+          <Section title={t("Search engine optimization (SEO)")}>
+            <Field label={t("Page title")} htmlFor="metaTitle">
               <Input id="metaTitle" value={form.metaTitle ?? ""} onChange={(e) => set("metaTitle", e.target.value || null)} />
             </Field>
-            <Field label={t("Mô tả")} htmlFor="metaDescription">
+            <Field label={t("Description")} htmlFor="metaDescription">
               <Textarea id="metaDescription" rows={3} value={form.metaDescription ?? ""} onChange={(e) => set("metaDescription", e.target.value || null)} />
             </Field>
           </Section>

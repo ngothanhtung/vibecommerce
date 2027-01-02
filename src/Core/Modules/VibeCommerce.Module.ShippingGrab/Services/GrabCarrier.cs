@@ -68,7 +68,7 @@ public class GrabCarrier(IGrabClient client) : IShippingCarrier
                 ExpectedDeliveryOn = Date(q["estimatedTimeline"]?["dropoff"]),
                 Distance = (int?)Number(q["distance"])
             })];
-        return quotes.Count == 0 ? Result.Fail<IList<CarrierQuote>>("GrabExpress không báo được phí cho tuyến này.") : Result.Ok(quotes);
+        return quotes.Count == 0 ? Result.Fail<IList<CarrierQuote>>("GrabExpress could not quote a fee for this route.") : Result.Ok(quotes);
     }
 
     public async Task<Result<CarrierBooking>> Book(CarrierRequest request)
@@ -81,14 +81,14 @@ public class GrabCarrier(IGrabClient client) : IShippingCarrier
 
         if (string.IsNullOrWhiteSpace(request.To.Phone))
         {
-            return Result.Fail<CarrierBooking>("Địa chỉ nhận chưa có số điện thoại.");
+            return Result.Fail<CarrierBooking>("The delivery address has no phone number.");
         }
 
         var settings = await _client.GetSettings();
         var senderPhone = string.IsNullOrWhiteSpace(settings.SenderPhone) ? request.From.Phone : settings.SenderPhone;
         if (string.IsNullOrWhiteSpace(senderPhone) && string.IsNullOrWhiteSpace(settings.SenderEmail))
         {
-            return Result.Fail<CarrierBooking>("Grab cần số điện thoại người gửi: nhập ở cấu hình GrabExpress hoặc địa chỉ kho.");
+            return Result.Fail<CarrierBooking>("Grab needs the sender's phone number: enter it in the GrabExpress settings or the warehouse address.");
         }
 
         var body = new JsonObject
@@ -118,7 +118,7 @@ public class GrabCarrier(IGrabClient client) : IShippingCarrier
         var id = created.Value?["deliveryID"]?.ToString();
         if (string.IsNullOrWhiteSpace(id))
         {
-            return Result.Fail<CarrierBooking>("GrabExpress không trả về mã giao hàng.");
+            return Result.Fail<CarrierBooking>("GrabExpress did not return a delivery id.");
         }
 
         var status = created.Value?["status"]?.ToString() ?? "ALLOCATING";
@@ -138,7 +138,7 @@ public class GrabCarrier(IGrabClient client) : IShippingCarrier
     {
         var settings = await _client.GetSettings();
         var cancelled = await _client.Send(settings, HttpMethod.Delete, "/v1/deliveries/" + Uri.EscapeDataString(shipment.TrackingNumber));
-        return cancelled.Success ? Result.Ok() : Result.Fail(cancelled.Error.Replace("GrabExpress:", "GrabExpress không cho huỷ:"));
+        return cancelled.Success ? Result.Ok() : Result.Fail(cancelled.Error.Replace("GrabExpress:", "GrabExpress refused to cancel:"));
     }
 
     public async Task<Result<CarrierUpdate>> Track(Shipment shipment)
@@ -199,7 +199,7 @@ public class GrabCarrier(IGrabClient client) : IShippingCarrier
     }
 
     public Task<Result<string>> GetLabelUrl(Shipment shipment) =>
-        Task.FromResult(Result.Fail<string>("GrabExpress không có nhãn in: tài xế lấy hàng trực tiếp."));
+        Task.FromResult(Result.Fail<string>("GrabExpress has no label to print: the driver picks up the parcel directly."));
 
     public async Task<Result<CarrierUpdate>> ParseWebhook(CarrierWebhook webhook)
     {
@@ -222,7 +222,7 @@ public class GrabCarrier(IGrabClient client) : IShippingCarrier
         }
         catch (JsonException)
         {
-            return Result.Fail<CarrierUpdate>("Nội dung webhook không hợp lệ.");
+            return Result.Fail<CarrierUpdate>("Invalid webhook content.");
         }
 
         var status = json?["status"]?.ToString();
@@ -252,10 +252,10 @@ public class GrabCarrier(IGrabClient client) : IShippingCarrier
     {
         if (request.From.Point == null)
         {
-            return Result.Fail("Grab cần vị trí kho gửi: ghim vị trí kho trên bản đồ (Kho > Danh sách kho).");
+            return Result.Fail("Grab needs the location of the sending warehouse: pin it on the map (Inventory > Warehouses).");
         }
 
-        return request.To.Point == null ? Result.Fail("Grab cần vị trí điểm giao: ghim điểm giao trên bản đồ.") : Result.Ok();
+        return request.To.Point == null ? Result.Fail("Grab needs the drop-off location: pin it on the map.") : Result.Ok();
     }
 
     private static JsonObject Place(CarrierAddress address) => new()

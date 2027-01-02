@@ -9,7 +9,7 @@ export function CenteredCard({ title, description, children, footer }: { title: 
     <main className="flex min-h-full flex-col items-center justify-center gap-6 bg-muted/40 p-6">
       <div className="flex items-center gap-2 text-muted-foreground">
         <StoreIcon className="size-5" />
-        <span className="font-medium">{t("Máy bán hàng VibeCommerce")}</span>
+        <span className="font-medium">{t("VibeCommerce point of sale")}</span>
       </div>
       <Card className="w-full max-w-md">
         <CardHeader>

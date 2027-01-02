@@ -16,9 +16,9 @@ function search(e: Event) {
 <template>
   <form role="search" @submit.prevent="search">
     <label class="relative block">
-      <span class="sr-only">{{ t("Tìm kiếm") }}</span>
+      <span class="sr-only">{{ t("Search") }}</span>
       <Search class="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted" />
-      <input name="q" type="search" :value="query" :placeholder="t('Tìm sản phẩm…')" class="input rounded-full py-2 pl-9" />
+      <input name="q" type="search" :value="query" :placeholder="t('Search products…')" class="input rounded-full py-2 pl-9" />
     </label>
   </form>
 </template>

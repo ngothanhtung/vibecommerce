@@ -80,12 +80,12 @@ const FILTERS: FilterDef[] = [
   {
     key: "status",
     field: "Statuses",
-    label: t("Trạng thái"),
+    label: t("Status"),
     type: "multi",
     numeric: true,
     load: async () => (await api<StatusOption[]>("/api/return-requests/statuses")).map((s) => ({ value: String(s.id), label: statusLabel(s.name) })),
   },
-  { key: "created", field: "Created", label: t("Ngày gửi"), type: "date" },
+  { key: "created", field: "Created", label: t("Submitted"), type: "date" },
 ]
 
 export function ReturnRequestListPage() {
@@ -116,14 +116,14 @@ export function ReturnRequestListPage() {
   return (
     <>
       <PageHeader
-        title={t("Yêu cầu trả hàng")}
-        description={t("Khách gửi yêu cầu trả hàng từ trang chi tiết đơn hàng đã giao. Xác nhận, ghi nhận hàng nhận lại (tự cộng lại tồn kho) và báo trạng thái cho khách.")}
+        title={t("Return requests")}
+        description={t("Customers send return requests from the page of a delivered order. Approve them, record the items you got back (they go back to stock) and tell the customer the status.")}
       />
       <div className="mb-4">
         <FilterBar defs={FILTERS} filters={filters}>
           <SearchInput
-            label={t("Tìm yêu cầu trả hàng")}
-            placeholder={t("Số yêu cầu, mã đơn, khách hàng, sản phẩm…")}
+            label={t("Search return requests")}
+            placeholder={t("Request number, order, customer, product…")}
             value={q}
             onChange={(value) => update({ q: value, page: 1 })}
           />
@@ -133,7 +133,7 @@ export function ReturnRequestListPage() {
         <ErrorState error={query.error} />
       ) : (
         <DataTable
-          caption={t("Yêu cầu trả hàng")}
+          caption={t("Return requests")}
           rows={query.data?.items}
           isLoading={query.isLoading}
           getRowKey={(r) => r.id}
@@ -146,12 +146,12 @@ export function ReturnRequestListPage() {
           rowHref={(r) => `/return-requests/${r.id}`}
           empty={
             <EmptyState
-              title={filtered ? t("Không có yêu cầu nào khớp bộ lọc") : t("Chưa có yêu cầu trả hàng nào")}
-              description={filtered ? undefined : t("Yêu cầu khách gửi từ trang đơn hàng sẽ hiện ở đây.")}
+              title={filtered ? t("No requests match the filters") : t("No return requests yet")}
+              description={filtered ? undefined : t("Requests customers send from their order page show up here.")}
               action={
                 filtered ? (
                   <Button variant="outline" onClick={() => setParams(new URLSearchParams())}>
-                    {t("Xoá bộ lọc")}
+                    {t("Clear filters")}
                   </Button>
                 ) : undefined
               }
@@ -161,7 +161,7 @@ export function ReturnRequestListPage() {
             {
               key: "number",
               sortKey: "Id",
-              header: t("Yêu cầu"),
+              header: t("Request"),
               cell: (r) => (
                 <Link className="font-medium hover:underline" to={`/return-requests/${r.id}`}>
                   #{r.customNumber}
@@ -171,29 +171,29 @@ export function ReturnRequestListPage() {
             {
               key: "created",
               sortKey: "CreatedOn",
-              header: t("Ngày gửi"),
+              header: t("Submitted"),
               cell: (r) => <span title={formatDateTime(r.createdOn)}>{formatDate(r.createdOn)}</span>,
             },
             {
               key: "order",
               sortKey: "OrderId",
-              header: t("Đơn hàng"),
+              header: t("Orders"),
               cell: (r) => (
                 <Link className="hover:underline" to={`/orders/${r.orderId}`}>
                   #{r.orderId}
                 </Link>
               ),
             },
-            { key: "customer", sortKey: "Customer.FullName", header: t("Khách hàng"), cell: (r) => r.customerName },
-            { key: "product", sortKey: "OrderItem.Product.Name", header: t("Sản phẩm"), cell: (r) => r.productName },
+            { key: "customer", sortKey: "Customer.FullName", header: t("Customers"), cell: (r) => r.customerName },
+            { key: "product", sortKey: "OrderItem.Product.Name", header: t("Products"), cell: (r) => r.productName },
             {
               key: "quantity",
               sortKey: "Quantity",
-              header: t("SL trả / đã nhận"),
+              header: t("Qty returned / received"),
               className: "text-right tabular-nums",
               cell: (r) => `${r.quantity} / ${r.returnedQuantity}`,
             },
-            { key: "status", sortKey: "Status", header: t("Trạng thái"), cell: (r) => <ReturnStatus status={r.status} /> },
+            { key: "status", sortKey: "Status", header: t("Status"), cell: (r) => <ReturnStatus status={r.status} /> },
           ]}
         />
       )}
@@ -213,7 +213,7 @@ export function ReturnRequestDetailPage() {
   const request = useQuery({ queryKey: ["return-request", id], queryFn: () => api<ReturnDetail>(`/api/return-requests/${id}`) })
   const r = request.data
   const statusId = statuses.data?.find((s) => s.name === r?.status)?.id
-  if (!r || statusId === undefined || !statuses.data) return <DialogLoading title={t("Yêu cầu trả hàng")} error={request.error ?? statuses.error} />
+  if (!r || statusId === undefined || !statuses.data) return <DialogLoading title={t("Return requests")} error={request.error ?? statuses.error} />
   // Keyed by the saved state, so the form starts over from the server's values after each save.
   return <ReturnRequestEditor key={r.latestUpdatedOn} r={r} statusId={statusId} statuses={statuses.data} />
 }
@@ -244,19 +244,19 @@ function ReturnRequestEditor({ r, statusId, statuses }: { r: ReturnDetail; statu
   const save = useMutation({
     mutationFn: () => api(`/api/return-requests/${id}`, { method: "PUT", json: form }),
     onSuccess: () => {
-      toast.success(t("Đã lưu yêu cầu trả hàng"))
+      toast.success(t("Return request saved"))
       refresh()
       close()
     },
   })
   const notify = useMutation({
     mutationFn: () => api(`/api/return-requests/${id}/notify`, { method: "POST" }),
-    onSuccess: () => toast.success(t("Đã gửi email trạng thái cho khách")),
+    onSuccess: () => toast.success(t("Status email sent to the customer")),
   })
   const remove = useMutation({
     mutationFn: () => api(`/api/return-requests/${id}`, { method: "DELETE" }),
     onSuccess: () => {
-      toast.success(t("Đã xoá yêu cầu trả hàng"))
+      toast.success(t("Return request deleted"))
       refresh()
       close()
     },
@@ -267,28 +267,28 @@ function ReturnRequestEditor({ r, statusId, statuses }: { r: ReturnDetail; statu
 
   return (
     <DialogForm
-      title={t("Yêu cầu trả hàng #{0}", [r.customNumber])}
-      description={t("Gửi lúc {0} · cập nhật {1}", [formatDateTime(r.createdOn), formatDateTime(r.latestUpdatedOn)])}
+      title={t("Return request #{0}", [r.customNumber])}
+      description={t("Sent {0} · updated {1}", [formatDateTime(r.createdOn), formatDateTime(r.latestUpdatedOn)])}
       onSubmit={(event) => {
         event.preventDefault()
         save.mutate()
       }}
       submitting={save.isPending}
-      submitLabel={t("Lưu")}
+      submitLabel={t("Save")}
       extra={
         <>
           <Button type="button" variant="outline" disabled={notify.isPending || !r.customerEmail} onClick={() => notify.mutate()}>
-            <MailIcon aria-hidden /> {t("Gửi email trạng thái")}
+            <MailIcon aria-hidden /> {t("Email status")}
           </Button>
           <ConfirmAction
             trigger={
               <Button type="button" variant="ghost" className="text-destructive hover:text-destructive">
-                <Trash2Icon aria-hidden /> {t("Xoá")}
+                <Trash2Icon aria-hidden /> {t("Delete")}
               </Button>
             }
-            title={t("Xoá yêu cầu #{0}?", [r.customNumber])}
-            description={t("Yêu cầu biến mất khỏi danh sách của khách và của cửa hàng. Hàng đã nhập lại kho không bị trừ ra.")}
-            confirmLabel={t("Xoá")}
+            title={t("Delete request #{0}?", [r.customNumber])}
+            description={t("The request disappears from the customer's and the store's lists. Items already put back in stock are not taken out again.")}
+            confirmLabel={t("Delete")}
             onConfirm={() => remove.mutateAsync()}
           />
         </>
@@ -296,9 +296,9 @@ function ReturnRequestEditor({ r, statusId, statuses }: { r: ReturnDetail; statu
     >
       <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <div className="grid content-start gap-4">
-          <DetailSection title={t("Yêu cầu")} actions={<StatusChip tone={RETURN_STATUS[r.status]?.tone ?? "grey"}>{statusLabel(r.status)}</StatusChip>}>
+          <DetailSection title={t("Request")} actions={<StatusChip tone={RETURN_STATUS[r.status]?.tone ?? "grey"}>{statusLabel(r.status)}</StatusChip>}>
             <DetailList>
-              <DetailRow label={t("Sản phẩm")}>
+              <DetailRow label={t("Products")}>
                 <span className="flex items-center gap-3">
                   <span className="grid size-10 shrink-0 place-items-center overflow-hidden rounded-md border bg-muted/40">
                     {r.productImage ? <img src={r.productImage} alt="" className="size-full object-cover" /> : <ImageIcon className="size-4 text-muted-foreground" aria-hidden />}
@@ -311,14 +311,14 @@ function ReturnRequestEditor({ r, statusId, statuses }: { r: ReturnDetail; statu
                   </span>
                 </span>
               </DetailRow>
-              <DetailRow label={t("Số lượng trả")}>{t("{0} trên {1} đã mua", [r.quantity, r.orderedQuantity])}</DetailRow>
-              <DetailRow label={t("Đơn hàng")}>
+              <DetailRow label={t("Quantity to return")}>{t("{0} of {1} bought", [r.quantity, r.orderedQuantity])}</DetailRow>
+              <DetailRow label={t("Orders")}>
                 <Link to={`/orders/${r.orderId}`} className="font-medium text-primary hover:underline">
                   #{r.orderId}
                 </Link>
                 <span className="text-muted-foreground"> · {formatDate(r.orderedOn)}</span>
               </DetailRow>
-              <DetailRow label={t("Khách hàng")}>
+              <DetailRow label={t("Customers")}>
                 <span className="grid">
                   <Link to={`/customers/${r.customerId}`} className="font-medium hover:underline">
                     {r.customerName}
@@ -330,13 +330,13 @@ function ReturnRequestEditor({ r, statusId, statuses }: { r: ReturnDetail; statu
                   ) : null}
                 </span>
               </DetailRow>
-              <DetailRow label={t("Ghi chú của khách")}>{r.customerComments ? <span className="whitespace-pre-line">{r.customerComments}</span> : null}</DetailRow>
+              <DetailRow label={t("Customer note")}>{r.customerComments ? <span className="whitespace-pre-line">{r.customerComments}</span> : null}</DetailRow>
             </DetailList>
           </DetailSection>
         </div>
 
-        <Section title={t("Xử lý")} description={t("Khách nhận email khi trạng thái đổi (nếu chọn gửi email).")}>
-          <Field label={t("Trạng thái")} htmlFor="return-status">
+        <Section title={t("Handling")} description={t("The customer gets an email when the status changes (if you choose to send it).")}>
+          <Field label={t("Status")} htmlFor="return-status">
             <SelectInput
               id="return-status"
               className="w-full"
@@ -346,9 +346,9 @@ function ReturnRequestEditor({ r, statusId, statuses }: { r: ReturnDetail; statu
             />
           </Field>
           <Field
-            label={t("Đã nhận lại")}
+            label={t("Received back")}
             htmlFor="return-received"
-            hint={t("Số lượng hàng đã nhận về ({0} – {1}). Phần tăng thêm được cộng lại vào tồn kho; không thể giảm.", [r.returnedQuantity, r.quantity])}
+            hint={t("Units received back ({0} – {1}). The increase goes back to stock; it cannot go down.", [r.returnedQuantity, r.quantity])}
           >
             <NumberInput
               id="return-received"
@@ -360,42 +360,42 @@ function ReturnRequestEditor({ r, statusId, statuses }: { r: ReturnDetail; statu
             />
           </Field>
           {form.returnedQuantity > r.returnedQuantity ? (
-            <Field label={t("Nhập lại vào kho")} htmlFor="return-warehouse" hint={t("Hàng trả về được nhập lại kho với giá vốn lúc xuất bán.")}>
+            <Field label={t("Return to warehouse")} htmlFor="return-warehouse" hint={t("Returned units go back to stock at the cost they were sold with.")}>
               <SelectInput
                 id="return-warehouse"
                 className="w-full"
                 value={form.warehouseId ?? ""}
                 onValueChange={(value) => set("warehouseId", value ? Number(value) : null)}
-                clearLabel={t("Kho đã xuất hàng")}
+                clearLabel={t("Warehouse it was shipped from")}
                 options={(warehouses.data ?? []).filter((w) => w.isActive).map((w) => ({ value: w.id, label: w.name }))}
               />
             </Field>
           ) : null}
-          <Field label={t("Lý do")} htmlFor="return-reason">
+          <Field label={t("Reason")} htmlFor="return-reason">
             <SelectInput
               id="return-reason"
               className="w-full"
               value={form.reasonForReturn}
               onValueChange={(value) => set("reasonForReturn", value)}
-              clearLabel={t("Không có")}
+              clearLabel={t("None")}
               options={textOptions(reasons.data, r.reasonForReturn ?? "")}
             />
           </Field>
-          <Field label={t("Hướng xử lý")} htmlFor="return-action">
+          <Field label={t("Return action")} htmlFor="return-action">
             <SelectInput
               id="return-action"
               className="w-full"
               value={form.requestedAction}
               onValueChange={(value) => set("requestedAction", value)}
-              clearLabel={t("Không có")}
+              clearLabel={t("None")}
               options={textOptions(actions.data, r.requestedAction ?? "")}
             />
           </Field>
-          <Field label={t("Ghi chú nội bộ")} htmlFor="return-notes" hint={t("Chỉ hiện trong trang quản trị.")}>
+          <Field label={t("Staff notes")} htmlFor="return-notes" hint={t("Only shown in the back office.")}>
             <RichTextEditor id="return-notes" mediaSource="returns" minHeight="8rem" value={form.staffNotes} onChange={(v) => set("staffNotes", v)} />
           </Field>
           {statusChanged ? (
-            <CheckboxField label={t("Gửi email báo trạng thái mới cho khách")} checked={form.notifyCustomer} onCheckedChange={(checked) => set("notifyCustomer", checked)} />
+            <CheckboxField label={t("Email the new status to the customer")} checked={form.notifyCustomer} onCheckedChange={(checked) => set("notifyCustomer", checked)} />
           ) : null}
         </Section>
       </div>
@@ -412,7 +412,7 @@ export function OrderReturnRequests({ orderId }: { orderId: number }) {
   const rows = query.data?.items ?? []
   if (!rows.length) return null
   return (
-    <DetailSection title={t("Yêu cầu trả hàng")}>
+    <DetailSection title={t("Return requests")}>
       <DetailList>
         {rows.map((r) => (
           <DetailRow

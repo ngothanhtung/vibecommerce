@@ -46,11 +46,11 @@ public class StaffAdminService(IRepository<User> userRepository, IRepository<Rol
     /// <summary>Seeded admin role (full access).</summary>
     public const long AdminRoleId = 1;
 
-    public const string LastAdmin = "Cửa hàng phải còn ít nhất một quản trị viên đang hoạt động.";
-    public const string NotYourself = "Bạn không thể khoá, xoá hay bỏ quyền quản trị của chính mình.";
-    public const string RolesRequired = "Chọn ít nhất một vai trò nhân sự.";
-    public const string RoleEscalation = "Bạn chỉ được gán vai trò có quyền nằm trong quyền của chính bạn.";
-    public const string AboveYou = "Nhân sự này có quyền mà bạn không có, bạn không thể thay đổi tài khoản của họ.";
+    public const string LastAdmin = "The store must keep at least one active administrator.";
+    public const string NotYourself = "You cannot disable or delete yourself, or remove your own administrator role.";
+    public const string RolesRequired = "Choose at least one staff role.";
+    public const string RoleEscalation = "You can only assign roles whose permissions you have yourself.";
+    public const string AboveYou = "This staff member has permissions you do not have, so you cannot change their account.";
 
     private readonly IRepository<User> _userRepository = userRepository;
     private readonly IRepository<Role> _roleRepository = roleRepository;
@@ -117,7 +117,7 @@ public class StaffAdminService(IRepository<User> userRepository, IRepository<Rol
     {
         if (string.IsNullOrEmpty(model.Password) && !model.SendInvite)
         {
-            return Result.Fail<StaffCreated>("Nhập mật khẩu cho tài khoản mới hoặc chọn gửi lời mời qua email.");
+            return Result.Fail<StaffCreated>("Enter a password for the new account or choose to send an invitation by email.");
         }
 
         if (await CheckRoles(model.RoleIds) is { } roleError)
@@ -149,7 +149,7 @@ public class StaffAdminService(IRepository<User> userRepository, IRepository<Rol
         if (model.SendInvite)
         {
             var sent = await _accountEmails.SendInvite(user);
-            warning = sent.Success ? null : "Đã tạo tài khoản nhưng chưa gửi được lời mời: " + sent.Error;
+            warning = sent.Success ? null : "The account was created but the invitation could not be sent: " + sent.Error;
         }
 
         return Result.Ok(new StaffCreated(user.Id, warning));
@@ -277,7 +277,7 @@ public class StaffAdminService(IRepository<User> userRepository, IRepository<Rol
         var user = found.Value;
         if (!user.IsActive)
         {
-            return Result.Fail("Tài khoản đang bị khoá, hãy mở khoá trước khi gửi email.");
+            return Result.Fail("The account is disabled; enable it before sending the email.");
         }
 
         return user.PasswordHash == null ? await _accountEmails.SendInvite(user) : await _accountEmails.SendPasswordReset(user);
@@ -361,7 +361,7 @@ public class StaffAdminService(IRepository<User> userRepository, IRepository<Rol
         var staffRoles = await _roleRepository.Query().CountAsync(x => ids.Contains(x.Id) && x.Scope == AccountType.Staff);
         if (staffRoles != ids.Count)
         {
-            return "Chỉ được chọn vai trò dành cho nhân sự.";
+            return "Only staff roles can be chosen.";
         }
 
         return await MayAssign(ids) ? null : RoleEscalation;

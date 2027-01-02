@@ -33,7 +33,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const [{ t }, store] = await Promise.all([getT(), getStoreInfo()]);
   return {
     title: { default: SITE_NAME, template: `%s | ${SITE_NAME}` },
-    description: t("Cửa hàng trực tuyến"),
+    description: t("Online store"),
     icons: { icon: { url: logoOf(store), type: "image/svg+xml" } },
   };
 }

@@ -169,7 +169,7 @@ public class InventoryService(
 /// <summary>Stock changes applied together under the product locks (see <see cref="IInventoryService"/>).</summary>
 public sealed class StockBatch : IAsyncDisposable
 {
-    public const string ConcurrencyError = "Tồn kho vừa được thay đổi bởi một thao tác khác. Vui lòng thử lại.";
+    public const string ConcurrencyError = "The stock was just changed by another operation. Please try again.";
 
     private readonly InventoryService _service;
     private readonly IInventoryTransaction _transaction;
@@ -244,18 +244,18 @@ public sealed class StockBatch : IAsyncDisposable
         var reserved = stock.ReservedQuantity + move.ReservedChange;
         if (quantity < 0)
         {
-            return Result.Fail($"Kho {warehouse.Name} chỉ còn {stock.Quantity} {product.Name}: không thể xuất {-move.Quantity}.");
+            return Result.Fail($"Warehouse {warehouse.Name} has only {stock.Quantity} {product.Name} left: cannot issue {-move.Quantity}.");
         }
 
         if (reserved < 0)
         {
-            return Result.Fail($"Số đang giữ của {product.Name} ở kho {warehouse.Name} không đủ để bỏ giữ {-move.ReservedChange}.");
+            return Result.Fail($"Not enough of {product.Name} is held in warehouse {warehouse.Name} to release {-move.ReservedChange}.");
         }
 
         // Taking units out or holding them may only use what is available (on hand not held for other orders).
         if (move.Quantity - move.ReservedChange < 0 && quantity < reserved && !move.AllowBelowReserved)
         {
-            return Result.Fail($"Kho {warehouse.Name} chỉ còn {Math.Max(0, stock.AvailableQuantity)} {product.Name} có thể dùng (đã trừ hàng đang giữ cho đơn).");
+            return Result.Fail($"Warehouse {warehouse.Name} has only {Math.Max(0, stock.AvailableQuantity)} {product.Name} available (not counting units held for orders).");
         }
 
         var unitCost = stock.AverageCost;

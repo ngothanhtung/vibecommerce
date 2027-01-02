@@ -5,7 +5,7 @@ import { PaymentReturn } from "./payment-return";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getT();
-  return { title: t("Kết quả thanh toán"), robots: { index: false } };
+  return { title: t("Payment result"), robots: { index: false } };
 }
 
 /** Return URL of redirect gateways (MoMo, Ngân Lượng): hands the gateway's query values to the API. */

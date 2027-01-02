@@ -122,7 +122,7 @@ public class RewardPointsService(
         var taken = await Consume(customerId, points, null);
         if (taken < points)
         {
-            return Result.Fail("Số điểm thưởng không còn đủ cho đơn hàng này.");
+            return Result.Fail("There are no longer enough reward points for this order.");
         }
 
         _historyRepository.Add(new RewardPointsHistory { CustomerId = customerId, Points = -points, UsedAmount = amount, Type = RewardPointsType.Redeemed, OrderId = orderId });
@@ -133,7 +133,7 @@ public class RewardPointsService(
         catch (DbUpdateConcurrencyException)
         {
             // Another order spent some of these points at the same time.
-            return Result.Fail("Số điểm thưởng không còn đủ cho đơn hàng này.");
+            return Result.Fail("There are no longer enough reward points for this order.");
         }
 
         return Result.Ok();
@@ -143,14 +143,14 @@ public class RewardPointsService(
     {
         if (points <= 0)
         {
-            return Result.Fail("Số điểm phải lớn hơn 0.");
+            return Result.Fail("The number of points must be greater than 0.");
         }
 
         await ExpirePoints(customerId);
         var balance = await GetBalance(customerId);
         if (balance.Balance < points)
         {
-            return Result.Fail($"Khách hàng chỉ còn {balance.Balance} điểm dùng được.");
+            return Result.Fail($"The customer has only {balance.Balance} usable points left.");
         }
 
         await Consume(customerId, points, null);

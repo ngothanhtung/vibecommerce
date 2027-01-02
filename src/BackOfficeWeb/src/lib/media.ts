@@ -13,16 +13,16 @@ export type MediaSource = "library" | "editor" | "products" | "categories" | "pa
 
 /** Labels of the sources (same keys as `MediaLibrarySources` on the server). */
 export const MEDIA_SOURCES: Record<MediaSource, string> = {
-  library: t("Thư viện"),
-  editor: t("Trình soạn thảo"),
-  products: t("Sản phẩm"),
-  categories: t("Danh mục"),
-  pages: t("Trang nội dung"),
-  news: t("Tin tức"),
+  library: t("Library"),
+  editor: t("Editor"),
+  products: t("Products"),
+  categories: t("Category"),
+  pages: t("Content pages"),
+  news: t("News"),
   widgets: "Widget",
-  discounts: t("Giảm giá"),
-  affiliates: t("Cộng tác viên"),
-  returns: t("Trả hàng"),
+  discounts: t("Discount"),
+  affiliates: t("Affiliates"),
+  returns: t("Returns"),
 }
 
 export type MediaItem = {
@@ -43,16 +43,16 @@ export type MediaUsage = { kind: string; id: number; title: string; deleted: boo
 
 /** Where a usage opens in the admin (none = no page of its own). */
 export const MEDIA_USAGE_KINDS: Record<string, { label: string; href?: (id: number) => string }> = {
-  product: { label: t("Sản phẩm"), href: (id) => `/products/${id}` },
-  category: { label: t("Danh mục"), href: (id) => `/categories/${id}` },
-  page: { label: t("Trang nội dung"), href: (id) => `/pages/${id}` },
-  news: { label: t("Tin tức"), href: (id) => `/news/${id}` },
+  product: { label: t("Products"), href: (id) => `/products/${id}` },
+  category: { label: t("Category"), href: (id) => `/categories/${id}` },
+  page: { label: t("Content pages"), href: (id) => `/pages/${id}` },
+  news: { label: t("News"), href: (id) => `/news/${id}` },
   widget: { label: "Widget", href: () => "/widgets" },
-  discount: { label: t("Giảm giá"), href: (id) => `/cart-rules/${id}` },
-  affiliate: { label: t("Cộng tác viên"), href: (id) => `/affiliates/${id}` },
-  return: { label: t("Yêu cầu trả hàng"), href: (id) => `/return-requests/${id}` },
-  setting: { label: t("Cài đặt") },
-  translation: { label: t("Bản dịch") },
+  discount: { label: t("Discount"), href: (id) => `/cart-rules/${id}` },
+  affiliate: { label: t("Affiliates"), href: (id) => `/affiliates/${id}` },
+  return: { label: t("Return requests"), href: (id) => `/return-requests/${id}` },
+  setting: { label: t("Settings") },
+  translation: { label: t("Translations") },
 }
 
 export const IMAGE_ACCEPT = "image/png,image/jpeg,image/gif,image/webp"
@@ -116,7 +116,7 @@ export function loadImage(url: string) {
   return new Promise<HTMLImageElement>((resolve, reject) => {
     const img = new Image()
     img.onload = () => resolve(img)
-    img.onerror = () => reject(new Error(t("Không đọc được ảnh.")))
+    img.onerror = () => reject(new Error(t("Could not read the image.")))
     img.src = url
   })
 }
@@ -132,13 +132,13 @@ export async function resizedCopy(item: MediaItem, width: number): Promise<File>
   canvas.width = width
   canvas.height = height
   const context = canvas.getContext("2d")
-  if (!context) throw new Error(t("Trình duyệt không hỗ trợ thu nhỏ ảnh."))
+  if (!context) throw new Error(t("This browser cannot resize images."))
   context.imageSmoothingQuality = "high"
   context.drawImage(img, 0, 0, width, height)
 
   const type = item.mimeType === "image/jpeg" || item.mimeType === "image/webp" ? item.mimeType : "image/png"
   const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, type, 0.9))
-  if (!blob) throw new Error(t("Không tạo được ảnh thu nhỏ."))
+  if (!blob) throw new Error(t("Could not create the smaller copy."))
   const extension = type === "image/jpeg" ? "jpg" : type.slice("image/".length)
   const base = (item.originalName ?? item.title).replace(/\.[^.]+$/, "")
   return new File([blob], `${base}-${width}w.${extension}`, { type })

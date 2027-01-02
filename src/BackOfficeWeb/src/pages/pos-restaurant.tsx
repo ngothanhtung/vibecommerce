@@ -74,11 +74,11 @@ export function FloorSummarySection({ registerId }: { registerId: number }) {
   const busy = active.filter((x) => x.hasOpenTab).length
   return (
     <Section
-      title={t("Sơ đồ bàn")}
-      description={t("Khu vực và bàn hiện trên màn hình bán hàng của máy này.")}
+      title={t("Floor plan")}
+      description={t("Areas and tables shown on this register's selling screen.")}
       actions={
         <Button type="button" variant="outline" size="sm" render={<Link to="floor" />}>
-          {t("Sửa sơ đồ bàn")}
+          {t("Edit floor plan")}
         </Button>
       }
     >
@@ -88,11 +88,11 @@ export function FloorSummarySection({ registerId }: { registerId: number }) {
         <Skeleton className="h-10" />
       ) : active.length ? (
         <p className="text-sm">
-          {t("{0} khu vực, {1} bàn", [floor.data.areas.length, active.length])}
-          {busy ? <span className="text-muted-foreground"> · {t("{0} bàn đang có khách", [busy])}</span> : null}
+          {t("{0} areas, {1} tables", [floor.data.areas.length, active.length])}
+          {busy ? <span className="text-muted-foreground"> · {t("{0} tables occupied", [busy])}</span> : null}
         </p>
       ) : (
-        <p className="text-sm text-muted-foreground">{t("Chưa có bàn. Máy vẫn bán mang đi và giao hàng được.")}</p>
+        <p className="text-sm text-muted-foreground">{t("No tables yet. The register can still sell takeaway and delivery.")}</p>
       )}
     </Section>
   )
@@ -105,7 +105,7 @@ type TableDraft = { key: string; id: number | null; name: string; areaKey: strin
 export function PosFloorPage() {
   const { id } = useParams()
   const floor = useQuery({ queryKey: ["pos-floor", Number(id)], queryFn: () => api<Floor>(`/api/pos-registers/${id}/floor`) })
-  if (!floor.data) return <DialogLoading title={t("Sơ đồ bàn")} error={floor.error} />
+  if (!floor.data) return <DialogLoading title={t("Floor plan")} error={floor.error} />
   return <FloorEditor floor={floor.data} />
 }
 
@@ -157,7 +157,7 @@ function FloorEditor({ floor }: { floor: Floor }) {
       }),
     onSuccess: (saved) => {
       queryClient.setQueryData(["pos-floor", floor.registerId], saved)
-      toast.success(t("Đã lưu sơ đồ bàn"))
+      toast.success(t("Floor plan saved"))
       close()
     },
   })
@@ -166,24 +166,24 @@ function FloorEditor({ floor }: { floor: Floor }) {
 
   return (
     <DialogForm
-      title={t("Sơ đồ bàn: {0}", [floor.registerName])}
-      description={t("Thứ tự ở đây là thứ tự hiện trên máy bán hàng. Bàn đã có đơn khi xoá sẽ được ẩn để giữ lịch sử.")}
+      title={t("Floor plan: {0}", [floor.registerName])}
+      description={t("The order here is the order on the register. A deleted table that had orders is hidden to keep its history.")}
       onSubmit={(event) => {
         event.preventDefault()
         save.mutate()
       }}
       submitting={save.isPending}
-      submitLabel={t("Lưu sơ đồ")}
+      submitLabel={t("Save floor")}
       submitDisabled={!canManage}
     >
       <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)]">
         <Section
-          title={t("Khu vực")}
-          description={t("Ví dụ Tầng 1, Sân vườn, Phòng VIP. Không bắt buộc.")}
+          title={t("Area")}
+          description={t("E.g. Ground floor, Garden, VIP room. Optional.")}
           actions={
             canManage ? (
               <Button type="button" variant="outline" size="sm" onClick={() => setAreas((list) => [...list, { key: newKey(), id: null, name: "" }])}>
-                <PlusIcon aria-hidden /> {t("Thêm")}
+                <PlusIcon aria-hidden /> {t("Add")}
               </Button>
             ) : undefined
           }
@@ -193,11 +193,11 @@ function FloorEditor({ floor }: { floor: Floor }) {
               {areas.map((a, i) => (
                 <div key={a.key} className="flex items-center gap-2">
                   <Input
-                    aria-label={t("Tên khu vực {0}", [i + 1])}
+                    aria-label={t("Name of area {0}", [i + 1])}
                     maxLength={100}
                     value={a.name}
                     disabled={!canManage}
-                    placeholder={t("Tên khu vực")}
+                    placeholder={t("Area name")}
                     onChange={(e) => setAreas((list) => list.map((x) => (x.key === a.key ? { ...x, name: e.target.value } : x)))}
                   />
                   {canManage ? (
@@ -205,7 +205,7 @@ function FloorEditor({ floor }: { floor: Floor }) {
                       type="button"
                       variant="ghost"
                       size="icon-sm"
-                      aria-label={t("Xoá khu vực {0}", [a.name])}
+                      aria-label={t("Delete area {0}", [a.name])}
                       className="text-destructive hover:text-destructive"
                       onClick={() => {
                         setAreas((list) => list.filter((x) => x.key !== a.key))
@@ -219,16 +219,16 @@ function FloorEditor({ floor }: { floor: Floor }) {
               ))}
             </div>
           ) : (
-            <p className="text-sm text-muted-foreground">{t("Chưa có khu vực.")}</p>
+            <p className="text-sm text-muted-foreground">{t("No areas yet.")}</p>
           )}
         </Section>
 
         <Section
-          title={t("Bàn")}
+          title={t("Tables")}
           actions={
             canManage ? (
               <Button type="button" variant="outline" size="sm" onClick={() => addTable(areas.at(-1)?.key ?? "")}>
-                <PlusIcon aria-hidden /> {t("Thêm bàn")}
+                <PlusIcon aria-hidden /> {t("Add table")}
               </Button>
             ) : undefined
           }
@@ -237,10 +237,10 @@ function FloorEditor({ floor }: { floor: Floor }) {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>{t("Tên bàn")}</TableHead>
-                  <TableHead>{t("Khu vực")}</TableHead>
-                  <TableHead className="w-24">{t("Số chỗ")}</TableHead>
-                  <TableHead>{t("Đang dùng")}</TableHead>
+                  <TableHead>{t("Table name")}</TableHead>
+                  <TableHead>{t("Area")}</TableHead>
+                  <TableHead className="w-24">{t("Seats")}</TableHead>
+                  <TableHead>{t("In use")}</TableHead>
                   {canManage ? <TableHead className="w-28" /> : null}
                 </TableRow>
               </TableHeader>
@@ -250,30 +250,30 @@ function FloorEditor({ floor }: { floor: Floor }) {
                     <TableCell>
                       <div className="flex items-center gap-2">
                         <Input
-                          aria-label={t("Tên bàn")}
+                          aria-label={t("Table name")}
                           className="w-28"
                           maxLength={50}
                           value={x.name}
                           disabled={!canManage}
                           onChange={(e) => setTable(x.key, { name: e.target.value })}
                         />
-                        {x.hasOpenTab ? <Badge variant="secondary">{t("Có khách")}</Badge> : null}
+                        {x.hasOpenTab ? <Badge variant="secondary">{t("Occupied")}</Badge> : null}
                       </div>
                     </TableCell>
                     <TableCell>
                       <SelectInput
-                        aria-label={t("Khu vực")}
+                        aria-label={t("Area")}
                         className="w-40"
                         value={x.areaKey}
                         disabled={!canManage}
-                        clearLabel={t("Không có")}
+                        clearLabel={t("None")}
                         onValueChange={(value) => setTable(x.key, { areaKey: value })}
                         options={areaOptions}
                       />
                     </TableCell>
                     <TableCell>
                       <NumberInput
-                        aria-label={t("Số chỗ")}
+                        aria-label={t("Seats")}
                         decimals={0}
                         min={0}
                         max={100}
@@ -284,7 +284,7 @@ function FloorEditor({ floor }: { floor: Floor }) {
                     </TableCell>
                     <TableCell>
                       <Switch
-                        aria-label={t("Đang dùng")}
+                        aria-label={t("In use")}
                         checked={x.isActive}
                         disabled={!canManage || x.hasOpenTab}
                         onCheckedChange={(value) => setTable(x.key, { isActive: value })}
@@ -292,20 +292,20 @@ function FloorEditor({ floor }: { floor: Floor }) {
                     </TableCell>
                     {canManage ? (
                       <TableCell className="text-right">
-                        <Button type="button" variant="ghost" size="icon-sm" aria-label={t("Lên")} disabled={i === 0} onClick={() => move(i, -1)}>
+                        <Button type="button" variant="ghost" size="icon-sm" aria-label={t("Up")} disabled={i === 0} onClick={() => move(i, -1)}>
                           <ArrowUpIcon />
                         </Button>
-                        <Button type="button" variant="ghost" size="icon-sm" aria-label={t("Xuống")} disabled={i === tables.length - 1} onClick={() => move(i, 1)}>
+                        <Button type="button" variant="ghost" size="icon-sm" aria-label={t("Down")} disabled={i === tables.length - 1} onClick={() => move(i, 1)}>
                           <ArrowDownIcon />
                         </Button>
                         <Button
                           type="button"
                           variant="ghost"
                           size="icon-sm"
-                          aria-label={t("Xoá bàn {0}", [x.name])}
+                          aria-label={t("Delete table {0}", [x.name])}
                           className="text-destructive hover:text-destructive"
                           disabled={x.hasOpenTab}
-                          title={x.hasOpenTab ? t("Bàn đang có khách") : undefined}
+                          title={x.hasOpenTab ? t("The table has guests") : undefined}
                           onClick={() => setTables((list) => list.filter((row) => row.key !== x.key))}
                         >
                           <Trash2Icon />
@@ -317,7 +317,7 @@ function FloorEditor({ floor }: { floor: Floor }) {
               </TableBody>
             </Table>
           ) : (
-            <EmptyState title={t("Chưa có bàn")} description={t("Thêm bàn để thu ngân mở đơn tại bàn trên sơ đồ.")} />
+            <EmptyState title={t("No tables yet")} description={t("Add tables so cashiers can open dine-in orders on the floor plan.")} />
           )}
         </Section>
       </div>
@@ -353,13 +353,13 @@ function CategoryChips({ id, value, onChange, disabled }: { id: string; value: N
               {selected.map((c) => (
                 <ComboboxChip key={c.id}>{c.name}</ComboboxChip>
               ))}
-              <ComboboxChipsInput id={id} placeholder={selected.length ? "" : t("Gõ tên danh mục…")} />
+              <ComboboxChipsInput id={id} placeholder={selected.length ? "" : t("Type a category name…")} />
             </Fragment>
           )}
         </ComboboxValue>
       </ComboboxChips>
       <ComboboxContent anchor={anchor}>
-        <ComboboxEmpty>{t("Không tìm thấy danh mục.")}</ComboboxEmpty>
+        <ComboboxEmpty>{t("No matching category.")}</ComboboxEmpty>
         <ComboboxList>
           {(c: Named) => (
             <ComboboxItem key={c.id} value={c}>
@@ -383,17 +383,17 @@ export function PosKitchenPage() {
   return (
     <>
       <PageHeader
-        title={t("Bếp và tuỳ chọn món")}
-        description={t("Dùng cho các máy bán hàng kiểu nhà hàng: món gửi bếp được in ở khu bếp phụ trách danh mục của món; tuỳ chọn món hiện khi thu ngân gọi món.")}
+        title={t("Kitchen and modifiers")}
+        description={t("For restaurant registers: items sent to the kitchen print at the station in charge of their category; modifiers show when the cashier orders an item.")}
       />
       <div className="grid items-start gap-6 xl:grid-cols-2">
         <Section
-          title={t("Khu bếp")}
-          description={t("Bếp, quầy pha chế… Mỗi khu in phiếu ở máy in riêng (chọn trên từng máy bán hàng). Món không thuộc danh mục nào ở đây được gửi tới khu đầu tiên.")}
+          title={t("Kitchen stations")}
+          description={t("Kitchen, bar… Each station prints its tickets on its own printer (chosen on each register computer). Items outside every category listed here go to the first station.")}
           actions={
             <Can permission="pos.manage">
               <Button size="sm" variant="outline" render={<Link to="/pos-kitchen/stations/new" />}>
-                <PlusIcon aria-hidden /> {t("Thêm khu bếp")}
+                <PlusIcon aria-hidden /> {t("Add station")}
               </Button>
             </Can>
           }
@@ -406,8 +406,8 @@ export function PosKitchenPage() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>{t("Khu bếp")}</TableHead>
-                  <TableHead>{t("Danh mục")}</TableHead>
+                  <TableHead>{t("Kitchen stations")}</TableHead>
+                  <TableHead>{t("Category")}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -417,7 +417,7 @@ export function PosKitchenPage() {
                       <Link to={`/pos-kitchen/stations/${s.id}`} className="font-medium hover:text-primary hover:underline">
                         {s.name}
                       </Link>
-                      {i === 0 ? <span className="block text-xs text-muted-foreground">{t("Khu mặc định")}</span> : null}
+                      {i === 0 ? <span className="block text-xs text-muted-foreground">{t("Default station")}</span> : null}
                     </TableCell>
                     <TableCell className="whitespace-normal">
                       <div className="flex flex-wrap gap-1">
@@ -429,17 +429,17 @@ export function PosKitchenPage() {
               </TableBody>
             </Table>
           ) : (
-            <EmptyState title={t("Chưa có khu bếp")} description={t("Không có khu bếp thì món gửi bếp không in phiếu.")} />
+            <EmptyState title={t("No kitchen stations yet")} description={t("Without a station, items sent to the kitchen print no ticket.")} />
           )}
         </Section>
 
         <Section
-          title={t("Tuỳ chọn món")}
-          description={t("Nhóm lựa chọn như cỡ, độ ngọt, topping. Lựa chọn gắn sản phẩm là món thêm, tính tiền theo giá sản phẩm đó.")}
+          title={t("Modifiers")}
+          description={t("Groups of choices such as size, sweetness, toppings. A choice linked to a product is an add-on charged at that product's price.")}
           actions={
             <Can permission="pos.manage">
               <Button size="sm" variant="outline" render={<Link to="/pos-kitchen/modifiers/new" />}>
-                <PlusIcon aria-hidden /> {t("Thêm nhóm tuỳ chọn")}
+                <PlusIcon aria-hidden /> {t("Add modifier group")}
               </Button>
             </Can>
           }
@@ -452,9 +452,9 @@ export function PosKitchenPage() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>{t("Nhóm")}</TableHead>
-                  <TableHead>{t("Lựa chọn")}</TableHead>
-                  <TableHead>{t("Áp dụng cho")}</TableHead>
+                  <TableHead>{t("Group")}</TableHead>
+                  <TableHead>{t("Choices")}</TableHead>
+                  <TableHead>{t("Applies to")}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -477,7 +477,7 @@ export function PosKitchenPage() {
               </TableBody>
             </Table>
           ) : (
-            <EmptyState title={t("Chưa có tuỳ chọn món")} />
+            <EmptyState title={t("No modifiers yet")} />
           )}
         </Section>
       </div>
@@ -486,10 +486,10 @@ export function PosKitchenPage() {
 }
 
 function selectRule(min: number, max: number) {
-  if (min === 0 && max === 0) return t("Chọn tuỳ ý")
-  if (min === 0) return max === 1 ? t("Không bắt buộc, chọn 1") : t("Không bắt buộc, tối đa {0}", [max])
-  if (min === max) return t("Bắt buộc chọn {0}", [min])
-  return max === 0 ? t("Chọn ít nhất {0}", [min]) : t("Chọn {0} đến {1}", [min, max])
+  if (min === 0 && max === 0) return t("Any number")
+  if (min === 0) return max === 1 ? t("Optional, pick 1") : t("Optional, up to {0}", [max])
+  if (min === max) return t("Pick exactly {0}", [min])
+  return max === 0 ? t("Pick at least {0}", [min]) : t("Pick {0} to {1}", [min, max])
 }
 
 /** Route dialog "/pos-kitchen/stations/new" and "/pos-kitchen/stations/:id". */
@@ -497,9 +497,9 @@ export function PosStationFormPage() {
   const { id } = useParams()
   const stations = useQuery({ queryKey: ["pos-stations"], queryFn: () => api<Station[]>("/api/pos-kitchen/stations") })
   if (id === "new") return <StationEditor />
-  if (!stations.data) return <DialogLoading title={t("Khu bếp")} error={stations.error} />
+  if (!stations.data) return <DialogLoading title={t("Kitchen stations")} error={stations.error} />
   const station = stations.data.find((s) => String(s.id) === id)
-  if (!station) return <DialogLoading title={t("Khu bếp")} error={new Error(t("Không tìm thấy."))} />
+  if (!station) return <DialogLoading title={t("Kitchen stations")} error={new Error(t("Nothing found."))} />
   return <StationEditor station={station} />
 }
 
@@ -521,16 +521,16 @@ function StationEditor({ station }: { station?: Station }) {
       station
         ? api(`/api/pos-kitchen/stations/${station.id}`, { method: "PUT", json: payload() })
         : api("/api/pos-kitchen/stations", { method: "POST", json: payload() }),
-    onSuccess: () => done(t("Đã lưu khu bếp")),
+    onSuccess: () => done(t("Station saved")),
   })
   const remove = useMutation({
     mutationFn: () => api(`/api/pos-kitchen/stations/${station?.id}`, { method: "DELETE" }),
-    onSuccess: () => done(t("Đã xoá khu bếp")),
+    onSuccess: () => done(t("Station deleted")),
   })
 
   return (
     <DialogForm
-      title={station ? station.name : t("Thêm khu bếp")}
+      title={station ? station.name : t("Add station")}
       onSubmit={(event) => {
         event.preventDefault()
         save.mutate()
@@ -542,25 +542,25 @@ function StationEditor({ station }: { station?: Station }) {
           <ConfirmAction
             trigger={
               <Button type="button" variant="ghost" className="text-destructive hover:text-destructive">
-                <Trash2Icon aria-hidden /> {t("Xoá")}
+                <Trash2Icon aria-hidden /> {t("Delete")}
               </Button>
             }
-            title={t("Xoá khu bếp {0}?", [station.name])}
-            description={t("Món của các danh mục này sẽ gửi tới khu bếp đầu tiên. Phiếu đã in không đổi.")}
-            confirmLabel={t("Xoá")}
+            title={t("Delete station {0}?", [station.name])}
+            description={t("Items of these categories will go to the first station. Printed tickets do not change.")}
+            confirmLabel={t("Delete")}
             onConfirm={() => remove.mutateAsync()}
           />
         ) : undefined
       }
     >
-      <Section title={t("Khu bếp")}>
-        <Field label={t("Tên")} htmlFor="station-name" required>
-          <Input id="station-name" maxLength={100} value={name} disabled={!canManage} placeholder={t("Bếp nóng, Quầy pha chế…")} onChange={(e) => setName(e.target.value)} />
+      <Section title={t("Kitchen stations")}>
+        <Field label={t("Name")} htmlFor="station-name" required>
+          <Input id="station-name" maxLength={100} value={name} disabled={!canManage} placeholder={t("Hot kitchen, Bar…")} onChange={(e) => setName(e.target.value)} />
         </Field>
-        <Field label={t("Thứ tự")} htmlFor="station-order" hint={t("Khu có thứ tự nhỏ nhất là khu mặc định.")}>
+        <Field label={t("Order")} htmlFor="station-order" hint={t("The station with the lowest order is the default one.")}>
           <NumberInput id="station-order" decimals={0} allowNegative value={displayOrder} disabled={!canManage} onValueChange={setDisplayOrder} />
         </Field>
-        <Field label={t("Danh mục")} htmlFor="station-categories" hint={t("Gồm cả danh mục con. Món thuộc nhiều khu thì gửi tới khu có thứ tự nhỏ nhất.")}>
+        <Field label={t("Category")} htmlFor="station-categories" hint={t("Subcategories included. An item matching several stations goes to the one with the lowest order.")}>
           <CategoryChips id="station-categories" value={categories} onChange={setCategories} disabled={!canManage} />
         </Field>
       </Section>
@@ -573,9 +573,9 @@ export function PosModifierGroupFormPage() {
   const { id } = useParams()
   const groups = useQuery({ queryKey: ["pos-modifier-groups"], queryFn: () => api<ModifierGroup[]>("/api/pos-kitchen/modifier-groups") })
   if (id === "new") return <ModifierGroupEditor />
-  if (!groups.data) return <DialogLoading title={t("Tuỳ chọn món")} error={groups.error} />
+  if (!groups.data) return <DialogLoading title={t("Modifiers")} error={groups.error} />
   const group = groups.data.find((g) => String(g.id) === id)
-  if (!group) return <DialogLoading title={t("Tuỳ chọn món")} error={new Error(t("Không tìm thấy."))} />
+  if (!group) return <DialogLoading title={t("Modifiers")} error={new Error(t("Nothing found."))} />
   return <ModifierGroupEditor group={group} />
 }
 
@@ -623,16 +623,16 @@ function ModifierGroupEditor({ group }: { group?: ModifierGroup }) {
       group
         ? api(`/api/pos-kitchen/modifier-groups/${group.id}`, { method: "PUT", json: payload() })
         : api("/api/pos-kitchen/modifier-groups", { method: "POST", json: payload() }),
-    onSuccess: () => done(t("Đã lưu nhóm tuỳ chọn")),
+    onSuccess: () => done(t("Modifier group saved")),
   })
   const remove = useMutation({
     mutationFn: () => api(`/api/pos-kitchen/modifier-groups/${group?.id}`, { method: "DELETE" }),
-    onSuccess: () => done(t("Đã xoá nhóm tuỳ chọn")),
+    onSuccess: () => done(t("Modifier group deleted")),
   })
 
   return (
     <DialogForm
-      title={group ? group.name : t("Thêm nhóm tuỳ chọn")}
+      title={group ? group.name : t("Add modifier group")}
       onSubmit={(event) => {
         event.preventDefault()
         save.mutate()
@@ -644,12 +644,12 @@ function ModifierGroupEditor({ group }: { group?: ModifierGroup }) {
           <ConfirmAction
             trigger={
               <Button type="button" variant="ghost" className="text-destructive hover:text-destructive">
-                <Trash2Icon aria-hidden /> {t("Xoá")}
+                <Trash2Icon aria-hidden /> {t("Delete")}
               </Button>
             }
-            title={t("Xoá nhóm tuỳ chọn {0}?", [group.name])}
-            description={t("Món đã gọi vẫn giữ tuỳ chọn đã chọn.")}
-            confirmLabel={t("Xoá")}
+            title={t("Delete modifier group {0}?", [group.name])}
+            description={t("Items already ordered keep the choices made.")}
+            confirmLabel={t("Delete")}
             onConfirm={() => remove.mutateAsync()}
           />
         ) : undefined
@@ -657,36 +657,36 @@ function ModifierGroupEditor({ group }: { group?: ModifierGroup }) {
     >
       <div className="grid items-start gap-4 lg:grid-cols-2">
         <div className="grid content-start gap-4">
-          <Section title={t("Nhóm tuỳ chọn")}>
-            <Field label={t("Tên")} htmlFor="mod-name" required>
-              <Input id="mod-name" maxLength={100} value={name} disabled={!canManage} placeholder={t("Cỡ, Độ ngọt, Topping…")} onChange={(e) => setName(e.target.value)} />
+          <Section title={t("Modifier group")}>
+            <Field label={t("Name")} htmlFor="mod-name" required>
+              <Input id="mod-name" maxLength={100} value={name} disabled={!canManage} placeholder={t("Size, Sweetness, Toppings…")} onChange={(e) => setName(e.target.value)} />
             </Field>
-            <Field label={t("Chọn ít nhất")} htmlFor="mod-min" hint={t("0 = không bắt buộc.")}>
+            <Field label={t("Pick at least")} htmlFor="mod-min" hint={t("0 = optional.")}>
               <NumberInput id="mod-min" decimals={0} min={0} value={minSelect} disabled={!canManage} onValueChange={setMinSelect} />
             </Field>
-            <Field label={t("Chọn nhiều nhất")} htmlFor="mod-max" hint={t("0 = không giới hạn.")}>
+            <Field label={t("Pick at most")} htmlFor="mod-max" hint={t("0 = no limit.")}>
               <NumberInput id="mod-max" decimals={0} min={0} value={maxSelect} disabled={!canManage} onValueChange={setMaxSelect} />
             </Field>
-            <Field label={t("Thứ tự")} htmlFor="mod-order">
+            <Field label={t("Order")} htmlFor="mod-order">
               <NumberInput id="mod-order" decimals={0} allowNegative value={displayOrder} disabled={!canManage} onValueChange={setDisplayOrder} />
             </Field>
           </Section>
-          <Section title={t("Áp dụng cho")} description={t("Món thuộc các danh mục này (gồm danh mục con) hoặc các sản phẩm này; biến thể theo sản phẩm cha.")}>
-            <Field label={t("Danh mục")} htmlFor="mod-categories">
+          <Section title={t("Applies to")} description={t("Items in these categories (subcategories included) or these products; variants follow their parent.")}>
+            <Field label={t("Category")} htmlFor="mod-categories">
               <CategoryChips id="mod-categories" value={categories} onChange={setCategories} disabled={!canManage} />
             </Field>
-            <Field label={t("Sản phẩm")}>
-              <ProductPicker label={t("Sản phẩm")} value={products} onChange={setProducts} />
+            <Field label={t("Products")}>
+              <ProductPicker label={t("Products")} value={products} onChange={setProducts} />
             </Field>
           </Section>
         </div>
         <Section
-          title={t("Lựa chọn")}
-          description={t("Không gắn sản phẩm: miễn phí, chỉ in cho bếp. Gắn sản phẩm: bán thêm sản phẩm đó theo số lượng món.")}
+          title={t("Choices")}
+          description={t("Without a product: free, printed for the kitchen only. With a product: that product is sold too, one per unit of the item.")}
           actions={
             canManage ? (
               <Button type="button" variant="outline" size="sm" onClick={() => setOptions((list) => [...list, { key: newKey(), id: null, name: "", product: null, price: null }])}>
-                <PlusIcon aria-hidden /> {t("Thêm")}
+                <PlusIcon aria-hidden /> {t("Add")}
               </Button>
             ) : undefined
           }
@@ -696,11 +696,11 @@ function ModifierGroupEditor({ group }: { group?: ModifierGroup }) {
               <div key={o.key} className="grid gap-2 rounded-lg border p-3">
                 <div className="flex items-center gap-2">
                   <Input
-                    aria-label={t("Tên lựa chọn {0}", [i + 1])}
+                    aria-label={t("Name of choice {0}", [i + 1])}
                     maxLength={100}
                     value={o.name}
                     disabled={!canManage}
-                    placeholder={t("Tên lựa chọn")}
+                    placeholder={t("Choice name")}
                     onChange={(e) => setOption(o.key, { name: e.target.value })}
                   />
                   {canManage ? (
@@ -708,7 +708,7 @@ function ModifierGroupEditor({ group }: { group?: ModifierGroup }) {
                       type="button"
                       variant="ghost"
                       size="icon-sm"
-                      aria-label={t("Xoá lựa chọn {0}", [o.name])}
+                      aria-label={t("Delete choice {0}", [o.name])}
                       className="text-destructive hover:text-destructive"
                       disabled={options.length === 1}
                       onClick={() => setOptions((list) => list.filter((x) => x.key !== o.key))}
@@ -718,14 +718,14 @@ function ModifierGroupEditor({ group }: { group?: ModifierGroup }) {
                   ) : null}
                 </div>
                 <ProductPicker
-                  label={t("Sản phẩm bán thêm")}
+                  label={t("Add-on product")}
                   value={o.product ? [o.product] : []}
                   onChange={(next) => {
                     const product = next.at(-1) ?? null
                     setOption(o.key, { product, price: product?.price ?? null, name: o.name || product?.name || "" })
                   }}
                 />
-                {o.product && o.price != null ? <span className="text-xs text-muted-foreground">{t("Giá hiện tại: {0}", [money(o.price)])}</span> : null}
+                {o.product && o.price != null ? <span className="text-xs text-muted-foreground">{t("Current price: {0}", [money(o.price)])}</span> : null}
               </div>
             ))}
           </div>

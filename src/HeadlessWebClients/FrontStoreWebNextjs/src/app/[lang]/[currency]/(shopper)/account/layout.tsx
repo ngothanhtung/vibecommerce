@@ -17,7 +17,7 @@ async function Account({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="container-page py-10">
-      <p className="text-sm text-muted">{t("Xin chào,")}</p>
+      <p className="text-sm text-muted">{t("Hello,")}</p>
       <h1 className="text-4xl font-semibold">{profile.fullName || profile.email}</h1>
       <div className="mt-10 grid gap-10 lg:grid-cols-[14rem_1fr]">
         <AccountNav />

@@ -58,7 +58,7 @@ export function VendorListPage() {
   const remove = useMutation({
     mutationFn: (row: VendorRow) => api(`/api/vendors/${row.id}`, { method: "DELETE" }),
     onSuccess: (_, row) => {
-      toast.success(t("Đã xoá người bán {0}", [row.name]))
+      toast.success(t("Seller {0} deleted", [row.name]))
       queryClient.invalidateQueries({ queryKey: ["vendors"] })
     },
     onError: (error) => toast.error(error instanceof Error ? error.message : String(error)),
@@ -67,24 +67,24 @@ export function VendorListPage() {
   return (
     <>
       <PageHeader
-        title={t("Người bán")}
-        description={t("Người bán trên sàn. Tài khoản người bán đăng nhập cổng người bán trên cửa hàng (/vendor) và chỉ xem đơn hàng, sản phẩm, tồn kho và vận đơn của mình.")}
+        title={t("Sellers")}
+        description={t("Sellers on the marketplace. Seller accounts sign in to the seller portal on the storefront (/vendor) and only see their own orders, products, stock and shipments.")}
         actions={
           <Can permission="vendors.manage">
             <Button render={<Link to="/vendors/new" />}>
-              <PlusIcon aria-hidden /> {t("Thêm người bán")}
+              <PlusIcon aria-hidden /> {t("Add seller")}
             </Button>
           </Can>
         }
       />
       <div className="mb-4 flex">
-        <SearchInput label={t("Tìm theo email")} placeholder={t("Email…")} value={q} onChange={(value) => update({ q: value, page: 1 })} />
+        <SearchInput label={t("Search by email")} placeholder={t("Email…")} value={q} onChange={(value) => update({ q: value, page: 1 })} />
       </div>
       {query.error ? (
         <ErrorState error={query.error} />
       ) : (
         <DataTable
-          caption={t("Danh sách người bán")}
+          caption={t("Seller list")}
           sort={sort}
           onSortChange={setSort}
           rows={query.data?.items}
@@ -95,12 +95,12 @@ export function VendorListPage() {
           pageCount={query.data?.numberOfPages ?? 1}
           total={query.data?.totalRecord}
           onPageChange={(next) => update({ page: next })}
-          empty={<EmptyState title={t("Chưa có người bán")} />}
+          empty={<EmptyState title={t("No sellers yet")} />}
           columns={[
             {
               key: "name",
               sortKey: "Name",
-              header: t("Tên"),
+              header: t("Name"),
               cell: (r) => (
                 <Link to={`/vendors/${r.id}`} className="font-medium hover:text-primary hover:underline">
                   {r.name}
@@ -108,27 +108,27 @@ export function VendorListPage() {
               ),
             },
             { key: "email", sortKey: "Email", header: "Email", cell: (r) => r.email },
-            { key: "active", sortKey: "IsActive", header: t("Trạng thái"), cell: (r) => <FlagDot on={r.isActive} onLabel={t("Đang hoạt động")} offLabel={t("Ngừng hoạt động")} /> },
-            { key: "created", sortKey: "CreatedOn", header: t("Ngày tạo"), className: "text-muted-foreground", cell: (r) => formatDate(r.createdOn) },
+            { key: "active", sortKey: "IsActive", header: t("Status"), cell: (r) => <FlagDot on={r.isActive} onLabel={t("Active")} offLabel={t("Inactive")} /> },
+            { key: "created", sortKey: "CreatedOn", header: t("Created"), className: "text-muted-foreground", cell: (r) => formatDate(r.createdOn) },
             {
               key: "actions",
-              header: <span className="sr-only">{t("Thao tác")}</span>,
+              header: <span className="sr-only">{t("Actions")}</span>,
               className: "w-24 text-right",
               cell: (r) => (
                 <div className="flex justify-end gap-1">
-                  <Button variant="ghost" size="icon-sm" aria-label={t("Sửa {0}", [r.name])} render={<Link to={`/vendors/${r.id}`} />}>
+                  <Button variant="ghost" size="icon-sm" aria-label={t("Edit {0}", [r.name])} render={<Link to={`/vendors/${r.id}`} />}>
                     <PencilIcon />
                   </Button>
                   {canManage ? (
                     <ConfirmAction
                       trigger={
-                        <Button variant="ghost" size="icon-sm" aria-label={t("Xoá {0}", [r.name])} className="text-destructive hover:text-destructive">
+                        <Button variant="ghost" size="icon-sm" aria-label={t("Delete {0}", [r.name])} className="text-destructive hover:text-destructive">
                           <Trash2Icon />
                         </Button>
                       }
-                      title={t("Xoá người bán {0}?", [r.name])}
-                      description={t("Tài khoản của người bán này không xem được cổng người bán nữa. Sản phẩm, kho và đơn hàng của họ vẫn giữ nguyên.")}
-                      confirmLabel={t("Xoá người bán")}
+                      title={t("Delete seller {0}?", [r.name])}
+                      description={t("This seller's accounts lose access to the seller portal. Their products, warehouses and orders stay as they are.")}
+                      confirmLabel={t("Delete seller")}
                       onConfirm={() => remove.mutateAsync(r)}
                     />
                   ) : null}
@@ -165,7 +165,7 @@ export function VendorFormPage() {
   const save = useMutation({
     mutationFn: () => (isNew ? api("/api/vendors", { method: "POST", json: form }) : api(`/api/vendors/${form.id}`, { method: "PUT", json: form })),
     onSuccess: () => {
-      toast.success(isNew ? t("Đã thêm người bán {0}", [form.name]) : t("Đã lưu người bán {0}", [form.name]))
+      toast.success(isNew ? t("Seller {0} added", [form.name]) : t("Seller {0} saved", [form.name]))
       queryClient.invalidateQueries({ queryKey: ["vendors"] })
       queryClient.invalidateQueries({ queryKey: ["vendor", id] })
       queryClient.invalidateQueries({ queryKey: ["vendor-options"] })
@@ -179,14 +179,14 @@ export function VendorFormPage() {
   const submit = (event: FormEvent) => {
     event.preventDefault()
     const next: Record<string, string> = {}
-    if (!form.name.trim()) next.name = t("Nhập tên người bán.")
-    if (!form.slug.trim()) next.slug = t("Nhập đường dẫn.")
-    if (!/^\S+@\S+\.\S+$/.test(form.email)) next.email = t("Email không hợp lệ.")
+    if (!form.name.trim()) next.name = t("Enter the seller's name.")
+    if (!form.slug.trim()) next.slug = t("Enter the slug.")
+    if (!/^\S+@\S+\.\S+$/.test(form.email)) next.email = t("Invalid email.")
     setErrors(next)
     if (!Object.keys(next).length) save.mutate()
   }
 
-  if (!isNew && !detail.data) return <DialogLoading title={t("Người bán")} error={detail.error} />
+  if (!isNew && !detail.data) return <DialogLoading title={t("Sellers")} error={detail.error} />
 
   const readOnly = !canManage
   const body = (
@@ -198,8 +198,8 @@ export function VendorFormPage() {
             <AlertDescription>{errors.form}</AlertDescription>
           </Alert>
         ) : null}
-        <Section title={t("Thông tin")}>
-          <Field label={t("Tên người bán")} htmlFor="name" required error={errors.name}>
+        <Section title={t("Information")}>
+          <Field label={t("Seller name")} htmlFor="name" required error={errors.name}>
             <Input
               id="name"
               value={form.name}
@@ -208,7 +208,7 @@ export function VendorFormPage() {
               onChange={(e) => setForm((f) => ({ ...f, name: e.target.value, slug: slugTouched ? f.slug : slugify(e.target.value) }))}
             />
           </Field>
-          <Field label={t("Đường dẫn (slug)")} htmlFor="slug" required error={errors.slug}>
+          <Field label={t("Slug")} htmlFor="slug" required error={errors.slug}>
             <Input
               id="slug"
               value={form.slug}
@@ -225,19 +225,19 @@ export function VendorFormPage() {
           </Field>
           <SwitchField
             id="isActive"
-            label={t("Đang hoạt động")}
-            description={t("Tắt: tài khoản của người bán không xem được cổng người bán.")}
+            label={t("Active")}
+            description={t("Off: the seller's accounts cannot use the seller portal.")}
             checked={form.isActive}
             onCheckedChange={(checked) => !readOnly && set("isActive", checked)}
           />
-          <Field label={t("Giới thiệu")} htmlFor="description">
+          <Field label={t("About")} htmlFor="description">
             <Textarea id="description" rows={4} value={form.description ?? ""} disabled={readOnly} onChange={(e) => set("description", e.target.value || null)} />
           </Field>
         </Section>
       </div>
       {isNew ? (
-        <Section title={t("Tài khoản cổng người bán")}>
-          <p className="text-sm text-muted-foreground">{t("Lưu người bán trước, sau đó thêm tài khoản cho họ.")}</p>
+        <Section title={t("Seller portal accounts")}>
+          <p className="text-sm text-muted-foreground">{t("Save the seller first, then add accounts for them.")}</p>
         </Section>
       ) : (
         <VendorAccountsSection vendorId={form.id} canManage={canManage} />
@@ -248,7 +248,7 @@ export function VendorFormPage() {
   if (readOnly) return <DialogView title={form.name}>{body}</DialogView>
 
   return (
-    <DialogForm title={isNew ? t("Thêm người bán") : form.name} onSubmit={submit} submitting={save.isPending} submitLabel={isNew ? t("Thêm người bán") : t("Lưu thay đổi")}>
+    <DialogForm title={isNew ? t("Add seller") : form.name} onSubmit={submit} submitting={save.isPending} submitLabel={isNew ? t("Add seller") : t("Save changes")}>
       {body}
     </DialogForm>
   )
@@ -260,12 +260,12 @@ function VendorAccountsSection({ vendorId, canManage }: { vendorId: number; canM
   const accounts = useQuery({ queryKey: ["vendor-accounts", vendorId], queryFn: () => api<VendorAccountRow[]>(`/api/vendors/${vendorId}/accounts`) })
   return (
     <Section
-      title={t("Tài khoản cổng người bán")}
-      description={t("Đăng nhập tại /vendor trên cửa hàng, chỉ xem dữ liệu của người bán này.")}
+      title={t("Seller portal accounts")}
+      description={t("They sign in at /vendor on the storefront and only see this seller's data.")}
       actions={
         canManage ? (
           <Button type="button" variant="outline" size="sm" render={<Link to="accounts/new" />}>
-            <PlusIcon aria-hidden /> {t("Thêm tài khoản")}
+            <PlusIcon aria-hidden /> {t("Add account")}
           </Button>
         ) : undefined
       }
@@ -282,7 +282,7 @@ function VendorAccountsSection({ vendorId, canManage }: { vendorId: number; canM
                 </Link>
                 <span className="text-xs text-muted-foreground">
                   {a.email}
-                  {a.lastSignedInOn ? ` · ${t("Đăng nhập {0}", [formatDateTime(a.lastSignedInOn)])}` : ""}
+                  {a.lastSignedInOn ? ` · ${t("Signed in {0}", [formatDateTime(a.lastSignedInOn)])}` : ""}
                 </span>
               </span>
               <PortalAccountStatus account={a} />
@@ -290,7 +290,7 @@ function VendorAccountsSection({ vendorId, canManage }: { vendorId: number; canM
           ))}
         </ul>
       ) : accounts.isLoading ? null : (
-        <p className="text-sm text-muted-foreground">{t("Chưa có tài khoản nào.")}</p>
+        <p className="text-sm text-muted-foreground">{t("No accounts yet.")}</p>
       )}
     </Section>
   )
@@ -308,8 +308,8 @@ export function VendorAccountFormPage() {
       canManage={canManage}
       vendorId={vendorId}
       invalidate={[["vendor-accounts", vendorId]]}
-      titles={{ create: t("Thêm tài khoản người bán"), edit: t("Tài khoản người bán") }}
-      portalNote={t("Đăng nhập tại cổng người bán trên cửa hàng: /vendor.")}
+      titles={{ create: t("Add seller account"), edit: t("Seller account") }}
+      portalNote={t("Signs in to the seller portal on the storefront: /vendor.")}
     />
   )
 }

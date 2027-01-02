@@ -21,13 +21,13 @@ function SearchForm({ className, query = "" }: { className?: string; query?: str
       }}
     >
       <label className="relative block">
-        <span className="sr-only">{t("Tìm kiếm")}</span>
+        <span className="sr-only">{t("Search")}</span>
         <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted" />
         <input
           name="q"
           type="search"
           defaultValue={query}
-          placeholder={t("Tìm sản phẩm…")}
+          placeholder={t("Search products…")}
           className="input rounded-full py-2 pl-9"
         />
       </label>

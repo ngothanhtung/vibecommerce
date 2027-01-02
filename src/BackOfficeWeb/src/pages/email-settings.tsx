@@ -42,7 +42,7 @@ export function useEmailSettings() {
     meta: { silent: true },
     onSuccess: () => {
       setError(null)
-      toast.success(t("Đã lưu cấu hình email"))
+      toast.success(t("Email settings saved"))
       // Stays open: the next step is sending a test email.
       return queryClient.invalidateQueries({ queryKey: ["email-settings"] })
     },
@@ -53,7 +53,7 @@ export function useEmailSettings() {
     meta: { silent: true },
     onSuccess: () => {
       setError(null)
-      toast.success(t("Đã gửi email thử"))
+      toast.success(t("Test email sent"))
     },
     onError,
   })
@@ -76,30 +76,30 @@ export function EmailSettingsFields({ email }: { email: ReturnType<typeof useEma
           <AlertDescription>{error}</AlertDescription>
         </Alert>
       ) : null}
-      <Section title={t("Máy chủ SMTP")}>
-        <Field label={t("Địa chỉ máy chủ")} htmlFor="smtp-server">
+      <Section title={t("SMTP server")}>
+        <Field label={t("Server address")} htmlFor="smtp-server">
           <Input id="smtp-server" value={form.smtpServer} onChange={(e) => set("smtpServer", e.target.value)} placeholder="smtp.gmail.com" />
         </Field>
-        <Field label={t("Cổng")} htmlFor="smtp-port" hint={t("Thường là 587 (STARTTLS) hoặc 465 (TLS).")}>
+        <Field label={t("Port")} htmlFor="smtp-port" hint={t("Usually 587 (STARTTLS) or 465 (TLS).")}>
           <NumberInput id="smtp-port" decimals={0} grouping={false} value={form.smtpPort} onValueChange={(value) => set("smtpPort", value)} />
         </Field>
-        <Field label={t("Tên đăng nhập")} htmlFor="smtp-username" hint={t("Một địa chỉ email, cũng là địa chỉ người gửi.")}>
+        <Field label={t("User name")} htmlFor="smtp-username" hint={t("An email address, also the sender address.")}>
           <Input id="smtp-username" type="email" autoComplete="off" value={form.smtpUsername} onChange={(e) => set("smtpUsername", e.target.value)} />
         </Field>
         <Field
-          label={t("Mật khẩu")}
+          label={t("Password")}
           htmlFor="smtp-password"
           hint={
             hasPassword
-              ? t("Để trống để giữ mật khẩu đã lưu. Đổi máy chủ hoặc tên đăng nhập thì phải nhập lại.")
-              : t("Gmail cần mật khẩu ứng dụng, không dùng mật khẩu đăng nhập thường.")
+              ? t("Leave empty to keep the saved password. Changing the server or user name needs it again.")
+              : t("Gmail needs an app password, not the normal sign-in password.")
           }
         >
           <Input id="smtp-password" type="password" autoComplete="new-password" value={form.smtpPassword} onChange={(e) => set("smtpPassword", e.target.value)} />
         </Field>
       </Section>
-      <Section title={t("Gửi thử")} description={t("Dùng cấu hình đã lưu.")} className="mt-4">
-        <Field label={t("Gửi tới")} htmlFor="smtp-test">
+      <Section title={t("Send a test")} description={t("Uses the saved settings.")} className="mt-4">
+        <Field label={t("Send to")} htmlFor="smtp-test">
           <div className="flex gap-2">
             <Input
               id="smtp-test"
@@ -112,7 +112,7 @@ export function EmailSettingsFields({ email }: { email: ReturnType<typeof useEma
               }}
             />
             <Button type="button" variant="outline" disabled={!testEmail.trim() || dirty || !hasPassword || test.isPending} onClick={() => test.mutate(testEmail)}>
-              {test.isPending ? t("Đang gửi…") : t("Gửi thử")}
+              {test.isPending ? t("Sending…") : t("Send a test")}
             </Button>
           </div>
         </Field>
@@ -121,15 +121,15 @@ export function EmailSettingsFields({ email }: { email: ReturnType<typeof useEma
   )
 }
 
-/** "Hệ thống > Cài đặt > Email gửi đi": the SMTP server of every email the store sends (api/email-settings). */
+/** "System > Settings > Outgoing email": the SMTP server of every email the store sends (api/email-settings). */
 export function EmailSettingsPage() {
   const email = useEmailSettings()
   const { form, save } = email
-  if (!form) return <DialogLoading title={t("Email gửi đi")} error={email.loadError} />
+  if (!form) return <DialogLoading title={t("Outgoing email")} error={email.loadError} />
   return (
     <DialogForm
-      title={t("Email gửi đi")}
-      description={t("Hộp thư dùng để gửi mọi email của cửa hàng: đơn hàng, đặt lại mật khẩu, lời mời nhân sự.")}
+      title={t("Outgoing email")}
+      description={t("The mailbox that sends every email of the store: orders, password resets, staff invitations.")}
       onSubmit={(event) => {
         event.preventDefault()
         save.mutate(form)

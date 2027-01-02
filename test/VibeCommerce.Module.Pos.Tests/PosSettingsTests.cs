@@ -41,11 +41,11 @@ public class PosSettingsTests
     }
 
     [Theory]
-    [InlineData("999999", "0123456789", "Chọn ngân hàng")]
-    [InlineData("970436", null, "cả ngân hàng và số tài khoản")]
-    [InlineData(null, "0123456789", "cả ngân hàng và số tài khoản")]
-    [InlineData("970436", "0123-456", "Số tài khoản")]
-    [InlineData("970436", "01234567890123456789", "Số tài khoản")]
+    [InlineData("999999", "0123456789", "Choose a bank")]
+    [InlineData("970436", null, "both the bank and the receiving account number")]
+    [InlineData(null, "0123456789", "both the bank and the receiving account number")]
+    [InlineData("970436", "0123-456", "account number")]
+    [InlineData("970436", "01234567890123456789", "account number")]
     public void A_bad_account_is_refused(string bin, string account, string message)
     {
         var result = PosSettings.Clean(Input(bin, account), null);
@@ -63,7 +63,7 @@ public class PosSettingsTests
 
         input = Input();
         input.VietQrContentPrefix = "CUA HANG VIBE QUAN 1";
-        Assert.Contains("Tiền tố", PosSettings.Clean(input, null).Error);
+        Assert.Contains("note prefix", PosSettings.Clean(input, null).Error);
     }
 
     [Fact]
@@ -86,9 +86,9 @@ public class PosSettingsTests
     [Theory]
     [InlineData("../secret.png", null, "logo")]
     [InlineData("images/logo.png", null, "logo")]
-    [InlineData(null, "vibe.vn/tra-cuu", "mã QR")]
-    [InlineData(null, "javascript:alert(1)", "mã QR")]
-    [InlineData(null, "ftp://vibe.vn/{orderId}", "mã QR")]
+    [InlineData(null, "vibe.vn/tra-cuu", "QR code")]
+    [InlineData(null, "javascript:alert(1)", "QR code")]
+    [InlineData(null, "ftp://vibe.vn/{orderId}", "QR code")]
     public void A_bad_logo_or_qr_link_is_refused(string logo, string qrUrl, string message)
     {
         var input = Input();

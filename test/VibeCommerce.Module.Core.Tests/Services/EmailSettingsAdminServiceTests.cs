@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging.Abstractions;
 using MockQueryable;
 using Moq;
@@ -27,7 +28,7 @@ public class EmailSettingsAdminServiceTests
         var repository = new Mock<IRepositoryWithTypedId<AppSetting, string>>();
         repository.Setup(x => x.Query()).Returns(_rows.BuildMock());
         var configuration = new ConfigurationBuilder().AddInMemoryCollection(_rows.ToDictionary(x => x.Id, x => x.Value)).Build();
-        return new EmailSettingsAdminService(repository.Object, configuration, Mock.Of<IEmailSender>(), NullLogger<EmailSettingsAdminService>.Instance);
+        return new EmailSettingsAdminService(repository.Object, configuration, Mock.Of<IEmailSender>(), Mock.Of<IStringLocalizerFactory>(), NullLogger<EmailSettingsAdminService>.Instance);
     }
 
     private static EmailSettingsForm Form(string server = "smtp.example.com", string username = "shop@example.com", string password = "") =>

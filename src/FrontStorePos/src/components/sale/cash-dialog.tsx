@@ -43,12 +43,12 @@ export function CashDialog({
     <Dialog open={open} onOpenChange={(next) => !busy && onOpenChange(next)}>
       <DialogContent className="sm:max-w-lg" showCloseButton={!busy}>
         <DialogHeader>
-          <DialogTitle>{t("Thanh toán tiền mặt")}</DialogTitle>
-          <DialogDescription>{t("Khách cần trả {0}", [money(total)])}</DialogDescription>
+          <DialogTitle>{t("Cash payment")}</DialogTitle>
+          <DialogDescription>{t("Customer pays {0}", [money(total)])}</DialogDescription>
         </DialogHeader>
         <form id="cash-pay" onSubmit={submit} className="flex flex-col gap-4">
           <Field>
-            <FieldLabel htmlFor="tendered">{t("Tiền khách đưa")}</FieldLabel>
+            <FieldLabel htmlFor="tendered">{t("Amount tendered")}</FieldLabel>
             <NumberInput id="tendered" money value={tendered} onValueChange={setTendered} className="h-12 text-xl" autoFocus onFocus={(e) => e.currentTarget.select()} />
           </Field>
           {/* Enter after picking an amount takes the money (a focused button would otherwise just be picked again). */}
@@ -67,18 +67,18 @@ export function CashDialog({
             ))}
           </div>
           <div className="flex items-baseline justify-between rounded-lg bg-muted px-4 py-3">
-            <span className="text-base">{enough ? t("Tiền thối") : t("Còn thiếu")}</span>
+            <span className="text-base">{enough ? t("Change") : t("Still short")}</span>
             <span className="text-3xl font-medium tabular-nums">{money(change == null ? null : Math.abs(change))}</span>
           </div>
           <ErrorAlert error={error} />
         </form>
         <DialogFooter>
           <Button variant="outline" size="lg" disabled={busy} onClick={() => onOpenChange(false)}>
-            {t("Huỷ")}
+            {t("Cancel")}
           </Button>
           <Button type="submit" form="cash-pay" size="lg" disabled={!enough || busy}>
             {busy && <Spinner data-icon="inline-start" />}
-            {t("Thu tiền (Enter)")}
+            {t("Take payment (Enter)")}
           </Button>
         </DialogFooter>
       </DialogContent>

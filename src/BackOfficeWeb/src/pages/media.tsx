@@ -48,8 +48,8 @@ export function MediaLibraryPage() {
   return (
     <>
       <PageHeader
-        title={t("Thư viện ảnh")}
-        description={t("Ảnh chèn vào nội dung (mô tả sản phẩm, trang, tin tức, widget…) qua trình soạn thảo. Ảnh của sản phẩm, danh mục, banner được quản lý tại bản ghi đó.")}
+        title={t("Image gallery")}
+        description={t("Images inserted into content (product descriptions, pages, news, widgets…) through the editor. Product photos, category images and banners are managed on their own record.")}
       />
       <MediaBrowser mode="manage" uploadSource="library" onEdit={manage ? (item) => navigate(`/media/${item.id}`) : undefined} onDelete={manage ? setDeleting : undefined} />
       <MediaDeleteDialog item={deleting} onClose={() => setDeleting(null)} />
@@ -73,7 +73,7 @@ function UsageList({ usages }: { usages: MediaUsage[] }) {
             ) : (
               <span className="font-medium">{usage.title}</span>
             )}
-            {usage.deleted ? <span className="text-xs text-muted-foreground">{t("(đã xoá, còn khôi phục được)")}</span> : null}
+            {usage.deleted ? <span className="text-xs text-muted-foreground">{t("(deleted, can be restored)")}</span> : null}
           </li>
         )
       })}
@@ -91,18 +91,18 @@ function MediaDeleteDialog({ item, onClose }: { item: MediaItem | null; onClose:
     <AlertDialog open={!!item} onOpenChange={(open) => !open && onClose()}>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>{t("Xoá ảnh “{0}”?", [item?.title ?? ""])}</AlertDialogTitle>
+          <AlertDialogTitle>{t("Delete image “{0}”?", [item?.title ?? ""])}</AlertDialogTitle>
           <AlertDialogDescription>
             {usages.isLoading
-              ? t("Đang kiểm tra nơi dùng ảnh…")
+              ? t("Checking where the image is used…")
               : used
-                ? t("Ảnh đang được dùng ở {0} nơi dưới đây. Hãy gỡ ảnh khỏi các nội dung đó trước khi xoá.", [usages.data?.length ?? 0])
-                : t("Ảnh không còn được dùng ở đâu. Tệp ảnh sẽ bị xoá khỏi máy chủ và không khôi phục được.")}
+                ? t("The image is used in the {0} place(s) below. Remove it from that content before deleting it.", [usages.data?.length ?? 0])
+                : t("The image is not used anywhere. Its file will be deleted from the server and cannot be restored.")}
           </AlertDialogDescription>
         </AlertDialogHeader>
         {usages.isLoading ? <Skeleton className="h-10 w-full" /> : used ? <UsageList usages={usages.data ?? []} /> : null}
         <AlertDialogFooter>
-          <AlertDialogCancel disabled={remove.isPending}>{used ? t("Đóng") : t("Huỷ")}</AlertDialogCancel>
+          <AlertDialogCancel disabled={remove.isPending}>{used ? t("Close") : t("Cancel")}</AlertDialogCancel>
           {used ? null : (
             <Button
               variant="destructive"
@@ -111,13 +111,13 @@ function MediaDeleteDialog({ item, onClose }: { item: MediaItem | null; onClose:
                 item &&
                 remove.mutate(item.id, {
                   onSuccess: () => {
-                    toast.success(t("Đã xoá ảnh “{0}”", [item.title]))
+                    toast.success(t("Deleted image “{0}”", [item.title]))
                     onClose()
                   },
                 })
               }
             >
-              {remove.isPending ? t("Đang xoá…") : t("Xoá ảnh")}
+              {remove.isPending ? t("Deleting…") : t("Delete image")}
             </Button>
           )}
         </AlertDialogFooter>
@@ -152,7 +152,7 @@ export function MediaEditPage() {
     }
   }, [data])
 
-  if (!data) return <DialogLoading title={t("Sửa ảnh")} error={item.error} />
+  if (!data) return <DialogLoading title={t("Edit image")} error={item.error} />
 
   const value = draft ?? { title: data.title, alt: data.alt ?? "" }
   const canResize = !!size && !!width && width >= 16 && width < size.width
@@ -165,9 +165,9 @@ export function MediaEditPage() {
       const file = await resizedCopy(data, width)
       const [copy] = await uploadMedia({ files: [file], source: data.source })
       await queryClient.invalidateQueries({ queryKey: ["media"] })
-      toast.success(t("Đã tạo bản thu nhỏ “{0}” rộng {1}px.", [copy.title, width]))
+      toast.success(t("Created smaller copy “{0}”, {1}px wide.", [copy.title, width]))
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : t("Không tạo được ảnh thu nhỏ."))
+      toast.error(error instanceof Error ? error.message : t("Could not create the smaller copy."))
     } finally {
       setResizing(false)
     }
@@ -175,7 +175,7 @@ export function MediaEditPage() {
 
   return (
     <DialogForm
-      title={t("Sửa ảnh")}
+      title={t("Edit image")}
       description={data.title}
       onSubmit={(e: FormEvent) => {
         e.preventDefault()
@@ -183,7 +183,7 @@ export function MediaEditPage() {
           { id: data.id, title: value.title.trim(), alt: value.alt.trim() },
           {
             onSuccess: () => {
-              toast.success(t("Đã lưu ảnh “{0}”", [value.title.trim()]))
+              toast.success(t("Saved image “{0}”", [value.title.trim()]))
               close()
             },
           }
@@ -194,62 +194,62 @@ export function MediaEditPage() {
     >
       <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
         <div className="grid gap-2">
-          <button type="button" className="block cursor-zoom-in overflow-hidden rounded-lg border bg-muted/40" aria-label={t("Xem ảnh {0}", [data.title])} onClick={openPreview}>
+          <button type="button" className="block cursor-zoom-in overflow-hidden rounded-lg border bg-muted/40" aria-label={t("View image {0}", [data.title])} onClick={openPreview}>
             <img src={data.url} alt={value.alt || value.title} className="max-h-96 w-full object-contain" />
           </button>
           <Button type="button" variant="outline" size="sm" className="justify-self-start" onClick={openPreview}>
             <EyeIcon />
-            {t("Xem ảnh")}
+            {t("View image")}
           </Button>
           <Lightbox image={preview} onClose={() => setPreview(null)} />
         </div>
         <div className="grid content-start gap-4">
-          <Section title={t("Thông tin")}>
-            <Field label={t("Tên ảnh")} htmlFor="m-title" required>
+          <Section title={t("Information")}>
+            <Field label={t("Image name")} htmlFor="m-title" required>
               <Input id="m-title" value={value.title} maxLength={450} onChange={(e) => setDraft({ ...value, title: e.target.value })} />
             </Field>
-            <Field label={t("Mô tả ảnh (alt)")} htmlFor="m-alt" hint={t("Ghi vào thuộc tính alt khi chèn ảnh: giúp người dùng trình đọc màn hình và SEO. Ảnh đã chèn trước đó giữ alt cũ.")}>
+            <Field label={t("Alt text")} htmlFor="m-alt" hint={t("Written into the alt attribute when the image is inserted: helps screen reader users and SEO. Images inserted earlier keep their old alt text.")}>
               <Input id="m-alt" value={value.alt} maxLength={450} onChange={(e) => setDraft({ ...value, alt: e.target.value })} />
             </Field>
-            <Field label={t("Kích thước")}>
+            <Field label={t("Size")}>
               <span className="text-sm">
                 {size ? `${size.width} × ${size.height} px · ` : ""}
                 {formatFileSize(data.fileSize)}
               </span>
             </Field>
-            <Field label={t("Nguồn")}>
+            <Field label={t("Source")}>
               <span className="text-sm">{MEDIA_SOURCES[data.source] ?? data.source}</span>
             </Field>
-            <Field label={t("Tệp gốc")}>
+            <Field label={t("Original file")}>
               <span className="text-sm break-all">{data.originalName || data.fileName}</span>
             </Field>
-            <Field label={t("Đường dẫn")}>
+            <Field label={t("Slug")}>
               <code className="text-xs break-all">{data.url}</code>
             </Field>
-            <Field label={t("Tải lên")}>
+            <Field label={t("Uploaded")}>
               <span className="text-sm">{[formatDateTime(data.createdOn), data.createdByName].filter(Boolean).join(" · ")}</span>
             </Field>
           </Section>
 
-          <Section title={t("Tạo bản thu nhỏ")} description={t("Tạo ảnh mới nhỏ hơn theo chiều rộng (chiều cao theo tỉ lệ), cùng nguồn. Ảnh gốc giữ nguyên.")}>
-            <Field label={t("Chiều rộng (px)")} htmlFor="m-width" hint={size ? t("Nhỏ hơn chiều rộng gốc {0}px.", [size.width]) : undefined}>
+          <Section title={t("Create smaller copy")} description={t("Creates a new, narrower image (height keeps the ratio) in the same source. The original stays as it is.")}>
+            <Field label={t("Width (px)")} htmlFor="m-width" hint={size ? t("Smaller than the original width of {0}px.", [size.width]) : undefined}>
               <div className="flex flex-wrap items-center gap-2">
                 <NumberInput id="m-width" className="w-32" decimals={0} grouping={false} min={16} max={size ? size.width - 1 : undefined} value={width} onValueChange={setWidth} />
                 <Button type="button" variant="outline" disabled={!canResize || resizing} onClick={() => void makeCopy()}>
                   <ScalingIcon />
-                  {resizing ? t("Đang tạo…") : t("Tạo bản thu nhỏ")}
+                  {resizing ? t("Creating…") : t("Create smaller copy")}
                 </Button>
               </div>
             </Field>
           </Section>
 
-          <Section title={t("Nơi dùng ảnh")}>
+          <Section title={t("Where it is used")}>
             {usages.isLoading ? (
               <Skeleton className="h-10 w-full" />
             ) : usages.data?.length ? (
               <UsageList usages={usages.data} />
             ) : (
-              <EmptyState title={t("Chưa dùng ở đâu")} description={t("Có thể xoá ảnh này khỏi thư viện.")} />
+              <EmptyState title={t("Not used anywhere")} description={t("This image can be deleted from the library.")} />
             )}
           </Section>
         </div>

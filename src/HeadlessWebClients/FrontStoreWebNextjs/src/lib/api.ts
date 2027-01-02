@@ -77,7 +77,7 @@ export async function action<T>(fn: () => Promise<T>): Promise<ActionResult<T>> 
       const fields = e.problem.errors;
       const first = fields ? Object.values(fields).flat()[0] : undefined;
       const t = translator(langOf((await requestLocale()).culture));
-      const error = e.status === 401 && !e.problem.title ? t("Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại.") : first ?? e.message;
+      const error = e.status === 401 && !e.problem.title ? t("Your session has expired, please sign in again.") : first ?? e.message;
       return { ok: false, error, code: e.code ?? (e.status === 401 ? "unauthorized" : undefined), fields };
     }
     // redirect()/notFound() inside the action must keep propagating.

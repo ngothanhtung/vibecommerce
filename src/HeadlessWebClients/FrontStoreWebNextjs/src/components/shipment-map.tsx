@@ -45,9 +45,9 @@ export function ShipmentMap({ settings, origin, destination, courier, route }: P
         L.polyline(line, { color: "#10b981", weight: 4, opacity: 0.8 }).addTo(map);
         points.push(...line);
       }
-      add(origin, "#78716c", t("Kho của shop"));
-      add(destination, "#ef4444", t("Địa chỉ nhận hàng"));
-      add(courier, "#10b981", t("Tài xế"), true);
+      add(origin, "#78716c", t("Shop warehouse"));
+      add(destination, "#ef4444", t("Delivery address"));
+      add(courier, "#10b981", t("Driver"), true);
       if (points.length === 1) map.setView(points[0], 15);
       else if (points.length) map.fitBounds(L.latLngBounds(points), { padding: [24, 24], maxZoom: 16 });
       cleanup = () => map.remove();
@@ -60,7 +60,7 @@ export function ShipmentMap({ settings, origin, destination, courier, route }: P
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key, settings.tileUrl, settings.attribution]);
 
-  return <div ref={element} className="relative z-0 h-72 w-full overflow-hidden rounded-lg border border-line" role="img" aria-label={t("Bản đồ giao hàng")} />;
+  return <div ref={element} className="relative z-0 h-72 w-full overflow-hidden rounded-lg border border-line" role="img" aria-label={t("Delivery map")} />;
 }
 
 /** Re-renders the page (fresh shipment data from the server) every 30 s while a driver is on the way. */

@@ -15,7 +15,7 @@ function pick(e: Event) {
 
 <template>
   <label class="relative hidden items-center sm:flex">
-    <span class="sr-only">{{ t("Ngôn ngữ") }}</span>
+    <span class="sr-only">{{ t("Language") }}</span>
     <Globe class="pointer-events-none absolute left-3 size-4 text-muted" />
     <select
       :value="culture"

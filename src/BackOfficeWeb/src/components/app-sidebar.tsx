@@ -35,13 +35,13 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   }, [pathname, isMobile, setOpenMobile])
 
   const can = useCan()
-  // Two menus: the daily one and the settings. The page decides; the "Hệ thống" and back buttons only turn the menu over,
+  // Two menus: the daily one and the settings. The page decides; the "System" and back buttons only turn the menu over,
   // until another page is opened.
   const [turned, setTurned] = React.useState<{ at: string; settings: boolean } | null>(null)
   const settings = turned?.at === pathname ? turned.settings : isSettingsRoute(pathname)
   const visible = (all: typeof NAV) => all.map((group) => ({ ...group, items: visibleItems(group.items, can, session.isAdmin) })).filter((group) => group.items.length)
   const groups = visible(settings ? SETTINGS : NAV)
-  const role = session.isAdmin ? t("Quản trị viên") : t("Nhân sự")
+  const role = session.isAdmin ? t("Administrator") : t("Staff")
 
   return (
     // Navigation text in weight 500, as in the Medusa admin.
@@ -56,9 +56,9 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
             <SidebarGroup className="pb-0">
               <SidebarMenu>
                 <SidebarMenuItem>
-                  <SidebarMenuButton tooltip={t("Về menu chính")} onClick={() => setTurned({ at: pathname, settings: false })}>
+                  <SidebarMenuButton tooltip={t("Back to main menu")} onClick={() => setTurned({ at: pathname, settings: false })}>
                     <ArrowLeftIcon aria-hidden />
-                    <span>{t("Về menu chính")}</span>
+                    <span>{t("Back to main menu")}</span>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               </SidebarMenu>

@@ -43,7 +43,7 @@ public interface IShipperAdminService
 public class ShipperAdminService(IRepository<User> userRepository, IRepository<Shipment> shipmentRepository, IPortalAccountAdminService accounts)
     : IShipperAdminService
 {
-    public const string HasOpenShipments = "Người giao hàng đang có vận đơn chưa xong: giao lại các vận đơn đó cho người khác trước.";
+    public const string HasOpenShipments = "The shipper still has open shipments: reassign them to someone else first.";
 
     private readonly IRepository<User> _userRepository = userRepository;
     private readonly IRepository<Shipment> _shipmentRepository = shipmentRepository;

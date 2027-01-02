@@ -27,7 +27,7 @@ function SecretField({ id, label, value, hint }: { id: string; label: string; va
   const copy = async () => {
     await navigator.clipboard.writeText(value)
     setCopied(true)
-    toast.success(t("Đã chép"))
+    toast.success(t("Copied"))
     setTimeout(() => setCopied(false), 1500)
   }
   return (
@@ -35,7 +35,7 @@ function SecretField({ id, label, value, hint }: { id: string; label: string; va
       <InputGroup>
         <InputGroupInput id={id} className="font-mono" readOnly value={value} onFocus={(event) => event.target.select()} />
         <InputGroupAddon align="inline-end">
-          <InputGroupButton type="button" aria-label={t("Chép")} onClick={copy}>
+          <InputGroupButton type="button" aria-label={t("Copy")} onClick={copy}>
             {copied ? <CheckIcon aria-hidden /> : <CopyIcon aria-hidden />}
           </InputGroupButton>
         </InputGroupAddon>
@@ -48,7 +48,7 @@ function OnceNotice({ children }: { children: ReactNode }) {
   return (
     <Alert>
       <AlertTriangleIcon aria-hidden />
-      <AlertTitle>{t("Chỉ hiện một lần")}</AlertTitle>
+      <AlertTitle>{t("Shown only once")}</AlertTitle>
       <AlertDescription>{children}</AlertDescription>
     </Alert>
   )
@@ -82,7 +82,7 @@ export function ApiKeyListPage() {
   const remove = useMutation({
     mutationFn: (key: ApiKey) => api(`/api/api-keys/${key.id}`, { method: "DELETE" }),
     onSuccess: (_, key) => {
-      toast.success(t("Đã xoá khoá {0}", [key.name]))
+      toast.success(t("Key {0} deleted", [key.name]))
       queryClient.invalidateQueries({ queryKey: KEYS })
     },
   })
@@ -90,11 +90,11 @@ export function ApiKeyListPage() {
   return (
     <>
       <PageHeader
-        title={t("Khoá API")}
-        description={t("Cho phần mềm khác (kế toán, ERP…) gọi API quản trị. Khoá làm việc thay người tạo, trong phạm vi các quyền được cấp.")}
+        title={t("API keys")}
+        description={t("Let other software (accounting, ERP…) call the admin API. A key acts for the person who made it, within the permissions given to it.")}
         actions={
           <Button render={<Link to="/api-keys/new" />}>
-            <PlusIcon aria-hidden /> {t("Tạo khoá")}
+            <PlusIcon aria-hidden /> {t("Create key")}
           </Button>
         }
       />
@@ -102,16 +102,16 @@ export function ApiKeyListPage() {
         <ErrorState error={keys.error} />
       ) : (
         <DataTable
-          caption={t("Khoá API")}
+          caption={t("API keys")}
           rows={keys.data}
           isLoading={keys.isLoading}
           getRowKey={(key) => key.id}
           rowHref={(key) => (key.canEdit ? `/api-keys/${key.id}` : undefined)}
-          empty={<EmptyState title={t("Chưa có khoá API")} description={t("Tạo một khoá cho mỗi phần mềm, chỉ với những quyền nó cần.")} />}
+          empty={<EmptyState title={t("No API keys yet")} description={t("Make one key per software, with only the permissions it needs.")} />}
           columns={[
             {
               key: "name",
-              header: t("Tên"),
+              header: t("Name"),
               sortValue: (key) => key.name,
               cell: (key) => (
                 <div className="grid">
@@ -126,50 +126,50 @@ export function ApiKeyListPage() {
                 </div>
               ),
             },
-            { key: "permissions", header: t("Quyền"), sortValue: (key) => key.permissions.length, cell: (key) => t("{0} quyền", [key.permissions.length]) },
-            { key: "owner", header: t("Người tạo"), sortValue: (key) => key.owner, cell: (key) => key.owner },
+            { key: "permissions", header: t("Permissions"), sortValue: (key) => key.permissions.length, cell: (key) => t("{0} permissions", [key.permissions.length]) },
+            { key: "owner", header: t("Created by"), sortValue: (key) => key.owner, cell: (key) => key.owner },
             {
               key: "used",
-              header: t("Dùng lần cuối"),
+              header: t("Last used"),
               sortValue: (key) => key.lastUsedOn ?? "",
               cell: (key) =>
                 key.lastUsedOn ? (
                   <span title={`${formatDateTime(key.lastUsedOn)}${key.lastUsedIp ? ` · ${key.lastUsedIp}` : ""}`}>{timeAgo(key.lastUsedOn)}</span>
                 ) : (
-                  <span className="text-muted-foreground">{t("Chưa dùng")}</span>
+                  <span className="text-muted-foreground">{t("Never used")}</span>
                 ),
             },
             {
               key: "expires",
-              header: t("Hết hạn"),
+              header: t("Expired"),
               sortValue: (key) => key.expiresOn ?? "9",
-              cell: (key) => (key.expiresOn ? formatDateTime(key.expiresOn) : <span className="text-muted-foreground">{t("Không hết hạn")}</span>),
+              cell: (key) => (key.expiresOn ? formatDateTime(key.expiresOn) : <span className="text-muted-foreground">{t("No end")}</span>),
             },
             {
               key: "status",
-              header: t("Trạng thái"),
+              header: t("Status"),
               sortValue: (key) => Number(key.isUsable),
               // Off although it has not expired: the account of the person who made it is disabled.
               cell: (key) => (
                 <StatusDot tone={key.isUsable ? "green" : "grey"}>
-                  {key.isUsable ? t("Đang dùng") : key.expiresOn && new Date(key.expiresOn) <= new Date() ? t("Đã hết hạn") : t("Người tạo đã bị khoá")}
+                  {key.isUsable ? t("In use") : key.expiresOn && new Date(key.expiresOn) <= new Date() ? t("Expired") : t("Its creator is disabled")}
                 </StatusDot>
               ),
             },
             {
               key: "actions",
-              header: <span className="sr-only">{t("Thao tác")}</span>,
+              header: <span className="sr-only">{t("Actions")}</span>,
               className: "w-20 text-right",
               cell: (key) => (
                 <ConfirmAction
                   trigger={
-                    <Button variant="ghost" size="icon-sm" aria-label={t("Xoá {0}", [key.name])} className="text-destructive hover:text-destructive">
+                    <Button variant="ghost" size="icon-sm" aria-label={t("Delete {0}", [key.name])} className="text-destructive hover:text-destructive">
                       <Trash2Icon />
                     </Button>
                   }
-                  title={t("Xoá khoá {0}?", [key.name])}
-                  description={t("Phần mềm đang dùng khoá này sẽ bị từ chối ngay.")}
-                  confirmLabel={t("Xoá khoá")}
+                  title={t("Delete key {0}?", [key.name])}
+                  description={t("Software using this key is refused at once.")}
+                  confirmLabel={t("Delete key")}
                   onConfirm={() => remove.mutateAsync(key)}
                 />
               ),
@@ -218,7 +218,7 @@ export function ApiKeyFormPage() {
       queryClient.invalidateQueries({ queryKey: KEYS })
       if (isNew) setSecret(created!.key)
       else {
-        toast.success(t("Đã lưu khoá {0}", [form.name]))
+        toast.success(t("Key {0} saved", [form.name]))
         close()
       }
     },
@@ -229,21 +229,21 @@ export function ApiKeyFormPage() {
   const submit = (event: FormEvent) => {
     event.preventDefault()
     const next: Record<string, string> = {}
-    if (!form.name.trim()) next.name = t("Nhập tên khoá.")
-    if (!form.permissions.length) next.form = t("Chọn ít nhất một quyền cho khoá.")
+    if (!form.name.trim()) next.name = t("Enter a name for the key.")
+    if (!form.permissions.length) next.form = t("Pick at least one permission for the key.")
     setErrors(next)
     if (!Object.keys(next).length) save.mutate()
   }
 
   if (secret)
     return (
-      <DialogView title={t("Khoá {0} đã sẵn sàng", [form.name])}>
+      <DialogView title={t("Key {0} is ready", [form.name])}>
         <div className="grid gap-4">
-          <OnceNotice>{t("Chép khoá và cất ở nơi an toàn ngay bây giờ. Cửa hàng chỉ giữ dấu vân tay của khoá nên không thể xem lại; mất khoá thì xoá và tạo khoá mới.")}</OnceNotice>
-          <Section title={t("Khoá API")}>
-            <SecretField id="key" label={t("Khoá")} value={secret} />
+          <OnceNotice>{t("Copy the key and keep it somewhere safe now. The store only keeps its fingerprint, so it cannot be shown again; if you lose it, delete it and make a new one.")}</OnceNotice>
+          <Section title={t("API keys")}>
+            <SecretField id="key" label={t("Key")} value={secret} />
           </Section>
-          <Section title={t("Cách gọi")} description={t("Gửi khoá trong header Authorization của mỗi yêu cầu. Ví dụ đọc 20 đơn hàng mới nhất:")}>
+          <Section title={t("How to call")} description={t("Send the key in the Authorization header of every request. For example, read the 20 newest orders:")}>
             <Code>{`curl -X POST ${window.location.origin}/api/orders/grid \\
   -H "Authorization: Bearer ${secret}" \\
   -H "Content-Type: application/json" \\
@@ -253,12 +253,12 @@ export function ApiKeyFormPage() {
       </DialogView>
     )
 
-  const title = isNew ? t("Tạo khoá API") : t("Sửa khoá API")
-  if (catalog.error || keys.error || (!isNew && keys.data && !saved)) return <DialogLoading title={title} error={catalog.error ?? keys.error ?? new Error(t("Không tìm thấy khoá."))} />
+  const title = isNew ? t("Create API key") : t("Edit API key")
+  if (catalog.error || keys.error || (!isNew && keys.data && !saved)) return <DialogLoading title={title} error={catalog.error ?? keys.error ?? new Error(t("Key not found."))} />
   if (!catalog.data || (!isNew && !saved)) return <DialogLoading title={title} />
 
   return (
-    <DialogForm title={title} onSubmit={submit} submitting={save.isPending} submitLabel={isNew ? t("Tạo khoá") : t("Lưu thay đổi")}>
+    <DialogForm title={title} onSubmit={submit} submitting={save.isPending} submitLabel={isNew ? t("Create key") : t("Save changes")}>
       <div className="grid gap-4">
         {errors.form ? (
           <Alert variant="destructive">
@@ -266,15 +266,15 @@ export function ApiKeyFormPage() {
             <AlertDescription>{errors.form}</AlertDescription>
           </Alert>
         ) : null}
-        <Section title={t("Thông tin khoá")}>
-          <Field label={t("Tên")} htmlFor="name" required error={errors.name} hint={t("Tên phần mềm sẽ dùng khoá, ví dụ MISA.")}>
+        <Section title={t("Key details")}>
+          <Field label={t("Name")} htmlFor="name" required error={errors.name} hint={t("The software that will use the key, for example MISA.")}>
             <Input id="name" value={form.name} maxLength={200} aria-invalid={!!errors.name} onChange={(event) => setForm((f) => ({ ...f, name: event.target.value }))} />
           </Field>
-          <Field label={t("Hết hạn")} htmlFor="expires" hint={t("Để trống nếu khoá không hết hạn.")}>
+          <Field label={t("Expired")} htmlFor="expires" hint={t("Leave empty if the key does not expire.")}>
             <DateTimePicker id="expires" value={form.expiresOn} defaultTime="23:59" onChange={(value) => setForm((f) => ({ ...f, expiresOn: value }))} />
           </Field>
         </Section>
-        <Section title={t("Quyền của khoá")} description={t("Chỉ gồm những quyền bạn đang có; khi bạn mất quyền nào, khoá cũng mất quyền đó. Nhân sự, cài đặt hệ thống và các khoá không mở cho khoá API.")}>
+        <Section title={t("Key permissions")} description={t("Only permissions you hold; when you lose one, the key loses it too. Staff, system settings and the keys themselves are not open to API keys.")}>
           {catalog.data.map((group) => (
             <div key={group.name} className="grid gap-2">
               <h3 className="text-sm font-medium">{t(group.name)}</h3>
@@ -325,21 +325,21 @@ type Delivery = {
 }
 
 const EVENT_LABEL: Record<string, string> = {
-  "order.created": t("Có đơn hàng mới"),
-  "order.updated": t("Đơn hàng đổi trạng thái hoặc được sửa"),
-  "order.refunded": t("Đã hoàn tiền cho đơn hàng"),
-  "shipment.created": t("Đã tạo vận đơn"),
-  "shipment.updated": t("Vận đơn đổi trạng thái"),
-  "customer.registered": t("Khách đăng ký tài khoản"),
-  "stock.low": t("Sản phẩm sắp hết hàng"),
-  ping: t("Gửi thử"),
+  "order.created": t("New order"),
+  "order.updated": t("Order changed status or was edited"),
+  "order.refunded": t("Order refunded"),
+  "shipment.created": t("Shipment created"),
+  "shipment.updated": t("Shipment changed status"),
+  "customer.registered": t("Customer registered"),
+  "stock.low": t("Product running low"),
+  ping: t("Send a test"),
 }
 const eventLabel = (name: string) => EVENT_LABEL[name] ?? name
 
 const DELIVERY_STATUS: Record<number, { label: string; tone: StatusTone }> = {
-  10: { label: t("Đang chờ gửi"), tone: "amber" },
-  20: { label: t("Đã nhận"), tone: "green" },
-  30: { label: t("Không gửi được"), tone: "red" },
+  10: { label: t("Waiting to be sent"), tone: "amber" },
+  20: { label: t("Received"), tone: "green" },
+  30: { label: t("Not delivered"), tone: "red" },
 }
 const deliveryStatus = (status: number) => DELIVERY_STATUS[status] ?? { label: String(status), tone: "grey" as const }
 
@@ -347,9 +347,9 @@ const HOOKS = ["webhooks"]
 
 /** Says how a delivery sent just now went. */
 function toastDelivery(delivery: Delivery) {
-  if (delivery.status === 20) toast.success(t("Bên nhận đã trả lời HTTP {0}", [delivery.responseStatus]))
-  else if (delivery.attempts === 0) toast.info(t("Đang gửi, xem kết quả trong danh sách."))
-  else toast.error(delivery.responseStatus ? t("Bên nhận trả lời HTTP {0}", [delivery.responseStatus]) : t("Không gửi được"), { description: delivery.error ?? undefined })
+  if (delivery.status === 20) toast.success(t("The receiver answered HTTP {0}", [delivery.responseStatus]))
+  else if (delivery.attempts === 0) toast.info(t("Sending, see the list for the result."))
+  else toast.error(delivery.responseStatus ? t("The receiver answered HTTP {0}", [delivery.responseStatus]) : t("Not delivered"), { description: delivery.error ?? undefined })
 }
 
 export function WebhookListPage() {
@@ -358,10 +358,10 @@ export function WebhookListPage() {
     <>
       <PageHeader
         title="Webhook"
-        description={t("Báo cho phần mềm khác ngay khi có đơn hàng, vận đơn, khách mới… bằng một yêu cầu POST có chữ ký. Bên nhận không trả lời thì cửa hàng gửi lại nhiều lần trong khoảng hai ngày.")}
+        description={t("Tell other software as soon as there is an order, a shipment, a new customer… with a signed POST request. If the receiver does not answer, the store tries again several times over about two days.")}
         actions={
           <Button render={<Link to="/webhooks/new" />}>
-            <PlusIcon aria-hidden /> {t("Thêm webhook")}
+            <PlusIcon aria-hidden /> {t("Add webhook")}
           </Button>
         }
       />
@@ -374,11 +374,11 @@ export function WebhookListPage() {
           isLoading={hooks.isLoading}
           getRowKey={(hook) => hook.id}
           rowHref={(hook) => `/webhooks/${hook.id}`}
-          empty={<EmptyState title={t("Chưa có webhook")} description={t("Thêm địa chỉ của phần mềm cần nhận thông báo.")} />}
+          empty={<EmptyState title={t("No webhooks yet")} description={t("Add the address of the software to notify.")} />}
           columns={[
             {
               key: "name",
-              header: t("Tên"),
+              header: t("Name"),
               sortValue: (hook) => hook.name,
               cell: (hook) => (
                 <div className="grid max-w-96">
@@ -389,14 +389,14 @@ export function WebhookListPage() {
                 </div>
               ),
             },
-            { key: "events", header: t("Sự kiện"), sortValue: (hook) => hook.events.length, cell: (hook) => <span title={hook.events.map(eventLabel).join("\n")}>{t("{0} sự kiện", [hook.events.length])}</span> },
+            { key: "events", header: t("Events"), sortValue: (hook) => hook.events.length, cell: (hook) => <span title={hook.events.map(eventLabel).join("\n")}>{t("{0} events", [hook.events.length])}</span> },
             {
               key: "last",
-              header: t("Lần gửi gần nhất"),
+              header: t("Last delivery"),
               sortValue: (hook) => hook.lastDeliveryOn ?? "",
               cell: (hook) =>
                 hook.lastStatus === null ? (
-                  <span className="text-muted-foreground">{t("Chưa gửi")}</span>
+                  <span className="text-muted-foreground">{t("Nothing sent")}</span>
                 ) : (
                   <span className="flex flex-wrap items-center gap-x-3">
                     <StatusDot tone={deliveryStatus(hook.lastStatus).tone}>{deliveryStatus(hook.lastStatus).label}</StatusDot>
@@ -404,8 +404,8 @@ export function WebhookListPage() {
                   </span>
                 ),
             },
-            { key: "failed", header: t("Không gửi được"), className: "tabular-nums", sortValue: (hook) => hook.failedCount, cell: (hook) => hook.failedCount },
-            { key: "status", header: t("Trạng thái"), sortValue: (hook) => Number(hook.isActive), cell: (hook) => <StatusDot tone={hook.isActive ? "green" : "grey"}>{hook.isActive ? t("Đang bật") : t("Đã tắt")}</StatusDot> },
+            { key: "failed", header: t("Not delivered"), className: "tabular-nums", sortValue: (hook) => hook.failedCount, cell: (hook) => hook.failedCount },
+            { key: "status", header: t("Status"), sortValue: (hook) => Number(hook.isActive), cell: (hook) => <StatusDot tone={hook.isActive ? "green" : "grey"}>{hook.isActive ? t("Enabled") : t("Not enabled")}</StatusDot> },
           ]}
         />
       )}
@@ -417,9 +417,9 @@ export function WebhookListPage() {
 function SecretView({ secret }: { secret: string }) {
   return (
     <div className="grid gap-4">
-      <OnceNotice>{t("Chép mã ký sang phần mềm nhận ngay bây giờ: cửa hàng không hiện lại mã này. Mất mã thì tạo mã ký mới.")}</OnceNotice>
-      <Section title={t("Mã ký")} description={t("Mỗi yêu cầu có header X-Vibe-Signature: t=<giờ gửi>,v1=<chữ ký>. Chữ ký là HMAC-SHA256 (hex) của chuỗi \"<giờ gửi>.<nội dung>\" với mã ký.")}>
-        <SecretField id="secret" label={t("Mã ký")} value={secret} />
+      <OnceNotice>{t("Copy the signing secret to the receiving software now: the store does not show it again. If you lose it, make a new one.")}</OnceNotice>
+      <Section title={t("Signing secret")} description={t("Every request has the header X-Vibe-Signature: t=<time>,v1=<signature>. The signature is the HMAC-SHA256 (hex) of \"<time>.<body>\" with the signing secret.")}>
+        <SecretField id="secret" label={t("Signing secret")} value={secret} />
         <Code>{`// Node.js
 const [time, signature] = header.split(",").map((part) => part.split("=")[1])
 const expected = crypto.createHmac("sha256", secret).update(time + "." + body).digest("hex")
@@ -455,7 +455,7 @@ export function WebhookFormPage() {
       queryClient.invalidateQueries({ queryKey: HOOKS })
       if (isNew) setCreated(result!)
       else {
-        toast.success(t("Đã lưu webhook {0}", [form.name]))
+        toast.success(t("Webhook {0} saved", [form.name]))
         close()
       }
     },
@@ -466,9 +466,9 @@ export function WebhookFormPage() {
   const submit = (event: FormEvent) => {
     event.preventDefault()
     const next: Record<string, string> = {}
-    if (!form.name.trim()) next.name = t("Nhập tên webhook.")
-    if (!/^https?:\/\/./i.test(form.url.trim())) next.url = t("Địa chỉ nhận phải là địa chỉ http(s) đầy đủ.")
-    if (!form.events.length) next.events = t("Chọn ít nhất một sự kiện.")
+    if (!form.name.trim()) next.name = t("Enter a name for the webhook.")
+    if (!/^https?:\/\/./i.test(form.url.trim())) next.url = t("The receiving address must be a full http(s) address.")
+    if (!form.events.length) next.events = t("Pick at least one event.")
     setErrors(next)
     if (!Object.keys(next).length) save.mutate()
   }
@@ -476,10 +476,10 @@ export function WebhookFormPage() {
   if (created)
     return (
       <DialogView
-        title={t("Đã thêm webhook {0}", [form.name])}
+        title={t("Webhook {0} added", [form.name])}
         actions={
           <Button type="button" onClick={() => navigate(`/webhooks/${created.id}`, { replace: true })}>
-            {t("Mở webhook để gửi thử")}
+            {t("Open the webhook to send a test")}
           </Button>
         }
       >
@@ -487,10 +487,10 @@ export function WebhookFormPage() {
       </DialogView>
     )
 
-  const title = isNew ? t("Thêm webhook") : t("Sửa webhook")
+  const title = isNew ? t("Add webhook") : t("Edit webhook")
   if (!events.data || (!isNew && !detail.data)) return <DialogLoading title={title} error={events.error ?? detail.error} />
   return (
-    <DialogForm title={title} onSubmit={submit} submitting={save.isPending} submitLabel={isNew ? t("Thêm webhook") : t("Lưu thay đổi")}>
+    <DialogForm title={title} onSubmit={submit} submitting={save.isPending} submitLabel={isNew ? t("Add webhook") : t("Save changes")}>
       <div className="grid gap-4">
         {errors.form ? (
           <Alert variant="destructive">
@@ -498,22 +498,22 @@ export function WebhookFormPage() {
             <AlertDescription>{errors.form}</AlertDescription>
           </Alert>
         ) : null}
-        <Section title={t("Bên nhận")}>
-          <Field label={t("Tên")} htmlFor="name" required error={errors.name}>
+        <Section title={t("Receiver")}>
+          <Field label={t("Name")} htmlFor="name" required error={errors.name}>
             <Input id="name" value={form.name} maxLength={200} aria-invalid={!!errors.name} onChange={(event) => setForm((f) => ({ ...f, name: event.target.value }))} />
           </Field>
-          <Field label={t("Địa chỉ nhận")} htmlFor="url" required error={errors.url} hint={t("Cửa hàng gửi POST có nội dung JSON tới địa chỉ này. Nên dùng https.")}>
+          <Field label={t("Receiving address")} htmlFor="url" required error={errors.url} hint={t("The store sends a POST with a JSON body to this address. Use https where you can.")}>
             <Input id="url" inputMode="url" placeholder="https://erp.example.com/vibecommerce" value={form.url} maxLength={2048} aria-invalid={!!errors.url} onChange={(event) => setForm((f) => ({ ...f, url: event.target.value }))} />
           </Field>
           <SwitchField
             id="active"
-            label={t("Đang bật")}
-            description={t("Khi tắt, sự kiện mới không được ghi lại; những sự kiện đang chờ sẽ gửi tiếp khi bật lại.")}
+            label={t("Enabled")}
+            description={t("While off, new events are not recorded; those already waiting are sent once it is on again.")}
             checked={form.isActive}
             onCheckedChange={(checked) => setForm((f) => ({ ...f, isActive: checked }))}
           />
         </Section>
-        <Section title={t("Sự kiện")} description={t("Đơn hàng và khách hàng gồm cả tên, số điện thoại, địa chỉ: chỉ gửi tới phần mềm bạn tin tưởng.")}>
+        <Section title={t("Events")} description={t("Orders and customers include names, phone numbers and addresses: only send them to software you trust.")}>
           {errors.events ? <p className="text-sm text-destructive">{errors.events}</p> : null}
           {events.data.map((name) => (
             <CheckboxField
@@ -570,34 +570,34 @@ export function WebhookDetailPage() {
       actions={
         <>
           <Button type="button" disabled={test.isPending} onClick={() => test.mutate()}>
-            <SendIcon aria-hidden /> {test.isPending ? t("Đang gửi…") : t("Gửi thử")}
+            <SendIcon aria-hidden /> {test.isPending ? t("Sending…") : t("Send a test")}
           </Button>
           <Button variant="outline" render={<Link to="edit" />}>
-            <PencilIcon aria-hidden /> {t("Sửa")}
+            <PencilIcon aria-hidden /> {t("Edit")}
           </Button>
           <ConfirmAction
             trigger={
               <Button type="button" variant="outline">
-                <KeyRoundIcon aria-hidden /> {t("Tạo mã ký mới")}
+                <KeyRoundIcon aria-hidden /> {t("New signing secret")}
               </Button>
             }
-            title={t("Tạo mã ký mới?")}
-            description={t("Mã cũ ngừng dùng ngay: phần mềm nhận sẽ từ chối yêu cầu cho tới khi bạn nhập mã mới vào đó.")}
-            confirmLabel={t("Tạo mã ký mới")}
+            title={t("Make a new signing secret?")}
+            description={t("The old one is no longer used at once: the receiving software refuses requests until you enter the new one there.")}
+            confirmLabel={t("New signing secret")}
             onConfirm={async () => setSecret((await api<{ secret: string }>(`/api/webhooks/${id}/secret`, { method: "POST" })).secret)}
           />
           <ConfirmAction
             trigger={
               <Button type="button" variant="ghost" className="text-destructive hover:text-destructive">
-                <Trash2Icon aria-hidden /> {t("Xoá")}
+                <Trash2Icon aria-hidden /> {t("Delete")}
               </Button>
             }
-            title={t("Xoá webhook {0}?", [hook.name])}
-            description={t("Cửa hàng ngừng báo cho phần mềm này, và lịch sử gửi cũng bị xoá.")}
-            confirmLabel={t("Xoá webhook")}
+            title={t("Delete webhook {0}?", [hook.name])}
+            description={t("The store stops telling this software, and the delivery history is deleted too.")}
+            confirmLabel={t("Delete webhook")}
             onConfirm={async () => {
               await api(`/api/webhooks/${id}`, { method: "DELETE" })
-              toast.success(t("Đã xoá webhook {0}", [hook.name]))
+              toast.success(t("Webhook {0} deleted", [hook.name]))
               close()
               queryClient.invalidateQueries({ queryKey: HOOKS, exact: true })
             }}
@@ -607,12 +607,12 @@ export function WebhookDetailPage() {
     >
       <div className="grid gap-4">
         {secret ? <SecretView secret={secret} /> : null}
-        <DetailSection title={t("Thông tin")} actions={<StatusChip tone={hook.isActive ? "green" : "grey"}>{hook.isActive ? t("Đang bật") : t("Đã tắt")}</StatusChip>}>
+        <DetailSection title={t("Information")} actions={<StatusChip tone={hook.isActive ? "green" : "grey"}>{hook.isActive ? t("Enabled") : t("Not enabled")}</StatusChip>}>
           <DetailList>
-            <DetailRow label={t("Địa chỉ nhận")}>
+            <DetailRow label={t("Receiving address")}>
               <span className="break-all">{hook.url}</span>
             </DetailRow>
-            <DetailRow label={t("Sự kiện")}>
+            <DetailRow label={t("Events")}>
               <ul className="grid gap-1">
                 {hook.events.map((name) => (
                   <li key={name}>{eventLabel(name)}</li>
@@ -622,8 +622,8 @@ export function WebhookDetailPage() {
           </DetailList>
         </DetailSection>
         <Section
-          title={t("Lịch sử gửi")}
-          description={t("Giữ 30 ngày. Bấm một dòng để xem nội dung đã gửi.")}
+          title={t("Deliveries")}
+          description={t("Kept for 30 days. Click a row to see what was sent.")}
           actions={
             <SelectInput
               value={status}
@@ -631,8 +631,8 @@ export function WebhookDetailPage() {
                 setStatus(value)
                 setPage(1)
               }}
-              clearLabel={t("Mọi trạng thái")}
-              aria-label={t("Trạng thái")}
+              clearLabel={t("Every status")}
+              aria-label={t("Status")}
               options={Object.entries(DELIVERY_STATUS).map(([value, x]) => ({ value, label: x.label }))}
             />
           }
@@ -641,7 +641,7 @@ export function WebhookDetailPage() {
             <ErrorState error={deliveries.error} />
           ) : (
             <DataTable
-              caption={t("Lịch sử gửi")}
+              caption={t("Deliveries")}
               rows={deliveries.data?.items}
               isLoading={deliveries.isLoading}
               getRowKey={(x) => x.id}
@@ -650,21 +650,21 @@ export function WebhookDetailPage() {
               pageCount={deliveries.data?.numberOfPages ?? 1}
               total={deliveries.data?.totalRecord}
               onPageChange={setPage}
-              empty={<EmptyState title={t("Chưa gửi gì")} description={t("Bấm \"Gửi thử\" để kiểm tra phần mềm nhận.")} />}
+              empty={<EmptyState title={t("Nothing sent yet")} description={t("Press \"Send a test\" to check the receiving software.")} />}
               columns={[
                 {
                   key: "event",
-                  header: t("Sự kiện"),
+                  header: t("Events"),
                   cell: (x) => (
                     <Link to={`deliveries/${x.id}`} className="font-medium hover:underline">
                       {eventLabel(x.event)}
                     </Link>
                   ),
                 },
-                { key: "status", header: t("Trạng thái"), cell: (x) => <StatusDot tone={deliveryStatus(x.status).tone}>{deliveryStatus(x.status).label}</StatusDot> },
-                { key: "answer", header: t("Trả lời"), cell: (x) => (x.responseStatus ? `HTTP ${x.responseStatus}` : <span className="text-muted-foreground">—</span>) },
-                { key: "attempts", header: t("Số lần gửi"), className: "tabular-nums", cell: (x) => x.attempts },
-                { key: "time", header: t("Thời gian"), className: "whitespace-nowrap text-muted-foreground", cell: (x) => formatDateTime(x.createdOn) },
+                { key: "status", header: t("Status"), cell: (x) => <StatusDot tone={deliveryStatus(x.status).tone}>{deliveryStatus(x.status).label}</StatusDot> },
+                { key: "answer", header: t("Reply"), cell: (x) => (x.responseStatus ? `HTTP ${x.responseStatus}` : <span className="text-muted-foreground">—</span>) },
+                { key: "attempts", header: t("Attempts"), className: "tabular-nums", cell: (x) => x.attempts },
+                { key: "time", header: t("Time"), className: "whitespace-nowrap text-muted-foreground", cell: (x) => formatDateTime(x.createdOn) },
               ]}
             />
           )}
@@ -685,7 +685,7 @@ export function WebhookDeliveryPage() {
       queryClient.invalidateQueries({ queryKey: HOOKS })
     },
   })
-  if (!detail.data) return <DialogLoading title={t("Lần gửi")} error={detail.error} />
+  if (!detail.data) return <DialogLoading title={t("Delivery")} error={detail.error} />
   const { delivery, payload } = detail.data
   return (
     <DialogView
@@ -693,31 +693,31 @@ export function WebhookDeliveryPage() {
       description={formatDateTime(delivery.createdOn)}
       actions={
         <Button type="button" disabled={resend.isPending} onClick={() => resend.mutate()}>
-          <RefreshCwIcon aria-hidden /> {resend.isPending ? t("Đang gửi…") : t("Gửi lại")}
+          <RefreshCwIcon aria-hidden /> {resend.isPending ? t("Sending…") : t("Send again")}
         </Button>
       }
     >
       <div className="grid gap-4">
-        <DetailSection title={t("Kết quả")} actions={<StatusChip tone={deliveryStatus(delivery.status).tone}>{deliveryStatus(delivery.status).label}</StatusChip>}>
+        <DetailSection title={t("Result")} actions={<StatusChip tone={deliveryStatus(delivery.status).tone}>{deliveryStatus(delivery.status).label}</StatusChip>}>
           <DetailList>
-            <DetailRow label={t("Sự kiện")}>
+            <DetailRow label={t("Events")}>
               <span className="font-mono">{delivery.event}</span>
             </DetailRow>
-            <DetailRow label={t("Mã sự kiện")} hint={t("Giữ nguyên khi gửi lại: bên nhận dựa vào mã này để bỏ qua sự kiện đã xử lý.")}>
+            <DetailRow label={t("Event id")} hint={t("Stays the same when sent again: the receiver uses it to skip events it already handled.")}>
               <span className="font-mono break-all">{delivery.eventId}</span>
             </DetailRow>
-            <DetailRow label={t("Số lần gửi")}>{String(delivery.attempts)}</DetailRow>
-            <DetailRow label={t("Lần gửi gần nhất")}>{delivery.lastAttemptOn ? formatDateTime(delivery.lastAttemptOn) : null}</DetailRow>
-            {delivery.nextAttemptOn && delivery.attempts > 0 ? <DetailRow label={t("Gửi lại lúc")}>{formatDateTime(delivery.nextAttemptOn)}</DetailRow> : null}
-            <DetailRow label={t("Trả lời")}>{delivery.responseStatus ? `HTTP ${delivery.responseStatus}` : null}</DetailRow>
+            <DetailRow label={t("Attempts")}>{String(delivery.attempts)}</DetailRow>
+            <DetailRow label={t("Last delivery")}>{delivery.lastAttemptOn ? formatDateTime(delivery.lastAttemptOn) : null}</DetailRow>
+            {delivery.nextAttemptOn && delivery.attempts > 0 ? <DetailRow label={t("Next attempt")}>{formatDateTime(delivery.nextAttemptOn)}</DetailRow> : null}
+            <DetailRow label={t("Reply")}>{delivery.responseStatus ? `HTTP ${delivery.responseStatus}` : null}</DetailRow>
             {delivery.error ? (
-              <DetailRow label={t("Lỗi")}>
+              <DetailRow label={t("Error")}>
                 <span className="break-all">{delivery.error}</span>
               </DetailRow>
             ) : null}
           </DetailList>
         </DetailSection>
-        <Section title={t("Nội dung đã gửi")}>
+        <Section title={t("What was sent")}>
           <Code>{JSON.stringify(JSON.parse(payload), null, 2)}</Code>
         </Section>
       </div>

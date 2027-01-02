@@ -13,7 +13,7 @@ import { EMPTY_PRODUCT, NO_FILES, fieldErrors, saveProduct, validateProduct, typ
 
 
 /**
- * "Thêm sản phẩm": every group of the product on one form. After saving, the dialog turns into the
+ * "Add product": every group of the product on one form. After saving, the dialog turns into the
  * product's detail view (/products/:id), where each section is edited on its own.
  */
 export default function ProductCreatePage() {
@@ -38,7 +38,7 @@ export default function ProductCreatePage() {
   const save = useMutation({
     mutationFn: () => saveProduct(form, files),
     onSuccess: (saved) => {
-      toast.success(t("Đã thêm “{0}”", [form.name]))
+      toast.success(t("Added “{0}”", [form.name]))
       void queryClient.invalidateQueries({ queryKey: ["products"] })
       replacePath(`/products/${saved.id}`)
     },
@@ -53,7 +53,7 @@ export default function ProductCreatePage() {
     const next = validateProduct(form)
     setErrors(next)
     if (Object.keys(next).length) {
-      toast.error(t("Kiểm tra lại các trường được đánh dấu."))
+      toast.error(t("Check the highlighted fields."))
       return
     }
     save.mutate()
@@ -61,24 +61,24 @@ export default function ProductCreatePage() {
 
   return (
     <DialogForm
-      title={t("Thêm sản phẩm")}
-      description={t("Điền thông tin cơ bản, giá và ảnh. Có thể chỉnh thêm sau.")}
+      title={t("Add product")}
+      description={t("Fill in the basic details, price and images. You can edit more later.")}
       onSubmit={submit}
       submitting={save.isPending}
-      submitLabel={t("Thêm sản phẩm")}
+      submitLabel={t("Add product")}
     >
       <div inert={save.isPending} className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] 2xl:grid-cols-[minmax(0,1fr)_24rem]">
         <div className="grid min-w-0 content-start gap-6">
-          <Section title={t("Thông tin chung")}>
+          <Section title={t("General information")}>
             <GeneralFields form={form} set={set} errors={errors} setForm={setForm} slugTouched={slugTouched} onSlugTouched={() => setSlugTouched(true)} />
           </Section>
-          <Section title={t("Giá bán")}>
+          <Section title={t("Price")}>
             <PricingFields form={form} set={set} errors={errors} />
           </Section>
-          <Section title={t("Hình ảnh")} description={t("Ảnh đại diện hiện ở danh sách sản phẩm; các ảnh khác hiện trong thư viện ảnh của trang sản phẩm.")}>
+          <Section title={t("Images")} description={t("The thumbnail appears in product lists; other images appear in the product page gallery.")}>
             <MediaFields form={form} set={set} files={files} setFiles={setFiles} />
           </Section>
-          <Section title={t("Tuỳ chọn và biến thể")} description={t("Ví dụ kích cỡ hoặc màu sắc. Mỗi biến thể có giá, SKU, ảnh và tồn kho riêng.")}>
+          <Section title={t("Options and variations")} description={t("For example size or color. Each variation has its own price, SKU, image and stock.")}>
             <VariationsEditor
               productName={form.name}
               baseSku={form.sku}
@@ -90,37 +90,37 @@ export default function ProductCreatePage() {
             />
             {errors.variations ? <FieldError>{errors.variations}</FieldError> : null}
           </Section>
-          <Section title={t("Thuộc tính")} description={t("Thông số dạng bảng như Xuất xứ, Chất liệu. Quản lý danh sách thuộc tính ở mục Thuộc tính sản phẩm.")}>
+          <Section title={t("Attributes")} description={t("Table-style specifications such as Origin or Material. Manage the attribute list under Product attributes.")}>
             <AttributesEditor attributes={form.attributes} onChange={(attributes) => set("attributes", attributes)} />
           </Section>
           <LinkedProductsPanel
-            title={t("Sản phẩm liên quan")}
-            description={t("Hiện ở cuối trang sản phẩm, mục “Thường mua cùng”.")}
+            title={t("Related products")}
+            description={t("Shown at the bottom of the product page under “Frequently bought together”.")}
             items={form.relatedProducts}
             onChange={(next) => set("relatedProducts", next)}
           />
           <LinkedProductsPanel
-            title={t("Gợi ý bán kèm")}
-            description={t("Hiện ở cuối trang sản phẩm, bên dưới sản phẩm liên quan, để gợi ý mua thêm.")}
+            title={t("Cross-sell suggestions")}
+            description={t("Shown at the bottom of the product page, below related products, as extra suggestions.")}
             items={form.crossSellProducts}
             onChange={(next) => set("crossSellProducts", next)}
           />
-          <Section title={t("Tài liệu đính kèm")} description={t("Ví dụ hướng dẫn sử dụng, chứng nhận (PDF).")}>
+          <Section title={t("Attached documents")} description={t("For example user manuals, certificates (PDF).")}>
             <DocumentsFields form={form} set={set} files={files} setFiles={setFiles} />
           </Section>
-          <Section title={t("Tối ưu tìm kiếm (SEO)")}>
+          <Section title={t("Search engine optimization (SEO)")}>
             <SeoFields form={form} set={set} />
           </Section>
         </div>
 
         <div className="grid content-start gap-6">
-          <Section title={t("Trạng thái")}>
+          <Section title={t("Status")}>
             <StatusFields form={form} set={set} />
           </Section>
-          <Section title={t("Phân loại")}>
+          <Section title={t("Classification")}>
             <OrganizeFields form={form} set={set} />
           </Section>
-          <Section title={t("Kho hàng")}>
+          <Section title={t("Inventory")}>
             <InventoryFields form={form} set={set} />
           </Section>
         </div>

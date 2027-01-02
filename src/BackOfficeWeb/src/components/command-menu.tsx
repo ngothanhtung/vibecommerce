@@ -16,13 +16,13 @@ type OrderHit = { id: number; customerName: string | null; customerEmail: string
 type ProductHit = { id: number; name: string; sku?: string | null; price?: number; thumbnailImageUrl?: string | null }
 type CustomerHit = { id: number; fullName: string; email: string | null; phoneNumber?: string | null }
 
-/** A page of the admin with the group it belongs to ("Bán hàng > Vận đơn"). */
+/** A page of the admin with the group it belongs to ("Sales > Shipments"). */
 type PageHit = NavItem & { path: string }
 
 const HITS = 5
 const isMac = /Mac|iPhone|iPad/.test(navigator.platform)
 
-/** Lower case without accents, so "don hang" finds "Đơn hàng". */
+/** Lower case without accents, so "don hang" finds "Orders". */
 const plain = (value: string) => value.toLowerCase().replaceAll("đ", "d").normalize("NFD").replace(/\p{M}/gu, "")
 
 /** ⌘K / Ctrl+K: jump to a page, a quick action, or an order, product or customer. The search runs on the server lists. */
@@ -41,12 +41,12 @@ export function CommandMenu() {
 
   return (
     <>
-      <Button variant="outline" size="sm" aria-label={t("Tìm nhanh")} aria-keyshortcuts="Meta+K Control+K" onClick={() => setOpen(true)}>
+      <Button variant="outline" size="sm" aria-label={t("Quick search")} aria-keyshortcuts="Meta+K Control+K" onClick={() => setOpen(true)}>
         <SearchIcon aria-hidden />
-        <span className="hidden text-muted-foreground lg:inline">{t("Tìm nhanh")}</span>
+        <span className="hidden text-muted-foreground lg:inline">{t("Quick search")}</span>
         <kbd className="hidden font-sans text-xs text-muted-foreground lg:inline">{isMac ? "⌘K" : "Ctrl K"}</kbd>
       </Button>
-      <CommandDialog open={open} onOpenChange={setOpen} title={t("Tìm nhanh")} description={t("Tìm trang, đơn hàng, sản phẩm, khách hàng")} className="sm:max-w-xl">
+      <CommandDialog open={open} onOpenChange={setOpen} title={t("Quick search")} description={t("Search pages, orders, products, customers")} className="sm:max-w-xl">
         {/* Mounted only while open: every opening starts from an empty box. */}
         <CommandMenuBody onClose={() => setOpen(false)} />
       </CommandDialog>
@@ -113,21 +113,21 @@ function CommandMenuBody({ onClose }: { onClose: () => void }) {
   }
 
   return (
-    <Command shouldFilter={false} label={t("Tìm nhanh")}>
-      <CommandInput autoFocus value={term} onValueChange={setTerm} placeholder={t("Tìm trang, đơn hàng, sản phẩm, khách hàng…")} />
+    <Command shouldFilter={false} label={t("Quick search")}>
+      <CommandInput autoFocus value={term} onValueChange={setTerm} placeholder={t("Search pages, orders, products, customers…")} />
       <CommandList className="max-h-[min(28rem,60svh)]">
         <CommandEmpty>
           {waiting ? (
             <span className="inline-flex items-center gap-2 text-muted-foreground">
-              <LoaderCircleIcon className="size-4 animate-spin" aria-hidden /> {t("Đang tìm…")}
+              <LoaderCircleIcon className="size-4 animate-spin" aria-hidden /> {t("Searching…")}
             </span>
           ) : (
-            t("Không tìm thấy kết quả nào.")
+            t("No results found.")
           )}
         </CommandEmpty>
-        {failed && !waiting ? <p className="px-3 py-2 text-sm text-destructive">{t("Không tìm được trong dữ liệu. Hãy thử lại.")}</p> : null}
+        {failed && !waiting ? <p className="px-3 py-2 text-sm text-destructive">{t("Could not search the data. Try again.")}</p> : null}
         {orderHits.length ? (
-          <CommandGroup heading={t("Đơn hàng")}>
+          <CommandGroup heading={t("Orders")}>
             {orderHits.map((order) => (
               <CommandItem key={order.id} value={`order-${order.id}`} onSelect={() => go(`/orders/${order.id}`)}>
                 <ShoppingBagIcon aria-hidden />
@@ -140,7 +140,7 @@ function CommandMenuBody({ onClose }: { onClose: () => void }) {
           </CommandGroup>
         ) : null}
         {productHits.length ? (
-          <CommandGroup heading={t("Sản phẩm")}>
+          <CommandGroup heading={t("Products")}>
             {productHits.map((product) => (
               <CommandItem key={product.id} value={`product-${product.id}`} onSelect={() => go(`/products/${product.id}`)}>
                 <span className="grid size-6 shrink-0 place-items-center overflow-hidden rounded-sm border bg-muted/40">
@@ -154,7 +154,7 @@ function CommandMenuBody({ onClose }: { onClose: () => void }) {
           </CommandGroup>
         ) : null}
         {customerHits.length ? (
-          <CommandGroup heading={t("Khách hàng")}>
+          <CommandGroup heading={t("Customers")}>
             {customerHits.map((customer) => (
               <CommandItem key={customer.id} value={`customer-${customer.id}`} onSelect={() => go(`/customers/${customer.id}`)}>
                 <UserRoundIcon aria-hidden />
@@ -165,7 +165,7 @@ function CommandMenuBody({ onClose }: { onClose: () => void }) {
           </CommandGroup>
         ) : null}
         {pageHits.length ? (
-          <CommandGroup heading={t("Trang")}>
+          <CommandGroup heading={t("Page")}>
             {pageHits.map((item) => (
               <CommandItem key={item.to} value={`page-${item.to}`} onSelect={() => go(item.to)}>
                 <item.icon aria-hidden />
@@ -176,7 +176,7 @@ function CommandMenuBody({ onClose }: { onClose: () => void }) {
           </CommandGroup>
         ) : null}
         {actions.length ? (
-          <CommandGroup heading={t("Thao tác nhanh")}>
+          <CommandGroup heading={t("Quick actions")}>
             {actions.map((item) => (
               <CommandItem key={item.to} value={`action-${item.to}`} onSelect={() => go(item.to)}>
                 <item.icon aria-hidden />

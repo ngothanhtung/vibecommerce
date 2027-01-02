@@ -108,7 +108,7 @@ public class AdminCheckoutService(
         if (draftId != null && await _draftRepository.Query().Where(x => x.Id == draftId && x.CompletedOn == null)
             .ExecuteUpdateAsync(s => s.SetProperty(x => x.CompletedOn, DateTimeOffset.UtcNow)) == 0)
         {
-            return Result.Fail<long>("Đơn nháp này đã tạo thành đơn hàng hoặc đã bị xoá.");
+            return Result.Fail<long>("This draft has become an order or was deleted.");
         }
 
         var created = await _orderService.CreateOrder(checkout.Id, "CashOnDelivery", 0);

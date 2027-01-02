@@ -68,7 +68,7 @@ function sample(row: EditRow, storeAmount: number) {
 const roundOptions = (row: CurrencyRow) => {
   const steps = row.decimalPlaces > 0 ? [0.05, 0.1, 0.5, 1] : [10, 50, 100, 500, 1000]
   if (row.roundTo && !steps.includes(row.roundTo)) steps.push(row.roundTo)
-  return [{ value: "0", label: t("Không làm tròn thêm") }, ...steps.map((s) => ({ value: String(s), label: t("Đến {0}", [s.toLocaleString(locale)]) }))]
+  return [{ value: "0", label: t("No extra rounding") }, ...steps.map((s) => ({ value: String(s), label: t("To {0}", [s.toLocaleString(locale)]) }))]
 }
 
 function CurrencyForm({ settings }: { settings: CurrencySettings }) {
@@ -97,7 +97,7 @@ function CurrencyForm({ settings }: { settings: CurrencySettings }) {
         },
       }),
     onSuccess: () => {
-      toast.success(t("Đã lưu tiền tệ"))
+      toast.success(t("Currencies saved"))
       queryClient.invalidateQueries({ queryKey: ["currencies"] })
     },
   })
@@ -105,45 +105,45 @@ function CurrencyForm({ settings }: { settings: CurrencySettings }) {
   return (
     <>
       <PageHeader
-        title={t("Tiền tệ")}
-        description={t("Khách xem giá bằng tiền tệ họ chọn, theo tỷ giá bạn đặt. Đơn hàng luôn thu bằng tiền tệ của cửa hàng.")}
+        title={t("Currency")}
+        description={t("Shoppers see prices in the currency they pick, at the rates you set. Orders are always charged in the store's currency.")}
         actions={
           <Button disabled={save.isPending || rows.some((r) => !r.shown)} onClick={() => save.mutate()}>
-            {save.isPending ? t("Đang lưu…") : t("Lưu")}
+            {save.isPending ? t("Saving…") : t("Save")}
           </Button>
         }
       />
       <div className="grid gap-6">
         {rows.some((r) => r.isReferenceRate) ? (
           <Alert>
-            <AlertTitle>{t("Tỷ giá bên dưới chỉ để tham khảo")}</AlertTitle>
-            <AlertDescription>{t("Hãy nhập tỷ giá thật trước khi bật một tiền tệ. Tỷ giá không tự cập nhật.")}</AlertDescription>
+            <AlertTitle>{t("The rates below are only a reference")}</AlertTitle>
+            <AlertDescription>{t("Enter the real rate before turning a currency on. Rates do not update by themselves.")}</AlertDescription>
           </Alert>
         ) : null}
-        <Section title={t("Tiền tệ khách được chọn")} description={t("Nút đổi tiền tệ chỉ hiện trên cửa hàng khi có từ hai tiền tệ trở lên.")}>
+        <Section title={t("Currencies shoppers can pick")} description={t("The storefront shows a currency picker once there are two or more.")}>
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>{t("Bật")}</TableHead>
-                <TableHead>{t("Tiền tệ")}</TableHead>
-                <TableHead>{t("Tỷ giá")}</TableHead>
-                <TableHead>{t("Làm tròn")}</TableHead>
-                <TableHead className="text-right">{t("{0} hiển thị là", [formatIn(store, amount)])}</TableHead>
+                <TableHead>{t("On")}</TableHead>
+                <TableHead>{t("Currency")}</TableHead>
+                <TableHead>{t("Exchange rate")}</TableHead>
+                <TableHead>{t("Rounding")}</TableHead>
+                <TableHead className="text-right">{t("{0} shows as", [formatIn(store, amount)])}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               <TableRow>
                 <TableCell>
-                  <Switch checked disabled aria-label={t("Bật {0}", [store.code])} />
+                  <Switch checked disabled aria-label={t("Turn on {0}", [store.code])} />
                 </TableCell>
                 <TableCell>
                   <span className="flex items-center gap-2">
-                    <span className="font-medium">{store.code}</span> {currencyName(store.code)} <Badge variant="outline">{t("Cửa hàng thu tiền bằng")}</Badge>
+                    <span className="font-medium">{store.code}</span> {currencyName(store.code)} <Badge variant="outline">{t("Store charges in")}</Badge>
                   </span>
                 </TableCell>
                 <TableCell colSpan={2}>
                   <Link className="text-muted-foreground hover:underline" to="/settings">
-                    {t("Đổi trong Cài đặt")}
+                    {t("Change in Settings")}
                   </Link>
                 </TableCell>
                 <TableCell className="text-right tabular-nums">{formatIn(store, amount)}</TableCell>
@@ -151,7 +151,7 @@ function CurrencyForm({ settings }: { settings: CurrencySettings }) {
               {rows.map((r) => (
                 <TableRow key={r.code}>
                   <TableCell>
-                    <Switch checked={r.isEnabled} onCheckedChange={(on) => toggle(r, Boolean(on))} aria-label={t("Bật {0}", [r.code])} />
+                    <Switch checked={r.isEnabled} onCheckedChange={(on) => toggle(r, Boolean(on))} aria-label={t("Turn on {0}", [r.code])} />
                   </TableCell>
                   <TableCell>
                     <span className="font-medium">{r.code}</span> {currencyName(r.code)}
@@ -161,7 +161,7 @@ function CurrencyForm({ settings }: { settings: CurrencySettings }) {
                       <span className="w-16 whitespace-nowrap text-muted-foreground">1 {r.inverse ? r.code : store.code} =</span>
                       <NumberInput
                         className="w-32"
-                        aria-label={t("Tỷ giá {0}", [r.code])}
+                        aria-label={t("{0} rate", [r.code])}
                         aria-invalid={!r.shown || undefined}
                         value={r.shown}
                         decimals={RATE_DECIMALS}
@@ -173,7 +173,7 @@ function CurrencyForm({ settings }: { settings: CurrencySettings }) {
                   <TableCell>
                     <SelectInput
                       className="w-44"
-                      aria-label={t("Làm tròn {0}", [r.code])}
+                      aria-label={t("{0} rounding", [r.code])}
                       value={String(r.roundTo)}
                       onValueChange={(value) => change(r.code, { roundTo: Number(value) })}
                       options={roundOptions(r)}
@@ -185,7 +185,7 @@ function CurrencyForm({ settings }: { settings: CurrencySettings }) {
             </TableBody>
           </Table>
         </Section>
-        <Section title={t("Tiền tệ mặc định theo ngôn ngữ")} description={t("Khách mở cửa hàng bằng ngôn ngữ nào thì thấy giá bằng tiền tệ này, cho đến khi tự chọn tiền tệ khác.")}>
+        <Section title={t("Default currency per language")} description={t("Shoppers of a language see prices in this currency until they pick another one.")}>
           {languages.map((l) => (
             <Field key={l.id} label={l.name} htmlFor={`currency-${l.id}`}>
               <SelectInput

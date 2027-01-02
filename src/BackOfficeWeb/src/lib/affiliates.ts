@@ -7,43 +7,43 @@ import type { StatusTone } from "@/components/status"
 
 /** AffiliateStatus (Module.Core). */
 export const AFFILIATE_STATUS: Record<number, { label: string; tone: StatusTone }> = {
-  10: { label: t("Chờ duyệt"), tone: "amber" },
-  20: { label: t("Đang hoạt động"), tone: "green" },
-  30: { label: t("Tạm dừng"), tone: "grey" },
-  40: { label: t("Từ chối"), tone: "red" },
+  10: { label: t("Pending approval"), tone: "amber" },
+  20: { label: t("Active"), tone: "green" },
+  30: { label: t("Paused"), tone: "grey" },
+  40: { label: t("Reject"), tone: "red" },
 }
 
 /** AffiliateCommissionStatus (Module.Orders). */
 export const COMMISSION_STATUS: Record<number, { label: string; tone: StatusTone }> = {
-  10: { label: t("Chờ duyệt"), tone: "amber" },
-  20: { label: t("Đã duyệt"), tone: "blue" },
-  30: { label: t("Đã trả"), tone: "green" },
-  40: { label: t("Đã huỷ"), tone: "red" },
+  10: { label: t("Pending approval"), tone: "amber" },
+  20: { label: t("Approved"), tone: "blue" },
+  30: { label: t("Paid out"), tone: "green" },
+  40: { label: t("Canceled"), tone: "red" },
 }
 
 /** AffiliatePayoutStatus (Module.Orders). */
 export const PAYOUT_STATUS: Record<number, { label: string; tone: StatusTone }> = {
-  10: { label: t("Chờ xử lý"), tone: "amber" },
-  20: { label: t("Đang chuyển khoản"), tone: "blue" },
-  30: { label: t("Đã trả"), tone: "green" },
-  40: { label: t("Từ chối"), tone: "red" },
+  10: { label: t("Pending"), tone: "amber" },
+  20: { label: t("Transfer in progress"), tone: "blue" },
+  30: { label: t("Paid out"), tone: "green" },
+  40: { label: t("Reject"), tone: "red" },
 }
 
 /** AffiliateRateSource (Module.Orders): where the percent of a commission line comes from. */
 export const RATE_SOURCE: Record<number, string> = {
-  0: t("Mặc định"),
-  1: t("Hạng"),
-  2: t("Tỉ lệ riêng"),
-  3: t("Thương hiệu"),
-  4: t("Danh mục"),
-  5: t("Sản phẩm"),
+  0: t("Default"),
+  1: t("Tiers"),
+  2: t("Own rate"),
+  3: t("Brands"),
+  4: t("Category"),
+  5: t("Products"),
 }
 
-/** "Danh mục Điện thoại", "Hạng Vàng", "Mặc định". */
+/** "Danh mục Điện thoại", "Hạng Vàng", "Default". */
 export const rateSourceLabel = (source: number, name?: string | null) => (name ? `${RATE_SOURCE[source] ?? source} ${name}` : (RATE_SOURCE[source] ?? String(source)))
 
 /** AffiliateCommissionTarget (Module.Orders). */
-export const RULE_TARGET: Record<number, string> = { 1: t("Danh mục"), 2: t("Thương hiệu"), 3: t("Sản phẩm") }
+export const RULE_TARGET: Record<number, string> = { 1: t("Category"), 2: t("Brands"), 3: t("Products") }
 
 export type AffiliateTier = { id: number; name: string; rate: number; minSales: number; description: string | null; affiliateCount: number }
 

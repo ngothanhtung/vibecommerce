@@ -13,8 +13,8 @@ export function LoginForm({ returnUrl }: { returnUrl: string }) {
 
   return (
     <>
-      <h1 className="text-3xl font-semibold">{t("Đăng nhập")}</h1>
-      <p className="mt-2 text-sm text-muted">{t("Giỏ hàng hiện tại sẽ được chuyển vào tài khoản của bạn.")}</p>
+      <h1 className="text-3xl font-semibold">{t("Sign in")}</h1>
+      <p className="mt-2 text-sm text-muted">{t("Your current cart will move to your account.")}</p>
       <form
         className="mt-8 space-y-5"
         onSubmit={(e) => {
@@ -28,20 +28,20 @@ export function LoginForm({ returnUrl }: { returnUrl: string }) {
       >
         {error && <p className="alert-error">{error}</p>}
         <TextField label={t("Email")} name="email" type="email" required autoComplete="email" />
-        <TextField label={t("Mật khẩu")} name="password" type="password" required autoComplete="current-password" />
+        <TextField label={t("Password")} name="password" type="password" required autoComplete="current-password" />
         <div className="text-right">
           <Link href="/forgot-password" className="text-sm text-brand hover:underline">
-            {t("Quên mật khẩu?")}
+            {t("Forgot password?")}
           </Link>
         </div>
         <SubmitButton pending={pending} className="w-full">
-          {t("Đăng nhập")}
+          {t("Sign in")}
         </SubmitButton>
       </form>
       <p className="mt-8 text-center text-sm text-muted">
-        {t("Chưa có tài khoản?")}{" "}
+        {t("No account yet?")}{" "}
         <Link href={`/register?returnUrl=${encodeURIComponent(returnUrl)}`} className="font-medium text-brand hover:underline">
-          {t("Đăng ký")}
+          {t("Register")}
         </Link>
       </p>
     </>

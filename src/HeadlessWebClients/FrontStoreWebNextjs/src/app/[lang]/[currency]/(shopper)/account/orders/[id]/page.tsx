@@ -14,7 +14,7 @@ import type { MapSettings, OrderDetail, ShipmentTracking } from "@/lib/types";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/[currency]/account/orders/[id]">): Promise<Metadata> {
   const [{ t }, { id }] = await Promise.all([getT(), params]);
-  return { title: t("Đơn hàng #{0}", id), robots: { index: false } };
+  return { title: t("Order #{0}", id), robots: { index: false } };
 }
 
 export default async function OrderPage({ params }: PageProps<"/[lang]/[currency]/account/orders/[id]">) {
@@ -27,36 +27,36 @@ export default async function OrderPage({ params }: PageProps<"/[lang]/[currency
 
   const totals = order.totals;
   const rows: [string, string, boolean?][] = [
-    [t("Tạm tính"), totals.subTotalText],
-    ...(totals.discountAmount > 0 ? [[t("Giảm giá"), `−${totals.discountAmountText}`] as [string, string]] : []),
-    [t("Phí vận chuyển"), totals.shippingFeeAmountText],
-    ...(totals.taxAmount > 0 ? [[t("Thuế"), totals.taxAmountText] as [string, string]] : []),
-    ...(totals.paymentFeeAmount > 0 ? [[t("Phí thanh toán"), totals.paymentFeeAmountText] as [string, string]] : []),
+    [t("Subtotal"), totals.subTotalText],
+    ...(totals.discountAmount > 0 ? [[t("Discount"), `−${totals.discountAmountText}`] as [string, string]] : []),
+    [t("Shipping fee"), totals.shippingFeeAmountText],
+    ...(totals.taxAmount > 0 ? [[t("Tax"), totals.taxAmountText] as [string, string]] : []),
+    ...(totals.paymentFeeAmount > 0 ? [[t("Payment fee"), totals.paymentFeeAmountText] as [string, string]] : []),
     ...(order.rewardPoints.redeemedPoints > 0
-      ? [[t("Điểm thưởng ({0} điểm)", order.rewardPoints.redeemedPoints.toLocaleString(culture)), `−${totals.redeemedRewardPointsAmountText}`] as [string, string]]
+      ? [[t("Reward points ({0} points)", order.rewardPoints.redeemedPoints.toLocaleString(culture)), `−${totals.redeemedRewardPointsAmountText}`] as [string, string]]
       : []),
     ...(totals.giftCardAmount > 0
-      ? [[t("Thẻ quà tặng ({0})", order.giftCards.map((g) => g.code).join(", ")), `−${totals.giftCardAmountText}`] as [string, string]]
+      ? [[t("Gift cards ({0})", order.giftCards.map((g) => g.code).join(", ")), `−${totals.giftCardAmountText}`] as [string, string]]
       : []),
-    [t("Tổng cộng"), totals.orderTotalText, true],
+    [t("Total"), totals.orderTotalText, true],
   ];
 
   return (
     <section className="space-y-6">
       <Link href="/account/orders" className="inline-flex items-center gap-1.5 text-sm text-muted hover:text-ink">
-        <ArrowLeft className="size-4" /> {t("Đơn hàng của tôi")}
+        <ArrowLeft className="size-4" /> {t("My orders")}
       </Link>
       <div className="flex flex-wrap items-center gap-3">
-        <h2 className="text-3xl font-semibold">{t("Đơn hàng #{0}", order.id)}</h2>
+        <h2 className="text-3xl font-semibold">{t("Order #{0}", order.id)}</h2>
         <OrderStatus status={order.status} t={t} />
       </div>
       <p className="text-sm text-muted">{formatDate(order.createdOn, culture, store.timeZone, true)}</p>
       {order.canRequestReturn && (
         <div className="flex flex-wrap items-center gap-3">
           <Link href={`/account/orders/${order.id}/return`} className="btn-outline">
-            <Undo2 className="size-4" /> {t("Trả hàng")}
+            <Undo2 className="size-4" /> {t("Return items")}
           </Link>
-          <span className="text-sm text-muted">{t("Đơn hàng có vấn đề? Gửi yêu cầu trả hoặc đổi hàng.")}</span>
+          <span className="text-sm text-muted">{t("Something wrong with your order? Ask to return or exchange it.")}</span>
         </div>
       )}
 
@@ -72,7 +72,7 @@ export default async function OrderPage({ params }: PageProps<"/[lang]/[currency
               <div className="flex-1 text-sm">
                 <p className="font-medium">{item.productName}</p>
                 {item.options.length > 0 && <p className="text-muted">{item.options.map((o) => `${o.name}: ${o.value}`).join(" · ")}</p>}
-                {item.giftCardRecipient && <p className="text-muted">{t("Thẻ quà tặng cho {0}", item.giftCardRecipient)}</p>}
+                {item.giftCardRecipient && <p className="text-muted">{t("Gift card for {0}", item.giftCardRecipient)}</p>}
                 <p className="mt-1 text-muted">
                   {item.productPriceText} × {item.quantity}
                 </p>
@@ -91,21 +91,21 @@ export default async function OrderPage({ params }: PageProps<"/[lang]/[currency
         </dl>
         {order.viewedCurrency && (
           <p className="border-t border-line px-5 py-3 text-sm text-muted">
-            {t("Lúc đặt bạn xem giá bằng {0}: khoảng {1}.", order.viewedCurrency.code, order.viewedCurrency.orderTotalText)}
+            {t("You ordered with prices in {0}: about {1}.", order.viewedCurrency.code, order.viewedCurrency.orderTotalText)}
           </p>
         )}
         {order.giftCards.some((g) => g.returned) && (
           <p className="flex items-center gap-1.5 border-t border-line px-5 py-3 text-sm text-muted">
             <Ticket className="size-4" />
-            {t("Số tiền trả bằng thẻ quà tặng đã được hoàn lại vào thẻ.")}
+            {t("The amount paid with gift cards was given back to the cards.")}
           </p>
         )}
         {order.rewardPoints.earnedPoints > 0 && (
           <p className="flex items-center gap-1.5 border-t border-line px-5 py-3 text-sm text-muted">
             <Gift className="size-4" />
             {order.rewardPoints.earnedReversed
-              ? t("{0} điểm thưởng của đơn hàng này đã bị thu hồi.", order.rewardPoints.earnedPoints.toLocaleString(culture))
-              : t("Đơn hàng này giúp bạn tích {0} điểm thưởng.", order.rewardPoints.earnedPoints.toLocaleString(culture))}
+              ? t("The {0} reward points of this order were taken back.", order.rewardPoints.earnedPoints.toLocaleString(culture))
+              : t("This order earned you {0} reward points.", order.rewardPoints.earnedPoints.toLocaleString(culture))}
           </p>
         )}
       </div>
@@ -113,7 +113,7 @@ export default async function OrderPage({ params }: PageProps<"/[lang]/[currency
       <div className="grid gap-6 sm:grid-cols-2">
         {order.shippingAddress && (
           <div className="card p-5 text-sm">
-            <p className="font-semibold">{t("Địa chỉ giao hàng")}</p>
+            <p className="font-semibold">{t("Shipping address")}</p>
             <p className="mt-2">
               {order.shippingAddress.contactName} · {order.shippingAddress.phone}
             </p>
@@ -121,21 +121,21 @@ export default async function OrderPage({ params }: PageProps<"/[lang]/[currency
           </div>
         )}
         <div className="card space-y-1 p-5 text-sm">
-          <p className="font-semibold">{t("Thanh toán & vận chuyển")}</p>
+          <p className="font-semibold">{t("Payment & shipping")}</p>
           <p className="pt-1">
-            <span className="text-muted">{t("Phương thức thanh toán")}:</span> {order.paymentMethod ?? "—"}
+            <span className="text-muted">{t("Payment method")}:</span> {order.paymentMethod ?? "—"}
           </p>
           <p>
-            <span className="text-muted">{t("Vận chuyển")}:</span> {order.shippingMethod ?? "—"}
+            <span className="text-muted">{t("Shipping")}:</span> {order.shippingMethod ?? "—"}
           </p>
           {order.couponCode && (
             <p>
-              <span className="text-muted">{t("Mã giảm giá")}:</span> {order.couponCode}
+              <span className="text-muted">{t("Coupon code")}:</span> {order.couponCode}
             </p>
           )}
           {order.orderNote && (
             <p>
-              <span className="text-muted">{t("Ghi chú")}:</span> {order.orderNote}
+              <span className="text-muted">{t("Note")}:</span> {order.orderNote}
             </p>
           )}
         </div>

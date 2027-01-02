@@ -96,17 +96,17 @@ public class LanguageAdminService(
         }
         catch (CultureNotFoundException)
         {
-            return Result.Fail($"'{form.Id}' không phải mã ngôn ngữ hợp lệ (ví dụ en-US, fr-FR).");
+            return Result.Fail($"'{form.Id}' is not a valid language code (for example en-US, fr-FR).");
         }
 
         if (culture.IsNeutralCulture || string.IsNullOrEmpty(culture.Name))
         {
-            return Result.Fail("Hãy chọn ngôn ngữ kèm quốc gia, ví dụ en-US.");
+            return Result.Fail("Choose a language with its country, e.g. en-US.");
         }
 
         if (await _cultureRepository.Query().AnyAsync(x => x.Id == culture.Name))
         {
-            return Result.Fail($"Cửa hàng đã có ngôn ngữ {culture.Name}.");
+            return Result.Fail($"The store already has the language {culture.Name}.");
         }
 
         _cultureRepository.Add(new Culture(culture.Name)
@@ -131,7 +131,7 @@ public class LanguageAdminService(
 
         if (!model.IsEnabled && culture.IsEnabled && culture.Id == await DefaultCultureId())
         {
-            return Result.Fail("Không thể tắt ngôn ngữ mặc định. Hãy chọn ngôn ngữ mặc định khác trước.");
+            return Result.Fail("The default language cannot be turned off. Choose another default language first.");
         }
 
         if (!string.IsNullOrWhiteSpace(model.Name))
@@ -154,7 +154,7 @@ public class LanguageAdminService(
 
         if (!culture.IsEnabled)
         {
-            return Result.Fail("Hãy bật ngôn ngữ này trước khi đặt làm mặc định.");
+            return Result.Fail("Turn this language on before making it the default.");
         }
 
         var setting = await _settingRepository.Query().FirstOrDefaultAsync(x => x.Id == DefaultSetting);
@@ -181,12 +181,12 @@ public class LanguageAdminService(
 
         if (culture.Id == GlobalConfiguration.SourceCulture)
         {
-            return Result.Fail("en-US là ngôn ngữ gốc của các chuỗi trong mã nguồn nên không xoá được. Bạn có thể tắt nó.");
+            return Result.Fail("en-US is the source language of the texts in the code, so it cannot be deleted. You can turn it off.");
         }
 
         if (culture.Id == await DefaultCultureId())
         {
-            return Result.Fail("Không thể xoá ngôn ngữ mặc định. Hãy chọn ngôn ngữ mặc định khác trước.");
+            return Result.Fail("The default language cannot be deleted. Choose another default language first.");
         }
 
         await _resourceRepository.Query().Where(x => x.CultureId == id).ExecuteDeleteAsync();

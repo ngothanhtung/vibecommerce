@@ -21,7 +21,7 @@ function useMinutesSince() {
   return (iso: string) => Math.max(0, Math.floor((now - Date.parse(iso)) / 60_000))
 }
 
-const duration = (minutes: number) => (minutes < 60 ? t("{0} phút", [minutes]) : t("{0} giờ {1} phút", [Math.floor(minutes / 60), minutes % 60]))
+const duration = (minutes: number) => (minutes < 60 ? t("{0} min", [minutes]) : t("{0} h {1} min", [Math.floor(minutes / 60), minutes % 60]))
 
 /**
  * The floor: tables by area (free / occupied with time, guests and amount), and the takeaway and delivery orders.
@@ -59,19 +59,19 @@ export function FloorView({ onSelect, onNew }: { onSelect: (tabId: number) => vo
       {tab.hasPendingPayment && (
         <Badge variant="secondary" className="gap-1">
           <QrCodeIcon />
-          {t("Chờ CK")}
+          {t("Awaiting transfer")}
         </Badge>
       )}
       {tab.billPrinted && (
         <Badge variant="secondary" className="gap-1">
           <ReceiptTextIcon />
-          {t("Đã tạm tính")}
+          {t("Pre-bill printed")}
         </Badge>
       )}
       {withDrafts.has(tab.id) && (
         <Badge variant="outline" className="gap-1">
           <PencilLineIcon />
-          {t("Chưa gửi bếp")}
+          {t("Not sent to kitchen")}
         </Badge>
       )}
     </div>
@@ -83,16 +83,16 @@ export function FloorView({ onSelect, onNew }: { onSelect: (tabId: number) => vo
         <div className="flex flex-wrap items-center gap-3">
           {areas.length > 0 && (
             <ToggleGroup value={[area]} onValueChange={(v) => v[0] && setArea(v[0])} variant="outline" spacing={0}>
-              <ToggleGroupItem value="all">{t("Tất cả")}</ToggleGroupItem>
+              <ToggleGroupItem value="all">{t("All")}</ToggleGroupItem>
               {areas.map((a) => (
                 <ToggleGroupItem key={a.id} value={String(a.id)}>
                   {a.name}
                 </ToggleGroupItem>
               ))}
-              {hasLoose && <ToggleGroupItem value="none">{t("Khác")}</ToggleGroupItem>}
+              {hasLoose && <ToggleGroupItem value="none">{t("Other")}</ToggleGroupItem>}
             </ToggleGroup>
           )}
-          <span className="ml-auto text-muted-foreground">{t("{0}/{1} bàn có khách", [busy, tables.length])}</span>
+          <span className="ml-auto text-muted-foreground">{t("{0}/{1} tables occupied", [busy, tables.length])}</span>
         </div>
         {tables.length ? (
           <div className="grid min-h-0 flex-1 auto-rows-min grid-cols-[repeat(auto-fill,minmax(10rem,1fr))] gap-3 overflow-auto">
@@ -120,12 +120,12 @@ export function FloorView({ onSelect, onNew }: { onSelect: (tabId: number) => vo
                       <span className="text-base font-medium tabular-nums">{money(tab.remainingTotal)}</span>
                       <span className="flex items-center gap-1 text-xs text-muted-foreground">
                         <ClockIcon className="size-3.5" />
-                        {duration(since(tab.openedOn))} · {t("{0} món", [tab.itemCount])}
+                        {duration(since(tab.openedOn))} · {t("{0} items", [tab.itemCount])}
                       </span>
                       {badges(tab)}
                     </>
                   ) : (
-                    <span className="mt-auto text-sm text-muted-foreground">{t("Trống")}</span>
+                    <span className="mt-auto text-sm text-muted-foreground">{t("Free")}</span>
                   )}
                 </button>
               )
@@ -137,8 +137,8 @@ export function FloorView({ onSelect, onNew }: { onSelect: (tabId: number) => vo
               <EmptyMedia variant="icon">
                 <UtensilsIcon />
               </EmptyMedia>
-              <EmptyTitle>{t("Quầy chưa có sơ đồ bàn")}</EmptyTitle>
-              <EmptyDescription>{t("Thêm khu và bàn trong trang quản trị: Bán hàng > Bán tại quầy > Quầy > Sơ đồ bàn. Vẫn bán mang đi và giao hàng được.")}</EmptyDescription>
+              <EmptyTitle>{t("This register has no floor plan")}</EmptyTitle>
+              <EmptyDescription>{t("Add areas and tables in the back office: Sales > Point of sale > Registers > Floor plan. Takeaway and delivery still work.")}</EmptyDescription>
             </EmptyHeader>
           </Empty>
         )}
@@ -147,14 +147,14 @@ export function FloorView({ onSelect, onNew }: { onSelect: (tabId: number) => vo
         <div className="grid grid-cols-2 gap-2">
           <Button size="lg" className="h-14" onClick={() => onNew(TAB_TAKEAWAY, null)}>
             <ShoppingBagIcon data-icon="inline-start" />
-            {t("Mang đi")}
+            {t("Takeaway")}
           </Button>
           <Button size="lg" variant="outline" className="h-14" onClick={() => onNew(TAB_DELIVERY, null)}>
             <BikeIcon data-icon="inline-start" />
-            {t("Giao hàng")}
+            {t("Delivery")}
           </Button>
         </div>
-        <h2 className="font-medium">{t("Đơn mang đi / giao hàng")}</h2>
+        <h2 className="font-medium">{t("Takeaway / delivery orders")}</h2>
         {otherTabs.length ? (
           <ul className="flex min-h-0 flex-col gap-2 overflow-auto">
             {otherTabs.map((tab) => (
@@ -168,7 +168,7 @@ export function FloorView({ onSelect, onNew }: { onSelect: (tabId: number) => vo
                     <span className="tabular-nums">{money(tab.remainingTotal)}</span>
                   </div>
                   <span className="text-xs text-muted-foreground">
-                    {[tab.contactName, duration(since(tab.openedOn)), t("{0} món", [tab.itemCount])].filter(Boolean).join(" · ")}
+                    {[tab.contactName, duration(since(tab.openedOn)), t("{0} items", [tab.itemCount])].filter(Boolean).join(" · ")}
                   </span>
                   {badges(tab)}
                 </button>
@@ -176,7 +176,7 @@ export function FloorView({ onSelect, onNew }: { onSelect: (tabId: number) => vo
             ))}
           </ul>
         ) : (
-          <p className="text-sm text-muted-foreground">{t("Chưa có đơn nào.")}</p>
+          <p className="text-sm text-muted-foreground">{t("No orders yet.")}</p>
         )}
       </aside>
     </div>

@@ -45,20 +45,20 @@ export function CheckoutPanel({
   const reason = !lines.length
     ? null
     : !online
-      ? t("Mất kết nối: chờ có mạng để thanh toán.")
+      ? t("Offline: wait for the connection to take payment.")
       : quote.isError
-        ? `${errorMessage(quote.error) || t("Không tính được tiền.")} ${t("Đang thử lại…")}`
+        ? `${errorMessage(quote.error) || t("Could not price the cart.")} ${t("Retrying…")}`
         : !quote.fresh
-          ? t("Đang tính tiền…")
+          ? t("Calculating…")
           : data && !data.canPay
-            ? t("Có dòng hết hàng hoặc không còn bán: sửa giỏ để thanh toán.")
+            ? t("Some lines are out of stock or no longer sold: fix the cart to take payment.")
             : null
 
   return (
     <div className="flex h-full flex-col gap-4">
       <Button variant="outline" size="lg" className="h-12 justify-start" onClick={onCustomer} disabled={blocked}>
         <UserIcon data-icon="inline-start" />
-        <span className="flex-1 truncate text-left">{customer ? `${customer.fullName}${customer.phone ? ` · ${customer.phone}` : ""}` : t("Khách lẻ")}</span>
+        <span className="flex-1 truncate text-left">{customer ? `${customer.fullName}${customer.phone ? ` · ${customer.phone}` : ""}` : t("Walk-in customer")}</span>
         <Kbd>F4</Kbd>
       </Button>
 
@@ -72,15 +72,15 @@ export function CheckoutPanel({
           <InputGroupAddon>
             <TicketPercentIcon />
           </InputGroupAddon>
-          <InputGroupInput value={coupon} onChange={(e) => setCoupon(e.target.value.toUpperCase())} placeholder={t("Mã giảm giá")} disabled={blocked} />
+          <InputGroupInput value={coupon} onChange={(e) => setCoupon(e.target.value.toUpperCase())} placeholder={t("Coupon code")} disabled={blocked} />
           <InputGroupAddon align="inline-end">
             {couponCode ? (
-              <InputGroupButton aria-label={t("Bỏ mã giảm giá")} onClick={() => (setCoupon(""), cart.setCoupon(""))}>
+              <InputGroupButton aria-label={t("Remove coupon")} onClick={() => (setCoupon(""), cart.setCoupon(""))}>
                 <XIcon />
               </InputGroupButton>
             ) : (
               <InputGroupButton type="submit" disabled={!coupon.trim()}>
-                {t("Áp dụng")}
+                {t("Apply")}
               </InputGroupButton>
             )}
           </InputGroupAddon>
@@ -89,12 +89,12 @@ export function CheckoutPanel({
       </form>
 
       <dl className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-2 tabular-nums">
-        <dt className="text-muted-foreground">{t("Tạm tính ({0} món)", [itemCount(lines)])}</dt>
+        <dt className="text-muted-foreground">{t("Subtotal ({0} items)", [itemCount(lines)])}</dt>
         <dd className="text-right">{money(data && quote.fresh ? data.subTotal : estimate(lines))}</dd>
         {priced && priced.discount > 0 && (
           <>
             <dt className="text-muted-foreground">
-              {t("Giảm giá")}
+              {t("Discount")}
               {priced.discountNames && <div className="text-xs">{priced.discountNames}</div>}
             </dt>
             <dd className="text-right">−{money(priced.discount)}</dd>
@@ -102,20 +102,20 @@ export function CheckoutPanel({
         )}
         {priced && priced.taxAmount > 0 && (
           <>
-            <dt className="text-muted-foreground">{priced.pricesIncludeTax ? t("Đã gồm thuế") : t("Thuế")}</dt>
+            <dt className="text-muted-foreground">{priced.pricesIncludeTax ? t("Tax included") : t("Tax")}</dt>
             <dd className="text-right">{money(priced.taxAmount)}</dd>
           </>
         )}
       </dl>
       <Separator />
       <div className="flex items-baseline justify-between">
-        <span className="text-base font-medium">{t("Khách cần trả")}</span>
+        <span className="text-base font-medium">{t("Amount due")}</span>
         <span className="flex items-center gap-2 text-3xl font-medium tabular-nums">
           {quote.isFetching && <Spinner className="size-4 text-muted-foreground" />}
           {money(priced ? priced.total : estimate(lines))}
         </span>
       </div>
-      {priced?.rewardPointsToEarn ? <p className="text-muted-foreground">{t("Khách được cộng {0} điểm thưởng.", [priced.rewardPointsToEarn])}</p> : null}
+      {priced?.rewardPointsToEarn ? <p className="text-muted-foreground">{t("The customer earns {0} reward points.", [priced.rewardPointsToEarn])}</p> : null}
 
       <div className="mt-auto flex flex-col gap-2">
         {reason && (
@@ -124,20 +124,20 @@ export function CheckoutPanel({
             {quote.isError && (
               <Button variant="outline" size="sm" disabled={quote.isFetching} onClick={() => void quote.refetch()}>
                 <RotateCwIcon data-icon="inline-start" />
-                {t("Thử lại")}
+                {t("Try again")}
               </Button>
             )}
           </div>
         )}
         <Button size="lg" className="h-14 text-base" disabled={!canPay} onClick={onCash}>
           <BanknoteIcon data-icon="inline-start" />
-          <span className="flex-1 text-left">{t("Tiền mặt")}</span>
+          <span className="flex-1 text-left">{t("Cash")}</span>
           <Kbd>F8</Kbd>
         </Button>
         {vietQrEnabled && (
           <Button size="lg" variant="secondary" className="h-14 text-base" disabled={!canPay} onClick={onTransfer}>
             <QrCodeIcon data-icon="inline-start" />
-            <span className="flex-1 text-left">{t("Chuyển khoản VietQR")}</span>
+            <span className="flex-1 text-left">{t("VietQR transfer")}</span>
             <Kbd>F9</Kbd>
           </Button>
         )}

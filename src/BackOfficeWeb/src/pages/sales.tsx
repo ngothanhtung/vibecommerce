@@ -46,7 +46,7 @@ type NewAddress = { contactName: string; phone: string; addressLine1: string; co
 
 const EMPTY_ADDRESS: NewAddress = { contactName: "", phone: "", addressLine1: "", countryId: "VN", stateOrProvinceId: null, districtId: null, city: "", zipCode: "" }
 
-/** What "Lưu nháp" keeps; every part may be missing. */
+/** What "Save draft" keeps; every part may be missing. */
 type DraftForm = {
   customerId: number | null
   items: { productId: number; quantity: number }[]
@@ -75,7 +75,7 @@ export function OrderCreatePage() {
     queryFn: () => api<{ id: number; fullName: string; email: string | null; phoneNumber: string | null }>(`/api/customers/${customerId}`),
     enabled: !!customerId,
   })
-  if (customerId && !customer.data) return <DialogLoading title={t("Tạo đơn hàng")} error={customer.error} />
+  if (customerId && !customer.data) return <DialogLoading title={t("Create order")} error={customer.error} />
   return <OrderCreateForm customer={customer.data} />
 }
 
@@ -88,17 +88,17 @@ export function DraftOrderPage() {
   const remove = useMutation({
     mutationFn: () => api(`/api/draft-orders/${id}`, { method: "DELETE" }),
     onSuccess: () => {
-      toast.success(t("Đã xoá đơn nháp #{0}", [id]))
+      toast.success(t("Draft #{0} deleted", [id]))
       queryClient.invalidateQueries({ queryKey: ["draft-orders"] })
       close()
     },
   })
-  const title = t("Đơn nháp #{0}", [id])
+  const title = t("Draft order #{0}", [id])
   if (!draft.data) return <DialogLoading title={title} error={draft.error} />
   if (draft.data.completedOn)
     return (
-      <DialogView title={title} actions={draft.data.orderId ? <Button render={<Link to={`/orders/${draft.data.orderId}`} replace />}>{t("Mở đơn hàng #{0}", [draft.data.orderId])}</Button> : undefined}>
-        <EmptyState title={t("Đơn nháp này đã tạo thành đơn hàng.")} description={formatDateTime(draft.data.completedOn)} />
+      <DialogView title={title} actions={draft.data.orderId ? <Button render={<Link to={`/orders/${draft.data.orderId}`} replace />}>{t("Open order #{0}", [draft.data.orderId])}</Button> : undefined}>
+        <EmptyState title={t("This draft has become an order.")} description={formatDateTime(draft.data.completedOn)} />
       </DialogView>
     )
   return (
@@ -108,12 +108,12 @@ export function DraftOrderPage() {
         <ConfirmAction
           trigger={
             <Button type="button" variant="ghost" className="text-destructive hover:text-destructive">
-              <Trash2Icon aria-hidden /> {t("Xoá nháp")}
+              <Trash2Icon aria-hidden /> {t("Delete draft")}
             </Button>
           }
-          title={t("Xoá đơn nháp #{0}?", [id])}
-          description={t("Những gì đã nhập trong đơn nháp này sẽ mất.")}
-          confirmLabel={t("Xoá nháp")}
+          title={t("Delete draft #{0}?", [id])}
+          description={t("Everything entered in this draft will be lost.")}
+          confirmLabel={t("Delete draft")}
           onConfirm={() => remove.mutateAsync()}
         />
       }
@@ -207,7 +207,7 @@ function OrderCreateForm({ draft, customer: startCustomer, extra }: { draft?: Dr
       setCheckout(priced.checkoutVm)
       setShippingOptions(priced.shippingPrices)
       setShippingMethod(priced.selectedShippingMethodName ?? priced.shippingPrices[0]?.name ?? "")
-      if (!priced.shippingPrices.length) toast.error(t("Không có phương thức vận chuyển nào cho địa chỉ này."))
+      if (!priced.shippingPrices.length) toast.error(t("No shipping method for this address."))
       if (priced.checkoutVm.couponValidationErrorMessage) toast.error(priced.checkoutVm.couponValidationErrorMessage)
     },
   })
@@ -225,7 +225,7 @@ function OrderCreateForm({ draft, customer: startCustomer, extra }: { draft?: Dr
         },
       }),
     onSuccess: (result) => {
-      toast.success(t("Đã tạo đơn hàng #{0}", [result.id]))
+      toast.success(t("Created order #{0}", [result.id]))
       queryClient.invalidateQueries({ queryKey: ["orders"] })
       queryClient.invalidateQueries({ queryKey: ["draft-orders"] })
       // Open the new order instead of returning to the list.
@@ -251,7 +251,7 @@ function OrderCreateForm({ draft, customer: startCustomer, extra }: { draft?: Dr
       return draft ? api(`/api/draft-orders/${draft.id}`, { method: "PUT", json: form }) : api("/api/draft-orders", { method: "POST", json: form })
     },
     onSuccess: () => {
-      toast.success(t("Đã lưu đơn nháp"))
+      toast.success(t("Draft order saved"))
       queryClient.invalidateQueries({ queryKey: ["draft-orders"] })
       // A new draft is found again in the list of drafts.
       if (draft) close()
@@ -264,31 +264,31 @@ function OrderCreateForm({ draft, customer: startCustomer, extra }: { draft?: Dr
 
   return (
     <DialogForm
-      title={draft ? t("Đơn nháp #{0}", [draft.id]) : t("Tạo đơn hàng")}
+      title={draft ? t("Draft order #{0}", [draft.id]) : t("Create order")}
       extra={
         <>
           <Button type="button" variant="outline" disabled={saveDraft.isPending || place.isPending || (!customer && !lines.length)} onClick={() => saveDraft.mutate()}>
-            <SaveIcon aria-hidden /> {saveDraft.isPending ? t("Đang lưu…") : t("Lưu nháp")}
+            <SaveIcon aria-hidden /> {saveDraft.isPending ? t("Saving…") : t("Save draft")}
           </Button>
           {extra}
         </>
       }
-      description={t("Đặt hàng thay khách, ví dụ đơn qua điện thoại. Đơn được tạo với hình thức thanh toán khi nhận hàng.")}
+      description={t("Place an order on behalf of a customer, e.g. a phone order. The order is created with cash on delivery.")}
       onSubmit={(e) => {
         e.preventDefault()
         if (checkout && shippingMethod) place.mutate()
       }}
       submitting={place.isPending}
-      submitLabel={t("Tạo đơn hàng")}
+      submitLabel={t("Create order")}
       submitDisabled={!checkout || !shippingMethod}
     >
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_24rem]">
         <div className="grid min-w-0 content-start gap-6">
           <Section
-            title={t("1. Khách hàng")}
+            title={t("1. Customer")}
             actions={
               <Button type="button" variant="outline" size="sm" onClick={() => setPickingCustomer(true)}>
-                <UserRoundIcon aria-hidden /> {customer ? t("Đổi khách") : t("Chọn khách hàng")}
+                <UserRoundIcon aria-hidden /> {customer ? t("Change customer") : t("Choose customer")}
               </Button>
             }
           >
@@ -315,23 +315,23 @@ function OrderCreateForm({ draft, customer: startCustomer, extra }: { draft?: Dr
                 </ItemContent>
               </Item>
             ) : (
-              <p className="text-sm text-muted-foreground">{t("Chưa chọn khách. Bấm “Chọn khách hàng” để tìm hoặc tạo khách mới.")}</p>
+              <p className="text-sm text-muted-foreground">{t("No customer yet. Click “Choose customer” to find one or create a new one.")}</p>
             )}
           </Section>
 
           <Section
-            title={t("2. Sản phẩm")}
+            title={t("2. Products")}
             actions={
               <Button type="button" variant="outline" size="sm" onClick={() => setPicking(true)}>
-                <ListPlusIcon aria-hidden /> {t("Chọn sản phẩm")}
+                <ListPlusIcon aria-hidden /> {t("Choose products")}
               </Button>
             }
           >
             <ProductPickerDialog
               open={picking}
               onOpenChange={setPicking}
-              title={t("Chọn sản phẩm")}
-              description={t("Các sản phẩm đang bán. Sản phẩm có nhiều lựa chọn hiện riêng từng biến thể.")}
+              title={t("Choose products")}
+              description={t("Products on sale. A product with options is listed once per variant.")}
               orderable
               value={productLinks}
               onConfirm={(next) => {
@@ -350,17 +350,17 @@ function OrderCreateForm({ draft, customer: startCustomer, extra }: { draft?: Dr
                       <span className="block text-muted-foreground tabular-nums">
                         {[l.product.sku, l.product.price !== undefined ? money(l.product.price) : null].filter(Boolean).join(" · ")}
                       </span>
-                      {l.stopped ? <span className="block text-destructive">{t("Không còn bán: hãy bỏ khỏi đơn")}</span> : null}
+                      {l.stopped ? <span className="block text-destructive">{t("No longer on sale: remove it from the order")}</span> : null}
                     </span>
                     <span className="flex items-center gap-1">
-                      <Button type="button" variant="outline" size="icon-xs" aria-label={t("Bớt {0}", [l.product.name])} disabled={l.quantity <= 1} onClick={() => setLines(lines.map((x) => (x.productId === l.productId ? { ...x, quantity: x.quantity - 1 } : x)))}>
+                      <Button type="button" variant="outline" size="icon-xs" aria-label={t("Decrease {0}", [l.product.name])} disabled={l.quantity <= 1} onClick={() => setLines(lines.map((x) => (x.productId === l.productId ? { ...x, quantity: x.quantity - 1 } : x)))}>
                         <MinusIcon />
                       </Button>
                       <span className="w-8 text-center tabular-nums">{l.quantity}</span>
-                      <Button type="button" variant="outline" size="icon-xs" aria-label={t("Thêm {0}", [l.product.name])} onClick={() => setLines(lines.map((x) => (x.productId === l.productId ? { ...x, quantity: x.quantity + 1 } : x)))}>
+                      <Button type="button" variant="outline" size="icon-xs" aria-label={t("Add {0}", [l.product.name])} onClick={() => setLines(lines.map((x) => (x.productId === l.productId ? { ...x, quantity: x.quantity + 1 } : x)))}>
                         <PlusIcon />
                       </Button>
-                      <Button type="button" variant="ghost" size="icon-xs" className="ml-2" aria-label={t("Bỏ {0}", [l.product.name])} onClick={() => setLines(lines.filter((x) => x.productId !== l.productId))}>
+                      <Button type="button" variant="ghost" size="icon-xs" className="ml-2" aria-label={t("Remove {0}", [l.product.name])} onClick={() => setLines(lines.filter((x) => x.productId !== l.productId))}>
                         <Trash2Icon />
                       </Button>
                     </span>
@@ -368,20 +368,20 @@ function OrderCreateForm({ draft, customer: startCustomer, extra }: { draft?: Dr
                 ))}
               </ul>
             ) : (
-              <p className="text-sm text-muted-foreground">{t("Chưa có sản phẩm nào. Bấm “Chọn sản phẩm” để tìm và thêm.")}</p>
+              <p className="text-sm text-muted-foreground">{t("No products yet. Click “Choose products” to search and add.")}</p>
             )}
-            <Field label={t("Mã giảm giá")} htmlFor="coupon">
-              <Input id="coupon" className="max-w-xs" value={coupon} onChange={(e) => setCoupon(e.target.value)} placeholder={t("Không bắt buộc")} />
+            <Field label={t("Coupon code")} htmlFor="coupon">
+              <Input id="coupon" className="max-w-xs" value={coupon} onChange={(e) => setCoupon(e.target.value)} placeholder={t("Optional")} />
             </Field>
           </Section>
 
-          <Section title={t("3. Địa chỉ giao hàng")}>
+          <Section title={t("3. Shipping address")}>
             {!customer ? (
-              <p className="text-sm text-muted-foreground">{t("Chọn khách hàng trước.")}</p>
+              <p className="text-sm text-muted-foreground">{t("Choose a customer first.")}</p>
             ) : (
               <>
                 {addresses.data?.addresses.length ? (
-                  <RadioGroup aria-label={t("Chọn địa chỉ")} value={addressId} onValueChange={(value) => setAddressId(String(value))}>
+                  <RadioGroup aria-label={t("Choose address")} value={addressId} onValueChange={(value) => setAddressId(String(value))}>
                     {addresses.data.addresses.map((a) => (
                       <FieldLabel key={a.userAddressId} htmlFor={`addr-${a.userAddressId}`}>
                         <UiField orientation="horizontal">
@@ -400,7 +400,7 @@ function OrderCreateForm({ draft, customer: startCustomer, extra }: { draft?: Dr
                       <UiField orientation="horizontal">
                         <RadioGroupItem value="0" id="addr-new" />
                         <FieldContent>
-                          <FieldTitle>{t("Giao tới địa chỉ khác")}</FieldTitle>
+                          <FieldTitle>{t("Ship to a different address")}</FieldTitle>
                         </FieldContent>
                       </UiField>
                     </FieldLabel>
@@ -408,16 +408,16 @@ function OrderCreateForm({ draft, customer: startCustomer, extra }: { draft?: Dr
                 ) : null}
                 {usingNewAddress ? (
                   <div className="grid gap-4">
-                    <Field label={t("Người nhận")} htmlFor="a-name" required>
+                    <Field label={t("Recipient")} htmlFor="a-name" required>
                       <Input id="a-name" value={address.contactName} onChange={(e) => setAddr({ contactName: e.target.value })} />
                     </Field>
-                    <Field label={t("Điện thoại")} htmlFor="a-phone">
+                    <Field label={t("Phone")} htmlFor="a-phone">
                       <Input id="a-phone" type="tel" value={address.phone} onChange={(e) => setAddr({ phone: e.target.value })} />
                     </Field>
-                    <Field label={t("Địa chỉ")} htmlFor="a-line" required>
+                    <Field label={t("Address")} htmlFor="a-line" required>
                       <Input id="a-line" value={address.addressLine1} onChange={(e) => setAddr({ addressLine1: e.target.value })} />
                     </Field>
-                    <Field label={t("Quốc gia")} htmlFor="a-country">
+                    <Field label={t("Country")} htmlFor="a-country">
                       <SelectInput
                         id="a-country"
                         className="w-full"
@@ -426,23 +426,23 @@ function OrderCreateForm({ draft, customer: startCustomer, extra }: { draft?: Dr
                         options={(countries.data ?? []).map((c) => ({ value: c.id, label: c.name }))}
                       />
                     </Field>
-                    <Field label={t("Tỉnh / thành")} htmlFor="a-state" required>
+                    <Field label={t("State / province")} htmlFor="a-state" required>
                       <SelectInput
                         id="a-state"
                         className="w-full"
                         value={address.stateOrProvinceId}
                         onValueChange={(value) => setAddr({ stateOrProvinceId: value ? Number(value) : null, districtId: null })}
-                        placeholder={t("— Chọn —")}
+                        placeholder={t("— Choose —")}
                         options={(states.data ?? []).map((s) => ({ value: s.id, label: s.name }))}
                       />
                     </Field>
-                    <Field label={t("Phường / xã")} htmlFor="a-district">
+                    <Field label={t("Ward / commune")} htmlFor="a-district">
                       <SelectInput
                         id="a-district"
                         className="w-full"
                         value={address.districtId}
                         onValueChange={(value) => setAddr({ districtId: value ? Number(value) : null })}
-                        clearLabel={t("— Chọn —")}
+                        clearLabel={t("— Choose —")}
                         options={(districts.data ?? []).map((d) => ({ value: d.id, label: d.name }))}
                       />
                     </Field>
@@ -454,9 +454,9 @@ function OrderCreateForm({ draft, customer: startCustomer, extra }: { draft?: Dr
         </div>
 
         <div className="grid content-start gap-6">
-          <Section title={t("4. Tạm tính và vận chuyển")}>
+          <Section title={t("4. Subtotal and shipping")}>
             <Button variant="outline" disabled={!customer || !lines.length || lines.some((l) => l.stopped) || !addressReady || quote.isPending} onClick={() => quote.mutate()}>
-              {quote.isPending ? t("Đang tính…") : checkout ? t("Tính lại") : t("Tính tiền và phí vận chuyển")}
+              {quote.isPending ? t("Calculating…") : checkout ? t("Recalculate") : t("Calculate totals and shipping")}
             </Button>
             {checkout ? (
               <>
@@ -471,7 +471,7 @@ function OrderCreateForm({ draft, customer: startCustomer, extra }: { draft?: Dr
                   ))}
                 </ul>
                 {shippingOptions.length ? (
-                  <Field label={t("Phương thức vận chuyển")} htmlFor="ship">
+                  <Field label={t("Shipping methods")} htmlFor="ship">
                     <SelectInput
                       id="ship"
                       className="w-full"
@@ -482,17 +482,17 @@ function OrderCreateForm({ draft, customer: startCustomer, extra }: { draft?: Dr
                   </Field>
                 ) : null}
                 <dl className="grid gap-1 border-t pt-3 text-sm">
-                  <div className="flex justify-between"><dt className="text-muted-foreground">{t("Tạm tính")}</dt><dd className="tabular-nums">{money(checkout.subTotal)}</dd></div>
-                  {checkout.discount ? <div className="flex justify-between"><dt className="text-muted-foreground">{t("Giảm giá")}</dt><dd className="tabular-nums">−{money(checkout.discount)}</dd></div> : null}
-                  <div className="flex justify-between"><dt className="text-muted-foreground">{t("Vận chuyển")}</dt><dd className="tabular-nums">{money(shippingOptions.find((o) => o.name === shippingMethod)?.price ?? checkout.shippingAmount ?? 0)}</dd></div>
+                  <div className="flex justify-between"><dt className="text-muted-foreground">{t("Subtotal")}</dt><dd className="tabular-nums">{money(checkout.subTotal)}</dd></div>
+                  {checkout.discount ? <div className="flex justify-between"><dt className="text-muted-foreground">{t("Discount")}</dt><dd className="tabular-nums">−{money(checkout.discount)}</dd></div> : null}
+                  <div className="flex justify-between"><dt className="text-muted-foreground">{t("Shipping")}</dt><dd className="tabular-nums">{money(shippingOptions.find((o) => o.name === shippingMethod)?.price ?? checkout.shippingAmount ?? 0)}</dd></div>
                   {checkout.taxAmount ? (
                     <div className="flex justify-between">
-                      <dt className="text-muted-foreground">{t("Thuế")}{checkout.isProductPriceIncludeTax ? t(" (đã gồm trong giá)") : ""}</dt>
+                      <dt className="text-muted-foreground">{t("Tax")}{checkout.isProductPriceIncludeTax ? t(" (included in price)") : ""}</dt>
                       <dd className="tabular-nums">{money(checkout.taxAmount)}</dd>
                     </div>
                   ) : null}
                   <div className="mt-1 flex justify-between border-t pt-2 font-medium">
-                    <dt>{t("Tổng cộng")}</dt>
+                    <dt>{t("Total")}</dt>
                     <dd className="tabular-nums">
                       {money(
                         checkout.subTotal -
@@ -505,9 +505,9 @@ function OrderCreateForm({ draft, customer: startCustomer, extra }: { draft?: Dr
                 </dl>
               </>
             ) : (
-              <p className="text-sm text-muted-foreground">{t("Chọn khách, sản phẩm và địa chỉ rồi bấm tính tiền để xem phí vận chuyển.")}</p>
+              <p className="text-sm text-muted-foreground">{t("Choose the customer, products and address, then calculate to see the shipping fee.")}</p>
             )}
-            <Field label={t("Ghi chú đơn hàng")} htmlFor="note">
+            <Field label={t("Order note")} htmlFor="note">
               <Textarea id="note" rows={2} maxLength={1000} value={note} onChange={(e) => setNote(e.target.value)} />
             </Field>
           </Section>
@@ -537,11 +537,11 @@ export function CartRuleUsagePage() {
   return (
     <>
       <PageHeader
-        title={t("Lịch sử sử dụng giảm giá")}
-        description={t("Mỗi giảm giá được áp dụng vào một đơn hàng (tự động hoặc qua mã).")}
+        title={t("Discount usage history")}
+        description={t("Each discount applied to an order (automatically or with a coupon).")}
         actions={
           <Button variant="outline" render={<Link to="/cart-rules" />}>
-            <ArrowLeftIcon aria-hidden /> {t("Giảm giá")}
+            <ArrowLeftIcon aria-hidden /> {t("Discount")}
           </Button>
         }
       />
@@ -554,32 +554,32 @@ export function CartRuleUsagePage() {
           setSearch(term.trim())
         }}
       >
-        <Input aria-label={t("Tìm theo mã")} placeholder={t("Mã giảm giá…")} className="max-w-xs" value={term} onChange={(e) => setTerm(e.target.value)} />
+        <Input aria-label={t("Search by code")} placeholder={t("Coupon code…")} className="max-w-xs" value={term} onChange={(e) => setTerm(e.target.value)} />
         <Button type="submit" variant="secondary">
-          {t("Tìm")}
+          {t("Search")}
         </Button>
       </form>
       {query.error ? (
         <ErrorState error={query.error} />
       ) : (
         <DataTable
-          caption={t("Lịch sử sử dụng giảm giá")}
+          caption={t("Discount usage history")}
           sort={sort}
           onSortChange={setSort}
           rows={query.data?.items}
           isLoading={query.isLoading}
           getRowKey={(r) => r.id}
-          empty={<EmptyState title={t("Chưa có lượt dùng nào")} />}
+          empty={<EmptyState title={t("No uses yet")} />}
           page={page}
           pageCount={query.data?.numberOfPages}
           total={query.data?.totalRecord}
           onPageChange={setPage}
           columns={[
-            { key: "rule", sortKey: "CartRule.Name", header: t("Giảm giá"), cell: (r) => <Link className="hover:underline" to={`/cart-rules/${r.cartRuleId}`}>{r.cartRuleName}</Link> },
-            { key: "code", sortKey: "Coupon.Code", header: t("Mã"), className: "font-mono", cell: (r) => r.couponCode ?? "—" },
-            { key: "user", sortKey: "User.FullName", header: t("Khách hàng"), cell: (r) => <Link className="hover:underline" to={`/customers/${r.userId}`}>{r.fullName}</Link> },
-            { key: "order", sortKey: "OrderId", header: t("Đơn hàng"), cell: (r) => <Link className="text-primary hover:underline" to={`/orders/${r.orderId}`}>#{r.orderId}</Link> },
-            { key: "created", sortKey: "CreatedOn", header: t("Thời gian"), className: "text-right text-muted-foreground", cell: (r) => formatDateTime(r.createdOn) },
+            { key: "rule", sortKey: "CartRule.Name", header: t("Discount"), cell: (r) => <Link className="hover:underline" to={`/cart-rules/${r.cartRuleId}`}>{r.cartRuleName}</Link> },
+            { key: "code", sortKey: "Coupon.Code", header: t("Code"), className: "font-mono", cell: (r) => r.couponCode ?? "—" },
+            { key: "user", sortKey: "User.FullName", header: t("Customers"), cell: (r) => <Link className="hover:underline" to={`/customers/${r.userId}`}>{r.fullName}</Link> },
+            { key: "order", sortKey: "OrderId", header: t("Orders"), cell: (r) => <Link className="text-primary hover:underline" to={`/orders/${r.orderId}`}>#{r.orderId}</Link> },
+            { key: "created", sortKey: "CreatedOn", header: t("Time"), className: "text-right text-muted-foreground", cell: (r) => formatDateTime(r.createdOn) },
           ]}
         />
       )}

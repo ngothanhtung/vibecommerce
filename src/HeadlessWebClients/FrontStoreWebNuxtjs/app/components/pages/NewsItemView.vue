@@ -10,7 +10,7 @@ useStructuredData((page) => newsData(props.news, page));
 
 <template>
   <div class="container-page max-w-3xl py-10">
-    <BreadcrumbTrail :items="[{ label: t('Trang chủ'), href: '/' }, { label: t('Tin tức'), href: '/news' }, { label: news.name }]" />
+    <BreadcrumbTrail :items="[{ label: t('Home'), href: '/' }, { label: t('News'), href: '/news' }, { label: news.name }]" />
     <h1 class="mt-4 text-4xl font-semibold">{{ news.name }}</h1>
     <div class="mt-3 flex flex-wrap items-center gap-3 text-sm text-muted">
       <time :datetime="news.publishedOn">{{ formatDate(news.publishedOn, culture, timeZone) }}</time>

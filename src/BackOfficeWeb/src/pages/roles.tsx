@@ -51,7 +51,7 @@ export function RoleListPage() {
   const remove = useMutation({
     mutationFn: (r: RoleRow) => api(`/api/roles/${r.id}`, { method: "DELETE" }),
     onSuccess: (_, r) => {
-      toast.success(t("Đã xoá vai trò {0}", [r.name]))
+      toast.success(t("Role {0} deleted", [r.name]))
       queryClient.invalidateQueries({ queryKey: ["staff-roles"] })
       queryClient.invalidateQueries({ queryKey: ["roles"] })
     },
@@ -61,12 +61,12 @@ export function RoleListPage() {
   return (
     <>
       <PageHeader
-        title={t("Vai trò và quyền")}
-        description={t("Mỗi vai trò là một nhóm quyền; nhân sự có tổng quyền của các vai trò được gán. Bạn chỉ cấp được những quyền mà chính bạn có.")}
+        title={t("Roles & permissions")}
+        description={t("A role is a set of permissions; staff members get every permission of their roles. You can only grant permissions you hold yourself.")}
         actions={
           <Can permission="staff.manage">
             <Button render={<Link to="/roles/new" />}>
-              <PlusIcon aria-hidden /> {t("Thêm vai trò")}
+              <PlusIcon aria-hidden /> {t("Add role")}
             </Button>
           </Can>
         }
@@ -75,16 +75,16 @@ export function RoleListPage() {
         <ErrorState error={roles.error} />
       ) : (
         <DataTable
-          caption={t("Danh sách vai trò")}
+          caption={t("Role list")}
           rows={roles.data}
           isLoading={roles.isLoading}
           getRowKey={(r) => r.id}
           rowHref={(r) => `/roles/${r.id}`}
-          empty={<EmptyState title={t("Chưa có vai trò")} />}
+          empty={<EmptyState title={t("No roles yet")} />}
           columns={[
             {
               key: "name",
-              header: t("Vai trò"),
+              header: t("Roles"),
               sortValue: (r) => roleLabel(r.name),
               cell: (r) => (
                 <div className="grid">
@@ -92,7 +92,7 @@ export function RoleListPage() {
                     <Link to={`/roles/${r.id}`} className="font-medium hover:text-primary hover:underline">
                       {roleLabel(r.name)}
                     </Link>
-                    {r.isSystem ? <Badge variant="outline">{t("Hệ thống")}</Badge> : null}
+                    {r.isSystem ? <Badge variant="outline">{t("System")}</Badge> : null}
                   </span>
                   {roleDescription(r) ? <span className="text-xs text-muted-foreground">{roleDescription(r)}</span> : null}
                 </div>
@@ -100,31 +100,31 @@ export function RoleListPage() {
             },
             {
               key: "permissions",
-              header: t("Quyền"),
+              header: t("Permissions"),
               sortValue: (r) => r.permissionCount,
-              cell: (r) => (r.isAdmin ? t("Toàn quyền") : r.permissionCount === 0 ? <span className="text-muted-foreground">{t("Chưa có quyền")}</span> : t("{0} quyền", [r.permissionCount])),
+              cell: (r) => (r.isAdmin ? t("Full access") : r.permissionCount === 0 ? <span className="text-muted-foreground">{t("No permissions")}</span> : t("{0} permissions", [r.permissionCount])),
             },
-            { key: "users", header: t("Nhân sự"), sortValue: (r) => r.userCount, className: "tabular-nums", cell: (r) => r.userCount },
+            { key: "users", header: t("Staff"), sortValue: (r) => r.userCount, className: "tabular-nums", cell: (r) => r.userCount },
             {
               key: "actions",
-              header: <span className="sr-only">{t("Thao tác")}</span>,
+              header: <span className="sr-only">{t("Actions")}</span>,
               className: "w-24 text-right",
               cell: (r) => (
                 <div className="flex justify-end gap-1">
-                  <Button variant="ghost" size="icon-sm" aria-label={t("Xem {0}", [roleLabel(r.name)])} render={<Link to={`/roles/${r.id}`} />}>
+                  <Button variant="ghost" size="icon-sm" aria-label={t("View {0}", [roleLabel(r.name)])} render={<Link to={`/roles/${r.id}`} />}>
                     {r.canEdit ? <PencilIcon /> : <LockIcon />}
                   </Button>
                   {r.isSystem || !r.canEdit ? null : (
                     <Can permission="staff.manage">
                       <ConfirmAction
                         trigger={
-                          <Button variant="ghost" size="icon-sm" aria-label={t("Xoá {0}", [r.name])} className="text-destructive hover:text-destructive">
+                          <Button variant="ghost" size="icon-sm" aria-label={t("Delete {0}", [r.name])} className="text-destructive hover:text-destructive">
                             <Trash2Icon />
                           </Button>
                         }
-                        title={t("Xoá vai trò {0}?", [r.name])}
-                        description={r.userCount > 0 ? t("Vai trò đang được gán cho {0} nhân sự: hãy bỏ vai trò khỏi họ trước.", [r.userCount]) : t("Vai trò sẽ bị xoá vĩnh viễn.")}
-                        confirmLabel={t("Xoá vai trò")}
+                        title={t("Delete role {0}?", [r.name])}
+                        description={r.userCount > 0 ? t("{0} staff members have this role: remove it from them first.", [r.userCount]) : t("The role will be deleted permanently.")}
+                        confirmLabel={t("Delete role")}
                         onConfirm={() => remove.mutateAsync(r)}
                       />
                     </Can>
@@ -179,7 +179,7 @@ export function RoleFormPage() {
   const save = useMutation({
     mutationFn: () => (isNew ? api("/api/roles", { method: "POST", json: form }) : api(`/api/roles/${form.id}`, { method: "PUT", json: form })),
     onSuccess: () => {
-      toast.success(isNew ? t("Đã tạo vai trò {0}", [form.name]) : t("Đã lưu vai trò {0}", [form.name]))
+      toast.success(isNew ? t("Role {0} created", [form.name]) : t("Role {0} saved", [form.name]))
       queryClient.invalidateQueries({ queryKey: ["staff-roles"] })
       queryClient.invalidateQueries({ queryKey: ["staff-role", id] })
       queryClient.invalidateQueries({ queryKey: ["roles"] })
@@ -193,23 +193,23 @@ export function RoleFormPage() {
   const submit = (event: FormEvent) => {
     event.preventDefault()
     const next: Record<string, string> = {}
-    if (!form.name.trim()) next.name = t("Nhập tên vai trò.")
+    if (!form.name.trim()) next.name = t("Enter a role name.")
     setErrors(next)
     if (!Object.keys(next).length) save.mutate()
   }
 
-  if (!isNew && !detail.data) return <DialogLoading title={t("Vai trò")} error={detail.error} />
+  if (!isNew && !detail.data) return <DialogLoading title={t("Roles")} error={detail.error} />
 
   const notice = form.isAdmin
-    ? t("Quản trị viên luôn có toàn quyền, kể cả các quyền thêm sau này. Vai trò này không chỉnh sửa được.")
+    ? t("Administrators always have every permission, including ones added later. This role cannot be edited.")
     : !isNew && form.canEdit === false
-      ? t("Vai trò này có quyền mà bạn không có, bạn chỉ xem được.")
+      ? t("This role has permissions you don't have, so you can only view it.")
       : !canManage
-        ? t("Bạn chỉ có quyền xem vai trò.")
+        ? t("You can only view roles.")
         : null
 
-  const title = isNew ? t("Thêm vai trò") : roleLabel(form.name)
-  const description = !isNew ? t("{0} nhân sự đang có vai trò này. Thay đổi quyền có hiệu lực ngay với họ.", [form.userCount ?? 0]) : undefined
+  const title = isNew ? t("Add role") : roleLabel(form.name)
+  const description = !isNew ? t("{0} staff members have this role. Permission changes apply to them right away.", [form.userCount ?? 0]) : undefined
   const body = (
     <>
       {errors.form ? (
@@ -225,14 +225,14 @@ export function RoleFormPage() {
         </Alert>
       ) : null}
       <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
-        <Section title={t("Thông tin vai trò")}>
-          <Field label={t("Tên vai trò")} htmlFor="name" required error={errors.name} hint={form.isSystem ? t("Vai trò hệ thống không đổi tên được.") : undefined}>
+        <Section title={t("Role details")}>
+          <Field label={t("Role name")} htmlFor="name" required error={errors.name} hint={form.isSystem ? t("System roles cannot be renamed.") : undefined}>
             <Input id="name" value={form.isSystem ? roleLabel(form.name) : form.name} disabled={readOnly || form.isSystem} aria-invalid={!!errors.name} onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))} />
           </Field>
-          <Field label={t("Mô tả")} htmlFor="description">
+          <Field label={t("Description")} htmlFor="description">
             <Textarea id="description" rows={3} value={form.description ?? ""} disabled={readOnly} onChange={(e) => setForm((f) => ({ ...f, description: e.target.value || null }))} />
           </Field>
-          <p className="text-sm text-muted-foreground">{t("Đã chọn {0} quyền.", [form.isAdmin ? catalog.data?.reduce((n, g) => n + g.permissions.length, 0) ?? 0 : form.permissions.length])}</p>
+          <p className="text-sm text-muted-foreground">{t("{0} permissions selected.", [form.isAdmin ? catalog.data?.reduce((n, g) => n + g.permissions.length, 0) ?? 0 : form.permissions.length])}</p>
         </Section>
         <div className="grid gap-4">
           {catalog.error ? <ErrorState error={catalog.error} /> : null}
@@ -250,7 +250,7 @@ export function RoleFormPage() {
                         label={
                           <span className="flex flex-wrap items-center gap-2">
                             {t(p.label)}
-                            {!readOnly && !checked && !mayGrant(p.name) ? <LockIcon className="size-3.5 text-muted-foreground" aria-label={t("Bạn không có quyền này")} /> : null}
+                            {!readOnly && !checked && !mayGrant(p.name) ? <LockIcon className="size-3.5 text-muted-foreground" aria-label={t("You do not have this permission")} /> : null}
                           </span>
                         }
                         checked={checked}
@@ -274,7 +274,7 @@ export function RoleFormPage() {
       {body}
     </DialogView>
   ) : (
-    <DialogForm title={title} description={description} onSubmit={submit} submitting={save.isPending} submitLabel={isNew ? t("Tạo vai trò") : t("Lưu thay đổi")}>
+    <DialogForm title={title} description={description} onSubmit={submit} submitting={save.isPending} submitLabel={isNew ? t("Create role") : t("Save changes")}>
       {body}
     </DialogForm>
   )

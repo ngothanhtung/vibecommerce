@@ -23,7 +23,7 @@ export function PaymentReturn({ method, data }: { method: string; data: Record<s
     return (
       <>
         <Loader2 className="size-12 animate-spin text-brand" />
-        <p className="mt-6 text-muted">{t("Đang xác nhận thanh toán…")}</p>
+        <p className="mt-6 text-muted">{t("Confirming your payment…")}</p>
       </>
     );
   }
@@ -32,10 +32,10 @@ export function PaymentReturn({ method, data }: { method: string; data: Record<s
     return (
       <>
         <CircleX className="size-16 text-danger" strokeWidth={1.5} />
-        <h1 className="mt-6 text-3xl font-semibold">{t("Không xác nhận được thanh toán")}</h1>
+        <h1 className="mt-6 text-3xl font-semibold">{t("Could not confirm the payment")}</h1>
         <p className="mt-4 text-muted">{result.error}</p>
         <Link href="/account/orders" className="btn-outline mt-8">
-          {t("Đơn hàng của tôi")}
+          {t("My orders")}
         </Link>
       </>
     );
@@ -49,11 +49,11 @@ export function PaymentReturn({ method, data }: { method: string; data: Record<s
     <>
       <Icon className={`size-16 ${paid ? "text-brand" : payment.status === "pending" ? "text-amber-500" : "text-danger"}`} strokeWidth={1.5} />
       <h1 className="mt-6 text-3xl font-semibold">
-        {paid ? t("Thanh toán thành công") : payment.status === "pending" ? t("Đang chờ cổng thanh toán xác nhận") : t("Thanh toán không thành công.")}
+        {paid ? t("Payment successful") : payment.status === "pending" ? t("Waiting for the payment gateway to confirm") : t("The payment did not go through.")}
       </h1>
       {payment.message && <p className="mt-4 text-muted">{payment.message}</p>}
       <Link href={`/account/orders/${orderId}`} className="btn-primary mt-8">
-        {t("Xem đơn hàng")}
+        {t("View order")}
       </Link>
     </>
   );

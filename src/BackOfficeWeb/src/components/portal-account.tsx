@@ -5,7 +5,7 @@ import { toast } from "sonner"
 import { ApiError, api } from "@/lib/api"
 import { formatDateTime } from "@/lib/format"
 import { portalPasswordProblem } from "@/lib/password"
-import { t } from "@/lib/i18n"
+import { t, translateMessage } from "@/lib/i18n"
 import { ConfirmAction } from "@/components/confirm"
 import { Field, Section, SwitchField } from "@/components/common"
 import { DialogForm, DialogLoading, DialogView, useRouteDialog } from "@/components/form-dialog"
@@ -52,9 +52,9 @@ const showError = (error: unknown) => toast.error(error instanceof Error ? error
 
 /** Status of a portal account: waiting for its password, active or locked. */
 export function PortalAccountStatus({ account }: { account: Pick<PortalAccountRow, "isActive" | "isPendingInvite"> }) {
-  if (!account.isActive) return <StatusDot tone="grey">{t("Đã khoá")}</StatusDot>
-  if (account.isPendingInvite) return <StatusDot tone="amber">{t("Chờ đặt mật khẩu")}</StatusDot>
-  return <StatusDot tone="green">{t("Đang hoạt động")}</StatusDot>
+  if (!account.isActive) return <StatusDot tone="grey">{t("Disabled")}</StatusDot>
+  if (account.isPendingInvite) return <StatusDot tone="amber">{t("Invitation pending")}</StatusDot>
+  return <StatusDot tone="green">{t("Active")}</StatusDot>
 }
 
 /**
@@ -104,9 +104,9 @@ export function PortalAccountFormPage({
         : api(`${endpoint}/${form.id}`, { method: "PUT", json: form }),
     onSuccess: (created) => {
       const warning = isNew ? (created as { warning: string | null } | undefined)?.warning : null
-      if (warning) toast.warning(warning)
-      else if (isNew && form.sendInvite) toast.success(t("Đã tạo tài khoản và gửi lời mời tới {0}", [form.email]))
-      else toast.success(isNew ? t("Đã tạo tài khoản {0}", [form.email]) : t("Đã lưu tài khoản {0}", [form.email]))
+      if (warning) toast.warning(translateMessage(warning))
+      else if (isNew && form.sendInvite) toast.success(t("Account created and invitation sent to {0}", [form.email]))
+      else toast.success(isNew ? t("Created the account {0}", [form.email]) : t("Saved the account {0}", [form.email]))
       refresh()
       close()
     },
@@ -118,21 +118,21 @@ export function PortalAccountFormPage({
 
   const signOut = useMutation({
     mutationFn: () => api(`${endpoint}/${form.id}/sign-out`, { method: "POST" }),
-    onSuccess: () => toast.success(t("Đã đăng xuất {0} khỏi mọi thiết bị.", [form.fullName])),
+    onSuccess: () => toast.success(t("{0} has been signed out on every device.", [form.fullName])),
     onError: showError,
   })
 
   const sendReset = useMutation({
     mutationFn: () => api(`${endpoint}/${form.id}/password-reset`, { method: "POST" }),
-    onSuccess: () => toast.success(form.isPendingInvite ? t("Đã gửi lại lời mời tới {0}", [form.email]) : t("Đã gửi email đặt lại mật khẩu tới {0}", [form.email])),
+    onSuccess: () => toast.success(form.isPendingInvite ? t("Invitation sent again to {0}", [form.email]) : t("Password reset email sent to {0}", [form.email])),
     onError: showError,
   })
 
   const submit = (event: FormEvent) => {
     event.preventDefault()
     const next: Record<string, string> = {}
-    if (!form.fullName.trim()) next.fullName = t("Nhập họ tên.")
-    if (!/^\S+@\S+\.\S+$/.test(form.email)) next.email = t("Email không hợp lệ.")
+    if (!form.fullName.trim()) next.fullName = t("Enter the full name.")
+    if (!/^\S+@\S+\.\S+$/.test(form.email)) next.email = t("Invalid email.")
     const password = form.password ?? ""
     if ((isNew && !form.sendInvite) || password) {
       const problem = portalPasswordProblem(password)
@@ -150,17 +150,17 @@ export function PortalAccountFormPage({
         <ConfirmAction
           trigger={
             <Button type="button" variant="outline">
-              <LogOutIcon aria-hidden /> {t("Đăng xuất mọi nơi")}
+              <LogOutIcon aria-hidden /> {t("Sign out everywhere")}
             </Button>
           }
-          title={t("Đăng xuất {0} khỏi mọi thiết bị?", [form.fullName])}
-          description={t("Mọi phiên đăng nhập của tài khoản này kết thúc; người dùng phải đăng nhập lại.")}
-          confirmLabel={t("Đăng xuất mọi nơi")}
+          title={t("Sign {0} out of every device?", [form.fullName])}
+          description={t("Every session of this account ends; the user has to sign in again.")}
+          confirmLabel={t("Sign out everywhere")}
           onConfirm={() => signOut.mutateAsync()}
         />
         {form.isActive ? (
           <Button type="button" variant="outline" disabled={sendReset.isPending} onClick={() => sendReset.mutate()}>
-            <MailIcon aria-hidden /> {form.isPendingInvite ? t("Gửi lại lời mời") : t("Gửi email đặt lại mật khẩu")}
+            <MailIcon aria-hidden /> {form.isPendingInvite ? t("Resend invitation") : t("Send password reset email")}
           </Button>
         ) : null}
       </>
@@ -174,50 +174,50 @@ export function PortalAccountFormPage({
           <AlertDescription>{errors.form}</AlertDescription>
         </Alert>
       ) : null}
-      <Section title={t("Thông tin tài khoản")} description={portalNote}>
-        <Field label={t("Họ tên")} htmlFor="fullName" required error={errors.fullName}>
+      <Section title={t("Account information")} description={portalNote}>
+        <Field label={t("Full name")} htmlFor="fullName" required error={errors.fullName}>
           <Input id="fullName" value={form.fullName} disabled={readOnly} aria-invalid={!!errors.fullName} onChange={(e) => set("fullName", e.target.value)} />
         </Field>
-        <Field label="Email" htmlFor="email" required error={errors.email} hint={t("Dùng để đăng nhập.")}>
+        <Field label="Email" htmlFor="email" required error={errors.email} hint={t("Used to sign in.")}>
           <Input id="email" type="email" value={form.email} disabled={readOnly} aria-invalid={!!errors.email} onChange={(e) => set("email", e.target.value)} />
         </Field>
-        <Field label={t("Số điện thoại")} htmlFor="phone">
+        <Field label={t("Phone number")} htmlFor="phone">
           <Input id="phone" type="tel" value={form.phoneNumber ?? ""} disabled={readOnly} onChange={(e) => set("phoneNumber", e.target.value || null)} />
         </Field>
         {isNew ? (
           <SwitchField
             id="sendInvite"
-            label={t("Gửi lời mời qua email")}
-            description={t("Người dùng nhận email có liên kết để tự đặt mật khẩu (hiệu lực một ngày). Tắt để đặt mật khẩu ngay tại đây.")}
+            label={t("Send an email invitation")}
+            description={t("The user gets an email with a link to set their own password (valid for one day). Turn off to set the password here.")}
             checked={form.sendInvite}
             onCheckedChange={(checked) => set("sendInvite", checked)}
           />
         ) : null}
         {readOnly || (isNew && form.sendInvite) ? null : (
           <Field
-            label={isNew ? t("Mật khẩu") : t("Mật khẩu mới")}
+            label={isNew ? t("Password") : t("New password")}
             htmlFor="password"
             required={isNew}
             error={errors.password}
-            hint={isNew ? t("Ít nhất 8 ký tự, gồm cả chữ và số.") : t("Để trống nếu không đổi. Đổi mật khẩu sẽ đăng xuất các phiên khác.")}
+            hint={isNew ? t("At least 8 characters, with letters and digits.") : t("Leave empty to keep it. Changing the password signs out other sessions.")}
           >
             <Input id="password" type="password" autoComplete="new-password" value={form.password ?? ""} onChange={(e) => set("password", e.target.value || null)} />
           </Field>
         )}
         <SwitchField
           id="isActive"
-          label={t("Đang hoạt động")}
-          description={t("Tắt để khoá tài khoản: không đăng nhập được và mất quyền xem dữ liệu ngay.")}
+          label={t("Active")}
+          description={t("Turn off to lock the account: it cannot sign in and loses access to data right away.")}
           checked={form.isActive}
           onCheckedChange={(checked) => !readOnly && set("isActive", checked)}
         />
       </Section>
       {isNew ? null : (
-        <Section title={t("Đăng nhập")}>
-          <Field label={t("Đăng nhập gần nhất")}>
-            <div className="flex min-h-8 items-center">{form.lastSignedInOn ? formatDateTime(form.lastSignedInOn) : t("Chưa đăng nhập")}</div>
+        <Section title={t("Sign in")}>
+          <Field label={t("Last sign-in")}>
+            <div className="flex min-h-8 items-center">{form.lastSignedInOn ? formatDateTime(form.lastSignedInOn) : t("Never signed in")}</div>
           </Field>
-          <Field label={t("Trạng thái")}>
+          <Field label={t("Status")}>
             <div className="flex min-h-8 items-center">
               <PortalAccountStatus account={{ isActive: form.isActive, isPendingInvite: !!form.isPendingInvite }} />
             </div>
@@ -236,7 +236,7 @@ export function PortalAccountFormPage({
       title={isNew ? titles.create : form.fullName || titles.edit}
       onSubmit={submit}
       submitting={save.isPending}
-      submitLabel={isNew ? (form.sendInvite ? t("Tạo và gửi lời mời") : t("Tạo tài khoản")) : t("Lưu thay đổi")}
+      submitLabel={isNew ? (form.sendInvite ? t("Create and send invitation") : t("Create account")) : t("Save changes")}
       extra={actions}
     >
       {body}

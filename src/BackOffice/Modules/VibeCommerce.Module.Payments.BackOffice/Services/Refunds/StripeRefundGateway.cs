@@ -40,14 +40,14 @@ public class StripeRefundGateway(IPaymentProviderAdminService providers, IHttpCl
         var response = await Call(HttpMethod.Get, IsIntent(id) ? $"/payment_intents/{Uri.EscapeDataString(id)}" : $"/charges/{Uri.EscapeDataString(id)}", null, null, cancellationToken);
         if (!response.IsSuccess)
         {
-            return new RefundQuote(null, null, Error(response) ?? "Stripe không trả lời, chưa hoàn khoản nào. Hãy thử lại.");
+            return new RefundQuote(null, null, Error(response) ?? "Stripe did not answer, nothing was refunded. Try again.");
         }
 
         var currency = response.Body["currency"].Text()?.ToUpperInvariant();
         var charged = Number(response.Body[IsIntent(id) ? "amount_received" : "amount_captured"] ?? response.Body["amount"]);
         var units = RefundMath.Share(charged, payment.Amount, alreadyRefunded, amount);
         return units <= 0
-            ? new RefundQuote(null, null, "Số tiền quá nhỏ so với đơn vị tiền tệ của cổng thanh toán.")
+            ? new RefundQuote(null, null, "The amount is too small in the gateway's currency.")
             : new RefundQuote(RefundMath.Format(units, Decimals(currency)), currency);
     }
 

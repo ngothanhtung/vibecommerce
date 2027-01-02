@@ -19,7 +19,7 @@ const [{ data: categories }, { data: list }] = await Promise.all([
 ]);
 watch(page, () => window.scrollTo({ top: 0 }));
 
-const crumbs = computed(() => [{ label: t("Trang chủ"), href: "/" }, ...(props.categoryId ? [{ label: t("Tin tức"), href: "/news" }] : []), { label: props.title }]);
+const crumbs = computed(() => [{ label: t("Home"), href: "/" }, ...(props.categoryId ? [{ label: t("News"), href: "/news" }] : []), { label: props.title }]);
 const pill = (active: boolean) => ["rounded-full px-4 py-1.5 text-sm", active ? "bg-ink text-white" : "border border-line bg-white hover:border-ink"];
 </script>
 
@@ -29,14 +29,14 @@ const pill = (active: boolean) => ["rounded-full px-4 py-1.5 text-sm", active ? 
     <h1 class="mt-4 text-4xl font-semibold">{{ title }}</h1>
 
     <div v-if="categories?.length" class="mt-6 flex flex-wrap gap-2">
-      <NuxtLink to="/news" :class="pill(!categoryId)">{{ t("Tất cả") }}</NuxtLink>
+      <NuxtLink to="/news" :class="pill(!categoryId)">{{ t("All") }}</NuxtLink>
       <NuxtLink v-for="c in categories" :key="c.id" :to="`/${c.slug}`" :class="pill(categoryId === c.id)">{{ c.name }}</NuxtLink>
     </div>
 
     <template v-if="list">
       <div v-if="list.items.length === 0" class="card mt-10 flex flex-col items-center gap-3 px-6 py-16 text-center text-muted">
         <Newspaper class="size-10" />
-        <p>{{ t("Chưa có bài viết nào.") }}</p>
+        <p>{{ t("No articles yet.") }}</p>
       </div>
       <div v-else class="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
         <NuxtLink v-for="n in list.items" :key="n.id" :to="`/${n.slug}`" class="group">

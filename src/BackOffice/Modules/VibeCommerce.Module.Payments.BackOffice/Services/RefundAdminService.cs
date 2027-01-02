@@ -138,7 +138,7 @@ public class RefundAdminService(
 
             if (locked.Value.Source.RefundableAmount != source.RefundableAmount)
             {
-                return Result.Fail<RefundItem>("Vừa có một khoản hoàn khác cho đơn này. Hãy tải lại rồi thử lại.");
+                return Result.Fail<RefundItem>("Another refund was just made for this order. Reload and try again.");
             }
 
             refund = new PaymentRefund
@@ -199,15 +199,15 @@ public class RefundAdminService(
 
         if (Gateway(refund.Payment) is not { } gateway || !await gateway.IsConfigured())
         {
-            return Result.Fail<RefundItem>("Cổng thanh toán chưa được cấu hình nên không kiểm tra được.");
+            return Result.Fail<RefundItem>("The payment gateway is not set up, so this cannot be checked.");
         }
 
         var answer = await gateway.Check(refund.Payment, refund, CancellationToken.None);
         if (answer.Outcome == RefundOutcome.NotFound)
         {
             answer = DateTimeOffset.UtcNow - refund.CreatedOn > LostAfter
-                ? new RefundAnswer(RefundOutcome.Failed, null, "Cổng thanh toán không nhận được yêu cầu hoàn này.")
-                : new RefundAnswer(RefundOutcome.Pending, null, "Cổng thanh toán chưa thấy yêu cầu này. Hãy kiểm tra lại sau 10 phút.");
+                ? new RefundAnswer(RefundOutcome.Failed, null, "The payment gateway never received this refund request.")
+                : new RefundAnswer(RefundOutcome.Pending, null, "The payment gateway does not know this request yet. Check again in 10 minutes.");
         }
 
         return await Apply(refund, answer);
@@ -223,12 +223,12 @@ public class RefundAdminService(
 
         if (refund.Status != RefundStatus.Pending)
         {
-            return Result.Fail<RefundItem>("Khoản hoàn này đã có kết quả.");
+            return Result.Fail<RefundItem>("This refund already has a result.");
         }
 
         if (string.IsNullOrWhiteSpace(form.Note))
         {
-            return Result.Fail<RefundItem>("Hãy ghi lại bạn đã kiểm tra ở đâu.");
+            return Result.Fail<RefundItem>("Note where you checked.");
         }
 
         var user = await _backOffice.GetUser();
@@ -277,7 +277,7 @@ public class RefundAdminService(
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Refund {RefundId} is done but order {OrderId} could not be moved to Refunded", refundId, refund.OrderId);
-                warning = "Đã hoàn tiền nhưng chưa chuyển được trạng thái đơn. Hãy tự cập nhật trạng thái.";
+                warning = "The money was refunded but the order status could not be changed. Update the status yourself.";
             }
         }
 
@@ -317,17 +317,17 @@ public class RefundAdminService(
         var source = sources.FirstOrDefault(x => x.PaymentId == form.PaymentId);
         if (source == null)
         {
-            return Fail("Khoản thanh toán này không hoàn được.");
+            return Fail("This payment cannot be refunded.");
         }
 
         if (!form.IsManual && !source.Automatic)
         {
-            return Fail("Phương thức này không hoàn tự động được. Hãy hoàn bên ngoài rồi ghi nhận.");
+            return Fail("This method cannot refund automatically. Refund it elsewhere, then record it.");
         }
 
         return Amount(form.Amount, source.RefundableAmount) is { } amount
             ? Result.Ok((source, amount, sources.Sum(x => x.RefundableAmount)))
-            : Fail("Số tiền hoàn vượt quá số còn lại có thể hoàn.");
+            : Fail("The amount is more than what is left to refund.");
     }
 
     private async Task<Result<RefundItem>> Repeated(long orderId, RefundForm form)
@@ -339,14 +339,14 @@ public class RefundAdminService(
         return existing == null ? null
             : existing.OrderId == orderId && existing.PaymentId == form.PaymentId && Amount(form.Amount, existing.Amount) == existing.Amount
                 ? Result.Ok(await Item(existing.Id))
-                : Result.Fail<RefundItem>("Biểu mẫu này đã được dùng cho một khoản hoàn khác. Hãy mở lại.");
+                : Result.Fail<RefundItem>("This form was already used for another refund. Open it again.");
     }
 
     private static string Invalid(RefundForm form) =>
-        form.Amount <= 0 ? "Nhập số tiền hoàn lớn hơn 0."
-        : !RefundReasons.All.Contains(form.Reason) ? "Chọn lý do hoàn tiền."
-        : form.Reason == RefundReasons.Other && string.IsNullOrWhiteSpace(form.Note) ? "Hãy ghi chú lý do hoàn tiền."
-        : string.IsNullOrWhiteSpace(form.RequestKey) || form.RequestKey.Any(c => !char.IsAsciiLetterOrDigit(c) && c != '-') ? "Biểu mẫu không hợp lệ. Hãy mở lại."
+        form.Amount <= 0 ? "Enter a refund amount above 0."
+        : !RefundReasons.All.Contains(form.Reason) ? "Choose a reason for the refund."
+        : form.Reason == RefundReasons.Other && string.IsNullOrWhiteSpace(form.Note) ? "Write the reason for the refund in the note."
+        : string.IsNullOrWhiteSpace(form.RequestKey) || form.RequestKey.Any(c => !char.IsAsciiLetterOrDigit(c) && c != '-') ? "The form is not valid. Open it again."
         : null;
 
     /// <summary>The amount to refund; what is left, when that only differs by decimals the store's currency does not show. Null = too much.</summary>
@@ -363,7 +363,7 @@ public class RefundAdminService(
 
     /// <summary>Payments are recorded on the order the shopper placed, not on the sellers' parts of it.</summary>
     private static string Problem(Order order) =>
-        order.ParentId != null ? "Đây là đơn con của người bán. Hãy hoàn tiền ở đơn chính." : null;
+        order.ParentId != null ? "This is a seller's part of an order. Refund it on the main order." : null;
 
     private async Task<List<RefundSource>> Sources(Order order)
     {

@@ -17,26 +17,26 @@ type Setting = { key: string; value: string }
 
 // Labels for the settings this store uses. Unknown keys are still editable as plain text.
 const KNOWN: Record<string, { label: string; hint?: string; type?: "bool" | "number" | "culture" | "currency" }> = {
-  "Global.CurrencyCulture": { label: t("Tiền tệ"), hint: t("Chỉ đổi cách hiển thị: giá đã nhập giữ nguyên con số, không quy đổi."), type: "currency" },
-  "Global.CurrencyDecimalPlace": { label: t("Số chữ số thập phân của giá"), type: "number" },
-  "Global.DefaultCultureUI": { label: t("Ngôn ngữ mặc định của cửa hàng"), type: "culture" },
-  "Global.DefaultCultureAdminUI": { label: t("Ngôn ngữ mặc định của quản trị cũ"), type: "culture" },
-  "Global.AssetVersion": { label: t("Phiên bản tài nguyên tĩnh"), hint: t("Tăng số này để trình duyệt tải lại CSS/JS.") },
-  "Global.AssetBundling": { label: t("Gộp và nén CSS/JS"), type: "bool" },
-  "Catalog.ProductPageSize": { label: t("Số sản phẩm mỗi trang danh mục"), type: "number" },
-  "Catalog.IsProductPriceIncludeTax": { label: t("Giá sản phẩm đã gồm thuế"), type: "bool" },
-  "Catalog.IsCommentsRequireApproval": { label: t("Bình luận cần duyệt trước khi hiện"), type: "bool" },
-  "Catalog.MinimumProductQuantityForHighlighting": { label: t("Ngưỡng cảnh báo sắp hết hàng"), type: "number" },
-  "Orders.ReturnRequestsEnabled": { label: t("Cho phép khách gửi yêu cầu trả hàng"), type: "bool" },
-  "Orders.ReturnRequestDays": { label: t("Số ngày được yêu cầu trả hàng"), hint: t("Tính từ ngày đặt đơn; 0 = không giới hạn. Chỉ đơn đã gửi vận chuyển hoặc hoàn tất mới trả được."), type: "number" },
-  "Orders.ReturnRequestNumberMask": { label: t("Mẫu số yêu cầu trả hàng"), hint: t("Ví dụ TH-{YYYY}{MM}-{ID}. Dùng được {ID}, {YYYY}, {YY}, {MM}, {DD}.") },
-  "Orders.ReturnRequestNotifyEmail": { label: t("Email nhận thông báo trả hàng"), hint: t("Cửa hàng nhận email khi có yêu cầu mới; để trống để tắt.") },
+  "Global.CurrencyCulture": { label: t("Currency"), hint: t("Only changes how amounts are shown: prices already entered keep their numbers, nothing is converted."), type: "currency" },
+  "Global.CurrencyDecimalPlace": { label: t("Price decimal places"), type: "number" },
+  "Global.DefaultCultureUI": { label: t("Store default language"), type: "culture" },
+  "Global.DefaultCultureAdminUI": { label: t("Default language of the old admin"), type: "culture" },
+  "Global.AssetVersion": { label: t("Static asset version"), hint: t("Increase this number so browsers reload CSS/JS.") },
+  "Global.AssetBundling": { label: t("Bundle and minify CSS/JS"), type: "bool" },
+  "Catalog.ProductPageSize": { label: t("Products per category page"), type: "number" },
+  "Catalog.IsProductPriceIncludeTax": { label: t("Product prices include tax"), type: "bool" },
+  "Catalog.IsCommentsRequireApproval": { label: t("Comments must be approved before they appear"), type: "bool" },
+  "Catalog.MinimumProductQuantityForHighlighting": { label: t("Low stock warning threshold"), type: "number" },
+  "Orders.ReturnRequestsEnabled": { label: t("Customers can request returns"), type: "bool" },
+  "Orders.ReturnRequestDays": { label: t("Days to request a return"), hint: t("Counted from the order date; 0 = no limit. Only shipped or completed orders can be returned."), type: "number" },
+  "Orders.ReturnRequestNumberMask": { label: t("Return request number format"), hint: t("For example RMA-{YYYY}{MM}-{ID}. You can use {ID}, {YYYY}, {YY}, {MM}, {DD}.") },
+  "Orders.ReturnRequestNotifyEmail": { label: t("Return request notification email"), hint: t("The store gets an email for each new request; leave empty to turn it off.") },
 }
 
 /** Languages offered next to the saved one (each named in its own language). */
 const CULTURE_LABEL: Record<string, string> = { "en-US": "English (en-US)", "ja-JP": "日本語 (ja-JP)", "ko-KR": "한국어 (ko-KR)" }
 
-const GROUP_LABEL: Record<string, string> = { Global: t("Chung"), Catalog: t("Sản phẩm"), Tax: t("Thuế"), ShippingTableRate: t("Vận chuyển"), News: t("Tin tức"), Localization: t("Ngôn ngữ"), Orders: t("Đơn hàng & trả hàng") }
+const GROUP_LABEL: Record<string, string> = { Global: t("General"), Catalog: t("Products"), Tax: t("Tax"), ShippingTableRate: t("Shipping"), News: t("News"), Localization: t("Language"), Orders: t("Orders & returns") }
 
 export default function SettingsPage() {
   const session = useSession()
@@ -62,7 +62,7 @@ export default function SettingsPage() {
   const save = useMutation({
     mutationFn: () => api("/api/appsettings", { method: "PUT", json: Object.entries(values).map(([key, value]) => ({ key, value })) }),
     onSuccess: () => {
-      toast.success(t("Đã lưu cài đặt"))
+      toast.success(t("Settings saved"))
       queryClient.invalidateQueries({ queryKey: ["settings"] })
       queryClient.invalidateQueries({ queryKey: ["session"] })
     },
@@ -73,22 +73,22 @@ export default function SettingsPage() {
   return (
     <>
       <PageHeader
-        title={t("Cài đặt")}
-        description={t("Thay đổi có hiệu lực ngay sau khi lưu.")}
+        title={t("Settings")}
+        description={t("Changes apply right after saving.")}
         actions={
           <>
             {session.isAdmin ? (
               <Button variant="outline" render={<Link to="/setup" />}>
                 <WandSparklesIcon />
-                {t("Chạy lại thiết lập")}
+                {t("Run setup again")}
               </Button>
             ) : null}
             <Button variant="outline" render={<Link to="/settings/email" />}>
               <MailIcon />
-              {t("Email gửi đi")}
+              {t("Outgoing email")}
             </Button>
             <Button disabled={!dirty.length || save.isPending} onClick={() => save.mutate()}>
-              {save.isPending ? t("Đang lưu…") : dirty.length ? t("Lưu {0} thay đổi", [dirty.length]) : t("Lưu cài đặt")}
+              {save.isPending ? t("Saving…") : dirty.length ? t("Save {0} changes", [dirty.length]) : t("Save settings")}
             </Button>
           </>
         }
@@ -113,8 +113,8 @@ export default function SettingsPage() {
                         value={value.toLowerCase()}
                         onValueChange={onChange}
                         options={[
-                          { value: "true", label: t("Bật") },
-                          { value: "false", label: t("Tắt") },
+                          { value: "true", label: t("On") },
+                          { value: "false", label: t("Off") },
                         ]}
                       />
                     ) : meta?.type === "currency" ? (
@@ -139,7 +139,7 @@ export default function SettingsPage() {
                         onValueChange={onChange}
                         options={[...new Set(["vi-VN", ...Object.keys(CULTURE_LABEL), value])]
                           .filter(Boolean)
-                          .map((c) => ({ value: c, label: c === "vi-VN" ? t("Tiếng Việt (vi-VN)") : (CULTURE_LABEL[c] ?? c) }))}
+                          .map((c) => ({ value: c, label: c === "vi-VN" ? t("Vietnamese (vi-VN)") : (CULTURE_LABEL[c] ?? c) }))}
                       />
                     ) : (
                       meta?.type === "number" ? (

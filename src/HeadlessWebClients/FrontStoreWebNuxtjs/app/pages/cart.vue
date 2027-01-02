@@ -7,7 +7,7 @@ const { t, currency } = useI18n();
 const { get, call } = useApi();
 const { store } = useLayoutData().value;
 const count = useCartCount();
-usePageSeo({ title: t("Giỏ hàng"), index: false });
+usePageSeo({ title: t("Cart"), index: false });
 
 const { data: cart } = await usePageData("cart", () => get<Cart>("/api/shop/cart"));
 function changed(next: Cart) {
@@ -45,12 +45,12 @@ const checkout = () =>
 
 <template>
   <div class="container-page py-10">
-    <h1 class="text-4xl font-semibold">{{ t("Giỏ hàng") }}</h1>
+    <h1 class="text-4xl font-semibold">{{ t("Cart") }}</h1>
     <WidgetSlot :zone="ZONE.cartTop" inset />
     <div v-if="!cart || cart.items.length === 0" class="card mt-8 flex flex-col items-center gap-4 px-6 py-20 text-center">
       <ShoppingBag class="size-12 text-stone-300" />
-      <p class="text-muted">{{ t("Giỏ hàng của bạn đang trống.") }}</p>
-      <NuxtLink to="/search" class="btn-primary">{{ t("Tiếp tục mua sắm") }}</NuxtLink>
+      <p class="text-muted">{{ t("Your cart is empty.") }}</p>
+      <NuxtLink to="/search" class="btn-primary">{{ t("Continue shopping") }}</NuxtLink>
     </div>
     <div v-else class="mt-8 grid gap-10 lg:grid-cols-[1fr_24rem]">
       <div>
@@ -61,15 +61,15 @@ const checkout = () =>
       </div>
 
       <aside class="card h-fit p-6 lg:sticky lg:top-24">
-        <h2 class="text-xl font-semibold">{{ t("Tóm tắt đơn hàng") }}</h2>
+        <h2 class="text-xl font-semibold">{{ t("Order summary") }}</h2>
 
         <form class="mt-5" @submit.prevent="applyCoupon">
-          <label class="label" for="coupon">{{ t("Mã giảm giá") }}</label>
+          <label class="label" for="coupon">{{ t("Coupon code") }}</label>
           <div class="flex gap-2">
-            <input id="coupon" name="code" class="input" :placeholder="t('Nhập mã')" />
+            <input id="coupon" name="code" class="input" :placeholder="t('Enter code')" />
             <button type="submit" class="btn-outline shrink-0" :disabled="checking.pending.value">
               <LoaderCircle v-if="checking.pending.value" class="size-4 animate-spin" />
-              <template v-else>{{ t("Áp dụng") }}</template>
+              <template v-else>{{ t("Apply") }}</template>
             </button>
           </div>
           <p v-if="couponError" class="mt-2 text-sm text-danger">{{ couponError }}</p>
@@ -78,33 +78,33 @@ const checkout = () =>
 
         <dl class="mt-6 space-y-3 border-t border-line pt-5 text-sm">
           <div class="flex justify-between">
-            <dt class="text-muted">{{ t("Tạm tính") }}</dt>
+            <dt class="text-muted">{{ t("Subtotal") }}</dt>
             <dd>{{ cart.subTotalText }}</dd>
           </div>
           <div v-if="cart.discount > 0" class="flex justify-between text-emerald-700">
-            <dt>{{ t("Giảm giá") }}</dt>
+            <dt>{{ t("Discount") }}</dt>
             <dd>−{{ cart.discountText }}</dd>
           </div>
           <div v-if="coupon" class="flex justify-between text-emerald-700">
-            <dt>{{ t("Mã giảm giá") }} ({{ coupon.couponCode }})</dt>
+            <dt>{{ t("Coupon code") }} ({{ coupon.couponCode }})</dt>
             <dd>−{{ coupon.discountText }}</dd>
           </div>
           <div class="flex justify-between text-muted">
-            <dt>{{ t("Phí vận chuyển") }}</dt>
-            <dd>{{ t("Tính ở bước thanh toán") }}</dd>
+            <dt>{{ t("Shipping fee") }}</dt>
+            <dd>{{ t("Calculated at checkout") }}</dd>
           </div>
           <div class="flex justify-between border-t border-line pt-3 text-base font-semibold">
-            <dt>{{ t("Tổng cộng") }}</dt>
+            <dt>{{ t("Total") }}</dt>
             <dd>{{ coupon ? formatMoney(Math.max(0, cart.subTotalWithDiscount - coupon.discountAmount), currency) : cart.subTotalWithDiscountText }}</dd>
           </div>
         </dl>
-        <p v-if="!currency.isStore" class="mt-3 text-sm text-muted">{{ t("Giá bằng {0} là giá quy đổi, chỉ gần đúng. Bạn thanh toán bằng {1}.", currency.code, store.currency) }}</p>
+        <p v-if="!currency.isStore" class="mt-3 text-sm text-muted">{{ t("Prices in {0} are converted and approximate. You pay in {1}.", currency.code, store.currency) }}</p>
 
         <button type="button" class="btn-primary mt-6 w-full py-3" :disabled="!cart.isValid || ordering.pending.value" @click="checkout">
           <LoaderCircle v-if="ordering.pending.value" class="size-4 animate-spin" />
-          {{ t("Thanh toán") }} <ArrowRight class="size-4" />
+          {{ t("Checkout") }} <ArrowRight class="size-4" />
         </button>
-        <p v-if="!cart.isValid" class="mt-3 text-sm text-danger">{{ t("Vui lòng điều chỉnh các sản phẩm không còn đủ hàng.") }}</p>
+        <p v-if="!cart.isValid" class="mt-3 text-sm text-danger">{{ t("Please adjust the items that are out of stock.") }}</p>
       </aside>
     </div>
     <WidgetSlot :zone="ZONE.cartBottom" inset />

@@ -67,7 +67,7 @@ public class GhnClient(
     {
         if (string.IsNullOrWhiteSpace(settings.Token))
         {
-            return Result.Fail<JsonNode>("Chưa nhập token API của GHN.");
+            return Result.Fail<JsonNode>("The GHN API token has not been entered.");
         }
 
         try
@@ -100,7 +100,7 @@ public class GhnClient(
             var code = json?["code"]?.GetValueKind() == JsonValueKind.Number ? json["code"].GetValue<int>() : (int)response.StatusCode;
             if (!response.IsSuccessStatusCode || code != 200)
             {
-                var message = Error(json) ?? $"GHN trả về lỗi {(int)response.StatusCode}.";
+                var message = Error(json) ?? $"GHN returned error {(int)response.StatusCode}.";
                 _logger.LogInformation("GHN {Path} failed: {Status} {Message}", path, (int)response.StatusCode, message);
                 return Result.Fail<JsonNode>("GHN: " + message);
             }
@@ -110,7 +110,7 @@ public class GhnClient(
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
         {
             _logger.LogWarning(ex, "GHN {Path} unreachable", path);
-            return Result.Fail<JsonNode>("Không kết nối được GHN, vui lòng thử lại.");
+            return Result.Fail<JsonNode>("Could not connect to GHN, please try again.");
         }
     }
 
@@ -137,7 +137,7 @@ public class GhnClient(
     {
         if (address == null || string.IsNullOrWhiteSpace(address.ProvinceName))
         {
-            return Result.Fail<GhnLocation>("Địa chỉ chưa có tỉnh / thành phố.");
+            return Result.Fail<GhnLocation>("The address has no province or city.");
         }
 
         var provinces = await Places(settings, "provinces", "/v3/master-data/province/all?offset=0&limit=200");
@@ -149,12 +149,12 @@ public class GhnClient(
         var province = Match(provinces.Value, address.ProvinceName);
         if (province == null)
         {
-            return Result.Fail<GhnLocation>($"GHN không có tỉnh / thành phố \"{address.ProvinceName}\".");
+            return Result.Fail<GhnLocation>($"GHN does not know the province or city “{address.ProvinceName}”.");
         }
 
         if (string.IsNullOrWhiteSpace(address.WardName))
         {
-            return Result.Fail<GhnLocation>("GHN cần phường / xã của địa chỉ.");
+            return Result.Fail<GhnLocation>("GHN needs the ward or commune of the address.");
         }
 
         var wards = await Places(settings, "wards:" + province.Id, $"/v3/master-data/ward/all-by-province-id?province_id={province.Id}&offset=0&limit=200");
@@ -166,7 +166,7 @@ public class GhnClient(
         var ward = Match(wards.Value, address.WardName);
         if (ward == null)
         {
-            return Result.Fail<GhnLocation>($"GHN không có phường / xã \"{address.WardName}\" thuộc {province.Name}.");
+            return Result.Fail<GhnLocation>($"GHN does not know the ward or commune “{address.WardName}” in {province.Name}.");
         }
 
         var full = string.Join(", ", new[] { address.Street, ward.Name, province.Name }.Where(x => !string.IsNullOrWhiteSpace(x)));

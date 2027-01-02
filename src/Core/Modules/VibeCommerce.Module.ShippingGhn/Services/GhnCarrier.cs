@@ -74,7 +74,7 @@ public class GhnCarrier(IGhnClient client) : IShippingCarrier
             .ToList();
         if (types.Count == 0)
         {
-            return Result.Fail<IList<CarrierQuote>>("GHN không có dịch vụ cho tuyến này.");
+            return Result.Fail<IList<CarrierQuote>>("GHN has no service for this route.");
         }
 
         var quotes = new List<CarrierQuote>();
@@ -99,7 +99,7 @@ public class GhnCarrier(IGhnClient client) : IShippingCarrier
         // GHN prices light parcels (< 20 kg) with service 2 and heavy ones with service 5: the matching one first.
         var preferred = request.Parcel.Weight >= HeavyWeight ? "5" : "2";
         return quotes.Count == 0
-            ? Result.Fail<IList<CarrierQuote>>(lastError ?? "GHN không báo được phí.")
+            ? Result.Fail<IList<CarrierQuote>>(lastError ?? "GHN could not quote a fee.")
             : Result.Ok<IList<CarrierQuote>>([.. quotes.OrderBy(x => x.ServiceCode == preferred ? 0 : 1)]);
     }
 
@@ -136,11 +136,11 @@ public class GhnCarrier(IGhnClient client) : IShippingCarrier
         var from = await _client.Locate(settings, request.From);
         if (!from.Success)
         {
-            return Result.Fail<(GhnLocation, GhnLocation)>("Kho gửi: " + from.Error);
+            return Result.Fail<(GhnLocation, GhnLocation)>("Sending warehouse: " + from.Error);
         }
 
         var to = await _client.Locate(settings, request.To);
-        return to.Success ? Result.Ok((from.Value, to.Value)) : Result.Fail<(GhnLocation, GhnLocation)>("Địa chỉ nhận: " + to.Error);
+        return to.Success ? Result.Ok((from.Value, to.Value)) : Result.Fail<(GhnLocation, GhnLocation)>("Delivery address: " + to.Error);
     }
 
     public async Task<Result<CarrierBooking>> Book(CarrierRequest request)
@@ -148,12 +148,12 @@ public class GhnCarrier(IGhnClient client) : IShippingCarrier
         var settings = await _client.GetSettings();
         if (request.CodAmount > MaxCod)
         {
-            return Result.Fail<CarrierBooking>($"GHN chỉ thu hộ tối đa {MaxCod:N0} đ.");
+            return Result.Fail<CarrierBooking>($"GHN collects at most {MaxCod:N0} ₫ on delivery.");
         }
 
         if (string.IsNullOrWhiteSpace(request.To.Phone))
         {
-            return Result.Fail<CarrierBooking>("Địa chỉ nhận chưa có số điện thoại.");
+            return Result.Fail<CarrierBooking>("The delivery address has no phone number.");
         }
 
         var route = await Route(settings, request);
@@ -217,7 +217,7 @@ public class GhnCarrier(IGhnClient client) : IShippingCarrier
         var code = created.Value?["order_code"]?.ToString();
         if (string.IsNullOrWhiteSpace(code))
         {
-            return Result.Fail<CarrierBooking>("GHN không trả về mã vận đơn.");
+            return Result.Fail<CarrierBooking>("GHN did not return a tracking number.");
         }
 
         return Result.Ok(new CarrierBooking
@@ -248,7 +248,7 @@ public class GhnCarrier(IGhnClient client) : IShippingCarrier
 
         var entry = (cancelled.Value as JsonArray ?? []).OfType<JsonObject>().FirstOrDefault();
         return entry?["result"]?.GetValueKind() == JsonValueKind.False
-            ? Result.Fail("GHN không cho huỷ: " + (entry["message"]?.ToString() ?? "đơn đã được lấy hàng."))
+            ? Result.Fail("GHN refused to cancel: " + (entry["message"]?.ToString() ?? "the parcel has already been picked up."))
             : Result.Ok();
     }
 
@@ -299,7 +299,7 @@ public class GhnCarrier(IGhnClient client) : IShippingCarrier
         }
 
         var value = token.Value?["token"]?.ToString();
-        return string.IsNullOrWhiteSpace(value) ? Result.Fail<string>("GHN không trả về mã in.") : Result.Ok(settings.PrintUrl(value));
+        return string.IsNullOrWhiteSpace(value) ? Result.Fail<string>("GHN did not return a print token.") : Result.Ok(settings.PrintUrl(value));
     }
 
     public async Task<Result<CarrierUpdate>> ParseWebhook(CarrierWebhook webhook)
@@ -318,7 +318,7 @@ public class GhnCarrier(IGhnClient client) : IShippingCarrier
         }
         catch (JsonException)
         {
-            return Result.Fail<CarrierUpdate>("Nội dung webhook không hợp lệ.");
+            return Result.Fail<CarrierUpdate>("Invalid webhook content.");
         }
 
         var type = json?["Type"]?.ToString()?.ToLowerInvariant();

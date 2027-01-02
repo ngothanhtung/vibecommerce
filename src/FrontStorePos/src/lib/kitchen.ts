@@ -99,11 +99,11 @@ export async function printKitchenTickets(tickets: KitchenTicket[], reprint = fa
       await printer.printBlocks((width) => kitchenTicketBlocks(ticket, width, reprint), target)
     } catch (error) {
       failed.push(ticket.id)
-      toast.error(t("Không in được phiếu bếp {0}: {1}", [ticket.stationName ?? "", errorMessage(error)]), { duration: 10_000 })
+      toast.error(t("Could not print kitchen ticket {0}: {1}", [ticket.stationName ?? "", errorMessage(error)]), { duration: 10_000 })
     }
   }
   if (failed.length && failed.length === tickets.length && !tickets.some((x) => stationPrinter(x.stationId))) {
-    toast.warning(t("Chưa cài máy in cho bếp trên máy này: món đã gửi nhưng phiếu không được in."))
+    toast.warning(t("No kitchen printer on this computer: the items were sent but no ticket was printed."))
   }
   return failed
 }
@@ -113,7 +113,7 @@ export async function printPreBill(tab: Tab, request: BillRequest) {
   const bill = await preBill(tab.id, request)
   const target = useSettings.getState().printer
   if (!target || !printer.printBlocks) {
-    toast.warning(t("Chưa cài máy in hoá đơn cho máy này (Cài đặt máy)."))
+    toast.warning(t("No receipt printer is set up for this computer (Machine settings)."))
     return
   }
   const store = session.get().cashier?.store ?? { currencyCulture: "vi-VN", currencyDecimalPlace: 0 }

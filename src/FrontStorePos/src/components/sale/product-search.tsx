@@ -89,7 +89,7 @@ export const ProductSearch = forwardRef<ProductSearchHandle>(function ProductSea
           onChange={(e) => setText(e.target.value)}
           onKeyDown={onKeyDown}
           onBlur={() => setTimeout(() => setResults([]), 150)}
-          placeholder={t("Quét mã vạch, nhập mã hoặc tên sản phẩm")}
+          placeholder={t("Scan a barcode, type a code or a product name")}
           autoComplete="off"
           spellCheck={false}
         />
@@ -115,7 +115,7 @@ export const ProductSearch = forwardRef<ProductSearchHandle>(function ProductSea
               </div>
               <div className="text-right">
                 <div>{money(priceNow(p))}</div>
-                {p.available != null && <div className="text-xs text-muted-foreground">{t("Còn {0}", [p.available])}</div>}
+                {p.available != null && <div className="text-xs text-muted-foreground">{t("{0} left", [p.available])}</div>}
               </div>
             </li>
           ))}

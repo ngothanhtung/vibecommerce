@@ -6,14 +6,14 @@ import { Button } from "@/components/ui/button"
 import { Field, FieldDescription, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Spinner } from "@/components/ui/spinner"
-import { t } from "@/lib/i18n"
+import { t, translateMessage } from "@/lib/i18n"
 import { isNativeFailure, pairDevice, type Pairing } from "@/lib/native"
 import { errorMessage, problemOf } from "@/lib/problem"
 import { session, useSession } from "@/lib/session"
 
 const LAST_SERVER_KEY = "vibe-pos-last-server"
 
-/** Pairs this computer with a register using the one-time code shown in the back office ("Máy bán hàng" dialog). */
+/** Pairs this computer with a register using the one-time code shown in the back office ("Registers" dialog). */
 export function PairScreen() {
   const notice = useSession((s) => s.notice)
   const [server, setServer] = useState(() => localStorage.getItem(LAST_SERVER_KEY) ?? "")
@@ -35,14 +35,14 @@ export function PairScreen() {
       localStorage.setItem(LAST_SERVER_KEY, server.trim())
       session.paired(JSON.parse(response.body) as Pairing)
     } catch (e) {
-      setError(isNativeFailure(e) ? e.message : errorMessage(e))
+      setError(isNativeFailure(e) ? translateMessage(e.message) : errorMessage(e))
     } finally {
       setBusy(false)
     }
   }
 
   return (
-    <CenteredCard title={t("Ghép máy với quầy")} description={t("Mở trang quản trị > Bán tại quầy > Máy bán hàng, chọn quầy rồi bấm \"Tạo mã ghép\".")}>
+    <CenteredCard title={t("Pair with a register")} description={t("In the back office open Point of sale > Registers, pick the register and click \"Create pairing code\".")}>
       <form onSubmit={submit}>
         <FieldGroup>
           {notice && (
@@ -52,19 +52,19 @@ export function PairScreen() {
             </Alert>
           )}
           <Field>
-            <FieldLabel htmlFor="server">{t("Địa chỉ máy chủ")}</FieldLabel>
+            <FieldLabel htmlFor="server">{t("Server address")}</FieldLabel>
             <Input id="server" value={server} onChange={(e) => setServer(e.target.value)} placeholder="https://pos.example.vn" autoComplete="off" spellCheck={false} required />
-            <FieldDescription>{t("Hiện cùng mã ghép trên trang quản trị.")}</FieldDescription>
+            <FieldDescription>{t("Shown with the pairing code in the back office.")}</FieldDescription>
           </Field>
           <Field>
-            <FieldLabel htmlFor="code">{t("Mã ghép")}</FieldLabel>
+            <FieldLabel htmlFor="code">{t("Pairing code")}</FieldLabel>
             <Input id="code" value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} placeholder="ABCD-EFGH" autoComplete="off" spellCheck={false} required />
-            <FieldDescription>{t("Mã dùng một lần, hết hạn sau 10 phút.")}</FieldDescription>
+            <FieldDescription>{t("Single use, expires after 10 minutes.")}</FieldDescription>
           </Field>
           <Field>
-            <FieldLabel htmlFor="device-name">{t("Tên máy")}</FieldLabel>
+            <FieldLabel htmlFor="device-name">{t("Computer name")}</FieldLabel>
             <Input id="device-name" value={deviceName} onChange={(e) => setDeviceName(e.target.value)} placeholder="PC-QUAY-1" maxLength={200} required />
-            <FieldDescription>{t("Tên hiện trên trang quản trị để nhận ra máy này.")}</FieldDescription>
+            <FieldDescription>{t("Shown in the back office to recognise this computer.")}</FieldDescription>
           </Field>
           {error && (
             <Alert variant="destructive">
@@ -74,7 +74,7 @@ export function PairScreen() {
           )}
           <Button type="submit" size="lg" disabled={busy}>
             {busy && <Spinner data-icon="inline-start" />}
-            {t("Ghép máy")}
+            {t("Pair")}
           </Button>
         </FieldGroup>
       </form>

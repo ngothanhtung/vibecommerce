@@ -14,7 +14,7 @@ public record ApiKeyItem(long Id, string Name, string Start, IList<string> Permi
 
 public class ApiKeyForm
 {
-    [Required(ErrorMessage = "Nhập tên khoá.")]
+    [Required(ErrorMessage = "Enter a name for the key.")]
     [StringLength(200)]
     public string Name { get; set; }
 
@@ -33,11 +33,11 @@ public record WebhookItem(long Id, string Name, string Url, IList<string> Events
 
 public class WebhookForm
 {
-    [Required(ErrorMessage = "Nhập tên webhook.")]
+    [Required(ErrorMessage = "Enter a name for the webhook.")]
     [StringLength(200)]
     public string Name { get; set; }
 
-    [Required(ErrorMessage = "Nhập địa chỉ nhận.")]
+    [Required(ErrorMessage = "Enter the receiving address.")]
     [StringLength(2048)]
     public string Url { get; set; }
 

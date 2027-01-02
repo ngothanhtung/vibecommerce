@@ -59,7 +59,7 @@ function useProductEditor() {
   const save = useMutation({
     mutationFn: (next: ProductVm) => saveProduct(next, files),
     onSuccess: async (_saved, next) => {
-      toast.success(t("Đã lưu “{0}”", [next.name]))
+      toast.success(t("Saved “{0}”", [next.name]))
       void queryClient.invalidateQueries({ queryKey: ["products"] })
       void queryClient.invalidateQueries({ queryKey: ["product-discounts"] })
       await queryClient.invalidateQueries({ queryKey: productQueryKey(id) })
@@ -105,7 +105,7 @@ function SectionDialog({ title, description, children }: { title: string; descri
 
 export function EditGeneralPage() {
   return (
-    <SectionDialog title={t("Sửa thông tin chung")}>
+    <SectionDialog title={t("Edit general information")}>
       {({ draft, set, setDraft, errors }) => (
         <GeneralFields
           form={draft}
@@ -122,7 +122,7 @@ export function EditGeneralPage() {
 
 export function EditMediaPage() {
   return (
-    <SectionDialog title={t("Sửa hình ảnh")} description={t("Ảnh đại diện hiện ở danh sách sản phẩm; các ảnh khác hiện trong thư viện ảnh của trang sản phẩm.")}>
+    <SectionDialog title={t("Edit images")} description={t("The thumbnail appears in product lists; other images appear in the product page gallery.")}>
       {({ draft, set, files, setFiles }) => <MediaFields form={draft} set={set} files={files} setFiles={setFiles} />}
     </SectionDialog>
   )
@@ -130,7 +130,7 @@ export function EditMediaPage() {
 
 export function EditOptionsPage() {
   return (
-    <SectionDialog title={t("Tuỳ chọn")} description={t("Ví dụ kích cỡ hoặc màu sắc. Mỗi biến thể có giá, SKU, ảnh và tồn kho riêng.")}>
+    <SectionDialog title={t("Options")} description={t("For example size or color. Each variation has its own price, SKU, image and stock.")}>
       {({ draft, setDraft, errors }) => (
         <>
           <VariationsEditor
@@ -152,7 +152,7 @@ export function EditOptionsPage() {
 
 export function EditAttributesPage() {
   return (
-    <SectionDialog title={t("Sửa thuộc tính")} description={t("Thông số dạng bảng như Xuất xứ, Chất liệu. Quản lý danh sách thuộc tính ở mục Thuộc tính sản phẩm.")}>
+    <SectionDialog title={t("Edit attributes")} description={t("Table-style specifications such as Origin or Material. Manage the attribute list under Product attributes.")}>
       {({ draft, set }) => <AttributesEditor attributes={draft.attributes} onChange={(attributes) => set("attributes", attributes)} />}
     </SectionDialog>
   )
@@ -160,30 +160,30 @@ export function EditAttributesPage() {
 
 export function EditDocumentsPage() {
   return (
-    <SectionDialog title={t("Sửa tài liệu đính kèm")} description={t("Ví dụ hướng dẫn sử dụng, chứng nhận (PDF).")}>
+    <SectionDialog title={t("Edit attachments")} description={t("For example user manuals, certificates (PDF).")}>
       {({ draft, set, files, setFiles }) => <DocumentsFields form={draft} set={set} files={files} setFiles={setFiles} />}
     </SectionDialog>
   )
 }
 
 export function EditSeoPage() {
-  return <SectionDialog title={t("Sửa tối ưu tìm kiếm (SEO)")}>{({ draft, set }) => <SeoFields form={draft} set={set} />}</SectionDialog>
+  return <SectionDialog title={t("Edit SEO")}>{({ draft, set }) => <SeoFields form={draft} set={set} />}</SectionDialog>
 }
 
 export function EditStatusPage() {
-  return <SectionDialog title={t("Sửa trạng thái")}>{({ draft, set }) => <StatusFields form={draft} set={set} />}</SectionDialog>
+  return <SectionDialog title={t("Edit status")}>{({ draft, set }) => <StatusFields form={draft} set={set} />}</SectionDialog>
 }
 
 export function EditPricingPage() {
-  return <SectionDialog title={t("Sửa giá bán")}>{({ draft, set, errors }) => <PricingFields form={draft} set={set} errors={errors} />}</SectionDialog>
+  return <SectionDialog title={t("Edit pricing")}>{({ draft, set, errors }) => <PricingFields form={draft} set={set} errors={errors} />}</SectionDialog>
 }
 
 export function EditOrganizePage() {
-  return <SectionDialog title={t("Sửa phân loại")}>{({ draft, set }) => <OrganizeFields form={draft} set={set} />}</SectionDialog>
+  return <SectionDialog title={t("Edit organization")}>{({ draft, set }) => <OrganizeFields form={draft} set={set} />}</SectionDialog>
 }
 
 export function EditInventoryPage() {
-  return <SectionDialog title={t("Sửa kho hàng")}>{({ draft, set }) => <InventoryFields form={draft} set={set} />}</SectionDialog>
+  return <SectionDialog title={t("Edit inventory")}>{({ draft, set }) => <InventoryFields form={draft} set={set} />}</SectionDialog>
 }
 
 /**
@@ -199,7 +199,7 @@ export function VariantEditPage() {
   const [variant, setVariant] = useState<ProductVariation | null>(null)
   const [picked, setPicked] = useState<Record<number, string>>({})
   const [error, setError] = useState<string | null>(null)
-  const title = isNew ? t("Thêm biến thể") : t("Sửa biến thể")
+  const title = isNew ? t("Add variant") : t("Edit variant")
 
   const draft = editor.draft
   if (draft && !variant) {
@@ -210,7 +210,7 @@ export function VariantEditPage() {
   }
 
   if (!draft || !variant) {
-    const missing = draft && !isNew ? new Error(t("Không tìm thấy biến thể này.")) : undefined
+    const missing = draft && !isNew ? new Error(t("This variant was not found.")) : undefined
     return <DialogLoading title={title} error={editor.product.error ?? missing} />
   }
 
@@ -223,7 +223,7 @@ export function VariantEditPage() {
       return
     }
     if (draft.options.some((o) => !picked[o.id])) {
-      setError(t("Chọn đủ giá trị cho mọi tuỳ chọn."))
+      setError(t("Choose a value for every option."))
       return
     }
     const built = buildVariation(
@@ -232,7 +232,7 @@ export function VariantEditPage() {
       draft.options.map((o, i) => ({ optionId: o.id, optionName: o.name, value: picked[o.id], sortIndex: i }))
     )
     if (draft.variations.some((v) => v.normalizedName === built.normalizedName)) {
-      setError(t("Biến thể {0} đã có.", [built.normalizedName]))
+      setError(t("Variation {0} already exists.", [built.normalizedName]))
       return
     }
     setError(null)
@@ -240,7 +240,7 @@ export function VariantEditPage() {
   }
 
   return (
-    <DialogForm title={title} description={draft.name} onSubmit={onSubmit} submitting={editor.saving} submitLabel={isNew ? t("Thêm biến thể") : t("Lưu thay đổi")}>
+    <DialogForm title={title} description={draft.name} onSubmit={onSubmit} submitting={editor.saving} submitLabel={isNew ? t("Add variant") : t("Save changes")}>
       <div inert={editor.saving} className="grid gap-4">
         {isNew ? (
           draft.options.map((o) => (
@@ -250,13 +250,13 @@ export function VariantEditPage() {
                 className="w-full"
                 value={picked[o.id] ?? ""}
                 onValueChange={(value) => setPicked({ ...picked, [o.id]: value })}
-                placeholder={t("— Chọn —")}
+                placeholder={t("— Choose —")}
                 options={o.values.map((v) => ({ value: v.key, label: v.key }))}
               />
             </Field>
           ))
         ) : (
-          <Field label={t("Giá trị tuỳ chọn")} hint={t("Không đổi được. Muốn đổi thì thêm biến thể mới rồi xoá biến thể này.")}>
+          <Field label={t("Option values")} hint={t("These cannot be changed. Add a new variant, then delete this one.")}>
             <span className="flex min-h-8 flex-wrap items-center gap-1">
               {variant.optionCombinations.map((c) => (
                 <Badge key={c.optionId} variant="outline">
@@ -268,27 +268,27 @@ export function VariantEditPage() {
         )}
         {error ? <FieldError>{error}</FieldError> : null}
 
-        <Field label={t("Ảnh")} hint={t("Ảnh hiện khi khách chọn biến thể này.")}>
+        <Field label={t("Image")} hint={t("Shown when a shopper picks this variant.")}>
           <VariationThumb variation={variant} onPick={(file) => patch({ thumbnailImage: file })} />
         </Field>
-        <Field label={t("Mã SKU")} htmlFor="variant-sku">
+        <Field label={t("SKU")} htmlFor="variant-sku">
           <Input id="variant-sku" value={variant.sku ?? ""} onChange={(e) => patch({ sku: e.target.value || null })} />
         </Field>
-        <Field label={t("Mã vạch (GTIN)")} htmlFor="variant-gtin" hint={t("EAN, UPC hoặc mã vạch khác.")}>
+        <Field label={t("Barcode (GTIN)")} htmlFor="variant-gtin" hint={t("EAN, UPC or another barcode.")}>
           <Input id="variant-gtin" value={variant.gtin ?? ""} onChange={(e) => patch({ gtin: e.target.value || null })} />
         </Field>
-        <Field label={t("Giá bán")} htmlFor="variant-price" required hint={money(variant.price)}>
+        <Field label={t("Price")} htmlFor="variant-price" required hint={money(variant.price)}>
           <NumberInput money id="variant-price" value={variant.price} onValueChange={(v) => patch({ price: v ?? 0 })} />
         </Field>
-        <Field label={t("Giá gốc (gạch ngang)")} htmlFor="variant-old-price" hint={t("Để trống nếu không giảm giá.")}>
+        <Field label={t("Original price (struck through)")} htmlFor="variant-old-price" hint={t("Leave empty for no discount.")}>
           <NumberInput money id="variant-old-price" value={variant.oldPrice} onValueChange={(v) => patch({ oldPrice: v })} />
         </Field>
         {!isNew ? (
-          <Field label={t("Tồn kho")} hint={draft.stockTrackingIsEnabled ? t("Nhập/xuất kho theo từng kho ở trang Tồn kho.") : t("Sản phẩm không theo dõi tồn kho.")}>
+          <Field label={t("Stock")} hint={draft.stockTrackingIsEnabled ? t("Receive or remove stock per warehouse on the Inventory page.") : t("This product does not track stock.")}>
             <span className="flex min-h-8 flex-wrap items-center gap-3">
               <span className="tabular-nums">{variant.stockQuantity.toLocaleString()}</span>
               <Button variant="outline" size="sm" render={<Link to={`/inventory?q=${encodeURIComponent(variant.name)}`} />}>
-                <PackageIcon aria-hidden /> {t("Điều chỉnh tồn kho")}
+                <PackageIcon aria-hidden /> {t("Adjust stock")}
               </Button>
             </span>
           </Field>

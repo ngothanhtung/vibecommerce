@@ -29,18 +29,18 @@ export type Provider = { id: string; name: string; isEnabled: boolean; configure
 export const PAYMENT_CONFIG: Record<string, { api: string; label: string }> = {
   Braintree: { api: "/api/braintree/config", label: "Braintree" },
   Cashfree: { api: "/api/cashfree/config", label: "Cashfree" },
-  CoD: { api: "/api/cod/config", label: t("Thanh toán khi nhận hàng (COD)") },
-  MomoPayment: { api: "/api/momo/config", label: t("Ví MoMo") },
+  CoD: { api: "/api/cod/config", label: t("Cash on delivery (COD)") },
+  MomoPayment: { api: "/api/momo/config", label: t("MoMo wallet") },
   NganLuong: { api: "/api/ngan-luong/config", label: t("Ngân Lượng") },
   PaypalExpress: { api: "/api/paypal-express/config", label: "PayPal Express" },
   Stripe: { api: "/api/stripe/config", label: "Stripe" },
 }
 
 const SHIPPING_LABEL: Record<string, { label: string; description: string; configure?: string }> = {
-  FreeShip: { label: t("Miễn phí vận chuyển"), description: t("Giao miễn phí cho mọi đơn.") },
-  TableRate: { label: t("Phí theo bảng giá"), description: t("Phí theo khu vực và giá trị đơn tối thiểu."), configure: "/shipping/table-rate" },
-  GHN: { label: "Giao Hàng Nhanh (GHN)", description: t("Đặt đơn GHN từ trang đơn hàng, in nhãn, trạng thái tự cập nhật; tuỳ chọn tính phí GHN lúc thanh toán."), configure: "/shipping/ghn" },
-  GrabExpress: { label: "GrabExpress", description: t("Giao nhanh nội thành bằng tài xế Grab, theo dõi tài xế trên bản đồ."), configure: "/shipping/grab" },
+  FreeShip: { label: t("Free shipping"), description: t("Free shipping on every order.") },
+  TableRate: { label: t("Fee from the rate table"), description: t("Fees by area and minimum order value."), configure: "/shipping/table-rate" },
+  GHN: { label: "Giao Hàng Nhanh (GHN)", description: t("Book GHN from the order page, print labels, automatic statuses; optionally GHN fees at checkout."), configure: "/shipping/ghn" },
+  GrabExpress: { label: "GrabExpress", description: t("Fast in-city delivery by Grab drivers, followed on a map."), configure: "/shipping/grab" },
 }
 
 function ProviderList({ kind }: { kind: "payments" | "shipping" }) {
@@ -50,22 +50,22 @@ function ProviderList({ kind }: { kind: "payments" | "shipping" }) {
   const toggle = useMutation({
     mutationFn: (p: Provider) => api(`${base}/${p.id}/${p.isEnabled ? "disable" : "enable"}`, { method: "POST" }),
     onSuccess: (_, p) => {
-      toast.success(p.isEnabled ? t("Đã tắt {0}", [p.name]) : t("Đã bật {0}", [p.name]))
+      toast.success(p.isEnabled ? t("Turned off {0}", [p.name]) : t("Turned on {0}", [p.name]))
       queryClient.invalidateQueries({ queryKey: [kind, "providers"] })
     },
   })
   if (query.error) return <ErrorState error={query.error} />
   return (
     <DataTable
-      caption={kind === "payments" ? t("Cổng thanh toán") : t("Phương thức vận chuyển")}
+      caption={kind === "payments" ? t("Payment gateways") : t("Shipping methods")}
       rows={query.data}
       isLoading={query.isLoading}
       getRowKey={(p) => p.id}
-      empty={<EmptyState title={t("Chưa cài module nào")} />}
+      empty={<EmptyState title={t("No modules installed")} />}
       columns={[
         {
           key: "name", sortValue: (p) => (kind === "payments" ? PAYMENT_CONFIG[p.id]?.label : SHIPPING_LABEL[p.id]?.label) ?? p.name,
-          header: t("Tên"),
+          header: t("Name"),
           cell: (p) => {
             const label = kind === "payments" ? PAYMENT_CONFIG[p.id]?.label : SHIPPING_LABEL[p.id]?.label
             return (
@@ -76,10 +76,10 @@ function ProviderList({ kind }: { kind: "payments" | "shipping" }) {
             )
           },
         },
-        { key: "status", sortValue: (p) => p.isEnabled, header: t("Trạng thái"), cell: (p) => <FlagDot on={p.isEnabled} onLabel={t("Đang bật")} offLabel={t("Đang tắt")} /> },
+        { key: "status", sortValue: (p) => p.isEnabled, header: t("Status"), cell: (p) => <FlagDot on={p.isEnabled} onLabel={t("Enabled")} offLabel={t("Not enabled")} /> },
         {
           key: "actions",
-          header: <span className="sr-only">{t("Thao tác")}</span>,
+          header: <span className="sr-only">{t("Actions")}</span>,
           className: "w-px whitespace-nowrap text-right",
           cell: (p) => {
             const configure = kind === "payments" ? (PAYMENT_CONFIG[p.id] ? `/payments/${p.id}` : null) : SHIPPING_LABEL[p.id]?.configure ?? null
@@ -87,10 +87,10 @@ function ProviderList({ kind }: { kind: "payments" | "shipping" }) {
               <div className="flex items-center justify-end gap-3">
                 {configure ? (
                   <Button variant="outline" size="sm" render={<Link to={configure} />}>
-                    <SettingsIcon aria-hidden /> {t("Cấu hình")}
+                    <SettingsIcon aria-hidden /> {t("Configure")}
                   </Button>
                 ) : null}
-                <Switch aria-label={`${p.isEnabled ? t("Tắt") : t("Bật")} ${p.name}`} checked={p.isEnabled} disabled={toggle.isPending} onCheckedChange={() => toggle.mutate(p)} />
+                <Switch aria-label={`${p.isEnabled ? t("Off") : t("On")} ${p.name}`} checked={p.isEnabled} disabled={toggle.isPending} onCheckedChange={() => toggle.mutate(p)} />
               </div>
             )
           },
@@ -103,7 +103,7 @@ function ProviderList({ kind }: { kind: "payments" | "shipping" }) {
 export function PaymentProvidersPage() {
   return (
     <>
-      <PageHeader title={t("Thanh toán")} description={t("Bật các hình thức thanh toán khách được chọn khi đặt hàng và nhập thông tin kết nối.")} />
+      <PageHeader title={t("Payment")} description={t("Turn on the payment methods customers can choose at checkout and enter their connection details.")} />
       <ProviderList kind="payments" />
     </>
   )
@@ -113,11 +113,11 @@ export function ShippingProvidersPage() {
   return (
     <>
       <PageHeader
-        title={t("Vận chuyển")}
-        description={t("Phương thức vận chuyển khách được chọn khi đặt hàng và các đơn vị giao hàng kết nối (GHN, Grab).")}
+        title={t("Shipping")}
+        description={t("Shipping methods shoppers pick at checkout and the connected carriers (GHN, Grab).")}
         actions={
           <Button variant="outline" render={<Link to="/shipping/settings" />}>
-            {t("Cài đặt giao hàng và bản đồ")}
+            {t("Delivery and map settings")}
           </Button>
         }
       />
@@ -130,24 +130,24 @@ const FIELD_LABEL: Record<string, string> = {
   publicKey: "Public key",
   privateKey: "Private key",
   merchantId: "Merchant ID",
-  merchantPassword: t("Mật khẩu merchant"),
-  isProduction: t("Chế độ thật (production)"),
-  isSandbox: t("Chế độ thử nghiệm (sandbox)"),
-  minOrderValue: t("Giá trị đơn tối thiểu"),
-  maxOrderValue: t("Giá trị đơn tối đa"),
-  paymentFee: t("Phí thanh toán"),
+  merchantPassword: t("Merchant password"),
+  isProduction: t("Live mode (production)"),
+  isSandbox: t("Test mode (sandbox)"),
+  minOrderValue: t("Minimum order value"),
+  maxOrderValue: t("Maximum order value"),
+  paymentFee: t("Payment fee"),
   partnerCode: "Partner code",
   accessKey: "Access key",
   secretKey: "Secret key",
   clientId: "Client ID",
   clientSecret: "Client secret",
-  currencyCode: t("Tiền tệ PayPal (vd. USD; để trống = tiền của cửa hàng)"),
-  exchangeRate: t("Tỉ giá (1 đơn vị tiền cửa hàng = ? tiền PayPal)"),
-  receiverEmail: t("Email nhận tiền"),
+  currencyCode: t("PayPal currency (e.g. USD; empty = store currency)"),
+  exchangeRate: t("Exchange rate (1 store currency unit = ? PayPal currency)"),
+  receiverEmail: t("Receiving email"),
   appId: "App ID",
-  returnURL: t("URL quay lại"),
-  notifyURL: t("URL nhận thông báo"),
-  paymentModes: t("Hình thức thanh toán"),
+  returnURL: t("Return URL"),
+  notifyURL: t("Notification URL"),
+  paymentModes: t("Payment method"),
 }
 // Derived values the API returns but does not store.
 const READ_ONLY = new Set(["environment", "environmentUrlPart"])
@@ -159,7 +159,7 @@ function SecretInput({ id, value, onChange }: { id: string; value: string; onCha
   return (
     <div className="flex gap-1">
       <Input id={id} type={shown ? "text" : "password"} autoComplete="off" className="font-mono" value={value} onChange={(e) => onChange(e.target.value)} />
-      <Button type="button" variant="outline" size="icon" aria-label={shown ? t("Ẩn giá trị") : t("Hiện giá trị")} onClick={() => setShown(!shown)}>
+      <Button type="button" variant="outline" size="icon" aria-label={shown ? t("Hide values") : t("Show values")} onClick={() => setShown(!shown)}>
         {shown ? <EyeOffIcon /> : <EyeIcon />}
       </Button>
     </div>
@@ -178,26 +178,26 @@ export function PaymentConfigPage() {
   const save = useMutation({
     mutationFn: () => api(spec.api, { method: "PUT", json: Object.fromEntries(Object.entries(values).filter(([k]) => !READ_ONLY.has(k))) }),
     onSuccess: () => {
-      toast.success(t("Đã lưu cấu hình {0}", [spec.label]))
+      toast.success(t("Saved the {0} configuration", [spec.label]))
       close()
     },
   })
-  if (!spec) return <DialogLoading title={t("Không tìm thấy cổng thanh toán")} error={new Error(t("Cổng thanh toán không tồn tại."))} />
+  if (!spec) return <DialogLoading title={t("Payment gateway not found")} error={new Error(t("The payment gateway does not exist."))} />
   if (!query.data) return <DialogLoading title={spec.label} error={query.error} />
   const keys = Object.keys(query.data).filter((k) => !READ_ONLY.has(k))
 
   return (
     <DialogForm
       title={spec.label}
-      description={t("Thông tin kết nối lấy từ trang quản lý của cổng thanh toán. Khoá bí mật được lưu trong cài đặt của cửa hàng.")}
+      description={t("Connection details come from the payment gateway's dashboard. Secret keys are stored in the store settings.")}
       onSubmit={(e: FormEvent) => {
         e.preventDefault()
         save.mutate()
       }}
       submitting={save.isPending}
-      submitLabel={t("Lưu cấu hình")}
+      submitLabel={t("Save configuration")}
     >
-      <Section title={t("Cấu hình")}>
+      <Section title={t("Configure")}>
         {keys.map((key) => {
           const id = `pc-${key}`
           const label = FIELD_LABEL[key] ?? key
@@ -263,7 +263,7 @@ export function TableRatePage() {
     mutationFn: () =>
       editing ? api(`/api/shippings/table-rate/price-destinations/${editing}`, { method: "PUT", json: { ...draft, id: editing } }) : api("/api/shippings/table-rate/price-destinations", { method: "POST", json: draft }),
     onSuccess: () => {
-      toast.success(editing ? t("Đã lưu mức phí") : t("Đã thêm mức phí"))
+      toast.success(editing ? t("Rate saved") : t("Rate added"))
       setDraft(EMPTY_RATE)
       setEditing(null)
       queryClient.invalidateQueries({ queryKey: ["table-rates"] })
@@ -272,7 +272,7 @@ export function TableRatePage() {
   const remove = useMutation({
     mutationFn: (r: PriceDestination) => api(`/api/shippings/table-rate/price-destinations/${r.id}`, { method: "DELETE" }),
     onSuccess: () => {
-      toast.success(t("Đã xoá mức phí"))
+      toast.success(t("Rate deleted"))
       queryClient.invalidateQueries({ queryKey: ["table-rates"] })
     },
   })
@@ -280,11 +280,11 @@ export function TableRatePage() {
   return (
     <>
       <PageHeader
-        title={t("Phí vận chuyển theo bảng")}
-        description={t("Phí áp dụng khi địa chỉ giao khớp khu vực và đơn đạt giá trị tối thiểu. Mức cụ thể hơn (phường/xã) được ưu tiên.")}
+        title={t("Table-rate shipping")}
+        description={t("The fee applies when the shipping address matches the area and the order reaches the minimum value. More specific areas (ward) take priority.")}
         actions={
           <Button variant="outline" render={<Link to="/shipping" />}>
-            <ArrowLeftIcon aria-hidden /> {t("Vận chuyển")}
+            <ArrowLeftIcon aria-hidden /> {t("Shipping")}
           </Button>
         }
       />
@@ -293,19 +293,19 @@ export function TableRatePage() {
           <ErrorState error={rates.error} />
         ) : (
           <DataTable
-            caption={t("Bảng phí vận chuyển")}
+            caption={t("Shipping rate table")}
             rows={rates.data}
             isLoading={rates.isLoading}
             getRowKey={(r) => r.id}
-            empty={<EmptyState title={t("Chưa có mức phí nào")} description={t("Thêm mức phí ở khung bên cạnh.")} />}
+            empty={<EmptyState title={t("No rates yet")} description={t("Add a rate in the side panel.")} />}
             columns={[
-              { key: "area", sortValue: (r) => [r.countryName, r.stateOrProvinceName, r.districtName].filter(Boolean).join(" "), header: t("Khu vực"), cell: (r) => [r.districtName, r.stateOrProvinceName, r.countryName].filter(Boolean).join(", ") + (r.zipCode ? ` (${r.zipCode})` : "") },
-              { key: "min", sortValue: (r) => r.minOrderSubtotal, header: t("Đơn từ"), className: "text-right", cell: (r) => money(r.minOrderSubtotal) },
-              { key: "price", sortValue: (r) => r.shippingPrice, header: t("Phí"), className: "text-right font-medium", cell: (r) => money(r.shippingPrice) },
-              { key: "note", header: t("Ghi chú"), className: "text-muted-foreground", cell: (r) => r.note ?? "" },
+              { key: "area", sortValue: (r) => [r.countryName, r.stateOrProvinceName, r.districtName].filter(Boolean).join(" "), header: t("Area"), cell: (r) => [r.districtName, r.stateOrProvinceName, r.countryName].filter(Boolean).join(", ") + (r.zipCode ? ` (${r.zipCode})` : "") },
+              { key: "min", sortValue: (r) => r.minOrderSubtotal, header: t("Orders from"), className: "text-right", cell: (r) => money(r.minOrderSubtotal) },
+              { key: "price", sortValue: (r) => r.shippingPrice, header: t("Fee"), className: "text-right font-medium", cell: (r) => money(r.shippingPrice) },
+              { key: "note", header: t("Note"), className: "text-muted-foreground", cell: (r) => r.note ?? "" },
               {
                 key: "actions",
-                header: <span className="sr-only">{t("Thao tác")}</span>,
+                header: <span className="sr-only">{t("Actions")}</span>,
                 className: "w-px whitespace-nowrap text-right",
                 cell: (r) => (
                   <div className="flex justify-end gap-1">
@@ -317,17 +317,17 @@ export function TableRatePage() {
                         setDraft({ countryId: r.countryId, stateOrProvinceId: r.stateOrProvinceId, districtId: r.districtId, zipCode: r.zipCode ?? "", note: r.note ?? "", minOrderSubtotal: r.minOrderSubtotal, shippingPrice: r.shippingPrice })
                       }}
                     >
-                      {t("Sửa")}
+                      {t("Edit")}
                     </Button>
                     <ConfirmAction
                       trigger={
-                        <Button variant="ghost" size="icon-sm" aria-label={t("Xoá mức phí")} className="text-destructive hover:text-destructive">
+                        <Button variant="ghost" size="icon-sm" aria-label={t("Delete rate")} className="text-destructive hover:text-destructive">
                           <Trash2Icon />
                         </Button>
                       }
-                      title={t("Xoá mức phí này?")}
-                      description={t("Khu vực này sẽ không còn phí theo bảng.")}
-                      confirmLabel={t("Xoá")}
+                      title={t("Delete this rate?")}
+                      description={t("This area will no longer have a table rate.")}
+                      confirmLabel={t("Delete")}
                       onConfirm={() => remove.mutateAsync(r)}
                     />
                   </div>
@@ -336,7 +336,7 @@ export function TableRatePage() {
             ]}
           />
         )}
-        <Section title={editing ? t("Sửa mức phí") : t("Thêm mức phí")} className="content-start">
+        <Section title={editing ? t("Edit rate") : t("Add rate")} className="content-start">
           <form
             className="grid gap-3"
             onSubmit={(e) => {
@@ -344,7 +344,7 @@ export function TableRatePage() {
               save.mutate()
             }}
           >
-            <Field label={t("Quốc gia")} htmlFor="tr-country">
+            <Field label={t("Country")} htmlFor="tr-country">
               <SelectInput
                 id="tr-country"
                 className="w-full"
@@ -353,45 +353,45 @@ export function TableRatePage() {
                 options={(countries.data ?? []).map((c) => ({ value: c.id, label: c.name }))}
               />
             </Field>
-            <Field label={t("Tỉnh / thành")} htmlFor="tr-state">
+            <Field label={t("State / province")} htmlFor="tr-state">
               <SelectInput
                 id="tr-state"
                 className="w-full"
                 value={draft.stateOrProvinceId}
                 onValueChange={(value) => setDraft({ ...draft, stateOrProvinceId: value ? Number(value) : null, districtId: null })}
-                clearLabel={t("Tất cả")}
+                clearLabel={t("All")}
                 options={(states.data ?? []).map((s) => ({ value: s.id, label: s.name }))}
               />
             </Field>
-            <Field label={t("Phường / xã")} htmlFor="tr-district">
+            <Field label={t("Ward / commune")} htmlFor="tr-district">
               <SelectInput
                 id="tr-district"
                 className="w-full"
                 value={draft.districtId}
                 onValueChange={(value) => setDraft({ ...draft, districtId: value ? Number(value) : null })}
-                clearLabel={t("Tất cả")}
+                clearLabel={t("All")}
                 options={(districts.data ?? []).map((d) => ({ value: d.id, label: d.name }))}
               />
             </Field>
-            <Field label={t("Mã bưu chính")} htmlFor="tr-zip">
+            <Field label={t("Postal code")} htmlFor="tr-zip">
               <Input id="tr-zip" value={draft.zipCode} onChange={(e) => setDraft({ ...draft, zipCode: e.target.value })} />
             </Field>
             <div className="grid grid-cols-2 gap-3">
-              <Field label={t("Đơn tối thiểu")} htmlFor="tr-min">
+              <Field label={t("Minimum order")} htmlFor="tr-min">
                 <NumberInput money id="tr-min" value={draft.minOrderSubtotal} onValueChange={(v) => setDraft({ ...draft, minOrderSubtotal: v ?? 0 })} />
               </Field>
-              <Field label={t("Phí vận chuyển")} htmlFor="tr-price">
+              <Field label={t("Shipping fee")} htmlFor="tr-price">
                 <NumberInput money id="tr-price" value={draft.shippingPrice} onValueChange={(v) => setDraft({ ...draft, shippingPrice: v ?? 0 })} />
               </Field>
             </div>
-            <Field label={t("Ghi chú")} htmlFor="tr-note">
+            <Field label={t("Note")} htmlFor="tr-note">
               <Input id="tr-note" value={draft.note} onChange={(e) => setDraft({ ...draft, note: e.target.value })} />
             </Field>
             <div className="flex gap-2">
               <Button type="submit" disabled={save.isPending}>
-                {editing ? t("Lưu") : (
+                {editing ? t("Save") : (
                   <>
-                    <PlusIcon aria-hidden /> {t("Thêm")}
+                    <PlusIcon aria-hidden /> {t("Add")}
                   </>
                 )}
               </Button>
@@ -404,7 +404,7 @@ export function TableRatePage() {
                     setDraft(EMPTY_RATE)
                   }}
                 >
-                  {t("Huỷ")}
+                  {t("Cancel")}
                 </Button>
               ) : null}
             </div>
@@ -433,7 +433,7 @@ export function TaxRateImportPage() {
       return api("/api/tax-rates/import", { method: "POST", form })
     },
     onSuccess: () => {
-      toast.success(t("Đã nhập thuế suất"))
+      toast.success(t("Tax rates imported"))
       setFile(null)
       queryClient.invalidateQueries({ queryKey: ["tax-rates"] })
     },
@@ -441,40 +441,40 @@ export function TaxRateImportPage() {
   return (
     <div className="max-w-2xl">
       <PageHeader
-        title={t("Nhập thuế suất từ CSV")}
-        description={t("Mỗi dòng gồm: TaxClassId, CountryId, StateOrProvinceName, ZipCode, Rate. Thuế suất được thêm mới, không ghi đè dòng cũ.")}
+        title={t("Import tax rates from CSV")}
+        description={t("Each row: TaxClassId, CountryId, StateOrProvinceName, ZipCode, Rate. Tax rates are added; existing rows are not overwritten.")}
         actions={
           <>
             <Button variant="outline" render={<a href="/api/tax-rates/export" />}>
-              {t("Tải file mẫu (xuất hiện có)")}
+              {t("Download a sample file (current rates)")}
             </Button>
             <Button variant="outline" render={<Link to="/tax-rates" />}>
-              <ArrowLeftIcon aria-hidden /> {t("Quay lại")}
+              <ArrowLeftIcon aria-hidden /> {t("Back")}
             </Button>
           </>
         }
       />
       <Section title="File CSV">
-        <Field label={t("Chọn file")} htmlFor="csv">
+        <Field label={t("Choose file")} htmlFor="csv">
           <Input id="csv" type="file" accept=".csv,text/csv" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
         </Field>
-        <SwitchField id="csv-header" label={t("Dòng đầu là tiêu đề cột")} checked={includeHeader} onCheckedChange={setIncludeHeader} />
-        <Field label={t("Ký tự phân cách")} htmlFor="csv-delim">
+        <SwitchField id="csv-header" label={t("First row is the column headers")} checked={includeHeader} onCheckedChange={setIncludeHeader} />
+        <Field label={t("Delimiter")} htmlFor="csv-delim">
           <SelectInput
             id="csv-delim"
             className="w-full"
             value={delimiter}
             onValueChange={setDelimiter}
             options={[
-              { value: ",", label: t("Dấu phẩy (,)") },
-              { value: ";", label: t("Dấu chấm phẩy (;)") },
+              { value: ",", label: t("Comma (,)") },
+              { value: ";", label: t("Semicolon (;)") },
               { value: "\t", label: "Tab" },
             ]}
           />
         </Field>
         <div>
           <Button disabled={!file || upload.isPending} onClick={() => upload.mutate()}>
-            <UploadIcon aria-hidden /> {upload.isPending ? t("Đang nhập…") : t("Nhập thuế suất")}
+            <UploadIcon aria-hidden /> {upload.isPending ? t("Importing…") : t("Import tax rates")}
           </Button>
         </div>
       </Section>
@@ -507,7 +507,7 @@ export function WarehouseProductsPage() {
     mutationFn: (ids: number[] | "all") =>
       ids === "all" ? api(`/api/warehouses/${warehouseId}/add-all-products`, { method: "POST" }) : api(`/api/warehouses/${warehouseId}/add-products`, { method: "POST", json: ids }),
     onSuccess: () => {
-      toast.success(t("Đã thêm sản phẩm vào kho"))
+      toast.success(t("Products added to the warehouse"))
       setSelected([])
       queryClient.invalidateQueries({ queryKey: ["warehouse-products", warehouseId] })
     },
@@ -516,18 +516,18 @@ export function WarehouseProductsPage() {
   return (
     <>
       <PageHeader
-        title={t("Sản phẩm trong kho {0}", [warehouse.data?.name ?? ""])}
-        description={t("Chỉ sản phẩm đã có trong kho mới điều chỉnh tồn kho và xuất vận đơn được từ kho này.")}
+        title={t("Products in warehouse {0}", [warehouse.data?.name ?? ""])}
+        description={t("Only products already in the warehouse can have their stock adjusted and be shipped from it.")}
         actions={
           <>
             <Button variant="outline" render={<Link to="/warehouses" />}>
-              <ArrowLeftIcon aria-hidden /> {t("Danh sách kho")}
+              <ArrowLeftIcon aria-hidden /> {t("Warehouses")}
             </Button>
             <Button variant="outline" disabled={add.isPending} onClick={() => add.mutate("all")}>
-              {t("Thêm tất cả sản phẩm")}
+              {t("Add all products")}
             </Button>
             <Button disabled={!selected.length || add.isPending} onClick={() => add.mutate(selected)}>
-              {t("Thêm")}{" "}{selected.length || ""}{" "}{t("sản phẩm đã chọn")}
+              {t("Add")}{" "}{selected.length || ""}{" "}{t("selected products")}
             </Button>
           </>
         }
@@ -541,22 +541,22 @@ export function WarehouseProductsPage() {
           setSearch(term.trim())
         }}
       >
-        <Input aria-label={t("Tìm sản phẩm")} placeholder={t("Tìm theo tên…")} className="max-w-sm" value={term} onChange={(e) => setTerm(e.target.value)} />
+        <Input aria-label={t("Find products")} placeholder={t("Search by name…")} className="max-w-sm" value={term} onChange={(e) => setTerm(e.target.value)} />
         <Button type="submit" variant="secondary">
-          {t("Tìm")}
+          {t("Search")}
         </Button>
       </form>
       {query.error ? (
         <ErrorState error={query.error} />
       ) : (
         <DataTable
-          caption={t("Sản phẩm trong kho")}
+          caption={t("Products in warehouse")}
           sort={sort}
           onSortChange={setSort}
           rows={query.data?.items}
           isLoading={query.isLoading}
           getRowKey={(r) => r.id}
-          empty={<EmptyState title={t("Không có sản phẩm")} />}
+          empty={<EmptyState title={t("No products")} />}
           page={page}
           pageCount={query.data?.numberOfPages}
           total={query.data?.totalRecord}
@@ -564,21 +564,21 @@ export function WarehouseProductsPage() {
           columns={[
             {
               key: "pick",
-              header: <span className="sr-only">{t("Chọn")}</span>,
+              header: <span className="sr-only">{t("Select")}</span>,
               className: "w-10",
               cell: (r) =>
                 r.isExistInWarehouse ? null : (
                   <Checkbox
-                    aria-label={t("Chọn {0}", [r.name])}
+                    aria-label={t("Choose {0}", [r.name])}
                     checked={selected.includes(r.id)}
                     onCheckedChange={(checked) => setSelected(checked ? [...selected, r.id] : selected.filter((x) => x !== r.id))}
                   />
                 ),
             },
-            { key: "name", sortKey: "Name", header: t("Sản phẩm"), cell: (r) => <span className="font-medium">{r.name}</span> },
+            { key: "name", sortKey: "Name", header: t("Products"), cell: (r) => <span className="font-medium">{r.name}</span> },
             { key: "sku", sortKey: "Sku", header: "SKU", className: "text-muted-foreground", cell: (r) => r.sku ?? "—" },
-            { key: "in", header: t("Trong kho"), cell: (r) => <FlagDot on={r.isExistInWarehouse} onLabel={t("Có")} offLabel={t("Chưa có")} /> },
-            { key: "qty", sortKey: "Quantity", header: t("Tồn"), className: "text-right tabular-nums", cell: (r) => (r.isExistInWarehouse ? r.quantity ?? 0 : "—") },
+            { key: "in", header: t("In warehouse"), cell: (r) => <FlagDot on={r.isExistInWarehouse} onLabel={t("Yes")} offLabel={t("None yet")} /> },
+            { key: "qty", sortKey: "Quantity", header: t("On hand"), className: "text-right tabular-nums", cell: (r) => (r.isExistInWarehouse ? r.quantity ?? 0 : "—") },
           ]}
         />
       )}

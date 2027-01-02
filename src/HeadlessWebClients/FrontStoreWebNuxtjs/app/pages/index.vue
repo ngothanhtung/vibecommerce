@@ -21,9 +21,9 @@ const hasOwn = computed(() => widgets.value.some((w) => w.type !== "HeroWidget")
 const zone = (key: string) => widgets.value.filter((w) => w.zone === key);
 
 const features = [
-  { icon: Truck, title: t("Giao hàng toàn quốc"), text: t("Theo dõi đơn hàng trong tài khoản của bạn") },
-  { icon: RotateCcw, title: t("Đổi trả dễ dàng"), text: t("Đổi size miễn phí trong 7 ngày") },
-  { icon: ShieldCheck, title: t("Thanh toán an toàn"), text: t("COD, MoMo, Ngân Lượng…") },
+  { icon: Truck, title: t("Nationwide delivery"), text: t("Track your orders in your account") },
+  { icon: RotateCcw, title: t("Easy returns"), text: t("Free size exchange within 7 days") },
+  { icon: ShieldCheck, title: t("Secure payment"), text: t("Cash on delivery, MoMo, Ngân Lượng…") },
 ];
 </script>
 
@@ -33,10 +33,10 @@ const features = [
       <div class="container-page grid items-center gap-10 py-14 md:grid-cols-2 md:py-20">
         <div>
           <p class="text-sm font-semibold uppercase tracking-[0.2em] text-brand">{{ site.name }}</p>
-          <h1 class="mt-4 text-4xl font-semibold sm:text-5xl lg:text-6xl">{{ t("Bộ sưu tập mới đã về") }}</h1>
-          <p class="mt-5 max-w-md text-lg leading-8 text-stone-600">{{ t("Chọn món đồ yêu thích, thanh toán nhanh chóng và nhận hàng tận nhà.") }}</p>
+          <h1 class="mt-4 text-4xl font-semibold sm:text-5xl lg:text-6xl">{{ t("The new collection has arrived") }}</h1>
+          <p class="mt-5 max-w-md text-lg leading-8 text-stone-600">{{ t("Pick your favourites, check out in a minute and get them delivered to your door.") }}</p>
           <div class="mt-8 flex flex-wrap gap-3">
-            <NuxtLink to="/search?sort=newest" class="btn-primary px-7 py-3">{{ t("Mua sắm ngay") }} <ArrowRight class="size-4" /></NuxtLink>
+            <NuxtLink to="/search?sort=newest" class="btn-primary px-7 py-3">{{ t("Shop now") }} <ArrowRight class="size-4" /></NuxtLink>
             <NuxtLink v-if="home.hero.category" :to="`/${home.hero.category.slug}`" class="btn-outline px-7 py-3">{{ home.hero.category.name }}</NuxtLink>
           </div>
         </div>
@@ -66,7 +66,7 @@ const features = [
 
     <template v-else-if="home.builtIn">
       <section v-if="home.builtIn.categories.length > 0" class="container-page py-14">
-        <h2 class="text-3xl font-semibold">{{ t("Danh mục nổi bật") }}</h2>
+        <h2 class="text-3xl font-semibold">{{ t("Featured categories") }}</h2>
         <div class="mt-8 grid grid-cols-2 gap-4 lg:grid-cols-4">
           <NuxtLink
             v-for="c in home.builtIn.categories"
@@ -88,14 +88,14 @@ const features = [
 
       <section class="container-page py-6">
         <div class="mb-8 flex items-end justify-between">
-          <h2 class="text-3xl font-semibold">{{ t("Sản phẩm mới") }}</h2>
-          <NuxtLink to="/search?sort=newest" class="text-sm font-medium text-brand hover:underline">{{ t("Xem tất cả") }}</NuxtLink>
+          <h2 class="text-3xl font-semibold">{{ t("New arrivals") }}</h2>
+          <NuxtLink to="/search?sort=newest" class="text-sm font-medium text-brand hover:underline">{{ t("View all") }}</NuxtLink>
         </div>
         <ProductGrid :products="home.builtIn.newest" />
       </section>
 
       <section v-if="home.builtIn.onSale.length > 0" class="container-page py-14">
-        <h2 class="mb-8 text-3xl font-semibold">{{ t("Đang giảm giá") }}</h2>
+        <h2 class="mb-8 text-3xl font-semibold">{{ t("On sale") }}</h2>
         <ProductGrid :products="home.builtIn.onSale" />
       </section>
     </template>

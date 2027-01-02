@@ -31,7 +31,7 @@ pub struct Pairing {
 }
 
 fn entry() -> Result<keyring::Entry, String> {
-    keyring::Entry::new(KEYRING_SERVICE, KEYRING_USER).map_err(|e| format!("Không mở được kho khoá của hệ điều hành: {e}"))
+    keyring::Entry::new(KEYRING_SERVICE, KEYRING_USER).map_err(|e| format!("Could not open the operating system's key store: {e}"))
 }
 
 /// The device secret saved at pairing, if any.
@@ -39,18 +39,18 @@ pub fn device_secret_get() -> Result<Option<String>, String> {
     match entry()?.get_password() {
         Ok(secret) => Ok(Some(secret)),
         Err(keyring::Error::NoEntry) => Ok(None),
-        Err(e) => Err(format!("Không đọc được khoá thiết bị: {e}")),
+        Err(e) => Err(format!("Could not read the device key: {e}")),
     }
 }
 
 pub fn device_secret_set(secret: &str) -> Result<(), String> {
-    entry()?.set_password(secret).map_err(|e| format!("Không lưu được khoá thiết bị: {e}"))
+    entry()?.set_password(secret).map_err(|e| format!("Could not save the device key: {e}"))
 }
 
 pub fn device_secret_clear() -> Result<(), String> {
     match entry()?.delete_credential() {
         Ok(()) | Err(keyring::Error::NoEntry) => Ok(()),
-        Err(e) => Err(format!("Không xoá được khoá thiết bị: {e}")),
+        Err(e) => Err(format!("Could not delete the device key: {e}")),
     }
 }
 
@@ -66,7 +66,7 @@ pub fn read_pairing(config_dir: &std::path::Path) -> Option<Pairing> {
 pub fn write_pairing(config_dir: &std::path::Path, pairing: &Pairing) -> Result<(), String> {
     fs::create_dir_all(config_dir).map_err(|e| e.to_string())?;
     let text = serde_json::to_string_pretty(pairing).map_err(|e| e.to_string())?;
-    fs::write(pairing_path(config_dir), text).map_err(|e| format!("Không lưu được thông tin ghép máy: {e}"))
+    fs::write(pairing_path(config_dir), text).map_err(|e| format!("Could not save the pairing details: {e}"))
 }
 
 pub fn delete_pairing(config_dir: &std::path::Path) -> Result<(), String> {

@@ -56,7 +56,7 @@ export async function SiteHeader() {
           {SITE_NAME}
         </Link>
 
-        <nav className="ml-2 hidden min-w-0 flex-wrap items-center xl:flex" aria-label={t("Danh mục")}>
+        <nav className="ml-2 hidden min-w-0 flex-wrap items-center xl:flex" aria-label={t("Categories")}>
           {menu.map((c) => (
             <div key={c.id} className="group relative">
               <Link
@@ -86,13 +86,13 @@ export async function SiteHeader() {
           <SearchBox className="hidden min-w-32 max-w-64 flex-1 md:block" />
           {store.cultures.length > 1 && <LanguageSwitcher languages={store.cultures.map((c) => ({ id: c.id, name: c.name, prefix: prefixOf(c.id, store) }))} current={culture} />}
           {store.currencies.length > 1 && <CurrencySwitcher codes={store.currencies.map((c) => c.code)} current={currency.code} />}
-          <Link href="/account" className="btn-ghost hidden sm:inline-flex" aria-label={t("Tài khoản")}>
+          <Link href="/account" className="btn-ghost hidden sm:inline-flex" aria-label={t("Account")}>
             <User className="size-5" />
           </Link>
-          <Link href="/wishlist" className="btn-ghost hidden sm:inline-flex" aria-label={t("Yêu thích")}>
+          <Link href="/wishlist" className="btn-ghost hidden sm:inline-flex" aria-label={t("Wishlist")}>
             <Heart className="size-5" />
           </Link>
-          <Link href="/cart" className="btn-ghost relative" aria-label={t("Giỏ hàng")}>
+          <Link href="/cart" className="btn-ghost relative" aria-label={t("Cart")}>
             <ShoppingBag className="size-5" />
             <Suspense>
               <CartBadge />

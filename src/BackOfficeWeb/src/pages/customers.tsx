@@ -53,12 +53,12 @@ const CUSTOMER_FILTERS: FilterDef[] = [
   {
     key: "group",
     field: "CustomerGroupIds",
-    label: t("Nhóm khách hàng"),
+    label: t("Customer groups"),
     type: "multi",
     numeric: true,
     load: async () => (await api<{ id: number; name: string }[]>("/api/customergroups")).map((g) => ({ value: String(g.id), label: g.name })),
   },
-  { key: "created", field: "Created", label: t("Ngày đăng ký"), type: "date" },
+  { key: "created", field: "Created", label: t("Signed up"), type: "date" },
 ]
 
 export function CustomerListPage() {
@@ -98,7 +98,7 @@ export function CustomerListPage() {
   const remove = useMutation({
     mutationFn: (u: UserRow) => api(`/api/customers/${u.id}`, { method: "DELETE" }),
     onSuccess: (_, u) => {
-      toast.success(t("Đã xoá tài khoản {0}", [u.email ?? u.fullName]))
+      toast.success(t("Deleted the account {0}", [u.email ?? u.fullName]))
       queryClient.invalidateQueries({ queryKey: ["users"] })
     },
   })
@@ -106,11 +106,11 @@ export function CustomerListPage() {
   return (
     <>
       <PageHeader
-        title={t("Khách hàng")}
-        description={t("Tài khoản khách vãng lai được tạo tự động cho mỗi giỏ hàng chưa đăng nhập, nên mặc định chỉ hiện khách hàng đã đăng ký. Tài khoản nhân sự quản lý ở trang Nhân sự.")}
+        title={t("Customers")}
+        description={t("A guest account is created automatically for every cart without a sign-in, so only registered customers are shown by default. Staff accounts are managed on the Staff page.")}
         actions={
           <Can permission="customers.manage"><Button render={<Link to="/customers/new" />}>
-            <PlusIcon aria-hidden /> {t("Thêm khách hàng")}
+            <PlusIcon aria-hidden /> {t("Add customer")}
           </Button></Can>
         }
       />
@@ -118,20 +118,20 @@ export function CustomerListPage() {
         <FilterBar defs={CUSTOMER_FILTERS} filters={filters}>
           {/* Registered / guest is a scope (defaults to registered customers), not a removable filter. */}
           <SelectInput
-            aria-label={t("Lọc theo loại khách")}
+            aria-label={t("Filter by customer type")}
             className="w-48"
             value={role}
             onValueChange={(value) => update({ role: value, page: 1 })}
-            options={[{ value: "all", label: t("Tất cả khách hàng") }, ...(roles.data ?? []).map((r) => ({ value: r.id, label: ROLE_LABEL[r.name] ?? r.name }))]}
+            options={[{ value: "all", label: t("All customers") }, ...(roles.data ?? []).map((r) => ({ value: r.id, label: ROLE_LABEL[r.name] ?? r.name }))]}
           />
-          <SearchInput label={t("Tìm theo họ tên, email hoặc số điện thoại")} placeholder={t("Họ tên, email, SĐT…")} value={q} onChange={(value) => update({ q: value, page: 1 })} />
+          <SearchInput label={t("Search by name, email or phone")} placeholder={t("Name, email, phone…")} value={q} onChange={(value) => update({ q: value, page: 1 })} />
         </FilterBar>
       </div>
       {query.error ? (
         <ErrorState error={query.error} />
       ) : (
         <DataTable
-          caption={t("Danh sách khách hàng")}
+          caption={t("Customer list")}
           sort={sort}
           onSortChange={setSort}
           rows={query.data?.items}
@@ -142,11 +142,11 @@ export function CustomerListPage() {
           pageCount={query.data?.numberOfPages ?? 1}
           total={query.data?.totalRecord}
           onPageChange={(next) => update({ page: next })}
-          empty={<EmptyState title={t("Không có khách hàng phù hợp")} description={t("Thử loại khách khác hoặc xoá từ khoá tìm kiếm.")} />}
+          empty={<EmptyState title={t("No matching customers")} description={t("Try another customer type or clear the search.")} />}
           columns={[
             {
               key: "name", sortKey: "FullName",
-              header: t("Họ tên"),
+              header: t("Full name"),
               cell: (u) => (
                 <div className="grid">
                   <Link to={`/customers/${u.id}`} className="font-medium hover:text-primary hover:underline">
@@ -158,7 +158,7 @@ export function CustomerListPage() {
             },
             {
               key: "roles",
-              header: t("Loại khách"),
+              header: t("Customer type"),
               cell: (u) => (
                 <div className="flex flex-wrap gap-1">
                   {u.roles.map((r) => (
@@ -169,25 +169,25 @@ export function CustomerListPage() {
                 </div>
               ),
             },
-            { key: "created", sortKey: "CreatedOn", header: t("Ngày tạo"), className: "text-muted-foreground", cell: (u) => formatDate(u.createdOn) },
+            { key: "created", sortKey: "CreatedOn", header: t("Created"), className: "text-muted-foreground", cell: (u) => formatDate(u.createdOn) },
             {
               key: "actions",
-              header: <span className="sr-only">{t("Thao tác")}</span>,
+              header: <span className="sr-only">{t("Actions")}</span>,
               className: "w-24 text-right",
               cell: (u) => (
                 <div className="flex justify-end gap-1">
-                  <Button variant="ghost" size="icon-sm" aria-label={t("Sửa {0}", [u.fullName])} render={<Link to={`/customers/${u.id}/edit`} />}>
+                  <Button variant="ghost" size="icon-sm" aria-label={t("Edit {0}", [u.fullName])} render={<Link to={`/customers/${u.id}/edit`} />}>
                     <PencilIcon />
                   </Button>
                   <ConfirmAction
                     trigger={
-                      <Button variant="ghost" size="icon-sm" aria-label={t("Xoá {0}", [u.fullName])} className="text-destructive hover:text-destructive">
+                      <Button variant="ghost" size="icon-sm" aria-label={t("Delete {0}", [u.fullName])} className="text-destructive hover:text-destructive">
                         <Trash2Icon />
                       </Button>
                     }
-                    title={t("Xoá tài khoản {0}?", [u.email ?? u.fullName])}
-                    description={t("Người này sẽ không đăng nhập được nữa. Đơn hàng cũ vẫn được giữ.")}
-                    confirmLabel={t("Xoá tài khoản")}
+                    title={t("Delete the account {0}?", [u.email ?? u.fullName])}
+                    description={t("This person will no longer be able to sign in. Past orders are kept.")}
+                    confirmLabel={t("Delete account")}
                     onConfirm={() => remove.mutateAsync(u)}
                   />
                 </div>
@@ -223,7 +223,7 @@ export function CustomerFormPage() {
     mutationFn: () => (isNew ? api("/api/customers", { method: "POST", json: form }) : api(`/api/customers/${form.id}`, { method: "PUT", json: form })),
     onSuccess: () => {
       const name = form.email || form.fullName
-      toast.success(isNew ? t("Đã tạo tài khoản {0}", [name]) : t("Đã lưu tài khoản {0}", [name]))
+      toast.success(isNew ? t("Created the account {0}", [name]) : t("Saved the account {0}", [name]))
       queryClient.invalidateQueries({ queryKey: ["users"] })
       queryClient.invalidateQueries({ queryKey: ["user", id] })
       close()
@@ -239,21 +239,21 @@ export function CustomerFormPage() {
     // The dialog is nested in the customer detail.
     event.stopPropagation()
     const next: Record<string, string> = {}
-    if (!form.fullName.trim()) next.fullName = t("Nhập họ tên.")
+    if (!form.fullName.trim()) next.fullName = t("Enter the full name.")
     // An account made without an email may stay without one.
-    if (form.email ? !/^\S+@\S+\.\S+$/.test(form.email) : emailRequired) next.email = t("Email không hợp lệ.")
-    if (isNew && (form.password ?? "").length < 4) next.password = t("Mật khẩu tối thiểu 4 ký tự.")
+    if (form.email ? !/^\S+@\S+\.\S+$/.test(form.email) : emailRequired) next.email = t("Invalid email.")
+    if (isNew && (form.password ?? "").length < 4) next.password = t("The password must have at least 4 characters.")
     setErrors(next)
     if (!Object.keys(next).length) save.mutate()
   }
-  if (!isNew && !detail.data) return <DialogLoading title={t("Sửa khách hàng")} error={detail.error} />
+  if (!isNew && !detail.data) return <DialogLoading title={t("Edit customer")} error={detail.error} />
 
   return (
     <DialogForm
-      title={isNew ? t("Thêm khách hàng") : form.fullName}
+      title={isNew ? t("Add customer") : form.fullName}
       onSubmit={submit}
       submitting={save.isPending}
-      submitLabel={isNew ? t("Tạo tài khoản") : t("Lưu thay đổi")}
+      submitLabel={isNew ? t("Create account") : t("Save changes")}
     >
       {errors.form ? (
         <Alert variant="destructive" className="mb-4">
@@ -262,21 +262,21 @@ export function CustomerFormPage() {
         </Alert>
       ) : null}
       <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        <Section title={t("Thông tin tài khoản")} actions={form.isGuest ? <Badge variant="secondary">{ROLE_LABEL.guest}</Badge> : undefined}>
-          <Field label={t("Họ tên")} htmlFor="fullName" required error={errors.fullName}>
+        <Section title={t("Account information")} actions={form.isGuest ? <Badge variant="secondary">{ROLE_LABEL.guest}</Badge> : undefined}>
+          <Field label={t("Full name")} htmlFor="fullName" required error={errors.fullName}>
             <Input id="fullName" value={form.fullName} aria-invalid={!!errors.fullName} onChange={(e) => set("fullName", e.target.value)} />
           </Field>
-          <Field label="Email" htmlFor="email" required={emailRequired} error={errors.email} hint={emailRequired ? undefined : t("Có email thì khách mới tự đặt mật khẩu và đăng nhập được.")}>
+          <Field label="Email" htmlFor="email" required={emailRequired} error={errors.email} hint={emailRequired ? undefined : t("With an email the customer can set a password and sign in.")}>
             <Input id="email" type="email" value={form.email ?? ""} aria-invalid={!!errors.email} onChange={(e) => set("email", e.target.value)} />
           </Field>
-          <Field label={t("Số điện thoại")} htmlFor="phone">
+          <Field label={t("Phone number")} htmlFor="phone">
             <Input id="phone" type="tel" value={form.phoneNumber ?? ""} onChange={(e) => set("phoneNumber", e.target.value || null)} />
           </Field>
-          <Field label={isNew ? t("Mật khẩu") : t("Mật khẩu mới")} htmlFor="password" required={isNew} error={errors.password} hint={isNew ? undefined : t("Để trống nếu không đổi.")}>
+          <Field label={isNew ? t("Password") : t("New password")} htmlFor="password" required={isNew} error={errors.password} hint={isNew ? undefined : t("Leave empty to keep it unchanged.")}>
             <Input id="password" type="password" autoComplete="new-password" value={form.password ?? ""} onChange={(e) => set("password", e.target.value || null)} />
           </Field>
         </Section>
-        <Section title={t("Nhóm khách hàng")}>
+        <Section title={t("Customer groups")}>
           {groups.data?.length ? (
             <div className="grid gap-1.5">
               {groups.data.map((g) => (
@@ -286,18 +286,18 @@ export function CustomerFormPage() {
             </div>
           ) : (
             <p className="text-sm text-muted-foreground">
-              {t("Chưa có nhóm nào.")}{" "}<Link className="text-primary hover:underline" to="/customer-groups">{t("Tạo nhóm khách hàng")}</Link>
+              {t("No groups yet.")}{" "}<Link className="text-primary hover:underline" to="/customer-groups">{t("Create customer group")}</Link>
             </p>
           )}
         </Section>
-        <Section title={t("Cộng tác viên giới thiệu")} description={t("Cộng tác viên đã giới thiệu khách; các đơn hàng sau của khách được ghi nhận cho cộng tác viên này.")}>
-          <Field label={t("Được giới thiệu bởi")} htmlFor="affiliate">
+        <Section title={t("Referring affiliate")} description={t("The affiliate who referred this customer; the customer's next orders are credited to this affiliate.")}>
+          <Field label={t("Referred by")} htmlFor="affiliate">
             <SelectInput
               id="affiliate"
               className="w-full"
               value={form.affiliateId}
               onValueChange={(value) => set("affiliateId", value ? Number(value) : null)}
-              clearLabel={t("Không có")}
+              clearLabel={t("None")}
               options={(affiliates.data ?? []).map((a) => ({ value: a.id, label: affiliateOptionLabel(a) }))}
             />
           </Field>
@@ -331,20 +331,20 @@ export function CustomerDetailPage() {
   const remove = useMutation({
     mutationFn: () => api(`/api/customers/${id}`, { method: "DELETE" }),
     onSuccess: () => {
-      toast.success(t("Đã xoá tài khoản {0}", [detail.data?.email || detail.data?.fullName]))
+      toast.success(t("Deleted the account {0}", [detail.data?.email || detail.data?.fullName]))
       queryClient.invalidateQueries({ queryKey: ["users"] })
       close()
     },
   })
 
-  if (!detail.data) return <DialogLoading title={t("Khách hàng")} error={detail.error} />
+  if (!detail.data) return <DialogLoading title={t("Customers")} error={detail.error} />
   const c = detail.data
   const s = summary.data
   const groupNames = (groups.data ?? []).filter((g) => c.customerGroupIds.includes(g.id))
   const affiliate = affiliates.data?.find((a) => a.id === c.affiliateId)
   const edit = canManage ? (
     <DropdownMenuItem onClick={() => navigate("edit")}>
-      <PencilIcon aria-hidden /> {t("Sửa")}
+      <PencilIcon aria-hidden /> {t("Edit")}
     </DropdownMenuItem>
   ) : undefined
 
@@ -356,23 +356,23 @@ export function CustomerDetailPage() {
         <>
           {can("orders.manage") && !c.isGuest ? (
             <Button variant="outline" render={<Link to={`/orders/new?customer=${c.id}`} />}>
-              <ShoppingBagIcon aria-hidden /> {t("Tạo đơn hàng")}
+              <ShoppingBagIcon aria-hidden /> {t("Create order")}
             </Button>
           ) : null}
           {canManage ? (
             <>
               <Button variant="outline" onClick={() => navigate("edit")}>
-                <PencilIcon aria-hidden /> {t("Sửa")}
+                <PencilIcon aria-hidden /> {t("Edit")}
               </Button>
               <ConfirmAction
                 trigger={
                   <Button variant="ghost" className="text-destructive hover:text-destructive">
-                    <Trash2Icon aria-hidden /> {t("Xoá")}
+                    <Trash2Icon aria-hidden /> {t("Delete")}
                   </Button>
                 }
-                title={t("Xoá tài khoản {0}?", [c.email || c.fullName])}
-                description={t("Người này sẽ không đăng nhập được nữa. Đơn hàng cũ vẫn được giữ.")}
-                confirmLabel={t("Xoá tài khoản")}
+                title={t("Delete the account {0}?", [c.email || c.fullName])}
+                description={t("This person will no longer be able to sign in. Past orders are kept.")}
+                confirmLabel={t("Delete account")}
                 onConfirm={() => remove.mutateAsync()}
               />
             </>
@@ -384,14 +384,14 @@ export function CustomerDetailPage() {
         <div className="grid min-w-0 content-start gap-4">
           {can("orders.view") ? (
             <>
-              <DetailSection title={t("Mua hàng")}>
+              <DetailSection title={t("Purchase")}>
                 <dl className="grid grid-cols-2 gap-4 p-4 text-sm sm:grid-cols-4">
                   {(
                     [
-                      [t("Tổng chi tiêu"), s ? money(s.totalSpent) : null],
-                      [t("Số đơn hàng"), s ? s.orders.toLocaleString(locale) : null],
-                      [t("Trung bình mỗi đơn"), s ? money(s.averageOrder) : null],
-                      [t("Đơn gần nhất"), s ? formatDate(s.lastOrderOn) || "—" : null],
+                      [t("Total spent"), s ? money(s.totalSpent) : null],
+                      [t("Orders placed"), s ? s.orders.toLocaleString(locale) : null],
+                      [t("Average order"), s ? money(s.averageOrder) : null],
+                      [t("Last order"), s ? formatDate(s.lastOrderOn) || "—" : null],
                     ] as const
                   ).map(([label, value]) => (
                     <div key={label} className="grid content-start gap-1">
@@ -401,7 +401,7 @@ export function CustomerDetailPage() {
                   ))}
                 </dl>
                 {s && s.orders > s.soldOrders ? (
-                  <p className="border-t px-4 py-3 text-sm text-muted-foreground">{t("{0} đơn đã huỷ, hoàn tiền hoặc thanh toán lỗi không tính vào chi tiêu.", [s.orders - s.soldOrders])}</p>
+                  <p className="border-t px-4 py-3 text-sm text-muted-foreground">{t("{0} canceled, refunded or unpaid orders are not counted as spent.", [s.orders - s.soldOrders])}</p>
                 ) : null}
               </DetailSection>
               <CustomerOrders customerId={c.id} />
@@ -411,7 +411,7 @@ export function CustomerDetailPage() {
           <CustomerRewardPointsSection customerId={c.id} />
         </div>
         <div className="grid content-start gap-4">
-          <DetailSection title={t("Tài khoản")} menu={edit} actions={c.isGuest ? <Badge variant="secondary">{ROLE_LABEL.guest}</Badge> : undefined}>
+          <DetailSection title={t("Account")} menu={edit} actions={c.isGuest ? <Badge variant="secondary">{ROLE_LABEL.guest}</Badge> : undefined}>
             <DetailList>
               <DetailRow label="Email">
                 {c.email ? (
@@ -420,14 +420,14 @@ export function CustomerDetailPage() {
                   </a>
                 ) : null}
               </DetailRow>
-              <DetailRow label={t("Số điện thoại")}>
+              <DetailRow label={t("Phone number")}>
                 {c.phoneNumber ? (
                   <a className="hover:underline" href={`tel:${c.phoneNumber}`}>
                     {c.phoneNumber}
                   </a>
                 ) : null}
               </DetailRow>
-              <DetailRow label={t("Nhóm khách hàng")}>
+              <DetailRow label={t("Customer groups")}>
                 {groupNames.length ? (
                   <span className="flex flex-wrap gap-1">
                     {groupNames.map((g) => (
@@ -438,19 +438,19 @@ export function CustomerDetailPage() {
                   </span>
                 ) : null}
               </DetailRow>
-              <DetailRow label={t("Được giới thiệu bởi")}>{affiliate ? affiliateOptionLabel(affiliate) : null}</DetailRow>
-              <DetailRow label={t("Ngày tạo")}>{formatDateTime(c.createdOn)}</DetailRow>
-              <DetailRow label={t("Đăng nhập gần nhất")}>{c.lastSignedInOn ? formatDateTime(c.lastSignedInOn) : null}</DetailRow>
+              <DetailRow label={t("Referred by")}>{affiliate ? affiliateOptionLabel(affiliate) : null}</DetailRow>
+              <DetailRow label={t("Created")}>{formatDateTime(c.createdOn)}</DetailRow>
+              <DetailRow label={t("Last sign-in")}>{c.lastSignedInOn ? formatDateTime(c.lastSignedInOn) : null}</DetailRow>
             </DetailList>
           </DetailSection>
-          <DetailSection title={t("Địa chỉ giao hàng")}>
+          <DetailSection title={t("Shipping address")}>
             {addresses.data?.length ? (
               <ul className="divide-y text-sm">
                 {addresses.data.map((a) => (
                   <li key={a.id} className="grid gap-0.5 px-4 py-3">
                     <span className="flex flex-wrap items-center gap-2 font-medium">
                       {[a.contactName, a.phone].filter(Boolean).join(", ")}
-                      {a.isDefault ? <Badge variant="secondary">{t("Mặc định")}</Badge> : null}
+                      {a.isDefault ? <Badge variant="secondary">{t("Default")}</Badge> : null}
                     </span>
                     <span className="text-muted-foreground">{a.address}</span>
                   </li>
@@ -458,7 +458,7 @@ export function CustomerDetailPage() {
               </ul>
             ) : (
               <DetailBody>
-                <p className="text-sm text-muted-foreground">{addresses.error ? addresses.error.message : addresses.data ? t("Khách chưa lưu địa chỉ nào.") : "…"}</p>
+                <p className="text-sm text-muted-foreground">{addresses.error ? addresses.error.message : addresses.data ? t("The customer has not saved an address.") : "…"}</p>
               </DetailBody>
             )}
           </DetailSection>
@@ -479,12 +479,12 @@ function CustomerOrders({ customerId }: { customerId: number }) {
   })
   const pages = query.data?.numberOfPages ?? 1
   return (
-    <DetailSection title={t("Đơn hàng")}>
+    <DetailSection title={t("Orders")}>
       {query.error ? (
         <ErrorState error={query.error} />
       ) : query.data && !query.data.items.length ? (
         <DetailBody>
-          <p className="text-sm text-muted-foreground">{t("Khách chưa có đơn hàng nào.")}</p>
+          <p className="text-sm text-muted-foreground">{t("The customer has not ordered yet.")}</p>
         </DetailBody>
       ) : (
         <>
@@ -494,7 +494,7 @@ function CustomerOrders({ customerId }: { customerId: number }) {
                 <Link to={`/orders/${o.id}`} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 px-4 py-3 hover:bg-muted/50 sm:grid-cols-[5rem_minmax(0,1fr)_10rem_8rem]">
                   <span className="font-medium">#{o.id}</span>
                   <span className="text-muted-foreground max-sm:order-3">
-                    {formatDate(o.createdOn)} · {t("{0} sản phẩm", [o.orderedQuantity.toLocaleString(locale)])}
+                    {formatDate(o.createdOn)} · {t("{0} items", [o.orderedQuantity.toLocaleString(locale)])}
                   </span>
                   <span className="max-sm:order-4 max-sm:justify-self-end">
                     <StatusDot tone={ORDER_STATUS[o.orderStatus]?.tone ?? "grey"}>{ORDER_STATUS[o.orderStatus]?.label ?? o.orderStatus}</StatusDot>
@@ -506,12 +506,12 @@ function CustomerOrders({ customerId }: { customerId: number }) {
           </ul>
           {pages > 1 ? (
             <div className="flex items-center justify-end gap-2 border-t px-4 py-2 text-sm">
-              <span className="text-muted-foreground">{t("Trang {0}/{1}", [page, pages])}</span>
+              <span className="text-muted-foreground">{t("Page {0}/{1}", [page, pages])}</span>
               <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage(page - 1)}>
-                {t("Trang trước")}
+                {t("Previous page")}
               </Button>
               <Button variant="outline" size="sm" disabled={page >= pages} onClick={() => setPage(page + 1)}>
-                {t("Trang sau")}
+                {t("Next page")}
               </Button>
             </div>
           ) : null}
@@ -530,7 +530,7 @@ function CustomerReturns({ customerId }: { customerId: number }) {
   const rows = query.data?.items ?? []
   if (!rows.length) return null
   return (
-    <DetailSection title={t("Yêu cầu trả hàng")}>
+    <DetailSection title={t("Return requests")}>
       <DetailList>
         {rows.map((r) => (
           <DetailRow

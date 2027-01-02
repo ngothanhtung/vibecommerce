@@ -16,7 +16,7 @@ export function CurrencySwitcher({ codes, current }: { codes: string[]; current:
 
   return (
     <label className="relative hidden items-center sm:flex">
-      <span className="sr-only">{t("Tiền tệ")}</span>
+      <span className="sr-only">{t("Currency")}</span>
       <select
         value={current}
         onChange={(e) => pick(e.target.value)}

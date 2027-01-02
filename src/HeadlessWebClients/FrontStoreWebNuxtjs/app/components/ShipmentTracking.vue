@@ -19,20 +19,20 @@ const rows = computed(() =>
 
 <template>
   <div v-if="rows.length > 0" class="space-y-4">
-    <h3 class="text-xl font-semibold">{{ t("Giao hàng") }}</h3>
+    <h3 class="text-xl font-semibold">{{ t("Delivery") }}</h3>
     <div v-for="s in rows" :key="s.id" class="card space-y-4 p-5 text-sm">
       <div class="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p class="font-semibold">{{ s.serviceName ?? s.carrierName }}</p>
+          <p class="font-semibold">{{ s.serviceName ?? t(s.carrierName) }}</p>
           <p v-if="s.trackingNumber" class="text-muted">
-            {{ t("Mã vận đơn") }}:
+            {{ t("Tracking number") }}:
             <a v-if="s.trackingUrl" :href="s.trackingUrl" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-ink underline">
               {{ s.trackingNumber }} <ExternalLink class="size-3.5" />
             </a>
             <template v-else>{{ s.trackingNumber }}</template>
           </p>
-          <p v-if="s.deliveredOn" class="text-muted">{{ t("Đã giao lúc {0}", date(s.deliveredOn, true)) }}</p>
-          <p v-else-if="s.expectedDeliveryOn && !s.isFinal" class="text-muted">{{ t("Dự kiến giao: {0}", date(s.expectedDeliveryOn)) }}</p>
+          <p v-if="s.deliveredOn" class="text-muted">{{ t("Delivered on {0}", date(s.deliveredOn, true)) }}</p>
+          <p v-else-if="s.expectedDeliveryOn && !s.isFinal" class="text-muted">{{ t("Expected delivery: {0}", date(s.expectedDeliveryOn)) }}</p>
         </div>
         <StatusBadge :status="s.status" :known="SHIPMENT_STATUS" :name="s.statusKey" />
       </div>
@@ -49,7 +49,7 @@ const rows = computed(() =>
       </div>
       <div v-if="map && s.hasMap" class="space-y-1">
         <LazyShipmentMap :settings="map" :origin="s.origin" :destination="s.destination" :courier="s.courierPoint" :route="s.route" />
-        <p v-if="s.isLive && s.courierPoint" class="text-xs text-muted">{{ t("Vị trí tài xế tự cập nhật.") }}</p>
+        <p v-if="s.isLive && s.courierPoint" class="text-xs text-muted">{{ t("The driver's position refreshes automatically.") }}</p>
       </div>
       <ol v-if="s.events.length > 0" class="space-y-3 border-l-2 border-line pl-4">
         <li v-for="(e, i) in s.events" :key="`${e.occurredOn}-${i}`" class="relative">
@@ -63,7 +63,7 @@ const rows = computed(() =>
         </li>
       </ol>
       <p v-if="rows.length > 1 && s.items.length > 0" class="text-muted">
-        {{ t("Trong kiện này") }}: {{ s.items.map((x) => `${x.productName} × ${x.quantity}`).join(", ") }}
+        {{ t("In this parcel") }}: {{ s.items.map((x) => `${x.productName} × ${x.quantity}`).join(", ") }}
       </p>
     </div>
   </div>

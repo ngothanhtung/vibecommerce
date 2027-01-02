@@ -326,7 +326,7 @@ public class ShipmentAdminService(
                 catch (Exception ex)
                 {
                     _logger.LogWarning(ex, "Quote of {Carrier} failed", carrier.Id);
-                    quoted = Result.Fail<IList<CarrierQuote>>("Không lấy được giá, vui lòng thử lại.");
+                    quoted = Result.Fail<IList<CarrierQuote>>("Could not get prices, please try again.");
                 }
             }
 
@@ -342,23 +342,23 @@ public class ShipmentAdminService(
         var carrier = _carriers.Find(carrierId);
         if (carrier == null)
         {
-            return Result.Fail<long>("Đơn vị vận chuyển không hợp lệ.");
+            return Result.Fail<long>("Invalid carrier.");
         }
 
         var manual = !carrier.Features.HasFlag(CarrierFeatures.Booking);
         if (!manual && !await carrier.IsAvailable())
         {
-            return Result.Fail<long>($"{carrier.Name} chưa được bật hoặc chưa cấu hình (Cài đặt > Vận chuyển).");
+            return Result.Fail<long>($"{carrier.Name} is not enabled or not configured (Settings > Shipping).");
         }
 
         if (manual && !string.IsNullOrWhiteSpace(model.TrackingUrl) && !ShipmentTrackingService.IsHttpUrl(model.TrackingUrl))
         {
-            return Result.Fail<long>("Link theo dõi phải là địa chỉ http(s) đầy đủ.");
+            return Result.Fail<long>("The tracking link must be a full http(s) address.");
         }
 
         if (model.ShippingCost is < 0)
         {
-            return Result.Fail<long>("Phí vận chuyển không được âm.");
+            return Result.Fail<long>("The shipping fee cannot be negative.");
         }
 
         User shipper = null;
@@ -366,7 +366,7 @@ public class ShipmentAdminService(
         {
             if (!manual)
             {
-                return Result.Fail<long>("Chỉ giao cho người giao hàng của cửa hàng khi tự giao (không qua đơn vị vận chuyển).");
+                return Result.Fail<long>("The store's own shippers can only be assigned to own deliveries (without a carrier).");
             }
 
             shipper = await FindShipper(shipperId);
@@ -464,7 +464,7 @@ public class ShipmentAdminService(
                 if (!undone.Success)
                 {
                     _logger.LogWarning("Booking {TrackingNumber} at {Carrier} could not be cancelled: {Error}", shipment.TrackingNumber, carrier.Id, undone.Error);
-                    return Result.Fail<long>($"{created.Error} Lưu ý: đơn {shipment.TrackingNumber} đã đặt với {carrier.Name} nhưng chưa huỷ được ({undone.Error}), hãy huỷ trên trang của {carrier.Name}.");
+                    return Result.Fail<long>($"{created.Error} Note: booking {shipment.TrackingNumber} was placed with {carrier.Name} but could not be canceled ({undone.Error}); cancel it on the website of {carrier.Name}.");
                 }
             }
 
@@ -491,7 +491,7 @@ public class ShipmentAdminService(
 
         if (string.IsNullOrWhiteSpace(reason))
         {
-            return Result.Fail("Nhập lý do huỷ vận đơn.");
+            return Result.Fail("Enter a reason for canceling the shipment.");
         }
 
         var user = await _backOffice.GetUser();
@@ -522,7 +522,7 @@ public class ShipmentAdminService(
         var longitude = point?.Longitude;
         if ((latitude == null) != (longitude == null) || (latitude is { } lat && longitude is { } lng && !GeoPoint.IsValid(lat, lng)))
         {
-            return Result.Fail("Điểm giao trên bản đồ không hợp lệ.");
+            return Result.Fail("The drop-off point on the map is invalid.");
         }
 
         var shipment = await _shipmentRepository.Query().FirstAsync(x => x.Id == id);
@@ -539,7 +539,7 @@ public class ShipmentAdminService(
         return Result.Ok();
     }
 
-    public const string ShipperNotFound = "Người giao hàng không tồn tại hoặc đang bị khoá.";
+    public const string ShipperNotFound = "The shipper does not exist or is disabled.";
 
     public async Task<Result> AssignShipper(long id, long? shipperId)
     {
@@ -551,12 +551,12 @@ public class ShipmentAdminService(
 
         if (shipment.CarrierId != ShippingCarriers.Manual)
         {
-            return Result.Fail("Vận đơn của đơn vị vận chuyển không giao cho người giao hàng của cửa hàng.");
+            return Result.Fail("A carrier's shipment cannot be assigned to one of the store's shippers.");
         }
 
         if (ShipmentStatuses.IsFinal(shipment.Status))
         {
-            return Result.Fail("Vận đơn đã kết thúc, không đổi người giao hàng được.");
+            return Result.Fail("The shipment has ended, so its shipper cannot be changed.");
         }
 
         if (shipment.ShipperId == shipperId)
@@ -598,12 +598,12 @@ public class ShipmentAdminService(
 
         if (shipment.CodAmount <= 0)
         {
-            return Result.Fail("Vận đơn không thu hộ (COD).");
+            return Result.Fail("The shipment has no cash on delivery (COD).");
         }
 
         if (received && shipment.Status != ShipmentStatus.Delivered)
         {
-            return Result.Fail("Chỉ ghi nhận tiền thu hộ khi đơn đã giao thành công.");
+            return Result.Fail("COD money can only be recorded once the shipment has been delivered.");
         }
 
         shipment.CodTransferredOn = received ? shipment.CodTransferredOn ?? DateTimeOffset.UtcNow : null;
@@ -627,7 +627,7 @@ public class ShipmentAdminService(
         var carrier = _carriers.Find(shipment.CarrierId);
         if (carrier == null || !carrier.Features.HasFlag(CarrierFeatures.Label) || string.IsNullOrWhiteSpace(shipment.TrackingNumber))
         {
-            return Result.Fail<string>("Vận đơn này không có nhãn in từ đơn vị vận chuyển.");
+            return Result.Fail<string>("This shipment has no printable label from the carrier.");
         }
 
         return await carrier.GetLabelUrl(shipment);
@@ -645,29 +645,29 @@ public class ShipmentAdminService(
 
         if (model.Items.Any(x => x.QuantityToShip < 0))
         {
-            return Result.Fail<CarrierRequest>("Số lượng giao không hợp lệ.");
+            return Result.Fail<CarrierRequest>("The quantity to ship is invalid.");
         }
 
         var lines = model.Items.Where(x => x.QuantityToShip > 0).ToList();
         if (lines.Count == 0)
         {
-            return Result.Fail<CarrierRequest>("Chưa có sản phẩm nào để giao.");
+            return Result.Fail<CarrierRequest>("There are no products to ship.");
         }
 
         if (model.CodAmount < 0)
         {
-            return Result.Fail<CarrierRequest>("Tiền thu hộ không được âm.");
+            return Result.Fail<CarrierRequest>("The COD amount cannot be negative.");
         }
 
         if (model.Weight is <= 0 || model.Length is <= 0 || model.Width is <= 0 || model.Height is <= 0)
         {
-            return Result.Fail<CarrierRequest>("Khối lượng và kích thước gói hàng phải lớn hơn 0.");
+            return Result.Fail<CarrierRequest>("The parcel's weight and dimensions must be greater than 0.");
         }
 
         if ((model.DestinationLatitude == null) != (model.DestinationLongitude == null)
             || (model.DestinationLatitude is { } lat && model.DestinationLongitude is { } lng && !GeoPoint.IsValid(lat, lng)))
         {
-            return Result.Fail<CarrierRequest>("Điểm giao trên bản đồ không hợp lệ.");
+            return Result.Fail<CarrierRequest>("The drop-off point on the map is invalid.");
         }
 
         // Quantities are checked before calling the carrier (the shipment itself checks them again with the stock).
@@ -683,13 +683,13 @@ public class ShipmentAdminService(
         {
             if (!orderItems.TryGetValue(line.OrderItemId, out var orderItem))
             {
-                return Result.Fail<CarrierRequest>($"Không tìm thấy dòng hàng {line.OrderItemId} trong đơn.");
+                return Result.Fail<CarrierRequest>($"Order line {line.OrderItemId} was not found in the order.");
             }
 
             var remaining = left.FirstOrDefault(x => x.OrderItemId == line.OrderItemId);
             if (remaining != null && line.QuantityToShip > remaining.OrderedQuantity - remaining.ShippedQuantity)
             {
-                return Result.Fail<CarrierRequest>($"Số lượng giao của {orderItem.Name} vượt quá số còn phải giao ({remaining.OrderedQuantity - remaining.ShippedQuantity}).");
+                return Result.Fail<CarrierRequest>($"The quantity of {orderItem.Name} to ship is more than what is left to ship ({remaining.OrderedQuantity - remaining.ShippedQuantity}).");
             }
 
             var unitPrice = orderItem.Quantity > 0 ? Math.Max(0, orderItem.ProductPrice - orderItem.DiscountAmount / orderItem.Quantity) : orderItem.ProductPrice;
@@ -708,13 +708,13 @@ public class ShipmentAdminService(
         var from = await _addresses.Warehouse(model.WarehouseId);
         if (from == null)
         {
-            return Result.Fail<CarrierRequest>("Không tìm thấy kho xuất hàng.");
+            return Result.Fail<CarrierRequest>("The warehouse to ship from was not found.");
         }
 
         var to = await _addresses.OrderDestination(model.OrderId);
         if (to == null)
         {
-            return Result.Fail<CarrierRequest>("Đơn hàng chưa có địa chỉ giao.");
+            return Result.Fail<CarrierRequest>("The order has no shipping address yet.");
         }
 
         to.Point = GeoPoint.Of(model.DestinationLatitude, model.DestinationLongitude);
@@ -765,7 +765,7 @@ public class ShipmentAdminService(
 
         if (found == null)
         {
-            return required ? Result.Fail($"{carrier.Name} cần vị trí điểm giao: không tìm thấy địa chỉ trên bản đồ, hãy ghim điểm giao.") : Result.Ok();
+            return required ? Result.Fail($"{carrier.Name} needs the drop-off location: the address was not found on the map, so pin the drop-off point.") : Result.Ok();
         }
 
         request.To.Point = new GeoPoint(found.Latitude, found.Longitude);

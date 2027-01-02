@@ -45,25 +45,25 @@ type DocType = 1 | 2 | 3
 
 const TEXT: Record<DocType, { title: string; one: string; description: string; add: string; empty: string }> = {
   1: {
-    title: t("Phiếu nhập kho"),
-    one: t("Phiếu nhập"),
-    description: t("Nhập hàng mua từ nhà cung cấp hoặc nhập khác. Phiếu được duyệt mới cộng vào tồn kho và tính lại giá vốn bình quân."),
-    add: t("Tạo phiếu nhập"),
-    empty: t("Chưa có phiếu nhập nào"),
+    title: t("Stock receipts"),
+    one: t("Stock receipt"),
+    description: t("Receive goods bought from suppliers or from elsewhere. Stock and average cost change once the receipt is approved."),
+    add: t("New receipt"),
+    empty: t("No receipts yet"),
   },
   2: {
-    title: t("Phiếu xuất kho"),
-    one: t("Phiếu xuất"),
-    description: t("Xuất hàng hỏng, hết hạn, dùng nội bộ, trả nhà cung cấp… Hàng bán cho khách được trừ tự động khi tạo vận đơn, không cần phiếu xuất."),
-    add: t("Tạo phiếu xuất"),
-    empty: t("Chưa có phiếu xuất nào"),
+    title: t("Stock issues"),
+    one: t("Stock issue"),
+    description: t("Issue damaged or expired goods, internal use, returns to supplier… Goods sold to customers leave stock automatically when a shipment is created; no issue needed."),
+    add: t("New issue"),
+    empty: t("No issues yet"),
   },
   3: {
-    title: t("Chuyển kho"),
-    one: t("Phiếu chuyển kho"),
-    description: t("Chuyển hàng giữa hai kho: duyệt phiếu thì hàng rời kho xuất (đang chuyển), bấm “Nhận hàng” thì hàng vào kho nhận với giá vốn lúc xuất."),
-    add: t("Tạo phiếu chuyển"),
-    empty: t("Chưa có phiếu chuyển kho nào"),
+    title: t("Transfers"),
+    one: t("Stock transfer"),
+    description: t("Move goods between two warehouses: approving the transfer takes them out of the source (in transit); “Receive” puts them into the destination at the cost they left with."),
+    add: t("New transfer"),
+    empty: t("No transfers yet"),
   },
 }
 
@@ -139,19 +139,19 @@ function filtersOf(type: DocType): FilterDef[] {
     {
       key: "status",
       field: "Status",
-      label: t("Trạng thái"),
+      label: t("Status"),
       type: "multi",
       numeric: true,
       options: Object.entries(DOCUMENT_STATUS)
         .filter(([value]) => type === 3 || value !== "25")
         .map(([value, s]) => ({ value, label: s.label })),
     },
-    { key: "date", field: "Date", label: t("Ngày phiếu"), type: "date" },
-    { key: "warehouse", field: "Warehouse", label: t("Kho"), type: "multi", numeric: true, load: warehouseFilterOptions },
+    { key: "date", field: "Date", label: t("Document date"), type: "date" },
+    { key: "warehouse", field: "Warehouse", label: t("Inventory"), type: "multi", numeric: true, load: warehouseFilterOptions },
   ]
   if (type !== 3) {
-    defs.push({ key: "reason", field: "Reason", label: t("Lý do"), type: "multi", numeric: true, options: REASONS_BY_TYPE[type].map((r) => ({ value: String(r), label: DOCUMENT_REASON[r] })) })
-    defs.push({ key: "supplier", field: "Supplier", label: t("Nhà cung cấp"), type: "multi", numeric: true, load: supplierFilterOptions })
+    defs.push({ key: "reason", field: "Reason", label: t("Reason"), type: "multi", numeric: true, options: REASONS_BY_TYPE[type].map((r) => ({ value: String(r), label: DOCUMENT_REASON[r] })) })
+    defs.push({ key: "supplier", field: "Supplier", label: t("Suppliers"), type: "multi", numeric: true, load: supplierFilterOptions })
   }
   return defs
 }
@@ -196,31 +196,31 @@ export function StockDocumentListPage({ type }: { type: DocType }) {
     {
       key: "number",
       sortKey: "Number",
-      header: t("Số phiếu"),
+      header: t("Number"),
       cell: (r) => (
         <Link to={`${path}/${r.id}`} className="font-medium hover:underline">
           {r.number}
         </Link>
       ),
     },
-    { key: "date", sortKey: "DocumentDate", header: t("Ngày"), cell: (r) => formatDate(r.documentDate) },
+    { key: "date", sortKey: "DocumentDate", header: t("Date"), cell: (r) => formatDate(r.documentDate) },
     type === 3
       ? {
           key: "route",
-          header: t("Từ kho → đến kho"),
+          header: t("From → to"),
           cell: (r) => (
             <span>
               {r.warehouseName} → {r.toWarehouseName}
             </span>
           ),
         }
-      : { key: "warehouse", sortKey: "Warehouse.Name", header: t("Kho"), cell: (r) => r.warehouseName },
+      : { key: "warehouse", sortKey: "Warehouse.Name", header: t("Inventory"), cell: (r) => r.warehouseName },
     ...(type !== 3
       ? [
           {
             key: "reason",
             sortKey: "Reason",
-            header: type === 1 ? t("Lý do / nhà cung cấp") : t("Lý do"),
+            header: type === 1 ? t("Reason / supplier") : t("Reason"),
             cell: (r: DocumentRow) => (
               <span className="grid">
                 <span>{DOCUMENT_REASON[r.reason] ?? r.reason}</span>
@@ -230,16 +230,16 @@ export function StockDocumentListPage({ type }: { type: DocType }) {
           } satisfies Column<DocumentRow>,
         ]
       : []),
-    { key: "reference", sortKey: "Reference", header: t("Chứng từ gốc"), className: "text-muted-foreground", cell: (r) => r.reference ?? "—" },
-    { key: "items", header: t("Số lượng"), className: "text-right tabular-nums", cell: (r) => t("{0} SP · {1}", [r.itemCount, qty(r.totalQuantity)]) },
-    ...(canSeeCost ? [{ key: "value", header: t("Giá trị"), className: "text-right tabular-nums", cell: (r: DocumentRow) => money(r.totalValue) } satisfies Column<DocumentRow>] : []),
+    { key: "reference", sortKey: "Reference", header: t("Reference"), className: "text-muted-foreground", cell: (r) => r.reference ?? "—" },
+    { key: "items", header: t("Quantity"), className: "text-right tabular-nums", cell: (r) => t("{0} items · {1}", [r.itemCount, qty(r.totalQuantity)]) },
+    ...(canSeeCost ? [{ key: "value", header: t("Value"), className: "text-right tabular-nums", cell: (r: DocumentRow) => money(r.totalValue) } satisfies Column<DocumentRow>] : []),
     {
       key: "status",
       sortKey: "Status",
-      header: t("Trạng thái"),
+      header: t("Status"),
       cell: (r) => <StatusDot tone={DOCUMENT_STATUS[r.status]?.tone ?? "grey"}>{DOCUMENT_STATUS[r.status]?.label ?? r.status}</StatusDot>,
     },
-    { key: "by", sortKey: "CreatedBy.FullName", header: t("Người lập"), className: "text-muted-foreground", cell: (r) => r.createdBy ?? "—" },
+    { key: "by", sortKey: "CreatedBy.FullName", header: t("Created by"), className: "text-muted-foreground", cell: (r) => r.createdBy ?? "—" },
   ]
 
   return (
@@ -258,8 +258,8 @@ export function StockDocumentListPage({ type }: { type: DocType }) {
       <div className="mb-4">
         <FilterBar defs={FILTERS[type]} filters={filters}>
           <SearchInput
-            label={t("Tìm phiếu")}
-            placeholder={type === 1 ? t("Số phiếu, chứng từ, nhà cung cấp, sản phẩm…") : t("Số phiếu, chứng từ, ghi chú, sản phẩm…")}
+            label={t("Search documents")}
+            placeholder={type === 1 ? t("Number, reference, supplier, product…") : t("Number, reference, note, product…")}
             value={q}
             onChange={(value) => update({ q: value, page: 1 })}
           />
@@ -282,11 +282,11 @@ export function StockDocumentListPage({ type }: { type: DocType }) {
           rowHref={(r) => `${path}/${r.id}`}
           empty={
             <EmptyState
-              title={filtered ? t("Không có phiếu nào khớp bộ lọc") : text.empty}
+              title={filtered ? t("No documents match the filters") : text.empty}
               action={
                 filtered ? (
                   <Button variant="outline" onClick={() => setParams(new URLSearchParams())}>
-                    {t("Xoá bộ lọc")}
+                    {t("Clear filters")}
                   </Button>
                 ) : undefined
               }
@@ -409,7 +409,7 @@ function DocumentEditor({ type, doc }: { type: DocType; doc?: DocumentDetail }) 
       return { docId, submit }
     },
     onSuccess: ({ docId, submit }) => {
-      toast.success(submit ? t("Đã gửi phiếu chờ duyệt") : t("Đã lưu phiếu nháp"))
+      toast.success(submit ? t("Submitted for approval") : t("Draft saved"))
       refresh()
       if (!doc) replacePath(`${path}/${docId}`)
     },
@@ -418,7 +418,7 @@ function DocumentEditor({ type, doc }: { type: DocType; doc?: DocumentDetail }) 
   const remove = useMutation({
     mutationFn: () => api(`/api/stock-documents/${doc?.id}`, { method: "DELETE" }),
     onSuccess: () => {
-      toast.success(t("Đã xoá phiếu nháp"))
+      toast.success(t("Draft deleted"))
       refresh()
       close()
     },
@@ -432,48 +432,48 @@ function DocumentEditor({ type, doc }: { type: DocType; doc?: DocumentDetail }) 
   return (
     <DialogForm
       title={doc ? t("{0} {1}", [TEXT[type].one, doc.number]) : TEXT[type].add}
-      description={doc ? t("Nháp · tạo lúc {0} bởi {1}", [formatDateTime(doc.createdOn), doc.createdBy ?? "—"]) : t("Lưu nháp để sửa tiếp, hoặc gửi duyệt. Tồn kho chỉ thay đổi khi phiếu được duyệt.")}
+      description={doc ? t("Draft · created {0} by {1}", [formatDateTime(doc.createdOn), doc.createdBy ?? "—"]) : t("Save a draft to finish later, or send it for approval. Stock only changes when the document is approved.")}
       onSubmit={(event) => {
         event.preventDefault()
         save.mutate(false)
       }}
       submitting={save.isPending}
-      submitLabel={t("Lưu nháp")}
+      submitLabel={t("Save draft")}
       extra={
         <>
           <Button type="button" disabled={save.isPending || !form.items.length} onClick={() => save.mutate(true)}>
-            <SendIcon aria-hidden /> {t("Lưu và gửi duyệt")}
+            <SendIcon aria-hidden /> {t("Save and submit")}
           </Button>
           {doc ? (
             <ConfirmAction
               trigger={
                 <Button type="button" variant="ghost" className="text-destructive hover:text-destructive">
-                  <Trash2Icon aria-hidden /> {t("Xoá")}
+                  <Trash2Icon aria-hidden /> {t("Delete")}
                 </Button>
               }
-              title={t("Xoá phiếu nháp?")}
-              description={t("Phiếu nháp chưa ảnh hưởng tồn kho; xoá rồi không khôi phục được.")}
-              confirmLabel={t("Xoá")}
+              title={t("Delete the draft?")}
+              description={t("A draft has not changed stock; once deleted it cannot be restored.")}
+              confirmLabel={t("Delete")}
               onConfirm={() => remove.mutateAsync()}
             />
           ) : null}
-          {doc && dirty ? <span className="self-center text-xs text-muted-foreground">{t("Có thay đổi chưa lưu")}</span> : null}
+          {doc && dirty ? <span className="self-center text-xs text-muted-foreground">{t("Unsaved changes")}</span> : null}
         </>
       }
     >
       <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(20rem,1fr)]">
         <Section
-          title={t("Hàng hoá")}
+          title={t("Catalog")}
           description={
             type === 1
-              ? t("Số lượng và đơn giá nhập (giá vốn) của từng sản phẩm.")
+              ? t("Quantity and unit cost of each product.")
               : type === 2
-                ? t("Không xuất được quá số có thể xuất (tồn trừ hàng đang giữ cho đơn).")
-                : t("Hàng rời kho xuất khi phiếu được duyệt và vào kho nhận khi bấm “Nhận hàng”.")
+                ? t("You cannot issue more than is available (on hand minus what is held for orders).")
+                : t("Goods leave the source when the transfer is approved and enter the destination on “Receive”.")
           }
           actions={
-            <Button type="button" variant="outline" size="sm" disabled={!form.warehouseId} title={!form.warehouseId ? t("Chọn kho trước") : undefined} onClick={() => setPicking(true)}>
-              <PlusIcon aria-hidden /> {t("Thêm sản phẩm")}
+            <Button type="button" variant="outline" size="sm" disabled={!form.warehouseId} title={!form.warehouseId ? t("Choose a warehouse first") : undefined} onClick={() => setPicking(true)}>
+              <PlusIcon aria-hidden /> {t("Add product")}
             </Button>
           }
         >
@@ -481,14 +481,14 @@ function DocumentEditor({ type, doc }: { type: DocType; doc?: DocumentDetail }) 
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>{t("Sản phẩm")}</TableHead>
-                  {showAvailable ? <TableHead className="text-right">{t("Có thể xuất")}</TableHead> : null}
-                  <TableHead className="w-32 text-right">{t("Số lượng")}</TableHead>
-                  {showCost ? <TableHead className="w-40 text-right">{t("Đơn giá nhập")}</TableHead> : null}
-                  {showCost ? <TableHead className="text-right">{t("Thành tiền")}</TableHead> : null}
-                  <TableHead>{t("Ghi chú")}</TableHead>
+                  <TableHead>{t("Products")}</TableHead>
+                  {showAvailable ? <TableHead className="text-right">{t("Available to issue")}</TableHead> : null}
+                  <TableHead className="w-32 text-right">{t("Quantity")}</TableHead>
+                  {showCost ? <TableHead className="w-40 text-right">{t("Unit cost")}</TableHead> : null}
+                  {showCost ? <TableHead className="text-right">{t("Line total")}</TableHead> : null}
+                  <TableHead>{t("Note")}</TableHead>
                   <TableHead className="w-10">
-                    <span className="sr-only">{t("Bỏ")}</span>
+                    <span className="sr-only">{t("Remove")}</span>
                   </TableHead>
                 </TableRow>
               </TableHeader>
@@ -500,7 +500,7 @@ function DocumentEditor({ type, doc }: { type: DocType; doc?: DocumentDetail }) 
                         <span className="font-medium">{l.productName}</span>
                         {l.sku ? <span className="text-xs text-muted-foreground">{l.sku}</span> : null}
                         {canSeeCost && type === 1 && l.averageCost !== null ? (
-                          <span className="text-xs text-muted-foreground">{t("Giá vốn hiện tại {0}", [money(l.averageCost)])}</span>
+                          <span className="text-xs text-muted-foreground">{t("Current cost {0}", [money(l.averageCost)])}</span>
                         ) : null}
                       </span>
                     </TableCell>
@@ -509,28 +509,28 @@ function DocumentEditor({ type, doc }: { type: DocType; doc?: DocumentDetail }) 
                       <NumberInput
                         decimals={0}
                         min={1}
-                        aria-label={t("Số lượng {0}", [l.productName])}
+                        aria-label={t("Quantity of {0}", [l.productName])}
                         aria-invalid={short(l) || undefined}
                         value={l.quantity}
                         onValueChange={(v) => setLine(l.productId, { quantity: v })}
                       />
-                      {short(l) ? <p className="mt-1 text-xs text-destructive">{t("Vượt số có thể xuất")}</p> : null}
+                      {short(l) ? <p className="mt-1 text-xs text-destructive">{t("More than available")}</p> : null}
                     </TableCell>
                     {showCost ? (
                       <TableCell>
-                        <NumberInput money min={0} aria-label={t("Đơn giá nhập {0}", [l.productName])} value={l.unitCost} onValueChange={(v) => setLine(l.productId, { unitCost: v })} />
+                        <NumberInput money min={0} aria-label={t("Unit cost of {0}", [l.productName])} value={l.unitCost} onValueChange={(v) => setLine(l.productId, { unitCost: v })} />
                       </TableCell>
                     ) : null}
                     {showCost ? <TableCell className="text-right tabular-nums">{money((l.quantity ?? 0) * (l.unitCost ?? 0))}</TableCell> : null}
                     <TableCell>
-                      <Input aria-label={t("Ghi chú {0}", [l.productName])} maxLength={1000} value={l.note} onChange={(e) => setLine(l.productId, { note: e.target.value })} />
+                      <Input aria-label={t("Note for {0}", [l.productName])} maxLength={1000} value={l.note} onChange={(e) => setLine(l.productId, { note: e.target.value })} />
                     </TableCell>
                     <TableCell>
                       <Button
                         type="button"
                         variant="ghost"
                         size="icon-sm"
-                        aria-label={t("Bỏ {0}", [l.productName])}
+                        aria-label={t("Remove {0}", [l.productName])}
                         onClick={() => set("items", form.items.filter((x) => x.productId !== l.productId))}
                       >
                         <XIcon aria-hidden />
@@ -541,7 +541,7 @@ function DocumentEditor({ type, doc }: { type: DocType; doc?: DocumentDetail }) 
               </TableBody>
               <TableFooter>
                 <TableRow>
-                  <TableCell>{t("Tổng cộng")}</TableCell>
+                  <TableCell>{t("Total")}</TableCell>
                   {showAvailable ? <TableCell /> : null}
                   <TableCell className="text-right tabular-nums">{qty(total)}</TableCell>
                   {showCost ? <TableCell /> : null}
@@ -551,13 +551,13 @@ function DocumentEditor({ type, doc }: { type: DocType; doc?: DocumentDetail }) 
               </TableFooter>
             </Table>
           ) : (
-            <EmptyState title={t("Phiếu chưa có sản phẩm")} description={form.warehouseId ? t("Bấm “Thêm sản phẩm” để chọn hàng.") : t("Chọn kho rồi thêm sản phẩm.")} />
+            <EmptyState title={t("No products on the document yet")} description={form.warehouseId ? t("Click “Add products” to pick the goods.") : t("Choose a warehouse, then add products.")} />
           )}
         </Section>
 
-        <Section title={t("Thông tin phiếu")}>
+        <Section title={t("Document details")}>
           {type !== 3 ? (
-            <Field label={t("Lý do")} htmlFor="doc-reason" required>
+            <Field label={t("Reason")} htmlFor="doc-reason" required>
               <SelectInput
                 id="doc-reason"
                 className="w-full"
@@ -567,40 +567,40 @@ function DocumentEditor({ type, doc }: { type: DocType; doc?: DocumentDetail }) 
               />
             </Field>
           ) : null}
-          <Field label={type === 3 ? t("Kho xuất") : t("Kho")} htmlFor="doc-warehouse" required hint={form.items.length ? t("Đổi kho thì số có thể xuất được tính lại khi lưu.") : undefined}>
-            <SelectInput id="doc-warehouse" className="w-full" placeholder={t("Chọn kho")} value={form.warehouseId ?? ""} onValueChange={(v) => set("warehouseId", v ? Number(v) : null)} options={warehouseOptions} />
+          <Field label={type === 3 ? t("Ship from") : t("Inventory")} htmlFor="doc-warehouse" required hint={form.items.length ? t("After changing the warehouse, the available quantities are updated on save.") : undefined}>
+            <SelectInput id="doc-warehouse" className="w-full" placeholder={t("Choose warehouse")} value={form.warehouseId ?? ""} onValueChange={(v) => set("warehouseId", v ? Number(v) : null)} options={warehouseOptions} />
           </Field>
           {type === 3 ? (
-            <Field label={t("Kho nhận")} htmlFor="doc-to" required>
+            <Field label={t("Destination")} htmlFor="doc-to" required>
               <SelectInput
                 id="doc-to"
                 className="w-full"
-                placeholder={t("Chọn kho nhận")}
+                placeholder={t("Choose the destination")}
                 value={form.toWarehouseId ?? ""}
                 onValueChange={(v) => set("toWarehouseId", v ? Number(v) : null)}
                 options={warehouseOptions.filter((w) => w.value !== form.warehouseId)}
               />
             </Field>
           ) : (
-            <Field label={t("Nhà cung cấp")} htmlFor="doc-supplier" required={needsSupplier}>
+            <Field label={t("Suppliers")} htmlFor="doc-supplier" required={needsSupplier}>
               <SelectInput
                 id="doc-supplier"
                 className="w-full"
-                placeholder={t("Chọn nhà cung cấp")}
-                clearLabel={needsSupplier ? undefined : t("Không có")}
+                placeholder={t("Choose a supplier")}
+                clearLabel={needsSupplier ? undefined : t("None")}
                 value={form.supplierId ?? ""}
                 onValueChange={(v) => set("supplierId", v ? Number(v) : null)}
                 options={(suppliers.data ?? []).map((s) => ({ value: s.id, label: s.code ? `${s.name} (${s.code})` : s.name }))}
               />
             </Field>
           )}
-          <Field label={t("Ngày phiếu")} htmlFor="doc-date">
+          <Field label={t("Document date")} htmlFor="doc-date">
             <DatePicker id="doc-date" clearable={false} value={form.documentDate} onChange={(v) => set("documentDate", v ?? toDay(new Date()))} />
           </Field>
-          <Field label={t("Chứng từ gốc")} htmlFor="doc-ref" hint={t("Số hoá đơn, số đơn mua hàng của nhà cung cấp…")}>
+          <Field label={t("Reference")} htmlFor="doc-ref" hint={t("Invoice number, supplier's order number…")}>
             <Input id="doc-ref" maxLength={100} value={form.reference} onChange={(e) => set("reference", e.target.value)} />
           </Field>
-          <Field label={t("Ghi chú")} htmlFor="doc-note">
+          <Field label={t("Note")} htmlFor="doc-note">
             <Textarea id="doc-note" rows={3} maxLength={2000} value={form.note} onChange={(e) => set("note", e.target.value)} />
           </Field>
         </Section>
@@ -636,8 +636,8 @@ function DocumentView({ doc }: { doc: DocumentDetail }) {
       toast.success(message)
       refresh()
     })
-  const approve = useMutation({ mutationFn: () => action("approve", doc.type === 3 ? t("Đã duyệt: hàng đang chuyển sang kho nhận") : t("Đã duyệt và ghi sổ kho")) })
-  const receive = useMutation({ mutationFn: () => action("receive", t("Đã nhận hàng vào kho {0}", [doc.toWarehouseName ?? ""])) })
+  const approve = useMutation({ mutationFn: () => action("approve", doc.type === 3 ? t("Approved: goods are in transit to the destination") : t("Approved and posted")) })
+  const receive = useMutation({ mutationFn: () => action("receive", t("Received into {0}", [doc.toWarehouseName ?? ""])) })
   const posted = doc.status === 30 || doc.status === 25
 
   return (
@@ -647,25 +647,25 @@ function DocumentView({ doc }: { doc: DocumentDetail }) {
           {t("{0} {1}", [TEXT[doc.type].one, doc.number])} <StatusChip tone={status.tone}>{status.label}</StatusChip>
         </span>
       }
-      description={t("Ngày phiếu {0} · lập bởi {1}", [formatDate(doc.documentDate), doc.createdBy ?? "—"])}
+      description={t("Dated {0} · created by {1}", [formatDate(doc.documentDate), doc.createdBy ?? "—"])}
       actions={
         <>
           <Button variant="outline" render={<a href={`/api/stock-documents/${doc.id}/pdf`} target="_blank" rel="noreferrer" />}>
-            <PrinterIcon aria-hidden /> {t("In phiếu")}
+            <PrinterIcon aria-hidden /> {t("Print")}
           </Button>
           {doc.canApprove ? (
             <Button disabled={approve.isPending || Boolean(doc.approveBlockedReason)} title={doc.approveBlockedReason ?? undefined} onClick={() => approve.mutate()}>
-              <CheckIcon aria-hidden /> {doc.type === 3 ? t("Duyệt và xuất hàng") : t("Duyệt và ghi sổ")}
+              <CheckIcon aria-hidden /> {doc.type === 3 ? t("Approve and dispatch") : t("Approve and post")}
             </Button>
           ) : null}
           {doc.canReceive ? (
             <Button disabled={receive.isPending} onClick={() => receive.mutate()}>
-              <PackageCheckIcon aria-hidden /> {t("Nhận hàng")}
+              <PackageCheckIcon aria-hidden /> {t("Receive")}
             </Button>
           ) : null}
           {doc.canCancel ? (
             <Button variant="ghost" className="text-destructive hover:text-destructive" onClick={() => setCancelling(true)}>
-              <BanIcon aria-hidden /> {posted ? t("Huỷ phiếu (ghi bút toán đảo)") : t("Huỷ phiếu")}
+              <BanIcon aria-hidden /> {posted ? t("Cancel (post reversals)") : t("Cancel document")}
             </Button>
           ) : null}
         </>
@@ -678,16 +678,16 @@ function DocumentView({ doc }: { doc: DocumentDetail }) {
               <AlertDescription>{doc.approveBlockedReason}</AlertDescription>
             </Alert>
           ) : null}
-          <DetailSection title={t("Hàng hoá")} description={t("{0} sản phẩm · {1} đơn vị", [doc.items.length, qty(doc.totalQuantity)])}>
+          <DetailSection title={t("Catalog")} description={t("{0} products · {1} units", [doc.items.length, qty(doc.totalQuantity)])}>
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead className="pl-4">{t("Sản phẩm")}</TableHead>
-                  <TableHead className="text-right">{t("Số lượng")}</TableHead>
-                  {doc.canSeeCost ? <TableHead className="text-right">{doc.type === 1 ? t("Đơn giá nhập") : t("Giá vốn")}</TableHead> : null}
-                  {doc.canSeeCost ? <TableHead className="text-right">{t("Thành tiền")}</TableHead> : null}
-                  {doc.status === 20 && doc.type !== 1 ? <TableHead className="text-right">{t("Có thể xuất")}</TableHead> : null}
-                  <TableHead className="pr-4">{t("Ghi chú")}</TableHead>
+                  <TableHead className="pl-4">{t("Products")}</TableHead>
+                  <TableHead className="text-right">{t("Quantity")}</TableHead>
+                  {doc.canSeeCost ? <TableHead className="text-right">{doc.type === 1 ? t("Unit cost") : t("Cost")}</TableHead> : null}
+                  {doc.canSeeCost ? <TableHead className="text-right">{t("Line total")}</TableHead> : null}
+                  {doc.status === 20 && doc.type !== 1 ? <TableHead className="text-right">{t("Available to issue")}</TableHead> : null}
+                  <TableHead className="pr-4">{t("Note")}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -712,7 +712,7 @@ function DocumentView({ doc }: { doc: DocumentDetail }) {
               {doc.canSeeCost ? (
                 <TableFooter>
                   <TableRow>
-                    <TableCell className="pl-4">{t("Tổng cộng")}</TableCell>
+                    <TableCell className="pl-4">{t("Total")}</TableCell>
                     <TableCell className="text-right tabular-nums">{qty(doc.totalQuantity)}</TableCell>
                     <TableCell />
                     <TableCell className="text-right tabular-nums">{money(doc.totalValue)}</TableCell>
@@ -725,23 +725,23 @@ function DocumentView({ doc }: { doc: DocumentDetail }) {
           </DetailSection>
         </div>
         <div className="grid content-start gap-4">
-          <DetailSection title={t("Thông tin phiếu")}>
+          <DetailSection title={t("Document details")}>
             <DetailList>
-              {doc.type !== 3 ? <DetailRow label={t("Lý do")}>{DOCUMENT_REASON[doc.reason]}</DetailRow> : null}
-              <DetailRow label={doc.type === 3 ? t("Kho xuất") : t("Kho")}>{doc.warehouseName}</DetailRow>
-              {doc.type === 3 ? <DetailRow label={t("Kho nhận")}>{doc.toWarehouseName}</DetailRow> : null}
-              {doc.supplierName ? <DetailRow label={t("Nhà cung cấp")}>{doc.supplierName}</DetailRow> : null}
-              <DetailRow label={t("Chứng từ gốc")}>{doc.reference ?? "—"}</DetailRow>
-              {doc.note ? <DetailRow label={t("Ghi chú")}>{doc.note}</DetailRow> : null}
+              {doc.type !== 3 ? <DetailRow label={t("Reason")}>{DOCUMENT_REASON[doc.reason]}</DetailRow> : null}
+              <DetailRow label={doc.type === 3 ? t("Ship from") : t("Inventory")}>{doc.warehouseName}</DetailRow>
+              {doc.type === 3 ? <DetailRow label={t("Destination")}>{doc.toWarehouseName}</DetailRow> : null}
+              {doc.supplierName ? <DetailRow label={t("Suppliers")}>{doc.supplierName}</DetailRow> : null}
+              <DetailRow label={t("Reference")}>{doc.reference ?? "—"}</DetailRow>
+              {doc.note ? <DetailRow label={t("Note")}>{doc.note}</DetailRow> : null}
             </DetailList>
           </DetailSection>
-          <DetailSection title={t("Quá trình xử lý")}>
+          <DetailSection title={t("History")}>
             <DetailList>
-              <DetailRow label={t("Lập phiếu")}>{t("{0} · {1}", [doc.createdBy ?? "—", formatDateTime(doc.createdOn)])}</DetailRow>
-              {doc.approvedOn ? <DetailRow label={t("Duyệt")}>{t("{0} · {1}", [doc.approvedBy ?? "—", formatDateTime(doc.approvedOn)])}</DetailRow> : null}
-              {doc.receivedOn ? <DetailRow label={t("Nhận hàng")}>{t("{0} · {1}", [doc.receivedBy ?? "—", formatDateTime(doc.receivedOn)])}</DetailRow> : null}
+              <DetailRow label={t("Created by")}>{t("{0} · {1}", [doc.createdBy ?? "—", formatDateTime(doc.createdOn)])}</DetailRow>
+              {doc.approvedOn ? <DetailRow label={t("Approve")}>{t("{0} · {1}", [doc.approvedBy ?? "—", formatDateTime(doc.approvedOn)])}</DetailRow> : null}
+              {doc.receivedOn ? <DetailRow label={t("Receive")}>{t("{0} · {1}", [doc.receivedBy ?? "—", formatDateTime(doc.receivedOn)])}</DetailRow> : null}
               {doc.cancelledOn ? (
-                <DetailRow label={t("Huỷ")} hint={doc.cancelReason ?? undefined}>
+                <DetailRow label={t("Cancel")} hint={doc.cancelReason ?? undefined}>
                   {t("{0} · {1}", [doc.cancelledBy ?? "—", formatDateTime(doc.cancelledOn)])}
                 </DetailRow>
               ) : null}
@@ -749,7 +749,7 @@ function DocumentView({ doc }: { doc: DocumentDetail }) {
             {posted || doc.status === 40 ? (
               <p className="border-t px-4 py-3 text-sm">
                 <Link className="text-primary hover:underline" to={`/stock-ledger?source=stock-document&sourceId=${doc.id}`}>
-                  {t("Xem các dòng sổ kho của phiếu")}
+                  {t("View the document's ledger rows")}
                 </Link>
               </p>
             ) : null}
@@ -767,7 +767,7 @@ function CancelDocumentDialog({ open, onOpenChange, doc, onDone }: { open: boole
   const cancel = useMutation({
     mutationFn: () => api(`/api/stock-documents/${doc.id}/cancel`, { method: "POST", json: { reason } }),
     onSuccess: () => {
-      toast.success(t("Đã huỷ phiếu {0}", [doc.number]))
+      toast.success(t("Canceled {0}", [doc.number]))
       onOpenChange(false)
       onDone()
     },
@@ -776,24 +776,24 @@ function CancelDocumentDialog({ open, onOpenChange, doc, onDone }: { open: boole
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader className={dialogHeaderBar}>
-          <DialogTitle>{t("Huỷ phiếu {0}?", [doc.number])}</DialogTitle>
+          <DialogTitle>{t("Cancel {0}?", [doc.number])}</DialogTitle>
           <DialogDescription>
             {posted
-              ? t("Phiếu đã ghi sổ: huỷ sẽ ghi các bút toán đảo để đưa tồn kho và giá vốn về như trước. Không huỷ được nếu hàng đã nhập nay không còn đủ trong kho.")
-              : t("Phiếu chưa ảnh hưởng tồn kho.")}
+              ? t("The document is posted: canceling writes reversal rows that bring stock and cost back to what they were. It cannot be canceled if the received goods are no longer in stock.")
+              : t("The document has not changed stock yet.")}
           </DialogDescription>
         </DialogHeader>
         <div className={`${dialogBody} grid gap-2`}>
-          <Field label={t("Lý do huỷ")} htmlFor="cancel-reason" required={posted}>
+          <Field label={t("Reason for canceling")} htmlFor="cancel-reason" required={posted}>
             <Textarea id="cancel-reason" rows={3} maxLength={1000} value={reason} onChange={(e) => setReason(e.target.value)} />
           </Field>
         </div>
         <DialogFooter>
           <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-            {t("Đóng")}
+            {t("Close")}
           </Button>
           <Button type="button" variant="destructive" disabled={cancel.isPending || (posted && !reason.trim())} onClick={() => cancel.mutate()}>
-            {t("Huỷ phiếu")}
+            {t("Cancel document")}
           </Button>
         </DialogFooter>
       </DialogContent>

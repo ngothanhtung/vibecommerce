@@ -19,7 +19,7 @@ function create(e: Event) {
   // Only pages of this store; the API gets the path (it never trusts another host).
   const url = URL.parse(raw.trim() || "/", window.location.origin);
   if (url?.origin !== window.location.origin) {
-    message.value = { ok: false, text: t("Hãy dùng địa chỉ một trang của cửa hàng này.") };
+    message.value = { ok: false, text: t("Use the address of a page of this store.") };
     return;
   }
   void run(async () => {
@@ -30,13 +30,13 @@ function create(e: Event) {
     }
     form.reset();
     created.value = result.data.code;
-    message.value = { ok: true, text: t("Link rút gọn đã sẵn sàng: sao chép hoặc tải mã QR bên dưới.") };
+    message.value = { ok: true, text: t("Your short link is ready: copy it or download its QR code below.") };
     emit("changed");
   });
 }
 
 function remove(id: number) {
-  if (!window.confirm(t("Xoá link rút gọn này? Link đã chia sẻ sẽ chỉ dẫn về trang chủ."))) return;
+  if (!window.confirm(t("Delete this short link? Shared copies will lead to the home page."))) return;
   void run(async () => {
     const result = await call(`/api/shop/me/affiliate/short-links/${id}`, { method: "DELETE" });
     message.value = result.ok ? null : { ok: false, text: result.error };
@@ -48,26 +48,26 @@ function remove(id: number) {
 <template>
   <div id="short-links" class="card space-y-4 p-6">
     <div>
-      <h3 class="font-sans text-base font-semibold">{{ t("Link rút gọn và mã QR") }}</h3>
+      <h3 class="font-sans text-base font-semibold">{{ t("Short links and QR codes") }}</h3>
       <p class="mt-1 text-sm text-muted">
-        {{ t("Link rút gọn dễ chia sẻ trong bài đăng, video và ấn phẩm in. Mỗi bài đăng một link riêng để biết bài nào mang lại lượt truy cập.") }}
+        {{ t("Short links are easy to share in posts, videos and on print. Give each post its own link to see which one brings visits.") }}
       </p>
     </div>
     <form class="grid gap-4 sm:grid-cols-[2fr_1fr_1fr_auto] sm:items-end" method="post" @submit.prevent="create">
-      <TextField :label="t('Trang của cửa hàng')" name="url" maxlength="2000" :placeholder="t('Dán địa chỉ trang sản phẩm hoặc danh mục')" />
-      <TextField :label="t('Tên (không bắt buộc)')" name="name" maxlength="200" :placeholder="t('Bài Facebook 12/12')" />
-      <TextField :label="t('Nguồn (không bắt buộc)')" name="source" maxlength="100" placeholder="facebook" />
-      <SubmitButton :pending="pending" class="py-2.5">{{ t("Tạo link rút gọn") }}</SubmitButton>
+      <TextField :label="t('Store page')" name="url" maxlength="2000" :placeholder="t('Paste the address of a product or category page')" />
+      <TextField :label="t('Name (optional)')" name="name" maxlength="200" :placeholder="t('Facebook post 12/12')" />
+      <TextField :label="t('Source (optional)')" name="source" maxlength="100" placeholder="facebook" />
+      <SubmitButton :pending="pending" class="py-2.5">{{ t("Create short link") }}</SubmitButton>
     </form>
     <FormMessage :message="message" />
     <div v-if="links.length > 0" class="overflow-x-auto">
       <table class="w-full text-sm">
         <thead class="border-b border-line text-left text-muted">
           <tr>
-            <th class="py-3 pr-4 font-medium">{{ t("Link rút gọn") }}</th>
-            <th class="py-3 pr-4 font-medium">{{ t("Trang đích") }}</th>
-            <th class="py-3 pr-4 text-right font-medium">{{ t("Lượt mở") }}</th>
-            <th class="py-3 font-medium"><span class="sr-only">{{ t("Thao tác") }}</span></th>
+            <th class="py-3 pr-4 font-medium">{{ t("Short link") }}</th>
+            <th class="py-3 pr-4 font-medium">{{ t("Target page") }}</th>
+            <th class="py-3 pr-4 text-right font-medium">{{ t("Opens") }}</th>
+            <th class="py-3 font-medium"><span class="sr-only">{{ t("Actions") }}</span></th>
           </tr>
         </thead>
         <tbody class="divide-y divide-line">
@@ -82,13 +82,13 @@ function remove(id: number) {
             </td>
             <td class="whitespace-nowrap py-3 pr-4 text-right">
               {{ link.clicks }}
-              <span v-if="link.lastClickedOn" class="block text-muted">{{ t("Mở gần nhất {0}", formatDate(link.lastClickedOn, culture, timeZone)) }}</span>
+              <span v-if="link.lastClickedOn" class="block text-muted">{{ t("Last opened {0}", formatDate(link.lastClickedOn, culture, timeZone)) }}</span>
             </td>
             <td class="py-3">
               <div class="flex justify-end gap-2">
                 <CopyButton :value="link.url" />
                 <QrPopover :src="link.qr" :name="`qr-${link.code}`" />
-                <button type="button" class="btn-ghost shrink-0 text-danger" :title="t('Xoá')" :aria-label="t('Xoá')" :disabled="pending" @click="remove(link.id)"><Trash2 class="size-4" /></button>
+                <button type="button" class="btn-ghost shrink-0 text-danger" :title="t('Remove')" :aria-label="t('Remove')" :disabled="pending" @click="remove(link.id)"><Trash2 class="size-4" /></button>
               </div>
             </td>
           </tr>

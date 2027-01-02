@@ -25,12 +25,12 @@ type OrderRow = { id: number; customerName: string; orderTotal: number; orderSta
 
 /** Tabs of the dashboard order table: status code for api/orders/grid and its enum name in the counts. */
 const TABS = [
-  { value: "all", label: t("Tất cả"), status: undefined, key: undefined },
-  { value: "new", label: t("Mới"), status: 1, key: "New" },
-  { value: "pending-payment", label: t("Chờ thanh toán"), status: 20, key: "PendingPayment" },
-  { value: "shipping", label: t("Đang giao"), status: 50, key: "Shipping" },
-  { value: "shipped", label: t("Đã gửi vận chuyển"), status: 60, key: "Shipped" },
-  { value: "complete", label: t("Hoàn tất"), status: 70, key: "Complete" },
+  { value: "all", label: t("All"), status: undefined, key: undefined },
+  { value: "new", label: t("New"), status: 1, key: "New" },
+  { value: "pending-payment", label: t("Pending payment"), status: 20, key: "PendingPayment" },
+  { value: "shipping", label: t("Delivering"), status: 50, key: "Shipping" },
+  { value: "shipped", label: t("Sent to carrier"), status: 60, key: "Shipped" },
+  { value: "complete", label: t("Complete"), status: 70, key: "Complete" },
 ] as const
 
 type TabValue = (typeof TABS)[number]["value"]
@@ -46,25 +46,25 @@ function OrdersTab({ status, hidden }: { status: number | undefined; hidden: Set
     placeholderData: keepPreviousData,
   })
   const columns: Column<OrderRow>[] = [
-    { key: "id", sortKey: "Id", header: t("Mã đơn"), cell: (o) => <Link className="font-medium text-primary hover:underline" to={`/orders/${o.id}`}>#{o.id}</Link> },
-    { key: "customer", sortKey: "Customer.FullName", header: t("Khách hàng"), cell: (o) => o.customerName },
+    { key: "id", sortKey: "Id", header: t("Order ID"), cell: (o) => <Link className="font-medium text-primary hover:underline" to={`/orders/${o.id}`}>#{o.id}</Link> },
+    { key: "customer", sortKey: "Customer.FullName", header: t("Customers"), cell: (o) => o.customerName },
     {
       key: "status",
       sortKey: "OrderStatus",
-      header: t("Trạng thái"),
+      header: t("Status"),
       cell: (o) => <StatusDot tone={ORDER_STATUS[o.orderStatus]?.tone ?? "grey"}>{ORDER_STATUS[o.orderStatus]?.label ?? o.orderStatus}</StatusDot>,
     },
-    { key: "total", sortKey: "OrderTotal", header: t("Tổng tiền"), className: "text-right tabular-nums", cell: (o) => money(o.orderTotal) },
-    { key: "created", sortKey: "CreatedOn", header: t("Đặt lúc"), className: "text-right text-muted-foreground", cell: (o) => formatDateTime(o.createdOn) },
+    { key: "total", sortKey: "OrderTotal", header: t("Total amount"), className: "text-right tabular-nums", cell: (o) => money(o.orderTotal) },
+    { key: "created", sortKey: "CreatedOn", header: t("Ordered at"), className: "text-right text-muted-foreground", cell: (o) => formatDateTime(o.createdOn) },
   ]
   return (
     <DataTable
-      caption={t("Đơn hàng")}
+      caption={t("Orders")}
       rows={query.data?.items}
       isLoading={query.isLoading}
       getRowKey={(o) => o.id}
       rowHref={(o) => `/orders/${o.id}`}
-      empty={<EmptyState title={t("Chưa có đơn hàng nào")} description={t("Đơn đặt từ cửa hàng sẽ hiện ở đây.")} />}
+      empty={<EmptyState title={t("No orders yet")} description={t("Orders placed in the store will appear here.")} />}
       page={page}
       pageCount={query.data?.numberOfPages}
       total={query.data?.totalRecord}
@@ -84,10 +84,10 @@ export function DashboardOrders({ statusCounts }: { statusCounts: Record<string,
   const [tab, setTab] = useState<TabValue>("all")
   const [hidden, setHidden] = useState<Set<string>>(new Set())
   const optional = [
-    { key: "customer", label: t("Khách hàng") },
-    { key: "status", label: t("Trạng thái") },
-    { key: "total", label: t("Tổng tiền") },
-    { key: "created", label: t("Đặt lúc") },
+    { key: "customer", label: t("Customers") },
+    { key: "status", label: t("Status") },
+    { key: "total", label: t("Total amount") },
+    { key: "created", label: t("Ordered at") },
   ]
   const count = (key: string | undefined) =>
     key ? statusCounts?.[key] : statusCounts ? Object.values(statusCounts).reduce((a, b) => a + b, 0) : undefined
@@ -96,7 +96,7 @@ export function DashboardOrders({ statusCounts }: { statusCounts: Record<string,
     <Tabs value={tab} onValueChange={(value) => setTab(value as TabValue)} className="w-full flex-col justify-start gap-6">
       <div className="flex items-center justify-between">
         <Label htmlFor="orders-view" className="sr-only">
-          {t("Lọc theo trạng thái")}
+          {t("Filter by status")}
         </Label>
         <SelectInput
           id="orders-view"
@@ -120,7 +120,7 @@ export function DashboardOrders({ statusCounts }: { statusCounts: Record<string,
           <DropdownMenu>
             <DropdownMenuTrigger render={<Button variant="outline" size="sm" />}>
               <Columns3Icon data-icon="inline-start" />
-              {t("Cột")}
+              {t("Columns")}
               <ChevronDownIcon data-icon="inline-end" />
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-40">
@@ -144,7 +144,7 @@ export function DashboardOrders({ statusCounts }: { statusCounts: Record<string,
           </DropdownMenu>
           <Button variant="outline" size="sm" render={<Link to="/orders/new" />}>
             <PlusIcon />
-            <span className="hidden lg:inline">{t("Tạo đơn")}</span>
+            <span className="hidden lg:inline">{t("Create order")}</span>
           </Button>
         </div>
       </div>

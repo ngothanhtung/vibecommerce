@@ -11,9 +11,9 @@ import { flattenTree, type Category, type NamedOption } from "./model"
 export type BulkOrganize = "add" | "remove" | "brand"
 
 const TITLE: Record<BulkOrganize, string> = {
-  add: t("Thêm vào danh mục"),
-  remove: t("Bỏ khỏi danh mục"),
-  brand: t("Đổi thương hiệu"),
+  add: t("Add to category"),
+  remove: t("Remove from category"),
+  brand: t("Change brand"),
 }
 
 /** One category or brand for every product picked in the list. */
@@ -55,25 +55,25 @@ function Body({ mode, count, saving, onClose, onSave }: Omit<Parameters<typeof B
     <>
       <DialogHeader className={dialogHeaderBar}>
         <DialogTitle>{TITLE[mode]}</DialogTitle>
-        <DialogDescription>{t("Áp dụng cho {0} sản phẩm đã chọn.", [count])}</DialogDescription>
+        <DialogDescription>{t("Applies to the {0} selected products.", [count])}</DialogDescription>
       </DialogHeader>
       <div className={dialogBody}>
-        <Section title={isBrand ? t("Thương hiệu") : t("Danh mục")}>
-          <Field label={isBrand ? t("Thương hiệu") : t("Danh mục")} htmlFor="bulk-target" required>
-            <SelectInput id="bulk-target" className="w-full" value={id} onValueChange={setId} placeholder={t("— Chọn —")} options={options} />
+        <Section title={isBrand ? t("Brands") : t("Category")}>
+          <Field label={isBrand ? t("Brands") : t("Category")} htmlFor="bulk-target" required>
+            <SelectInput id="bulk-target" className="w-full" value={id} onValueChange={setId} placeholder={t("— Choose —")} options={options} />
           </Field>
         </Section>
       </div>
       <DialogFooter>
         <Button type="button" variant="outline" onClick={onClose}>
-          {t("Huỷ")}
+          {t("Cancel")}
         </Button>
         <Button
           type="button"
           disabled={!id || saving}
           onClick={() => onSave(mode === "add" ? { addCategoryId: Number(id) } : mode === "remove" ? { removeCategoryId: Number(id) } : { brandId: Number(id) })}
         >
-          {saving ? t("Đang lưu…") : t("Áp dụng")}
+          {saving ? t("Saving…") : t("Apply")}
         </Button>
       </DialogFooter>
     </>

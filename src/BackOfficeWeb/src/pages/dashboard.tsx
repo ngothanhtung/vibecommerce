@@ -36,14 +36,14 @@ export default function DashboardPage() {
 
   const periodDays = sales.data?.periodDays ?? 30
   const count = (value: number) => value.toLocaleString(locale)
-  const note = t("{0} ngày gần nhất, không tính đơn huỷ, hoàn tiền, thanh toán lỗi", [periodDays])
+  const note = t("Last {0} days, excluding canceled, refunded and failed-payment orders", [periodDays])
 
   if (!canSeeDashboard) {
     // Staff without the sales dashboard still land here after signing in.
     return (
       <EmptyState
-        title={t("Xin chào, {0}", [session.fullName])}
-        description={t("Tài khoản của bạn không có quyền xem doanh số. Dùng menu bên trái để mở các trang bạn được phân quyền.")}
+        title={t("Hello, {0}", [session.fullName])}
+        description={t("Your account cannot see sales figures. Use the menu on the left to open the pages you have access to.")}
       />
     )
   }
@@ -54,10 +54,10 @@ export default function DashboardPage() {
       <SectionCards
         periodDays={periodDays}
         cards={[
-          { label: t("Doanh thu"), kpi: sales.data?.revenue, format: money, note },
-          { label: t("Đơn hàng"), kpi: sales.data?.orders, format: count, note },
-          { label: t("Khách đặt hàng"), kpi: sales.data?.customers, format: count, note: t("Số khách khác nhau đã đặt trong {0} ngày gần nhất", [periodDays]) },
-          { label: t("Giá trị đơn trung bình"), kpi: sales.data?.averageOrder, format: money, note: t("Doanh thu chia số đơn, {0} ngày gần nhất", [periodDays]) },
+          { label: t("Revenue"), kpi: sales.data?.revenue, format: money, note },
+          { label: t("Orders"), kpi: sales.data?.orders, format: count, note },
+          { label: t("Ordering customers"), kpi: sales.data?.customers, format: count, note: t("Distinct customers who ordered in the last {0} days", [periodDays]) },
+          { label: t("Average order value"), kpi: sales.data?.averageOrder, format: money, note: t("Revenue divided by orders, last {0} days", [periodDays]) },
         ]}
       />
       <ChartAreaInteractive days={sales.data?.days} today={sales.data?.today} formatMoney={money} />
@@ -67,8 +67,8 @@ export default function DashboardPage() {
         <div className="grid gap-4 @3xl/main:grid-cols-2">
           <Card>
             <CardHeader>
-              <CardTitle>{t("Sản phẩm được xem nhiều")}</CardTitle>
-              <CardDescription>{t("Theo lượt xem trang sản phẩm trên cửa hàng.")}</CardDescription>
+              <CardTitle>{t("Most viewed products")}</CardTitle>
+              <CardDescription>{t("By product page views in the store.")}</CardDescription>
             </CardHeader>
             <CardContent>
               {mostViewed.data?.length ? (
@@ -78,19 +78,19 @@ export default function DashboardPage() {
                       <a className="hover:underline" href={`${session.storefrontUrl.replace(/\/$/, "")}/${p.slug}`} target="_blank" rel="noreferrer">
                         {p.name}
                       </a>
-                      <span className="tabular-nums text-muted-foreground">{t("{0} lượt", [count(p.viewedCount)])}</span>
+                      <span className="tabular-nums text-muted-foreground">{t("{0} views", [count(p.viewedCount)])}</span>
                     </li>
                   ))}
                 </ol>
               ) : (
-                <p className="text-sm text-muted-foreground">{t("Chưa có lượt xem nào được ghi nhận.")}</p>
+                <p className="text-sm text-muted-foreground">{t("No views recorded yet.")}</p>
               )}
             </CardContent>
           </Card>
           <Card>
             <CardHeader>
-              <CardTitle>{t("Từ khoá khách tìm nhiều")}</CardTitle>
-              <CardDescription>{t("Từ ô tìm kiếm trên cửa hàng.")}</CardDescription>
+              <CardTitle>{t("Top search keywords")}</CardTitle>
+              <CardDescription>{t("From the store's search box.")}</CardDescription>
             </CardHeader>
             <CardContent>
               {keywords.data?.length ? (
@@ -98,12 +98,12 @@ export default function DashboardPage() {
                   {keywords.data.map((k) => (
                     <li key={k.keyword} className="flex justify-between gap-3">
                       <span>{k.keyword}</span>
-                      <span className="tabular-nums text-muted-foreground">{t("{0} lần", [count(k.count)])}</span>
+                      <span className="tabular-nums text-muted-foreground">{t("{0} times", [count(k.count)])}</span>
                     </li>
                   ))}
                 </ol>
               ) : (
-                <p className="text-sm text-muted-foreground">{t("Chưa có lượt tìm kiếm nào.")}</p>
+                <p className="text-sm text-muted-foreground">{t("No searches yet.")}</p>
               )}
             </CardContent>
           </Card>

@@ -28,21 +28,21 @@ import { locale, t } from "@/lib/i18n"
 export type SalesDay = { date: string; fulfilled: number; open: number; orders: number }
 
 const RANGES = [
-  { value: "90d", days: 90, label: t("3 tháng gần nhất") },
-  { value: "30d", days: 30, label: t("30 ngày gần nhất") },
-  { value: "7d", days: 7, label: t("7 ngày gần nhất") },
+  { value: "90d", days: 90, label: t("Last 3 months") },
+  { value: "30d", days: 30, label: t("Last 30 days") },
+  { value: "7d", days: 7, label: t("Last 7 days") },
 ] as const
 
 const chartConfig = {
   revenue: {
-    label: t("Doanh thu"),
+    label: t("Revenue"),
   },
   fulfilled: {
-    label: t("Đã giao / hoàn tất"),
+    label: t("Shipped / completed"),
     color: "var(--primary)",
   },
   open: {
-    label: t("Đang xử lý"),
+    label: t("Processing"),
     color: "var(--primary)",
   },
 } satisfies ChartConfig
@@ -75,12 +75,12 @@ export function ChartAreaInteractive({ days, today, formatMoney }: { days: Sales
   return (
     <Card className="@container/card">
       <CardHeader>
-        <CardTitle>{t("Doanh thu")}</CardTitle>
+        <CardTitle>{t("Revenue")}</CardTitle>
         <CardDescription>
           {days ? (
             <>
               <span className="hidden @[540px]/card:block">
-                {t("{0}: {1} từ {2} đơn", [range.label, formatMoney(total), orders.toLocaleString(locale)])}
+                {t("{0}: {1} from {2} orders", [range.label, formatMoney(total), orders.toLocaleString(locale)])}
               </span>
               <span className="@[540px]/card:hidden">{formatMoney(total)}</span>
             </>
@@ -107,7 +107,7 @@ export function ChartAreaInteractive({ days, today, formatMoney }: { days: Sales
           <SelectInput
             size="sm"
             className="flex w-40 @[767px]/card:hidden"
-            aria-label={t("Khoảng thời gian")}
+            aria-label={t("Time range")}
             value={timeRange}
             onValueChange={setTimeRange}
             options={RANGES.map((r) => ({ value: r.value, label: r.label }))}

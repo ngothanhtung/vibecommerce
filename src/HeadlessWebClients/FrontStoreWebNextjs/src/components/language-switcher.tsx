@@ -11,7 +11,7 @@ export function LanguageSwitcher({ languages, current }: { languages: { id: stri
 
   return (
     <label className="relative hidden items-center sm:flex">
-      <span className="sr-only">{t("Ngôn ngữ")}</span>
+      <span className="sr-only">{t("Language")}</span>
       <Globe className="pointer-events-none absolute left-3 size-4 text-muted" />
       <select
         value={current}

@@ -12,23 +12,23 @@ pub const API_PREFIX: &str = "/pos/v1/";
 pub fn normalize_server_url(input: &str) -> Result<Url, String> {
     let text = input.trim();
     if text.is_empty() {
-        return Err("Nhập địa chỉ máy chủ.".into());
+        return Err("Enter the server address.".into());
     }
     let with_scheme = if text.contains("://") { text.to_string() } else { format!("https://{text}") };
-    let url = Url::parse(&with_scheme).map_err(|_| "Địa chỉ máy chủ không hợp lệ.".to_string())?;
+    let url = Url::parse(&with_scheme).map_err(|_| "The server address is invalid.".to_string())?;
 
-    let host = url.host_str().ok_or_else(|| "Địa chỉ máy chủ không hợp lệ.".to_string())?;
+    let host = url.host_str().ok_or_else(|| "The server address is invalid.".to_string())?;
     match url.scheme() {
         "https" => {}
         "http" if is_loopback(host) => {}
-        "http" => return Err("Máy chủ phải dùng https (http chỉ dùng cho localhost).".into()),
-        _ => return Err("Địa chỉ máy chủ phải bắt đầu bằng https://.".into()),
+        "http" => return Err("The server must use https (http is only for localhost).".into()),
+        _ => return Err("The server address must start with https://.".into()),
     }
     if !url.username().is_empty() || url.password().is_some() {
-        return Err("Địa chỉ máy chủ không được chứa tên đăng nhập.".into());
+        return Err("The server address must not contain a user name.".into());
     }
     if url.path() != "/" || url.query().is_some() || url.fragment().is_some() {
-        return Err("Chỉ nhập địa chỉ máy chủ, không kèm đường dẫn.".into());
+        return Err("Enter only the server address, without a path.".into());
     }
     Ok(url)
 }
@@ -42,12 +42,12 @@ pub const MEDIA_PREFIX: &str = "/user-content/";
 
 /// The URL of an API path on the paired server. The path must start with `/pos/v1/` and stay on that server.
 pub fn api_url(server: &Url, path_and_query: &str) -> Result<Url, String> {
-    url_under(server, path_and_query, API_PREFIX, true).ok_or_else(|| format!("Đường dẫn API không hợp lệ: {path_and_query}"))
+    url_under(server, path_and_query, API_PREFIX, true).ok_or_else(|| format!("Invalid API path: {path_and_query}"))
 }
 
 /// The URL of a media file (`/user-content/<name>`) on the paired server; no query.
 pub fn media_url(server: &Url, path: &str) -> Result<Url, String> {
-    url_under(server, path, MEDIA_PREFIX, false).ok_or_else(|| format!("Đường dẫn ảnh không hợp lệ: {path}"))
+    url_under(server, path, MEDIA_PREFIX, false).ok_or_else(|| format!("Invalid image path: {path}"))
 }
 
 fn url_under(server: &Url, path: &str, prefix: &str, query: bool) -> Option<Url> {

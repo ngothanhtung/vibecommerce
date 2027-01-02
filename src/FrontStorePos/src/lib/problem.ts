@@ -1,4 +1,4 @@
-import { t } from "@/lib/i18n"
+import { t, translateMessage } from "@/lib/i18n"
 import type { NativeResponse } from "@/lib/native"
 
 /** An HTTP error answer of the POS API (ProblemDetails with a stable `code`). */
@@ -28,11 +28,11 @@ export class NetworkError extends Error {
 }
 
 function fallbackMessage(status: number) {
-  if (status === 429) return t("Thao tác quá nhanh, thử lại sau ít phút.")
-  if (status >= 500) return t("Máy chủ gặp lỗi, thử lại sau.")
-  if (status === 404) return t("Không tìm thấy.")
-  if (status === 403) return t("Không có quyền.")
-  return t("Yêu cầu không hợp lệ.")
+  if (status === 429) return t("Too many attempts, try again in a few minutes.")
+  if (status >= 500) return t("The server had an error, try again later.")
+  if (status === 404) return t("Not found.")
+  if (status === 403) return t("Not allowed.")
+  return t("Invalid request.")
 }
 
 export function problemOf(response: NativeResponse): ApiProblem {
@@ -45,7 +45,8 @@ export function problemOf(response: NativeResponse): ApiProblem {
   const code = typeof data.code === "string" ? data.code : null
   const errors = data.errors && typeof data.errors === "object" ? Object.values(data.errors as Record<string, string[]>).flat() : []
   const title = typeof data.title === "string" && data.title !== code ? data.title : null
-  const message = errors[0] ?? (typeof data.detail === "string" ? data.detail : null) ?? title ?? fallbackMessage(response.status)
+  const own = errors[0] ?? (typeof data.detail === "string" ? data.detail : null) ?? title
+  const message = own ? translateMessage(own) : fallbackMessage(response.status)
   return new ApiProblem(response.status, code, message, data)
 }
 
@@ -53,5 +54,5 @@ export function problemOf(response: NativeResponse): ApiProblem {
 export function errorMessage(error: unknown): string {
   if (error instanceof ApiProblem || error instanceof NetworkError) return error.message
   if (error instanceof Error) return error.message
-  return t("Đã có lỗi xảy ra.")
+  return t("Something went wrong.")
 }

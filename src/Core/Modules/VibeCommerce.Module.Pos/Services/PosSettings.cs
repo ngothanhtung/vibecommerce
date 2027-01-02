@@ -93,48 +93,48 @@ public sealed class PosSettings
         var account = Trim(input.VietQrAccountNumber)?.Replace(" ", "");
         if (bin != null && VietQrBanks.Find(bin) == null)
         {
-            return Result.Fail<PosSettings>("Chọn ngân hàng trong danh sách.");
+            return Result.Fail<PosSettings>("Choose a bank from the list.");
         }
 
         if ((bin == null) != (account == null))
         {
-            return Result.Fail<PosSettings>("Nhập cả ngân hàng và số tài khoản nhận tiền, hoặc để trống cả hai.");
+            return Result.Fail<PosSettings>("Enter both the bank and the receiving account number, or leave both empty.");
         }
 
         if (account != null && (account.Length > MaxAccountNumberLength || !account.All(char.IsAsciiLetterOrDigit)))
         {
-            return Result.Fail<PosSettings>($"Số tài khoản gồm tối đa {MaxAccountNumberLength} chữ số hoặc chữ cái.");
+            return Result.Fail<PosSettings>($"The account number can have at most {MaxAccountNumberLength} digits or letters.");
         }
 
         var name = VietQrPayload.NormalizeText(input.VietQrAccountName);
         if (name.Length > MaxAccountNameLength)
         {
-            return Result.Fail<PosSettings>($"Tên chủ tài khoản dài tối đa {MaxAccountNameLength} ký tự.");
+            return Result.Fail<PosSettings>($"The account holder name can have at most {MaxAccountNameLength} characters.");
         }
 
         var prefix = VietQrPayload.NormalizeText(input.VietQrContentPrefix);
         if (prefix.Length > MaxContentPrefixLength)
         {
-            return Result.Fail<PosSettings>($"Tiền tố nội dung chuyển khoản dài tối đa {MaxContentPrefixLength} ký tự.");
+            return Result.Fail<PosSettings>($"The transfer note prefix can have at most {MaxContentPrefixLength} characters.");
         }
 
         var header = Trim(input.ReceiptHeader);
         var footer = Trim(input.ReceiptFooter);
         if (header?.Length > MaxReceiptTextLength || footer?.Length > MaxReceiptTextLength)
         {
-            return Result.Fail<PosSettings>($"Dòng đầu và dòng cuối hoá đơn dài tối đa {MaxReceiptTextLength} ký tự.");
+            return Result.Fail<PosSettings>($"The receipt header and footer can have at most {MaxReceiptTextLength} characters each.");
         }
 
         var taxCode = Trim(input.ReceiptTaxCode);
         if (taxCode != null && (taxCode.Length > MaxTaxCodeLength || !taxCode.All(c => char.IsAsciiDigit(c) || c == '-')))
         {
-            return Result.Fail<PosSettings>("Mã số thuế chỉ gồm chữ số và dấu gạch ngang.");
+            return Result.Fail<PosSettings>("The tax code can only contain digits and hyphens.");
         }
 
         var logo = Trim(input.ReceiptLogo);
         if (logo != null && (logo.Length > MaxLogoLength || logo.IndexOfAny(['/', '\\']) >= 0 || logo.Contains("..")))
         {
-            return Result.Fail<PosSettings>("Chọn logo trong thư viện ảnh.");
+            return Result.Fail<PosSettings>("Choose the logo from the image library.");
         }
 
         var qrUrl = Trim(input.ReceiptQrUrl);
@@ -142,13 +142,13 @@ public sealed class PosSettings
             || !Uri.TryCreate(qrUrl.Replace(OrderIdToken, "1"), UriKind.Absolute, out var uri)
             || (uri.Scheme != Uri.UriSchemeHttps && uri.Scheme != Uri.UriSchemeHttp)))
         {
-            return Result.Fail<PosSettings>($"Đường dẫn mã QR phải là địa chỉ http(s) đầy đủ, dài tối đa {MaxQrUrlLength} ký tự.");
+            return Result.Fail<PosSettings>($"The QR code link must be a full http(s) address of at most {MaxQrUrlLength} characters.");
         }
 
         var serviceCharge = input.ServiceChargePercent;
         if (serviceCharge < 0 || serviceCharge > MaxServiceChargePercent || decimal.Round(serviceCharge, 2) != serviceCharge)
         {
-            return Result.Fail<PosSettings>($"Phí phục vụ từ 0 đến {MaxServiceChargePercent}%, tối đa 2 chữ số thập phân.");
+            return Result.Fail<PosSettings>($"The service charge must be between 0 and {MaxServiceChargePercent}%, with at most 2 decimals.");
         }
 
         return Result.Ok(new PosSettings

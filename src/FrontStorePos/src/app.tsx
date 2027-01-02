@@ -64,8 +64,8 @@ function Screen() {
       return <FullScreenSpinner />
     case "unsupported":
       return (
-        <CenteredCard title={t("Mở bằng ứng dụng máy bán hàng")}>
-          <p className="text-muted-foreground">{t("Trang này chỉ chạy bên trong ứng dụng desktop (npm run tauri dev).")}</p>
+        <CenteredCard title={t("Open in the point of sale app")}>
+          <p className="text-muted-foreground">{t("This page only runs inside the desktop app (npm run tauri dev).")}</p>
         </CenteredCard>
       )
     case "unpaired":
@@ -84,13 +84,13 @@ function ShiftGate() {
   if (current.isPending) return <FullScreenSpinner />
   if (current.isError)
     return (
-      <CenteredCard title={t("Không tải được ca bán hàng")}>
+      <CenteredCard title={t("Could not load the shift")}>
         <Alert variant="destructive">
           <AlertCircleIcon />
           <AlertDescription>{errorMessage(current.error)}</AlertDescription>
         </Alert>
         <Button className="mt-4 w-full" size="lg" onClick={() => void current.refetch()}>
-          {t("Thử lại")}
+          {t("Try again")}
         </Button>
       </CenteredCard>
     )

@@ -145,10 +145,10 @@ export async function saveProduct(form: ProductVm, files: ProductFiles): Promise
 /** Client-side checks shared by the create form and the section dialogs (keys match the fields). */
 export function validateProduct(form: ProductVm): Record<string, string> {
   const errors: Record<string, string> = {}
-  if (!form.name.trim()) errors.name = t("Nhập tên sản phẩm.")
-  if (!form.slug.trim()) errors.slug = t("Nhập đường dẫn (slug).")
-  if (!form.isCallForPricing && !(form.price >= 0)) errors.price = t("Giá không hợp lệ.")
-  if (form.options.length && !form.variations.length) errors.variations = t("Sản phẩm có tuỳ chọn cần ít nhất một biến thể.")
+  if (!form.name.trim()) errors.name = t("Enter the product name.")
+  if (!form.slug.trim()) errors.slug = t("Enter the slug.")
+  if (!form.isCallForPricing && !(form.price >= 0)) errors.price = t("Invalid price.")
+  if (form.options.length && !form.variations.length) errors.variations = t("A product with options needs at least one variation.")
   return errors
 }
 

@@ -15,13 +15,13 @@ import { ADMIN_LANGUAGES, language, setLanguage, t, type AdminLanguage } from "@
 export function LanguageSwitcher() {
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger render={<Button variant="ghost" size="sm" aria-label={t("Ngôn ngữ quản trị")} title={t("Ngôn ngữ quản trị")} />}>
+      <DropdownMenuTrigger render={<Button variant="ghost" size="sm" aria-label={t("Admin language")} title={t("Admin language")} />}>
         <LanguagesIcon aria-hidden />
         {language.toUpperCase()}
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-48">
         <DropdownMenuGroup>
-          <DropdownMenuLabel>{t("Ngôn ngữ quản trị")}</DropdownMenuLabel>
+          <DropdownMenuLabel>{t("Admin language")}</DropdownMenuLabel>
           <DropdownMenuRadioGroup value={language} onValueChange={(value) => setLanguage(value as AdminLanguage)}>
             {ADMIN_LANGUAGES.map((l) => (
               <DropdownMenuRadioItem key={l.id} value={l.id} lang={l.id}>

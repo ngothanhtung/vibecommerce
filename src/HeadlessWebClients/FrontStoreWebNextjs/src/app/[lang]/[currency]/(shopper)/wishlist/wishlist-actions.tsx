@@ -16,7 +16,7 @@ export function WishListActions({ productId }: { productId: number }) {
       disabled={pending}
       onClick={() => start(async () => void (await removeFromWishList(productId)))}
     >
-      {pending ? <Loader2 className="size-3.5 animate-spin" /> : <Trash2 className="size-3.5" />} {t("Bỏ khỏi danh sách")}
+      {pending ? <Loader2 className="size-3.5 animate-spin" /> : <Trash2 className="size-3.5" />} {t("Remove from list")}
     </button>
   );
 }

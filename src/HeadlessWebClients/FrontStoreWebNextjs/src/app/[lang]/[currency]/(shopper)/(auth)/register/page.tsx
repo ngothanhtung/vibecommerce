@@ -7,7 +7,7 @@ import { RegisterForm } from "./register-form";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getT();
-  return { title: t("Đăng ký"), robots: { index: false } };
+  return { title: t("Register"), robots: { index: false } };
 }
 
 export default async function RegisterPage({ searchParams }: PageProps<"/[lang]/[currency]/register">) {

@@ -1,11 +1,11 @@
-// Fails when a t("…") key used in src/ is missing from src/locales/{en,ja,ko}.json, when the three files do not
+// Fails when a t("…") key used in src/ is missing from src/locales/{vi,ja,ko}.json, when the three files do not
 // have the same keys, or when a translation changes the {0} placeholders (--unused lists entries without a literal t("…")).
 import { readFileSync, readdirSync, statSync } from "node:fs"
 import path from "node:path"
 
 const root = path.resolve(import.meta.dirname, "..", "src")
 const read = (language) => JSON.parse(readFileSync(path.join(root, "locales", `${language}.json`), "utf8"))
-const dictionaries = { en: read("en"), ja: read("ja"), ko: read("ko") }
+const dictionaries = { vi: read("vi"), ja: read("ja"), ko: read("ko") }
 
 function* files(dir) {
   for (const name of readdirSync(dir)) {

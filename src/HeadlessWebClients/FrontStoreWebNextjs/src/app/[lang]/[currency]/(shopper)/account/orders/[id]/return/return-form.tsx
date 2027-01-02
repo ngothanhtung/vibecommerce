@@ -27,7 +27,7 @@ export function ReturnRequestForm({ form }: { form: ReturnForm }) {
           .filter(([, quantity]) => quantity > 0)
           .map(([orderItemId, quantity]) => ({ orderItemId: Number(orderItemId), quantity }));
         if (items.length === 0) {
-          setError(t("Hãy chọn số lượng trả cho ít nhất một sản phẩm."));
+          setError(t("Choose the quantity of at least one product to return."));
           return;
         }
         start(async () => {
@@ -61,12 +61,12 @@ export function ReturnRequestForm({ form }: { form: ReturnForm }) {
                 <p className="font-medium">{item.productName}</p>
                 {item.options.length > 0 && <p className="text-muted">{item.options.map((o) => `${o.name}: ${o.value}`).join(" · ")}</p>}
                 <p className="mt-1 text-muted">
-                  {item.productPriceText} · {t("Đã mua: {0}", item.orderedQuantity)}
+                  {item.productPriceText} · {t("Bought: {0}", item.orderedQuantity)}
                 </p>
               </div>
               {item.availableQuantity > 0 ? (
                 <label className="flex items-center gap-2 text-sm">
-                  <span className="text-muted">{t("Số lượng trả")}</span>
+                  <span className="text-muted">{t("Quantity to return")}</span>
                   <select
                     className="input w-20"
                     value={quantities[item.orderItemId] ?? 0}
@@ -80,7 +80,7 @@ export function ReturnRequestForm({ form }: { form: ReturnForm }) {
                   </select>
                 </label>
               ) : (
-                <span className="text-sm text-muted">{t("Đã gửi yêu cầu")}</span>
+                <span className="text-sm text-muted">{t("Already requested")}</span>
               )}
             </li>
           ))}
@@ -92,11 +92,11 @@ export function ReturnRequestForm({ form }: { form: ReturnForm }) {
           {form.reasons.length > 0 && (
             <div>
               <label className="label" htmlFor="reasonId">
-                {t("Lý do trả hàng")}
+                {t("Reason for return")}
               </label>
               <select id="reasonId" name="reasonId" className="input" required defaultValue="">
                 <option value="" disabled>
-                  {t("Chọn lý do")}
+                  {t("Choose a reason")}
                 </option>
                 {form.reasons.map((r) => (
                   <option key={r.id} value={r.id}>
@@ -109,11 +109,11 @@ export function ReturnRequestForm({ form }: { form: ReturnForm }) {
           {form.actions.length > 0 && (
             <div>
               <label className="label" htmlFor="actionId">
-                {t("Hướng xử lý mong muốn")}
+                {t("Requested action")}
               </label>
               <select id="actionId" name="actionId" className="input" required defaultValue="">
                 <option value="" disabled>
-                  {t("Chọn hướng xử lý")}
+                  {t("Choose what you would like us to do")}
                 </option>
                 {form.actions.map((a) => (
                   <option key={a.id} value={a.id}>
@@ -125,17 +125,17 @@ export function ReturnRequestForm({ form }: { form: ReturnForm }) {
           )}
           <div>
             <label className="label" htmlFor="comments">
-              {t("Ghi chú của bạn")}
+              {t("Your comments")}
             </label>
-            <textarea id="comments" name="comments" rows={4} maxLength={2000} className="input" placeholder={t("Mô tả vấn đề (không bắt buộc)")} />
+            <textarea id="comments" name="comments" rows={4} maxLength={2000} className="input" placeholder={t("Describe the problem (optional)")} />
           </div>
-          <SubmitButton pending={pending}>{t("Gửi yêu cầu trả hàng")}</SubmitButton>
+          <SubmitButton pending={pending}>{t("Submit return request")}</SubmitButton>
         </div>
       ) : (
         <p className="text-sm text-muted">
-          {t("Mọi sản phẩm trong đơn hàng này đều đã có yêu cầu trả hàng.")}{" "}
+          {t("Every product of this order already has a return request.")}{" "}
           <Link href="/account/returns" className="text-brand hover:underline">
-            {t("Yêu cầu trả hàng")}
+            {t("Return requests")}
           </Link>
         </p>
       )}

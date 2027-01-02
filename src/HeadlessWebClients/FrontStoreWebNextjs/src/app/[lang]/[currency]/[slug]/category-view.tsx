@@ -14,7 +14,7 @@ export async function CategoryView({ category, searchParams }: { category: Categ
     <div className="container-page py-10">
       <Breadcrumbs
         items={[
-          { label: t("Trang chủ"), href: "/" },
+          { label: t("Home"), href: "/" },
           ...path.map((c) => (c.id === category.id ? { label: c.name } : { label: c.name, href: `/${c.slug}` })),
         ]}
       />

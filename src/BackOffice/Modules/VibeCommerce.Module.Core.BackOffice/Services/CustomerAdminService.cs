@@ -176,12 +176,12 @@ public class CustomerAdminService(IRepository<User> userRepository, UserManager<
     {
         if (string.IsNullOrWhiteSpace(model.Email))
         {
-            return Result.Fail<long>("Nhập email của khách hàng.");
+            return Result.Fail<long>("Enter the customer's email.");
         }
 
         if (string.IsNullOrEmpty(model.Password))
         {
-            return Result.Fail<long>("Nhập mật khẩu cho tài khoản mới.");
+            return Result.Fail<long>("Enter a password for the new account.");
         }
 
         if (!await AffiliateUsable(model.AffiliateId, null))
@@ -210,13 +210,13 @@ public class CustomerAdminService(IRepository<User> userRepository, UserManager<
         var name = model.FullName?.Trim();
         if (string.IsNullOrEmpty(name))
         {
-            return Result.Fail<UserQuickSearchItem>("Nhập họ tên khách hàng.");
+            return Result.Fail<UserQuickSearchItem>("Enter the customer's full name.");
         }
 
         var phone = model.PhoneNumber?.Trim();
         if (TextSearch.PhoneDigits(phone) is not { Length: >= 6 })
         {
-            return Result.Fail<UserQuickSearchItem>("Số điện thoại không hợp lệ.");
+            return Result.Fail<UserQuickSearchItem>("Invalid phone number.");
         }
 
         var email = string.IsNullOrWhiteSpace(model.Email) ? null : model.Email.Trim();
@@ -224,14 +224,14 @@ public class CustomerAdminService(IRepository<User> userRepository, UserManager<
         {
             if (!new EmailAddressAttribute().IsValid(email) || email.EndsWith(WalkInCustomer.NoEmailDomain, StringComparison.OrdinalIgnoreCase))
             {
-                return Result.Fail<UserQuickSearchItem>("Email không hợp lệ.");
+                return Result.Fail<UserQuickSearchItem>("Invalid email.");
             }
 
             // Emails are the user names of every account type: customers, staff and portal accounts.
             var normalized = _userManager.NormalizeEmail(email);
             if (await _userRepository.Query().AnyAsync(x => x.NormalizedEmail == normalized || x.NormalizedUserName == normalized))
             {
-                return Result.Fail<UserQuickSearchItem>("Email này đã có tài khoản khác dùng.");
+                return Result.Fail<UserQuickSearchItem>("This email is already used by another account.");
             }
         }
 
@@ -270,7 +270,7 @@ public class CustomerAdminService(IRepository<User> userRepository, UserManager<
         var email = string.IsNullOrWhiteSpace(model.Email) ? null : model.Email.Trim();
         if (email == null && user.Email != null)
         {
-            return Result.Fail("Nhập email của khách hàng.");
+            return Result.Fail("Enter the customer's email.");
         }
 
         if (email != null)
@@ -308,7 +308,7 @@ public class CustomerAdminService(IRepository<User> userRepository, UserManager<
         return Result.Ok();
     }
 
-    private const string AffiliateNotFound = "Cộng tác viên không tồn tại hoặc đã bị xoá.";
+    private const string AffiliateNotFound = "The affiliate does not exist or has been deleted.";
 
     /// <summary>No affiliate, the one already set, or one not deleted.</summary>
     private async Task<bool> AffiliateUsable(long? affiliateId, long? current) =>

@@ -69,7 +69,7 @@ public class ShipmentService(
     {
         if (!shipment.Items.Any())
         {
-            return Result.Fail("Chưa có sản phẩm nào để giao.");
+            return Result.Fail("There are no products to ship.");
         }
 
         var orderedItems = await GetShipmentItem(shipment.OrderId);
@@ -78,12 +78,12 @@ public class ShipmentService(
             var orderedItem = orderedItems.FirstOrDefault(x => x.OrderItemId == item.OrderItemId);
             if (orderedItem == null)
             {
-                return Result.Fail($"Không tìm thấy dòng hàng {item.OrderItemId} trong đơn.");
+                return Result.Fail($"Order line {item.OrderItemId} was not found in the order.");
             }
 
             if (item.Quantity > orderedItem.OrderedQuantity - orderedItem.ShippedQuantity)
             {
-                return Result.Fail($"Số lượng giao của {orderedItem.ProductName} vượt quá số còn phải giao ({orderedItem.OrderedQuantity - orderedItem.ShippedQuantity}).");
+                return Result.Fail($"The quantity of {orderedItem.ProductName} to ship is more than what is left to ship ({orderedItem.OrderedQuantity - orderedItem.ShippedQuantity}).");
             }
 
             item.ProductId = orderedItem.ProductId;

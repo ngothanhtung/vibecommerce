@@ -44,29 +44,29 @@ public class CurrencyAdminService(IRepositoryWithTypedId<AppSetting, string> app
         var store = StoreCurrencies.Read(_configuration).Store.Code;
         if (StoreCurrency.FindByCode(store) == null)
         {
-            return Result.Fail("Tiền tệ của cửa hàng chưa được hỗ trợ quy đổi.");
+            return Result.Fail("The store's currency cannot be converted yet.");
         }
 
         // Someone changed the store's currency while the page was open: the rates typed are against the old one.
         if (!string.Equals(form?.StoreCode, store, StringComparison.OrdinalIgnoreCase))
         {
-            return Result.Fail("Tiền tệ của cửa hàng vừa thay đổi. Hãy tải lại trang rồi nhập lại tỷ giá.");
+            return Result.Fail("The store's currency has just changed. Reload the page and enter the rates again.");
         }
 
         var rows = (form.Currencies ?? []).Where(x => !string.Equals(x.Code, store, StringComparison.OrdinalIgnoreCase)).ToList();
         if (rows.Any(x => StoreCurrency.FindByCode(x.Code) == null) || rows.DistinctBy(x => x.Code.ToUpperInvariant()).Count() != rows.Count)
         {
-            return Result.Fail("Danh sách tiền tệ không hợp lệ.");
+            return Result.Fail("The currency list is not valid.");
         }
 
         if (rows.Any(x => x.Rate is <= 0 or > 1_000_000_000))
         {
-            return Result.Fail("Tỷ giá phải lớn hơn 0.");
+            return Result.Fail("Rates must be greater than 0.");
         }
 
         if (rows.Any(x => x.RoundTo is < 0 or > 1_000_000))
         {
-            return Result.Fail("Mức làm tròn không hợp lệ.");
+            return Result.Fail("The rounding is not valid.");
         }
 
         var enabled = rows.Where(x => x.IsEnabled).Select(x => StoreCurrency.FindByCode(x.Code).Code).ToList();
@@ -74,7 +74,7 @@ public class CurrencyAdminService(IRepositoryWithTypedId<AppSetting, string> app
         string LanguageCurrency(string code) => string.IsNullOrEmpty(code) || string.Equals(code, store, StringComparison.OrdinalIgnoreCase) ? "" : code.ToUpperInvariant();
         if (languages.Any(x => LanguageCurrency(x.CurrencyCode) is { Length: > 0 } code && !enabled.Contains(code)))
         {
-            return Result.Fail("Tiền tệ mặc định của một ngôn ngữ phải là tiền tệ đang bật.");
+            return Result.Fail("The default currency of a language must be one that is on.");
         }
 
         // The store's own currency goes in too: it stays on the list when the store later charges in another one.

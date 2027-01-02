@@ -18,7 +18,7 @@ const price = computed(() => ownPrice(props.product.id, props.product.price));
       <span v-if="price.percentOfSaving > 0" class="absolute left-3 top-3 rounded-full bg-accent px-2.5 py-1 text-xs font-semibold text-white">
         -{{ price.percentOfSaving }}%
       </span>
-      <span v-if="!product.isAllowToOrder" class="absolute bottom-3 left-3 rounded-full bg-white/90 px-2.5 py-1 text-xs font-medium">{{ t("Hết hàng") }}</span>
+      <span v-if="!product.isAllowToOrder" class="absolute bottom-3 left-3 rounded-full bg-white/90 px-2.5 py-1 text-xs font-medium">{{ t("Out of stock") }}</span>
     </div>
     <div class="mt-3 space-y-1">
       <h3 class="line-clamp-2 font-sans text-sm font-medium text-stone-800 group-hover:text-brand">{{ product.name }}</h3>

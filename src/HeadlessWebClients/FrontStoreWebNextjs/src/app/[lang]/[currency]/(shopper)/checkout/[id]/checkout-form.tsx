@@ -154,7 +154,7 @@ export function CheckoutForm({
       if (outcome.status === "redirect" && outcome.redirectUrl) {
         window.location.href = outcome.redirectUrl;
       } else if (outcome.status === "failed") {
-        setError(outcome.message || t("Thanh toán không thành công."));
+        setError(outcome.message || t("The payment did not go through."));
       } else {
         router.push(`/checkout/complete/${orderId}`);
       }
@@ -163,7 +163,7 @@ export function CheckoutForm({
   return (
     <div className="mt-8 grid gap-10 lg:grid-cols-[1fr_26rem]">
       <div className="space-y-6">
-        <Step n={1} title={t("Địa chỉ giao hàng")}>
+        <Step n={1} title={t("Shipping address")}>
           <div className="space-y-3">
             {addresses.map((a) => (
               <label key={a.id} className={`flex cursor-pointer gap-3 rounded-xl border p-4 ${addressId === a.id ? "border-brand bg-brand-soft/50" : "border-line"}`}>
@@ -181,7 +181,7 @@ export function CheckoutForm({
             <label className={`flex cursor-pointer items-center gap-3 rounded-xl border p-4 ${addressId === "new" ? "border-brand bg-brand-soft/50" : "border-line"}`}>
               <input type="radio" name="address" className="accent-brand" checked={addressId === "new"} onChange={() => setAddressId("new")} />
               <span className="flex items-center gap-1.5 text-sm font-medium">
-                <Plus className="size-4" /> {t("Địa chỉ mới")}
+                <Plus className="size-4" /> {t("New address")}
               </span>
             </label>
             {addressId === "new" && (
@@ -192,14 +192,14 @@ export function CheckoutForm({
           </div>
         </Step>
 
-        <Step n={2} title={t("Phương thức vận chuyển")}>
+        <Step n={2} title={t("Shipping method")}>
           {!address ? (
-            <p className="text-sm text-muted">{t("Nhập địa chỉ giao hàng để xem phí vận chuyển.")}</p>
+            <p className="text-sm text-muted">{t("Enter a shipping address to see shipping costs.")}</p>
           ) : quoteError ? (
             <p className="alert-error">{quoteError}</p>
           ) : !quote ? (
             <p className="flex items-center gap-2 text-sm text-muted">
-              <Loader2 className="size-4 animate-spin" /> {t("Đang tính phí vận chuyển…")}
+              <Loader2 className="size-4 animate-spin" /> {t("Calculating shipping…")}
             </p>
           ) : (
             <div className={`space-y-3 ${quoting ? "opacity-60" : ""}`}>
@@ -211,20 +211,20 @@ export function CheckoutForm({
                     <span className="font-medium">{o.name}</span>
                     {o.description && <span className="block text-muted">{o.description}</span>}
                   </span>
-                  <span className="text-sm font-medium">{o.price > 0 ? o.priceText : t("Miễn phí")}</span>
+                  <span className="text-sm font-medium">{o.price > 0 ? o.priceText : t("Free")}</span>
                 </label>
               ))}
             </div>
           )}
         </Step>
 
-        <Step n={3} title={t("Phương thức thanh toán")}>
+        <Step n={3} title={t("Payment method")}>
           {noPayment ? (
             <p className="flex items-center gap-2 rounded-xl border border-line p-4 text-sm">
-              <Ticket className="size-5 text-brand" /> {t("Thẻ quà tặng và điểm thưởng đã trả toàn bộ đơn hàng, không cần thanh toán thêm.")}
+              <Ticket className="size-5 text-brand" /> {t("Your gift cards and reward points cover the whole order. No payment is needed.")}
             </p>
           ) : usable.length === 0 ? (
-            <p className="alert-error">{t("Chưa có phương thức thanh toán nào dùng được.")}</p>
+            <p className="alert-error">{t("No payment method is available.")}</p>
           ) : (
             <div className="space-y-3">
               {usable.map((m) => (
@@ -232,21 +232,21 @@ export function CheckoutForm({
                   <input type="radio" name="payment" className="accent-brand" checked={payment === m.id} onChange={() => setPayment(m.id)} />
                   {m.flow === "offline" ? <Banknote className="size-5 text-muted" /> : <CreditCard className="size-5 text-muted" />}
                   <span className="text-sm font-medium">{m.name}</span>
-                  {m.flow === "redirect" && <span className="ml-auto text-xs text-muted">{t("Chuyển đến cổng thanh toán")}</span>}
+                  {m.flow === "redirect" && <span className="ml-auto text-xs text-muted">{t("Redirects to the payment gateway")}</span>}
                 </label>
               ))}
             </div>
           )}
           <label className="label mt-6" htmlFor="note">
-            {t("Ghi chú đơn hàng")}
+            {t("Order note")}
           </label>
-          <textarea id="note" className="input min-h-24" maxLength={1000} value={note} onChange={(e) => setNote(e.target.value)} placeholder={t("Ví dụ: giao giờ hành chính")} />
+          <textarea id="note" className="input min-h-24" maxLength={1000} value={note} onChange={(e) => setNote(e.target.value)} placeholder={t("E.g. deliver during office hours")} />
         </Step>
       </div>
 
       <div className="h-fit space-y-6 lg:sticky lg:top-24">
         <aside className="card p-6">
-          <h2 className="font-sans text-lg font-semibold">{t("Đơn hàng của bạn")}</h2>
+          <h2 className="font-sans text-lg font-semibold">{t("Your order")}</h2>
           <ul className="mt-5 space-y-4">
             {checkout.items.map((item) => (
               <li key={item.productId} className="flex gap-3">
@@ -258,7 +258,7 @@ export function CheckoutForm({
                   <p className="font-medium">{item.productName}</p>
                   {item.giftCardType && (
                     <p className="text-muted">
-                      {item.giftCardType === "virtual" ? t("Thẻ quà tặng điện tử") : t("Thẻ quà tặng vật lý")}
+                      {item.giftCardType === "virtual" ? t("E-gift card") : t("Physical gift card")}
                       {item.giftCardRecipient ? `: ${item.giftCardRecipient}` : ""}
                     </p>
                   )}
@@ -281,12 +281,12 @@ export function CheckoutForm({
                 <span className="flex-1">
                   <span className="flex items-center gap-1.5 font-medium">
                     <Gift className="size-4 text-brand" />
-                    {points.usablePoints > 0 ? t("Dùng {0} điểm thưởng (−{1})", points.usablePoints.toLocaleString(culture), points.usableAmountText) : t("Dùng điểm thưởng")}
+                    {points.usablePoints > 0 ? t("Use {0} reward points (−{1})", points.usablePoints.toLocaleString(culture), points.usableAmountText) : t("Use reward points")}
                     {togglingPoints && <Loader2 className="size-3.5 animate-spin" />}
                   </span>
-                  <span className="mt-0.5 block text-muted">{t("Số dư: {0} điểm", points.balance.toLocaleString(culture))}</span>
+                  <span className="mt-0.5 block text-muted">{t("Balance: {0} points", points.balance.toLocaleString(culture))}</span>
                   {points.minimumToUse > 0 && points.balance < points.minimumToUse && (
-                    <span className="mt-0.5 block text-muted">{t("Cần tối thiểu {0} điểm mới dùng được.", points.minimumToUse.toLocaleString(culture))}</span>
+                    <span className="mt-0.5 block text-muted">{t("You need at least {0} points to use them.", points.minimumToUse.toLocaleString(culture))}</span>
                   )}
                 </span>
               </label>
@@ -295,21 +295,21 @@ export function CheckoutForm({
           {(checkout.giftCards.enabled || checkout.giftCards.applied.length > 0) && (
             <div className="mt-4 rounded-xl border border-line p-4 text-sm">
               <p className="flex items-center gap-1.5 font-medium">
-                <Ticket className="size-4 text-brand" /> {t("Thẻ quà tặng")}
+                <Ticket className="size-4 text-brand" /> {t("Gift cards")}
                 {changingGiftCards && <Loader2 className="size-3.5 animate-spin" />}
               </p>
               {checkout.giftCards.applied.map((card) => (
                 <div key={card.code} className="mt-2 flex items-start justify-between gap-3">
                   <span>
                     <span className="font-mono">{card.code}</span>: −{card.amountText}
-                    <span className="block text-muted">{t("Số dư sau đơn này: {0}", card.remainingAfterText)}</span>
+                    <span className="block text-muted">{t("Balance after this order: {0}", card.remainingAfterText)}</span>
                   </span>
                   <button
                     type="button"
                     className="text-muted hover:text-danger"
                     disabled={changingGiftCards}
                     onClick={() => changeGiftCards(() => removeGiftCard(initial.id, card.code))}
-                    aria-label={t("Bỏ thẻ {0}", card.code)}
+                    aria-label={t("Remove gift card {0}", card.code)}
                   >
                     <X className="size-4" />
                   </button>
@@ -325,9 +325,9 @@ export function CheckoutForm({
                     if (code) changeGiftCards(() => applyGiftCard(initial.id, code), form);
                   }}
                 >
-                  <input name="giftCardCode" className="input" maxLength={64} autoComplete="off" placeholder={t("Nhập mã thẻ quà tặng")} aria-label={t("Mã thẻ quà tặng")} />
+                  <input name="giftCardCode" className="input" maxLength={64} autoComplete="off" placeholder={t("Enter gift card code")} aria-label={t("Gift card code")} />
                   <button type="submit" className="btn-outline shrink-0" disabled={changingGiftCards}>
-                    {t("Áp dụng")}
+                    {t("Apply")}
                   </button>
                 </form>
               )}
@@ -336,57 +336,57 @@ export function CheckoutForm({
           )}
           <dl className="mt-6 space-y-3 border-t border-line pt-5 text-sm">
             <div className="flex justify-between">
-              <dt className="text-muted">{t("Tạm tính")}</dt>
+              <dt className="text-muted">{t("Subtotal")}</dt>
               <dd>{checkout.subTotalText}</dd>
             </div>
             {checkout.discount > 0 && (
               <div className="flex justify-between text-emerald-700">
                 <dt>
-                  {t("Giảm giá")} {checkout.couponCode && `(${checkout.couponCode})`}
+                  {t("Discount")} {checkout.couponCode && `(${checkout.couponCode})`}
                 </dt>
                 <dd>−{checkout.discountText}</dd>
               </div>
             )}
             <div className="flex justify-between">
-              <dt className="text-muted">{t("Phí vận chuyển")}</dt>
+              <dt className="text-muted">{t("Shipping fee")}</dt>
               <dd>{quote ? checkout.shippingAmountText : "—"}</dd>
             </div>
             {!!checkout.taxAmount && (
               <div className="flex justify-between">
-                <dt className="text-muted">{checkout.isProductPriceIncludeTax ? t("Đã gồm thuế") : t("Thuế")}</dt>
+                <dt className="text-muted">{checkout.isProductPriceIncludeTax ? t("Tax included") : t("Tax")}</dt>
                 <dd>{checkout.taxAmountText}</dd>
               </div>
             )}
             {points && points.redeemedPoints > 0 && (
               <div className="flex justify-between text-emerald-700">
-                <dt>{t("Điểm thưởng ({0} điểm)", points.redeemedPoints.toLocaleString(culture))}</dt>
+                <dt>{t("Reward points ({0} points)", points.redeemedPoints.toLocaleString(culture))}</dt>
                 <dd>−{points.redeemedAmountText}</dd>
               </div>
             )}
             {checkout.giftCards.amount > 0 && (
               <div className="flex justify-between text-emerald-700">
-                <dt>{t("Thẻ quà tặng")}</dt>
+                <dt>{t("Gift cards")}</dt>
                 <dd>−{checkout.giftCards.amountText}</dd>
               </div>
             )}
             <div className="flex justify-between border-t border-line pt-3 text-base font-semibold">
-              <dt>{t("Tổng cộng")}</dt>
+              <dt>{t("Total")}</dt>
               <dd>{checkout.orderTotalText}</dd>
             </div>
           </dl>
           {checkout.chargedTotalText && (
-            <p className="mt-3 text-sm text-muted">{t("Giá đang hiển thị là giá quy đổi. Bạn sẽ thanh toán {0}.", checkout.chargedTotalText)}</p>
+            <p className="mt-3 text-sm text-muted">{t("The prices shown are converted. You will be charged {0}.", checkout.chargedTotalText)}</p>
           )}
           {points?.pointsToEarn ? (
             <p className="mt-3 flex items-center gap-1.5 text-sm text-muted">
-              <Gift className="size-4" /> {t("Bạn sẽ nhận {0} điểm thưởng với đơn hàng này.", points.pointsToEarn.toLocaleString(culture))}
+              <Gift className="size-4" /> {t("You will earn {0} reward points with this order.", points.pointsToEarn.toLocaleString(culture))}
             </p>
           ) : null}
           {checkout.couponError && <p className="mt-3 text-sm text-danger">{checkout.couponError}</p>}
           {error && <p className="alert-error mt-4">{error}</p>}
           <button type="button" className="btn-primary mt-6 w-full py-3" disabled={!canPlace} onClick={submit}>
             {placing ? <Loader2 className="size-4 animate-spin" /> : <Lock className="size-4" />}
-            {t("Đặt hàng")}
+            {t("Place order")}
           </button>
         </aside>
         {sidebar}

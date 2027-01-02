@@ -64,7 +64,7 @@ public class InventoryServiceTests
         var result = await service.Post([Move(1, 10, StockMovementType.Issue, -3)]);
 
         Assert.False(result.Success);
-        Assert.Contains("chỉ còn 2", result.Error);
+        Assert.Contains("has only 2", result.Error);
         Assert.Equal(0, _store.Saves);
         Assert.NotEmpty(_store.Discarded);
     }

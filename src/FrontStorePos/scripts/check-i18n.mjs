@@ -1,9 +1,9 @@
-// Fails when a t("…") key used in src/ has no entry in src/locales/en.json (and lists unused entries).
+// Fails when a t("…") key used in src/ has no entry in src/locales/vi.json (--unused lists entries without a literal t("…")).
 import { readFileSync, readdirSync, statSync } from "node:fs"
 import path from "node:path"
 
 const root = path.resolve(import.meta.dirname, "..", "src")
-const en = JSON.parse(readFileSync(path.join(root, "locales", "en.json"), "utf8"))
+const vi = JSON.parse(readFileSync(path.join(root, "locales", "vi.json"), "utf8"))
 
 function* files(dir) {
   for (const name of readdirSync(dir)) {
@@ -30,12 +30,13 @@ for (const file of files(root)) {
   }
 }
 
-const missing = [...used].filter(([key]) => !(key in en))
-const unused = Object.keys(en).filter((key) => !used.has(key))
-for (const key of unused) console.warn(`unused: ${JSON.stringify(key)}`)
+const missing = [...used].filter(([key]) => !(key in vi))
+const unused = Object.keys(vi).filter((key) => !used.has(key))
+// Messages of the server and of the Rust side are looked up as variables, so they are not found above.
+if (process.argv.includes("--unused")) for (const key of unused) console.warn(`unused: ${JSON.stringify(key)}`)
 for (const [key, file] of missing) console.error(`missing: ${JSON.stringify(key)} (${file})`)
 if (missing.length) {
-  console.error(`${missing.length} string(s) without an English entry in src/locales/en.json`)
+  console.error(`${missing.length} string(s) without a Vietnamese entry in src/locales/vi.json`)
   process.exit(1)
 }
-console.log(`i18n ok: ${used.size} strings`)
+console.log(`i18n ok: ${used.size} strings (${unused.length} more without a literal t("…"))`)

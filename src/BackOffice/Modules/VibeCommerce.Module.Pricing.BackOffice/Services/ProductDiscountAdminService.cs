@@ -127,7 +127,7 @@ public class ProductDiscountAdminService(
         var otherType = rules.FirstOrDefault(x => wanted.Contains(x.Id) && x.DiscountType != DiscountType.AssignedToProducts);
         if (otherType != null)
         {
-            return Result.Fail($"Giảm giá \"{otherType.Name}\" không phải loại \"Giảm cho sản phẩm\": nó áp dụng theo danh mục, thương hiệu hoặc đơn hàng, không chọn từng sản phẩm.");
+            return Result.Fail($"The discount “{otherType.Name}” is not assigned to products: it applies by category, brand or order, not to chosen products.");
         }
 
         foreach (var rule in rules.Where(x => x.DiscountType == DiscountType.AssignedToProducts))
@@ -141,7 +141,7 @@ public class ProductDiscountAdminService(
             {
                 if (rule.Products.Count == 1)
                 {
-                    return Result.Fail($"Giảm giá \"{rule.Name}\" chỉ còn sản phẩm này. Hãy tắt hoặc xoá giảm giá đó thay vì bỏ sản phẩm.");
+                    return Result.Fail($"This is the last product of the discount “{rule.Name}”. Turn off or delete the discount instead of removing the product.");
                 }
 
                 rule.Products.Remove(link);

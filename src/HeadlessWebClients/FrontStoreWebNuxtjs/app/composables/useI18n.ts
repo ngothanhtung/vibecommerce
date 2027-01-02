@@ -1,7 +1,7 @@
-import en from "~/locales/en";
+import vi from "~/locales/vi";
 import { langOf, translator, type Lang, type PageLocale } from "#shared/utils/i18n";
 
-const translators = { vi: translator(null), en: translator(en) };
+const translators = { en: translator(null), vi: translator(vi) };
 
 export const useLocale = () =>
   useState<PageLocale>("locale", () => {

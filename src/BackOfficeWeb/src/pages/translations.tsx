@@ -19,58 +19,58 @@ type FieldSpec = { name: string; label: string; rich?: boolean }
 
 const TYPES: Record<string, { title: string; api: string; source: (id: string) => string; back: (id: string) => string; fields: FieldSpec[] }> = {
   product: {
-    title: t("Bản dịch sản phẩm"),
+    title: t("Product translation"),
     api: "/api/product-translations",
     source: (id) => `/api/products/${id}`,
     back: (id) => `/products/${id}`,
     fields: [
-      { name: "name", label: t("Tên sản phẩm") },
-      { name: "shortDescription", label: t("Mô tả ngắn"), rich: true },
-      { name: "description", label: t("Mô tả chi tiết"), rich: true },
-      { name: "specification", label: t("Thông số"), rich: true },
+      { name: "name", label: t("Product name") },
+      { name: "shortDescription", label: t("Short description"), rich: true },
+      { name: "description", label: t("Full description"), rich: true },
+      { name: "specification", label: t("Specifications"), rich: true },
     ],
   },
   category: {
-    title: t("Bản dịch danh mục"),
+    title: t("Category translation"),
     api: "/api/category-translations",
     source: (id) => `/api/categories/${id}`,
     back: (id) => `/categories/${id}`,
     fields: [
-      { name: "name", label: t("Tên danh mục") },
-      { name: "description", label: t("Mô tả"), rich: true },
+      { name: "name", label: t("Category name") },
+      { name: "description", label: t("Description"), rich: true },
     ],
   },
   page: {
-    title: t("Bản dịch trang nội dung"),
+    title: t("Content page translation"),
     api: "/api/page-translations",
     source: (id) => `/api/pages/${id}`,
     back: (id) => `/pages/${id}`,
     fields: [
-      { name: "name", label: t("Tiêu đề") },
-      { name: "body", label: t("Nội dung"), rich: true },
+      { name: "name", label: t("Title") },
+      { name: "body", label: t("Content"), rich: true },
     ],
   },
   "contact-area": {
-    title: t("Bản dịch chủ đề liên hệ"),
+    title: t("Contact topic translation"),
     api: "/api/contact-area-translations",
     source: (id) => `/api/contact-area/${id}`,
     back: () => "/contact-areas",
-    fields: [{ name: "name", label: t("Tên chủ đề") }],
+    fields: [{ name: "name", label: t("Topic name") }],
   },
 }
 
 /** Types served by the shared /api/content-translations endpoint (it returns the originals too). */
 const GENERIC: Record<string, { title: string; back: (id: string) => string; labels: Record<string, string> }> = {
-  "news-item": { title: t("Bản dịch tin tức"), back: (id) => `/news/${id}`, labels: { Name: t("Tiêu đề"), ShortContent: t("Tóm tắt"), FullContent: t("Nội dung") } },
-  "page-category": { title: t("Bản dịch chuyên mục trang"), back: () => "/page-categories", labels: { Name: t("Tên chuyên mục"), Description: t("Mô tả") } },
-  "return-request-reason": { title: t("Bản dịch lý do trả hàng"), back: () => "/return-request-reasons", labels: { Name: t("Lý do") } },
-  "return-request-action": { title: t("Bản dịch hướng xử lý trả hàng"), back: () => "/return-request-actions", labels: { Name: t("Hướng xử lý") } },
-  "news-category": { title: t("Bản dịch chuyên mục tin"), back: () => "/news-categories", labels: { Name: t("Tên chuyên mục") } },
-  brand: { title: t("Bản dịch thương hiệu"), back: () => "/brands", labels: { Name: t("Tên") } },
-  "menu-item": { title: t("Bản dịch mục menu"), back: () => "/menus", labels: { Name: t("Tên hiển thị") } },
-  widget: { title: t("Bản dịch khối trang chủ"), back: () => "/widgets", labels: { Name: t("Tiêu đề khối"), HtmlData: t("Nội dung HTML") } },
-  "product-attribute": { title: t("Bản dịch thuộc tính"), back: () => "/product-attributes", labels: { Name: t("Tên thuộc tính") } },
-  "product-option": { title: t("Bản dịch tuỳ chọn"), back: () => "/product-options", labels: { Name: t("Tên tuỳ chọn") } },
+  "news-item": { title: t("News translation"), back: (id) => `/news/${id}`, labels: { Name: t("Title"), ShortContent: t("Summary"), FullContent: t("Content") } },
+  "page-category": { title: t("Page category translations"), back: () => "/page-categories", labels: { Name: t("Content category name"), Description: t("Description") } },
+  "return-request-reason": { title: t("Return reason translations"), back: () => "/return-request-reasons", labels: { Name: t("Reason") } },
+  "return-request-action": { title: t("Return action translations"), back: () => "/return-request-actions", labels: { Name: t("Return action") } },
+  "news-category": { title: t("News category translation"), back: () => "/news-categories", labels: { Name: t("Content category name") } },
+  brand: { title: t("Brand translation"), back: () => "/brands", labels: { Name: t("Name") } },
+  "menu-item": { title: t("Menu item translation"), back: () => "/menus", labels: { Name: t("Display name") } },
+  widget: { title: t("Home page block translation"), back: () => "/widgets", labels: { Name: t("Block title"), HtmlData: t("HTML content") } },
+  "product-attribute": { title: t("Attribute translation"), back: () => "/product-attributes", labels: { Name: t("Attribute name") } },
+  "product-option": { title: t("Option translation"), back: () => "/product-options", labels: { Name: t("Option name") } },
 }
 
 type GenericField = { name: string; html: boolean; source: string | null; value: string | null }
@@ -80,7 +80,7 @@ function CulturePicker({ cultures, culture, onChange }: { cultures: Culture[]; c
   return (
     <div className="flex flex-wrap items-center gap-3">
       <LanguagesIcon className="size-4 text-muted-foreground" aria-hidden />
-      <Label htmlFor="culture">{t("Ngôn ngữ")}</Label>
+      <Label htmlFor="culture">{t("Language")}</Label>
       <SelectInput id="culture" className="w-56" value={culture} onValueChange={onChange} options={cultures.map((c) => ({ value: c.id, label: `${c.name} (${c.id})` }))} />
     </div>
   )
@@ -111,21 +111,21 @@ function GenericTranslation({ type, id }: { type: string; id: string }) {
 
   const save = useMutation({
     mutationFn: () => api(`/api/content-translations/${type}/${id}?culture=${encodeURIComponent(current)}`, { method: "PUT", json: values }),
-    onSuccess: () => toast.success(t("Đã lưu bản dịch")),
+    onSuccess: () => toast.success(t("Translation saved")),
   })
 
   return (
     <>
       <PageHeader
         title={spec.title}
-        description={sourceName ? t("Bản gốc: {0}", [sourceName]) : undefined}
+        description={sourceName ? t("Original: {0}", [sourceName]) : undefined}
         actions={
           <>
             <Button variant="outline" render={<Link to={back} />}>
-              <ArrowLeftIcon aria-hidden /> {t("Quay lại")}
+              <ArrowLeftIcon aria-hidden /> {t("Back")}
             </Button>
             <Button disabled={!current || save.isPending || !translation.data} onClick={() => save.mutate()}>
-              {save.isPending ? t("Đang lưu…") : t("Lưu bản dịch")}
+              {save.isPending ? t("Saving…") : t("Save translation")}
             </Button>
           </>
         }
@@ -135,9 +135,9 @@ function GenericTranslation({ type, id }: { type: string; id: string }) {
       ) : !cultures.data?.length ? (
         <EmptyState
           className="border border-dashed"
-          title={t("Chưa có ngôn ngữ nào để dịch")}
-          description={t("Cửa hàng mới chỉ có ngôn ngữ mặc định. Thêm ngôn ngữ ở trang Ngôn ngữ (ví dụ English) rồi quay lại đây để dịch.")}
-          action={<Button variant="outline" render={<Link to="/languages" />}>{t("Mở trang Ngôn ngữ")}</Button>}
+          title={t("No languages to translate into")}
+          description={t("The store only has its default language. Add a language on the Languages page (for example English), then come back here to translate.")}
+          action={<Button variant="outline" render={<Link to="/languages" />}>{t("Open the Languages page")}</Button>}
         />
       ) : (
         <div className="grid gap-6">
@@ -149,14 +149,14 @@ function GenericTranslation({ type, id }: { type: string; id: string }) {
             fields.map((f) => (
               <Section key={f.name} title={spec.labels[f.name] ?? f.name}>
                 <div className="grid gap-4 xl:grid-cols-2">
-                  <Field label={t("Bản gốc")}>
+                  <Field label={t("Original")}>
                     {f.html ? (
                       <SafeHtml html={f.source ?? ""} className="max-h-80 overflow-y-auto rounded-lg border bg-muted/30 px-4 py-3 text-sm" />
                     ) : (
                       <p className="rounded-lg border bg-muted/30 px-3 py-1.5 text-sm whitespace-pre-line">{f.source || "—"}</p>
                     )}
                   </Field>
-                  <Field label={t("Bản dịch ({0})", [current])} htmlFor={`tr-${f.name}`} hint={t("Để trống để dùng bản gốc.")}>
+                  <Field label={t("Translation ({0})", [current])} htmlFor={`tr-${f.name}`} hint={t("Leave empty to use the original.")}>
                     {f.html ? (
                       <RichTextEditor id={`tr-${f.name}`} value={values[f.name] ?? ""} onChange={(v) => setValues((all) => ({ ...all, [f.name]: v }))} />
                     ) : (f.source ?? "").length > 120 ? (
@@ -206,7 +206,7 @@ function EntityTranslation({ type, id }: { type: string; id: string }) {
   const save = useMutation({
     mutationFn: () => api(`${spec.api}/${id}?culture=${encodeURIComponent(culture)}`, { method: "PUT", json: values }),
     onSuccess: () => {
-      toast.success(t("Đã lưu bản dịch"))
+      toast.success(t("Translation saved"))
       // The product carries its translations (language tabs, "missing" marks of the list).
       void queryClient.invalidateQueries({ queryKey: ["product", id] })
       void queryClient.invalidateQueries({ queryKey: ["products"] })
@@ -214,7 +214,7 @@ function EntityTranslation({ type, id }: { type: string; id: string }) {
     },
   })
 
-  if (!spec) return <ErrorState error={new Error(t("Loại nội dung không hỗ trợ dịch."))} />
+  if (!spec) return <ErrorState error={new Error(t("This content type cannot be translated."))} />
   const sourceName = String((source.data?.product as Record<string, unknown> | undefined)?.name ?? source.data?.name ?? "")
   const sourceValue = (name: string) => String((source.data?.product as Record<string, unknown> | undefined)?.[name] ?? source.data?.[name] ?? "")
 
@@ -222,14 +222,14 @@ function EntityTranslation({ type, id }: { type: string; id: string }) {
     <>
       <PageHeader
         title={spec.title}
-        description={sourceName ? t("Bản gốc: {0}", [sourceName]) : undefined}
+        description={sourceName ? t("Original: {0}", [sourceName]) : undefined}
         actions={
           <>
             <Button variant="outline" render={<Link to={spec.back(id)} />}>
-              <ArrowLeftIcon aria-hidden /> {t("Quay lại")}
+              <ArrowLeftIcon aria-hidden /> {t("Back")}
             </Button>
             <Button disabled={!culture || save.isPending || !translation.data} onClick={() => save.mutate()}>
-              {save.isPending ? t("Đang lưu…") : t("Lưu bản dịch")}
+              {save.isPending ? t("Saving…") : t("Save translation")}
             </Button>
           </>
         }
@@ -239,15 +239,15 @@ function EntityTranslation({ type, id }: { type: string; id: string }) {
       ) : !cultures.data?.length ? (
         <EmptyState
           className="border border-dashed"
-            title={t("Chưa có ngôn ngữ nào để dịch")}
-          description={t("Cửa hàng mới chỉ có ngôn ngữ mặc định. Thêm ngôn ngữ ở trang Ngôn ngữ (ví dụ English) rồi quay lại đây để dịch.")}
-          action={<Button variant="outline" render={<Link to="/languages" />}>{t("Mở trang Ngôn ngữ")}</Button>}
+            title={t("No languages to translate into")}
+          description={t("The store only has its default language. Add a language on the Languages page (for example English), then come back here to translate.")}
+          action={<Button variant="outline" render={<Link to="/languages" />}>{t("Open the Languages page")}</Button>}
         />
       ) : (
         <div className="grid gap-6">
           <div className="flex flex-wrap items-center gap-3">
             <LanguagesIcon className="size-4 text-muted-foreground" aria-hidden />
-            <Label htmlFor="culture">{t("Ngôn ngữ")}</Label>
+            <Label htmlFor="culture">{t("Language")}</Label>
             <SelectInput id="culture" className="w-56" value={culture} onValueChange={setCulture} options={cultures.data.map((c) => ({ value: c.id, label: `${c.name} (${c.id})` }))} />
           </div>
           {translation.error ? <ErrorState error={translation.error} /> : null}
@@ -257,14 +257,14 @@ function EntityTranslation({ type, id }: { type: string; id: string }) {
             spec.fields.map((f) => (
               <Section key={f.name} title={f.label}>
                 <div className="grid gap-4 xl:grid-cols-2">
-                  <Field label={t("Bản gốc ({0})", [translation.data.defaultCultureName ?? "mặc định"])}>
+                  <Field label={t("Original ({0})", [translation.data.defaultCultureName ?? t("default")])}>
                     {f.rich ? (
                       <SafeHtml html={sourceValue(f.name)} className="max-h-80 overflow-y-auto rounded-lg border bg-muted/30 px-4 py-3 text-sm" />
                     ) : (
                       <p className="rounded-lg border bg-muted/30 px-3 py-1.5 text-sm">{sourceValue(f.name) || "—"}</p>
                     )}
                   </Field>
-                  <Field label={t("Bản dịch ({0})", [culture])} htmlFor={`tr-${f.name}`} hint={t("Để trống để dùng bản gốc.")}>
+                  <Field label={t("Translation ({0})", [culture])} htmlFor={`tr-${f.name}`} hint={t("Leave empty to use the original.")}>
                     {f.rich ? (
                       <RichTextEditor id={`tr-${f.name}`} value={values[f.name] ?? ""} onChange={(v) => setValues((all) => ({ ...all, [f.name]: v }))} />
                     ) : (

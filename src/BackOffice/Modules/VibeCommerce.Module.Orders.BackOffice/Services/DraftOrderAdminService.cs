@@ -42,7 +42,7 @@ public class DraftOrderAdminService(
     IMediaService mediaService,
     IBackOfficeContext backOffice) : IDraftOrderAdminService
 {
-    private const string AlreadyOrdered = "Đơn nháp này đã tạo thành đơn hàng.";
+    private const string AlreadyOrdered = "This draft has become an order.";
 
     private readonly IRepository<DraftOrder> _draftRepository = draftRepository;
     private readonly IRepository<Product> _productRepository = productRepository;
@@ -165,12 +165,12 @@ public class DraftOrderAdminService(
             .Select(g => new DraftOrderLine { ProductId = g.Key, Quantity = Math.Min(g.Sum(x => x.Quantity), 100_000) })];
         if (form.CustomerId == null && form.Items.Count == 0)
         {
-            return Result.Fail("Chọn khách hàng hoặc ít nhất một sản phẩm rồi mới lưu nháp.");
+            return Result.Fail("Pick a customer or at least one product before saving the draft.");
         }
 
         if (form.CustomerId != null && !await Customers().AnyAsync(x => x.Id == form.CustomerId))
         {
-            return Result.Fail("Khách hàng không tồn tại hoặc đã bị xoá.");
+            return Result.Fail("The customer does not exist or was deleted.");
         }
 
         var products = await Products(form);

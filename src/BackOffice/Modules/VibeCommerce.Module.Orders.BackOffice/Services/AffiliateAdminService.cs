@@ -282,7 +282,7 @@ public class AffiliateAdminService(
 
         if (await _payoutRepository.Query().AnyAsync(x => x.AffiliateId == id && OpenPayoutStatuses.Contains(x.Status)))
         {
-            return Result.Fail("Cộng tác viên còn yêu cầu chi trả chưa xử lý: hãy chi trả hoặc từ chối nó trước.");
+            return Result.Fail("The affiliate still has an open payout request: pay or reject it first.");
         }
 
         // The account and the friendly name are free again (the customer may apply again).
@@ -360,54 +360,54 @@ public class AffiliateAdminService(
 
         if (form == null)
         {
-            return Fail("Thiếu dữ liệu cộng tác viên.");
+            return Fail("The affiliate data is missing.");
         }
 
         if (!Enum.IsDefined(typeof(AffiliateStatus), form.Status))
         {
-            return Fail("Trạng thái không hợp lệ.");
+            return Fail("Invalid status.");
         }
 
         if (string.IsNullOrWhiteSpace(form.ContactName))
         {
-            return Fail("Nhập tên cộng tác viên.");
+            return Fail("Enter the affiliate's name.");
         }
 
         if (!string.IsNullOrWhiteSpace(form.Email) && !MailAddress.TryCreate(form.Email.Trim(), out _))
         {
-            return Fail("Email không hợp lệ.");
+            return Fail("Invalid email.");
         }
 
         if (string.IsNullOrWhiteSpace(form.CountryId) || form.StateOrProvinceId is not > 0
             || !await _stateRepository.Query().AnyAsync(x => x.Id == form.StateOrProvinceId && x.CountryId == form.CountryId))
         {
-            return Fail("Chọn quốc gia và tỉnh / thành.");
+            return Fail("Choose a country and a state / province.");
         }
 
         if (form.DistrictId is > 0 && await _locations.Check(form.CountryId, form.StateOrProvinceId.Value, form.DistrictId, shipping: false) != null)
         {
-            return Fail("Phường / xã không thuộc tỉnh / thành đã chọn.");
+            return Fail("The ward / commune does not belong to the chosen state / province.");
         }
 
         if (form.CommissionRate is < 0 or > 100)
         {
-            return Fail("Tỷ lệ hoa hồng phải từ 0 đến 100%.");
+            return Fail("The commission rate must be between 0 and 100%.");
         }
 
         if (form.IsTierLocked && form.TierId != null && !await _tierRepository.Query().AnyAsync(x => x.Id == form.TierId))
         {
-            return Fail("Hạng đã chọn không còn.");
+            return Fail("The chosen tier no longer exists.");
         }
 
         var friendlyName = AffiliateService.NormalizeFriendlyName(form.FriendlyUrlName);
         if (friendlyName == null && !string.IsNullOrWhiteSpace(form.FriendlyUrlName))
         {
-            return Fail("Tên trong liên kết cần có chữ hoặc số.");
+            return Fail("The name in the link needs letters or digits.");
         }
 
         if (friendlyName != null && await _affiliateRepository.Query().AnyAsync(x => x.FriendlyUrlName == friendlyName && x.Id != id))
         {
-            return Fail($"Tên trong liên kết “{friendlyName}” đã được cộng tác viên khác dùng.");
+            return Fail($"The link name “{friendlyName}” is already used by another affiliate.");
         }
 
         long? userId = null;
@@ -417,12 +417,12 @@ public class AffiliateAdminService(
             userId = await Customers(_userRepository.Query()).Where(x => x.NormalizedEmail == email).Select(x => (long?)x.Id).FirstOrDefaultAsync();
             if (userId == null)
             {
-                return Fail($"Không có tài khoản khách hàng nào với email “{form.UserEmail.Trim()}”.");
+                return Fail($"There is no customer account with the email “{form.UserEmail.Trim()}”.");
             }
 
             if (await _affiliateRepository.Query().AnyAsync(x => x.UserId == userId && x.Id != id && !x.IsDeleted))
             {
-                return Fail("Tài khoản này đã là một cộng tác viên khác.");
+                return Fail("This account already belongs to another affiliate.");
             }
         }
 
@@ -472,7 +472,7 @@ public class AffiliateAdminService(
 
         if (affiliate.Status == AffiliateStatus.Active)
         {
-            return Result.Fail("Cộng tác viên đã đang hoạt động.");
+            return Result.Fail("The affiliate is already active.");
         }
 
         var wasApplication = affiliate.Status == AffiliateStatus.Pending;
@@ -499,7 +499,7 @@ public class AffiliateAdminService(
 
         if (affiliate.Status != AffiliateStatus.Pending)
         {
-            return Result.Fail("Chỉ từ chối được đơn đăng ký đang chờ duyệt; muốn dừng cộng tác viên thì chuyển sang “Tạm dừng”.");
+            return Result.Fail("Only pending applications can be rejected; to stop an affiliate, set it to “Paused”.");
         }
 
         affiliate.Status = AffiliateStatus.Rejected;
@@ -520,17 +520,17 @@ public class AffiliateAdminService(
     {
         if (settings == null)
         {
-            return Result.Fail("Thiếu dữ liệu cài đặt.");
+            return Result.Fail("The settings data is missing.");
         }
 
         if (settings.DefaultCommissionRate is < 0 or > 100)
         {
-            return Result.Fail("Tỷ lệ hoa hồng mặc định phải từ 0 đến 100%.");
+            return Result.Fail("The default commission rate must be between 0 and 100%.");
         }
 
         if (settings.AttributionDays < 0 || settings.HoldDays < 0 || settings.MinimumPayout < 0 || settings.TierPeriodDays < 0)
         {
-            return Result.Fail("Các giá trị không được âm.");
+            return Result.Fail("Values cannot be negative.");
         }
 
         settings.Terms = HtmlContent.SanitizeOrNull(settings.Terms) ?? "";

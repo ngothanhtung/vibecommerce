@@ -4,7 +4,7 @@ import { useState } from "react"
 import { useParams } from "react-router"
 import { toast } from "sonner"
 import { api } from "@/lib/api"
-import { t } from "@/lib/i18n"
+import { t, translateMessage } from "@/lib/i18n"
 import { Field, Section, SelectInput, SwitchField } from "@/components/common"
 import { DialogForm, DialogLoading, useRouteDialog } from "@/components/form-dialog"
 import { Alert, AlertDescription } from "@/components/ui/alert"
@@ -47,21 +47,21 @@ function AddressFields({ id, value, onChange }: { id: string; value: Address; on
 
   return (
     <>
-      <Field label={t("Người nhận")} htmlFor={`${id}-name`} required>
+      <Field label={t("Recipient")} htmlFor={`${id}-name`} required>
         <Input id={`${id}-name`} value={value.contactName ?? ""} onChange={(e) => set({ contactName: e.target.value })} />
       </Field>
-      <Field label={t("Điện thoại")} htmlFor={`${id}-phone`}>
+      <Field label={t("Phone")} htmlFor={`${id}-phone`}>
         <Input id={`${id}-phone`} type="tel" value={value.phone ?? ""} onChange={(e) => set({ phone: e.target.value })} />
       </Field>
-      <Field label={t("Địa chỉ")} htmlFor={`${id}-line1`} required>
+      <Field label={t("Address")} htmlFor={`${id}-line1`} required>
         <Input id={`${id}-line1`} value={value.addressLine1 ?? ""} onChange={(e) => set({ addressLine1: e.target.value })} />
       </Field>
       {foreign || value.addressLine2 ? (
-        <Field label={t("Địa chỉ (dòng 2)")} htmlFor={`${id}-line2`}>
+        <Field label={t("Address (line 2)")} htmlFor={`${id}-line2`}>
           <Input id={`${id}-line2`} value={value.addressLine2 ?? ""} onChange={(e) => set({ addressLine2: e.target.value })} />
         </Field>
       ) : null}
-      <Field label={t("Quốc gia")} htmlFor={`${id}-country`} required>
+      <Field label={t("Country")} htmlFor={`${id}-country`} required>
         <SelectInput
           id={`${id}-country`}
           className="w-full"
@@ -70,35 +70,35 @@ function AddressFields({ id, value, onChange }: { id: string; value: Address; on
           options={(countries.data ?? []).map((c) => ({ value: c.id, label: c.name }))}
         />
       </Field>
-      <Field label={t("Tỉnh / thành")} htmlFor={`${id}-state`} required>
+      <Field label={t("State / province")} htmlFor={`${id}-state`} required>
         <SelectInput
           id={`${id}-state`}
           className="w-full"
           value={value.stateOrProvinceId}
           onValueChange={(next) => set({ stateOrProvinceId: next ? Number(next) : null, districtId: null })}
-          placeholder={t("— Chọn —")}
+          placeholder={t("— Choose —")}
           options={(states.data ?? []).map((s) => ({ value: s.id, label: s.name }))}
         />
       </Field>
       {!foreign || districts.data?.length ? (
-        <Field label={t("Phường / xã")} htmlFor={`${id}-district`}>
+        <Field label={t("Ward / commune")} htmlFor={`${id}-district`}>
           <SelectInput
             id={`${id}-district`}
             className="w-full"
             value={value.districtId}
             onValueChange={(next) => set({ districtId: next ? Number(next) : null })}
-            clearLabel={t("— Chọn —")}
+            clearLabel={t("— Choose —")}
             options={(districts.data ?? []).map((d) => ({ value: d.id, label: d.name }))}
           />
         </Field>
       ) : null}
       {foreign || value.city ? (
-        <Field label={t("Thành phố")} htmlFor={`${id}-city`}>
+        <Field label={t("City")} htmlFor={`${id}-city`}>
           <Input id={`${id}-city`} value={value.city ?? ""} onChange={(e) => set({ city: e.target.value })} />
         </Field>
       ) : null}
       {foreign || value.zipCode ? (
-        <Field label={t("Mã bưu chính")} htmlFor={`${id}-zip`}>
+        <Field label={t("Postal code")} htmlFor={`${id}-zip`}>
           <Input id={`${id}-zip`} value={value.zipCode ?? ""} onChange={(e) => set({ zipCode: e.target.value })} />
         </Field>
       ) : null}
@@ -106,11 +106,11 @@ function AddressFields({ id, value, onChange }: { id: string; value: Address; on
   )
 }
 
-/** "Sửa địa chỉ": nested dialog over the order detail, while nothing has been handed to a carrier. */
+/** "Edit address": nested dialog over the order detail, while nothing has been handed to a carrier. */
 export function OrderAddressPage() {
   const { id } = useParams()
   const addresses = useQuery({ queryKey: ["order", id, "addresses"], queryFn: () => api<Addresses>(`/api/orders/${id}/addresses`), gcTime: 0 })
-  if (!addresses.data) return <DialogLoading title={t("Sửa địa chỉ")} error={addresses.error} />
+  if (!addresses.data) return <DialogLoading title={t("Edit address")} error={addresses.error} />
   return <AddressForm orderId={id!} data={addresses.data} />
 }
 
@@ -124,7 +124,7 @@ function AddressForm({ orderId, data }: { orderId: string; data: Addresses }) {
   const save = useMutation({
     mutationFn: () => api(`/api/orders/${orderId}/addresses`, { method: "PUT", json: { shipping, billing: same ? null : billing } }),
     onSuccess: () => {
-      toast.success(t("Đã lưu địa chỉ"))
+      toast.success(t("Address saved"))
       queryClient.invalidateQueries({ queryKey: ["order", orderId] })
       queryClient.invalidateQueries({ queryKey: ["orders"] })
       close()
@@ -133,8 +133,8 @@ function AddressForm({ orderId, data }: { orderId: string; data: Addresses }) {
 
   return (
     <DialogForm
-      title={t("Sửa địa chỉ")}
-      description={t("Đơn hàng #{0}", [orderId])}
+      title={t("Edit address")}
+      description={t("Order #{0}", [orderId])}
       onSubmit={(event) => {
         event.preventDefault()
         save.mutate()
@@ -145,17 +145,17 @@ function AddressForm({ orderId, data }: { orderId: string; data: Addresses }) {
       <div className="grid gap-4">
         <Alert>
           <TriangleAlertIcon aria-hidden />
-          <AlertDescription>{data.problem ? t(data.problem) : t("Phí vận chuyển và thuế của đơn không được tính lại theo địa chỉ mới.")}</AlertDescription>
+          <AlertDescription>{data.problem ? translateMessage(data.problem) : t("The order's shipping fee and tax are not recalculated for the new address.")}</AlertDescription>
         </Alert>
         {data.problem ? null : (
           <>
-            <Section title={t("Địa chỉ giao hàng")}>
+            <Section title={t("Shipping address")}>
               <AddressFields id="shipping" value={shipping} onChange={setShipping} />
             </Section>
-            <Section title={t("Địa chỉ thanh toán")}>
+            <Section title={t("Billing address")}>
               <SwitchField
                 id="billing-same"
-                label={t("Giống địa chỉ giao hàng")}
+                label={t("Same as shipping address")}
                 checked={same}
                 onCheckedChange={(next) => {
                   setSame(next)

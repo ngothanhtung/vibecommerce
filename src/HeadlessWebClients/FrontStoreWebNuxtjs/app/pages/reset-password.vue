@@ -8,32 +8,32 @@ const { pending, run } = useTask();
 const { query } = useRoute();
 const email = queryText(query, "email");
 const code = queryText(query, "code");
-const message = ref<FormMessage>(email && code ? null : { ok: false, text: t("Liên kết đặt lại mật khẩu không hợp lệ.") });
-usePageSeo({ title: t("Đặt lại mật khẩu"), index: false });
+const message = ref<FormMessage>(email && code ? null : { ok: false, text: t("This password reset link is not valid.") });
+usePageSeo({ title: t("Reset password"), index: false });
 
 function submit(e: Event) {
   const { newPassword, confirmPassword } = formValues(e.currentTarget);
   if (newPassword !== confirmPassword) {
-    message.value = { ok: false, text: t("Mật khẩu nhập lại không khớp.") };
+    message.value = { ok: false, text: t("The passwords do not match.") };
     return;
   }
   void run(async () => {
     const result = await call("/api/auth/reset-password", { body: { email, code, newPassword } });
-    message.value = result.ok ? { ok: true, text: t("Mật khẩu đã được đặt lại.") } : { ok: false, text: result.error };
+    message.value = result.ok ? { ok: true, text: t("Your password has been reset.") } : { ok: false, text: result.error };
   });
 }
 </script>
 
 <template>
   <AuthCard>
-    <h1 class="text-3xl font-semibold">{{ t("Đặt lại mật khẩu") }}</h1>
+    <h1 class="text-3xl font-semibold">{{ t("Reset password") }}</h1>
     <FormMessage :message="message" class="mt-8" />
-    <NuxtLink v-if="message?.ok" to="/login" class="btn-primary mt-6 w-full">{{ t("Đăng nhập") }}</NuxtLink>
+    <NuxtLink v-if="message?.ok" to="/login" class="btn-primary mt-6 w-full">{{ t("Sign in") }}</NuxtLink>
     <form v-else-if="email && code" class="mt-8 space-y-5" method="post" @submit.prevent="submit">
       <p class="text-sm text-muted">{{ email }}</p>
-      <TextField :label="t('Mật khẩu mới')" name="newPassword" type="password" required minlength="6" autocomplete="new-password" />
-      <TextField :label="t('Nhập lại mật khẩu')" name="confirmPassword" type="password" required minlength="6" autocomplete="new-password" />
-      <SubmitButton :pending="pending" class="w-full">{{ t("Đặt lại mật khẩu") }}</SubmitButton>
+      <TextField :label="t('New password')" name="newPassword" type="password" required minlength="6" autocomplete="new-password" />
+      <TextField :label="t('Confirm password')" name="confirmPassword" type="password" required minlength="6" autocomplete="new-password" />
+      <SubmitButton :pending="pending" class="w-full">{{ t("Reset password") }}</SubmitButton>
     </form>
   </AuthCard>
 </template>

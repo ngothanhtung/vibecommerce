@@ -30,7 +30,7 @@
                 <div class="tw:flex tw:flex-wrap tw:items-start tw:justify-between tw:gap-3">
                     <div>
                         <div class="tw:font-semibold">
-                            @(s.ServiceName ?? s.CarrierName)
+                            @(s.ServiceName ?? Localizer[s.CarrierName].Value)
                             @if (!string.IsNullOrEmpty(s.TrackingNumber))
                             {
                                 <span class="tw:font-normal tw:opacity-70">· @Localizer["Tracking number"]

@@ -29,7 +29,7 @@ public class OrderStockCheckProvider(IRepository<Order> orderRepository, IReposi
         foreach (var row in stale)
         {
             issues.Add(new InventoryIssue(InventoryIssueKinds.StaleReservation, row.WarehouseId, row.WarehouseName, row.ProductId, row.ProductName, row.Sku, row.OrderId,
-                0, row.Quantity, $"Đơn đã \"{Events.OrderStockHandler.Label(row.OrderStatus)}\" nhưng vẫn đang giữ {row.Quantity}."));
+                0, row.Quantity, "The order is finished or canceled but still holds {0}.", row.Quantity));
         }
 
         // Most recent open orders first; older ones are rarely still waiting for stock.
@@ -42,7 +42,7 @@ public class OrderStockCheckProvider(IRepository<Order> orderRepository, IReposi
             foreach (var line in info.Lines.Where(x => x.Missing > 0))
             {
                 issues.Add(new InventoryIssue(InventoryIssueKinds.OrderShort, line.WarehouseId, line.WarehouseName, line.ProductId, line.ProductName, line.Sku, orderId,
-                    line.Needed, line.Needed - line.Missing, $"Đơn cần {line.Needed} nhưng mới giữ / xuất được {line.Needed - line.Missing}, thiếu {line.Missing}."));
+                    line.Needed, line.Needed - line.Missing, "The order needs {0} but only {1} is held or issued, {2} missing.", line.Needed, line.Needed - line.Missing, line.Missing));
             }
         }
 

@@ -98,7 +98,7 @@ export function SaleScreen({ shift }: { shift: OpenShift }) {
   const reprintLast = async () => {
     const last = useSale.getState().done?.orderId ?? (await get<ShiftSale[]>("shifts/current/sales").catch(() => []))[0]?.orderId
     if (last) void printReceipt(last, true)
-    else toast.info(t("Chưa có đơn nào trong ca."))
+    else toast.info(t("No sales in this shift yet."))
   }
 
   const drawer = async () => {
@@ -154,19 +154,19 @@ export function SaleScreen({ shift }: { shift: OpenShift }) {
         <span className="font-medium">
           {cashier.register.code} · {cashier.register.name}
         </span>
-        <span className="text-muted-foreground">{t("Ca mở lúc {0}", [formatTime(shift.openedOn)])}</span>
+        <span className="text-muted-foreground">{t("Shift opened at {0}", [formatTime(shift.openedOn)])}</span>
         <Badge variant={online ? "outline" : "destructive"} className="gap-1">
           {online ? <WifiIcon /> : <WifiOffIcon />}
-          {online ? t("Trực tuyến") : t("Mất kết nối")}
+          {online ? t("Online") : t("Offline")}
         </Badge>
         <span className="flex items-center gap-1 text-xs text-muted-foreground" title={catalog.error ?? undefined}>
           <DatabaseIcon className="size-3.5" />
-          {catalog.syncing ? t("Đang tải danh mục…") : catalog.count != null ? t("{0} sản phẩm · {1}", [catalog.count, catalog.at ? formatTime(new Date(catalog.at).toISOString()) : "—"]) : t("Chưa có danh mục")}
+          {catalog.syncing ? t("Loading the catalog…") : catalog.count != null ? t("{0} products · {1}", [catalog.count, catalog.at ? formatTime(new Date(catalog.at).toISOString()) : "—"]) : t("No catalog yet")}
         </span>
         <span className="ml-auto text-muted-foreground">{cashier.fullName}</span>
         <Button variant="outline" size="lg" onClick={() => setDialog("sales")}>
           <ListIcon data-icon="inline-start" />
-          {t("Đơn trong ca")}
+          {t("Shift sales")}
         </Button>
         <DropdownMenu>
           <DropdownMenuTrigger render={<Button variant="outline" size="icon-lg" aria-label={t("Menu")} />}>
@@ -175,34 +175,34 @@ export function SaleScreen({ shift }: { shift: OpenShift }) {
           <DropdownMenuContent align="end" className="w-60">
             <DropdownMenuItem onClick={() => void drawer()}>
               <ArchiveIcon />
-              {t("Mở két")}
+              {t("Open drawer")}
             </DropdownMenuItem>
             <DropdownMenuItem onClick={() => setDialog("movement")}>
               <ArrowDownUpIcon />
-              {t("Thu / chi tiền mặt")}
+              {t("Cash in / out")}
             </DropdownMenuItem>
             <DropdownMenuItem onClick={() => void reprintLast()}>
               <ListIcon />
-              {t("In lại hoá đơn gần nhất")}
+              {t("Reprint the latest receipt")}
               <DropdownMenuShortcut>F10</DropdownMenuShortcut>
             </DropdownMenuItem>
             <DropdownMenuItem disabled={!lines.length || locked} onClick={() => setDialog("clear")}>
               <Trash2Icon />
-              {t("Huỷ giỏ hàng")}
+              {t("Clear cart")}
               <DropdownMenuShortcut>Ctrl+Del</DropdownMenuShortcut>
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem onClick={() => setDialog("settings")}>
               <SettingsIcon />
-              {t("Cài đặt máy")}
+              {t("Machine settings")}
             </DropdownMenuItem>
             <DropdownMenuItem disabled={locked || !online} onClick={() => setDialog("close")}>
               <LockIcon />
-              {t("Đóng ca")}
+              {t("Close shift")}
             </DropdownMenuItem>
             <DropdownMenuItem disabled={locked} onClick={() => void signOut()}>
               <LogOutIcon />
-              {t("Đăng xuất")}
+              {t("Sign out")}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
@@ -211,9 +211,9 @@ export function SaleScreen({ shift }: { shift: OpenShift }) {
       {!online && (
         <div role="alert" className="flex items-center gap-2 bg-destructive px-4 py-2 text-white">
           <WifiOffIcon className="size-4" />
-          <span className="flex-1">{t("Mất kết nối tới máy chủ. Vẫn quét và sửa giỏ được với danh mục trên máy; thanh toán bị khoá cho tới khi có mạng.")}</span>
+          <span className="flex-1">{t("Lost the connection to the server. You can still scan and edit the cart with the catalog on this computer; payment is locked until the connection is back.")}</span>
           <Button size="sm" variant="secondary" onClick={() => void pingNow()}>
-            {t("Thử lại")}
+            {t("Try again")}
           </Button>
         </div>
       )}
@@ -251,11 +251,11 @@ export function SaleScreen({ shift }: { shift: OpenShift }) {
       <AlertDialog open={dialog === "clear"} onOpenChange={(open) => setDialog(open ? "clear" : null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>{t("Huỷ giỏ hàng?")}</AlertDialogTitle>
-            <AlertDialogDescription>{t("Xoá tất cả dòng, khách và mã giảm giá của giỏ đang lập.")}</AlertDialogDescription>
+            <AlertDialogTitle>{t("Clear the cart?")}</AlertDialogTitle>
+            <AlertDialogDescription>{t("Removes every line, the customer and the coupon of the current cart.")}</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>{t("Quay lại")}</AlertDialogCancel>
+            <AlertDialogCancel>{t("Back")}</AlertDialogCancel>
             <AlertDialogAction
               variant="destructive"
               onClick={() => {
@@ -264,7 +264,7 @@ export function SaleScreen({ shift }: { shift: OpenShift }) {
                 void queryClient.cancelQueries({ queryKey: ["quote"] })
               }}
             >
-              {t("Huỷ giỏ")}
+              {t("Clear cart")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

@@ -94,11 +94,11 @@ export function useSheet({ rows, columns, initial }: { rows: number[]; columns: 
     )
     if (cells.length) change(cells)
     const notes = [
-      unread ? t("{0} ô không đọc được thành số nên được giữ nguyên.", [unread]) : null,
-      outside ? t("{0} ô nằm ngoài bảng đang hiện nên bị bỏ qua.", [outside]) : null,
+      unread ? t("{0} cells could not be read as a number and were left alone.", [unread]) : null,
+      outside ? t("{0} cells fell outside the table shown and were skipped.", [outside]) : null,
     ].filter(Boolean)
-    if (notes.length) toast.warning(t("Đã dán {0} ô", [cells.length]), { description: notes.join(" ") })
-    else if (cells.length > 1) toast.success(t("Đã dán {0} ô", [cells.length]))
+    if (notes.length) toast.warning(t("Pasted {0} cells", [cells.length]), { description: notes.join(" ") })
+    else if (cells.length > 1) toast.success(t("Pasted {0} cells", [cells.length]))
   }
 
   const keyDown = (event: KeyboardEvent<HTMLInputElement>, row: number, column: string) => {
@@ -162,10 +162,10 @@ export function SheetToolbar({ sheet, children }: { sheet: Sheet; children?: Rea
   return (
     <div className="flex flex-wrap items-center gap-2">
       {children}
-      <Button type="button" variant="outline" size="icon" aria-label={t("Hoàn tác")} title={`${t("Hoàn tác")} (Ctrl+Z)`} disabled={!sheet.canUndo} onClick={sheet.undo}>
+      <Button type="button" variant="outline" size="icon" aria-label={t("Undo")} title={`${t("Undo")} (Ctrl+Z)`} disabled={!sheet.canUndo} onClick={sheet.undo}>
         <Undo2Icon />
       </Button>
-      <Button type="button" variant="outline" size="icon" aria-label={t("Làm lại")} title={`${t("Làm lại")} (Ctrl+Shift+Z)`} disabled={!sheet.canRedo} onClick={sheet.redo}>
+      <Button type="button" variant="outline" size="icon" aria-label={t("Redo")} title={`${t("Redo")} (Ctrl+Shift+Z)`} disabled={!sheet.canRedo} onClick={sheet.redo}>
         <Redo2Icon />
       </Button>
     </div>
@@ -176,7 +176,7 @@ export function SheetToolbar({ sheet, children }: { sheet: Sheet; children?: Rea
 export function SheetHint() {
   return (
     <p className="text-sm text-muted-foreground">
-      {t("Dán được cả khối ô chép từ Excel hoặc Google Sheets. Enter, ↑ ↓: sang dòng khác; Ctrl+D: chép ô phía trên; Ctrl+Z: hoàn tác.")}
+      {t("Paste a block of cells copied from Excel or Google Sheets. Enter, ↑ ↓: move between rows; Ctrl+D: copy the cell above; Ctrl+Z: undo.")}
     </p>
   )
 }
@@ -204,17 +204,17 @@ export function PercentButton({ label, description, initialPercent, onApply }: {
       <PopoverTrigger render={<Button type="button" variant="outline" />}>{label}</PopoverTrigger>
       <PopoverContent align="end" className="grid w-80 gap-4">
         <p className="text-sm text-muted-foreground">{description}</p>
-        <Field label={t("Phần trăm")} htmlFor="sheet-percent" hint={t("Số âm để giảm, số dương để tăng.")}>
+        <Field label={t("Percentage")} htmlFor="sheet-percent" hint={t("Negative to lower, positive to raise.")}>
           <InputGroup>
             <NumberInput inGroup allowNegative id="sheet-percent" value={percent} onValueChange={setPercent} />
             <InputGroupAddon align="inline-end">%</InputGroupAddon>
           </InputGroup>
         </Field>
-        <Field label={t("Làm tròn đến")} htmlFor="sheet-step">
+        <Field label={t("Round to")} htmlFor="sheet-step">
           <NumberInput money id="sheet-step" value={step} onValueChange={setStep} />
         </Field>
         <Button type="button" disabled={!valid} onClick={apply}>
-          {t("Áp dụng")}
+          {t("Apply")}
         </Button>
       </PopoverContent>
     </Popover>

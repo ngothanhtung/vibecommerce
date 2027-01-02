@@ -9,7 +9,7 @@ const categories = computed(() => props.page.categories ?? []);
 const section = computed(() => categories.value.at(-1));
 // Pages of the same category beside the content (policies, guides…).
 const siblings = computed(() => (section.value && (props.page.sectionPages ?? []).length > 1 ? props.page.sectionPages : []));
-const crumbs = computed(() => [{ label: t("Trang chủ"), href: "/" }, ...categories.value.map((c) => ({ label: c.name, href: `/${c.slug}` })), { label: props.page.name }]);
+const crumbs = computed(() => [{ label: t("Home"), href: "/" }, ...categories.value.map((c) => ({ label: c.name, href: `/${c.slug}` })), { label: props.page.name }]);
 </script>
 
 <template>

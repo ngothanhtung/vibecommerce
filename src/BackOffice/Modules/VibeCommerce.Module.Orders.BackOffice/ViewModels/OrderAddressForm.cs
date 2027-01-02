@@ -5,14 +5,14 @@ namespace VibeCommerce.Module.Orders.BackOffice.ViewModels;
 /// <summary>An order's delivery or billing address as the admin edits it.</summary>
 public class OrderAddressForm
 {
-    [Required(ErrorMessage = "Nhập tên người nhận.")]
+    [Required(ErrorMessage = "Enter the recipient's name.")]
     [StringLength(450)]
     public string ContactName { get; set; }
 
     [StringLength(450)]
     public string Phone { get; set; }
 
-    [Required(ErrorMessage = "Nhập địa chỉ.")]
+    [Required(ErrorMessage = "Enter the address.")]
     [StringLength(450)]
     public string AddressLine1 { get; set; }
 
@@ -29,7 +29,7 @@ public class OrderAddressForm
 
     public long StateOrProvinceId { get; set; }
 
-    [Required(ErrorMessage = "Chọn quốc gia.")]
+    [Required(ErrorMessage = "Choose a country.")]
     public string CountryId { get; set; }
 }
 

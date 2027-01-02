@@ -5,7 +5,7 @@ import { useParams } from "react-router"
 import { toast } from "sonner"
 import { api } from "@/lib/api"
 import { useMoney } from "@/lib/format"
-import { t } from "@/lib/i18n"
+import { t, translateMessage } from "@/lib/i18n"
 import { cn } from "cn"
 import { Field, Section } from "@/components/common"
 import { DialogForm, DialogLoading, useRouteDialog } from "@/components/form-dialog"
@@ -67,7 +67,7 @@ const toLine = (l: LineView): Line => ({
 export function OrderItemsPage() {
   const { id } = useParams()
   const editor = useQuery({ queryKey: ["order", id, "lines"], queryFn: () => api<Editor>(`/api/orders/${id}/lines`), gcTime: 0, staleTime: Infinity })
-  const title = t("Sửa sản phẩm trong đơn")
+  const title = t("Edit items")
   if (!editor.data) return <DialogLoading title={title} error={editor.error} />
   return <ItemsForm orderId={id!} title={title} data={editor.data} />
 }
@@ -115,7 +115,7 @@ function ItemsForm({ orderId, title, data }: { orderId: string; title: string; d
   const save = useMutation({
     mutationFn: () => api(`/api/orders/${orderId}/lines`, { method: "PUT", json: { ...changes, note: note || null } }),
     onSuccess: () => {
-      toast.success(t("Đã cập nhật đơn hàng"))
+      toast.success(t("Order updated"))
       queryClient.invalidateQueries({ queryKey: ["order", orderId] })
       for (const other of ["orders", "stocks", "products"]) queryClient.invalidateQueries({ queryKey: [other] })
       close()
@@ -134,7 +134,7 @@ function ItemsForm({ orderId, title, data }: { orderId: string; title: string; d
   return (
     <DialogForm
       title={title}
-      description={t("Đơn hàng #{0}", [orderId])}
+      description={t("Order #{0}", [orderId])}
       onSubmit={(event) => {
         event.preventDefault()
         save.mutate()
@@ -145,15 +145,15 @@ function ItemsForm({ orderId, title, data }: { orderId: string; title: string; d
       {data.problem ? (
         <Alert>
           <TriangleAlertIcon aria-hidden />
-          <AlertDescription>{t(data.problem)}</AlertDescription>
+          <AlertDescription>{translateMessage(data.problem)}</AlertDescription>
         </Alert>
       ) : (
         <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
           <Section
-            title={t("Sản phẩm")}
+            title={t("Products")}
             actions={
               <Button type="button" variant="outline" size="sm" onClick={() => setPicking(true)}>
-                <ListPlusIcon aria-hidden /> {t("Thêm sản phẩm")}
+                <ListPlusIcon aria-hidden /> {t("Add product")}
               </Button>
             }
           >
@@ -169,23 +169,23 @@ function ItemsForm({ orderId, title, data }: { orderId: string; title: string; d
                     <span className={cn("min-w-0 flex-1 basis-40", line.removed && "text-muted-foreground line-through")}>
                       <span className="block font-medium">{line.product.name}</span>
                       <span className="block text-muted-foreground tabular-nums">
-                        {[line.product.sku, money(view?.unitPrice ?? line.product.price ?? 0), line.id ? null : t("Mới thêm")].filter(Boolean).join(" · ")}
+                        {[line.product.sku, money(view?.unitPrice ?? line.product.price ?? 0), line.id ? null : t("Added")].filter(Boolean).join(" · ")}
                       </span>
-                      {short ? <span className="block text-destructive">{t("Kho chỉ còn lấy thêm được {0}", [Math.max(free, 0)])}</span> : null}
+                      {short ? <span className="block text-destructive">{t("Only {0} more in stock", [Math.max(free, 0)])}</span> : null}
                     </span>
                     {line.removed ? (
                       <Button type="button" variant="ghost" size="sm" onClick={() => setLines(lines.map((l, i) => (i === index ? { ...l, removed: false } : l)))}>
-                        <Undo2Icon aria-hidden /> {t("Giữ lại")}
+                        <Undo2Icon aria-hidden /> {t("Keep")}
                       </Button>
                     ) : line.isLocked ? (
-                      <span className="inline-flex items-center gap-1.5 text-muted-foreground" title={t("Thẻ quà tặng đã phát hành nên không sửa được")}>
+                      <span className="inline-flex items-center gap-1.5 text-muted-foreground" title={t("The gift card has been issued and cannot be changed")}>
                         <LockIcon className="size-3.5" aria-hidden /> × {line.quantity}
                       </span>
                     ) : (
                       <span className="ml-auto flex items-center gap-3">
                         <NumberInput
                           className="w-20 text-right"
-                          aria-label={t("Số lượng {0}", [line.product.name])}
+                          aria-label={t("Quantity of {0}", [line.product.name])}
                           aria-invalid={!line.quantity || short}
                           decimals={0}
                           min={1}
@@ -197,7 +197,7 @@ function ItemsForm({ orderId, title, data }: { orderId: string; title: string; d
                           type="button"
                           variant="ghost"
                           size="icon-sm"
-                          aria-label={t("Bỏ {0}", [line.product.name])}
+                          aria-label={t("Remove {0}", [line.product.name])}
                           onClick={() => setLines(line.id ? lines.map((l, i) => (i === index ? { ...l, removed: true } : l)) : lines.filter((_, i) => i !== index))}
                         >
                           <XIcon />
@@ -209,13 +209,13 @@ function ItemsForm({ orderId, title, data }: { orderId: string; title: string; d
               })}
             </ul>
             <p className="text-sm text-muted-foreground">
-              {t("Món đã có giữ nguyên giá lúc đặt; món thêm mới tính theo giá bán hiện tại. Hàng giữ trong kho, điểm thưởng và hoa hồng được tính lại theo đơn.")}
+              {t("Items already ordered keep their price; added ones use today's selling price. Held stock, reward points and commission follow the order.")}
             </p>
             <ProductPickerDialog
               open={picking}
               onOpenChange={setPicking}
-              title={t("Thêm sản phẩm")}
-              description={t("Các sản phẩm đang bán. Sản phẩm có nhiều lựa chọn hiện riêng từng biến thể.")}
+              title={t("Add product")}
+              description={t("Products on sale. A product with options is listed once per variant.")}
               orderable
               value={kept.map((l) => l.product)}
               onConfirm={(next) => {
@@ -228,7 +228,7 @@ function ItemsForm({ orderId, title, data }: { orderId: string; title: string; d
             />
           </Section>
 
-          <Section title={t("Tổng tiền")}>
+          <Section title={t("Total amount")}>
             {preview.error && !unchanged ? (
               <Alert variant="destructive">
                 <TriangleAlertIcon aria-hidden />
@@ -236,42 +236,42 @@ function ItemsForm({ orderId, title, data }: { orderId: string; title: string; d
               </Alert>
             ) : null}
             {!ready ? (
-              <p className="text-sm text-muted-foreground">{t("Đơn cần ít nhất một sản phẩm, mỗi sản phẩm có số lượng từ 1.")}</p>
+              <p className="text-sm text-muted-foreground">{t("An order needs at least one item, each with a quantity of 1 or more.")}</p>
             ) : null}
-            <Field label={t("Giảm giá cả đơn")} htmlFor="order-discount" hint={discount === null && totals.orderDiscount ? t("Tự giảm theo tiền hàng khi bớt món; gõ để đổi.") : undefined}>
+            <Field label={t("Order discount")} htmlFor="order-discount" hint={discount === null && totals.orderDiscount ? t("Shrinks with the goods when items are removed; type to change it.") : undefined}>
               <NumberInput id="order-discount" money min={0} value={discount ?? totals.orderDiscount} onValueChange={(value) => setDiscount(value ?? 0)} />
             </Field>
-            <Field label={t("Phí vận chuyển")} htmlFor="order-shipping">
+            <Field label={t("Shipping fee")} htmlFor="order-shipping">
               <NumberInput id="order-shipping" money min={0} value={shipping ?? totals.shippingFee} onValueChange={(value) => setShipping(value ?? 0)} />
             </Field>
             <dl className={cn("grid gap-2 border-t pt-4 text-sm transition-opacity", !settled && "opacity-50")} aria-busy={!settled}>
-              {row(t("Tiền hàng"), totals.subTotal)}
-              {totals.lineDiscount ? row(t("Giảm giá theo sản phẩm"), totals.lineDiscount, true) : null}
-              {totals.orderDiscount ? row(t("Giảm giá cả đơn"), totals.orderDiscount, true) : null}
-              {totals.taxAmount ? row(t("Thuế"), totals.taxAmount) : null}
-              {row(t("Vận chuyển"), totals.shippingFee)}
-              {totals.otherFees ? row(t("Phí khác"), totals.otherFees) : null}
-              {totals.rewardPointsAmount ? row(t("Trả bằng điểm thưởng"), totals.rewardPointsAmount, true) : null}
-              {totals.giftCardAmount ? row(t("Trả bằng thẻ quà tặng"), totals.giftCardAmount, true) : null}
+              {row(t("Goods"), totals.subTotal)}
+              {totals.lineDiscount ? row(t("Item discounts"), totals.lineDiscount, true) : null}
+              {totals.orderDiscount ? row(t("Order discount"), totals.orderDiscount, true) : null}
+              {totals.taxAmount ? row(t("Tax"), totals.taxAmount) : null}
+              {row(t("Shipping"), totals.shippingFee)}
+              {totals.otherFees ? row(t("Other fees"), totals.otherFees) : null}
+              {totals.rewardPointsAmount ? row(t("Paid with reward points"), totals.rewardPointsAmount, true) : null}
+              {totals.giftCardAmount ? row(t("Paid with gift cards"), totals.giftCardAmount, true) : null}
               <div className="flex justify-between gap-4 border-t pt-2 font-medium">
-                <dt>{t("Tổng mới")}</dt>
+                <dt>{t("New total")}</dt>
                 <dd className="tabular-nums">{money(totals.total)}</dd>
               </div>
-              {row(t("Tổng cũ"), totals.oldTotal)}
+              {row(t("Old total"), totals.oldTotal)}
               {totals.paid ? (
                 <>
-                  {row(t("Khách đã trả"), totals.paid)}
+                  {row(t("Paid by the customer"), totals.paid)}
                   <div className="flex justify-between gap-4 font-medium">
-                    <dt>{difference >= 0 ? t("Cần thu thêm") : t("Cần hoàn lại khách")}</dt>
+                    <dt>{difference >= 0 ? t("Still to collect") : t("To give back")}</dt>
                     <dd className={cn("tabular-nums", difference < 0 && "text-destructive")}>{money(Math.abs(difference))}</dd>
                   </div>
                 </>
               ) : null}
             </dl>
             {totals.paid && difference < 0 ? (
-              <p className="text-sm text-muted-foreground">{t("Lưu xong, dùng “Hoàn tiền” ở trang đơn để trả lại phần chênh lệch.")}</p>
+              <p className="text-sm text-muted-foreground">{t("After saving, use “Refund” on the order to give the difference back.")}</p>
             ) : null}
-            <Field label={t("Lý do")} htmlFor="order-edit-note" hint={t("Ghi vào lịch sử đơn hàng.")}>
+            <Field label={t("Reason")} htmlFor="order-edit-note" hint={t("Written to the order's history.")}>
               <Textarea id="order-edit-note" rows={2} maxLength={500} value={note} onChange={(event) => setNote(event.target.value)} />
             </Field>
           </Section>

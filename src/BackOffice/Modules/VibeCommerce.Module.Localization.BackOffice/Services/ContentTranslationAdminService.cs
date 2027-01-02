@@ -75,12 +75,12 @@ public class ContentTranslationAdminService(
 
         if (string.IsNullOrEmpty(culture) || !await _cultureRepository.Query().AnyAsync(x => x.Id == culture))
         {
-            return Result.Fail("Ngôn ngữ không tồn tại.");
+            return Result.Fail("The language does not exist.");
         }
 
         if (string.Equals(culture, GlobalConfiguration.DefaultCulture, StringComparison.OrdinalIgnoreCase))
         {
-            return Result.Fail("Đây là ngôn ngữ mặc định: hãy sửa trực tiếp nội dung gốc.");
+            return Result.Fail("This is the default language: edit the original content directly.");
         }
 
         if (await FindEntity(spec.EntityType, id) == null)

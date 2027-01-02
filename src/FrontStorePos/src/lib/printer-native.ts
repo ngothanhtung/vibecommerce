@@ -19,13 +19,13 @@ type PluginPrinter = { name: string; isDefault: boolean }
 function printerMessage(kind: string, detail: string) {
   switch (kind) {
     case "unreachable":
-      return t("Không kết nối được máy in. Kiểm tra máy in đã bật, còn giấy và đúng địa chỉ trong Cài đặt máy.")
+      return t("Cannot reach the printer. Check that it is on, has paper and that its address in Device settings is right.")
     case "invalid":
-      return t("Cài đặt máy in không hợp lệ ({0}).", [detail])
+      return t("The printer settings are not valid ({0}).", [detail])
     case "unsupported":
-      return t("Máy tính này không có hệ thống in.")
+      return t("This computer has no print system.")
     default:
-      return t("Máy in không nhận lệnh in ({0}).", [detail])
+      return t("The printer refused the job ({0}).", [detail])
   }
 }
 

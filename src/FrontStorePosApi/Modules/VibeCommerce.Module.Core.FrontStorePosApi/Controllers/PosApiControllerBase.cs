@@ -36,8 +36,8 @@ public abstract class PosApiControllerBase : ControllerBase
     /// </summary>
     protected ObjectResult PosFailure(string error) => error switch
     {
-        ResultErrors.NotFound => Failure("not-found", "Không tìm thấy.", 404),
-        ResultErrors.Forbidden => Failure("forbidden", "Không có quyền.", 403),
+        ResultErrors.NotFound => Failure("not-found", "Not found.", 404),
+        ResultErrors.Forbidden => Failure("forbidden", "Not allowed.", 403),
         _ => Failure(error, PosErrors.Describe(error))
     };
 

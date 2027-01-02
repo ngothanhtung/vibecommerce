@@ -48,11 +48,11 @@ export function EmptyState({ title, description, action, className }: { title: s
 }
 
 export function ErrorState({ error }: { error: unknown }) {
-  const message = error instanceof Error ? error.message : t("Không tải được dữ liệu.")
+  const message = error instanceof Error ? error.message : t("Could not load data.")
   return (
     <Alert variant="destructive">
       <AlertTriangleIcon />
-      <AlertTitle>{t("Không tải được dữ liệu")}</AlertTitle>
+      <AlertTitle>{t("Could not load data")}</AlertTitle>
       <AlertDescription>{message}</AlertDescription>
     </Alert>
   )
@@ -189,7 +189,7 @@ export type SelectOptionGroup = { label: string; options: SelectOption[] }
 /**
  * shadcn Select (Base UI) for one string value, composed like the shadcn docs example. `""` means nothing
  * picked: the trigger shows `placeholder`, or `clearLabel` when that is given, which is also a first item
- * that resets the value ("Không có", "Tất cả"…). Numeric ids are passed in as options and come back as strings.
+ * that resets the value ("None", "All"…). Numeric ids are passed in as options and come back as strings.
  */
 export function SelectInput({
   id,
