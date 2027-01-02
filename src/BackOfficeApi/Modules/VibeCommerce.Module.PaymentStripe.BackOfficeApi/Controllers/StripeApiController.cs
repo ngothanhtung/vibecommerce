@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using System.Threading.Tasks;
 using VibeCommerce.Module.PaymentStripe.Models;
@@ -17,11 +18,15 @@ public class StripeApiController(IPaymentProviderAdminService paymentProviderSer
 {
     private readonly IPaymentProviderAdminService _paymentProviderService = paymentProviderService;
 
+    /// <summary>Gets the Stripe settings.</summary>
     [HttpGet("config")]
+    [ProducesResponseType<StripeConfigForm>(StatusCodes.Status200OK)]
     public async Task<IActionResult> Config() =>
         await _paymentProviderService.GetSettings<StripeConfigForm>(PaymentProviderHelper.StripeProviderId) is { } settings ? Ok(settings) : NotFound();
 
+    /// <summary>Saves the Stripe settings.</summary>
     [HttpPut("config")]
+    [ProducesResponseType(StatusCodes.Status202Accepted)]
     public async Task<IActionResult> Config([FromBody] StripeConfigForm model)
     {
         if (!ModelState.IsValid)

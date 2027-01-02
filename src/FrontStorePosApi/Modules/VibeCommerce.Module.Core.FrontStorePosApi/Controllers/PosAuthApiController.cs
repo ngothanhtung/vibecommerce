@@ -101,7 +101,7 @@ public class PosAuthApiController(
     private string DeviceText => $"{_posContext.Device.RegisterCode} / {_posContext.Device.DeviceName}";
 
     /// <summary>
-    /// Email + password. The body is the token pair, or a <see cref="TwoFactorChallenge"/>. 401 <c>pos-invalid-credentials</c>
+    /// Signs a cashier in with email and password. The body is the token pair, or a <see cref="TwoFactorChallenge"/>. 401 <c>pos-invalid-credentials</c>
     /// (also for accounts that are not active staff), 401 <c>pos-locked-out</c>, 403 <c>pos-permission-required</c>.
     /// </summary>
     [HttpPost("login")]

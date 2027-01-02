@@ -13,7 +13,7 @@ public sealed record MediaUsage(string Kind, long Id, string Title, bool Deleted
 /// <summary>
 /// Finds where a library image is used, so it is never deleted while some content shows it. Every core module that
 /// stores editor HTML registers one (Core: widgets, translations, settings, affiliates; Catalog, Cms, News, Pricing,
-/// Orders: their own tables). <paramref name="fileName"/> is the unique storage name (a GUID), so a plain substring
+/// Orders: their own tables). <c>fileName</c> is the unique storage name (a GUID), so a plain substring
 /// match of the stored HTML is exact.
 /// </summary>
 public interface IMediaUsageProvider

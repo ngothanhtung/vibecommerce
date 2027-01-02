@@ -10,7 +10,7 @@
 #   ./scripts/dev.sh --no-build       # skip `dotnet build` (hosts already built)
 #
 # Apps:  store      FrontStoreWeb       https://localhost:7100
-#        admin-api  BackOfficeApi       https://localhost:7200
+#        admin-api  BackOfficeApi       https://localhost:7200/docs
 #        store-api  FrontStoreApi       https://localhost:7300/docs
 #        pos-api    FrontStorePosApi    https://localhost:7400/docs
 #        admin      BackOfficeWeb       http://localhost:5173   (needs admin-api)
@@ -60,7 +60,7 @@ case " $WANTED " in *" pos "*) add pos-api ;; esac
 app_info() {
   case "$1" in
     store)     echo "dotnet|src/FrontStoreWeb/VibeCommerce.FrontStoreWeb|7100|https://localhost:7100|Cửa hàng (FrontStoreWeb)|32" ;;
-    admin-api) echo "dotnet|src/BackOfficeApi/VibeCommerce.BackOfficeApi|7200|https://localhost:7200|API quản trị (BackOfficeApi)|35" ;;
+    admin-api) echo "dotnet|src/BackOfficeApi/VibeCommerce.BackOfficeApi|7200|https://localhost:7200/docs|API quản trị (BackOfficeApi)|35" ;;
     store-api) echo "dotnet|src/FrontStoreApi/VibeCommerce.FrontStoreApi|7300|https://localhost:7300/docs|Store API (FrontStoreApi)|36" ;;
     pos-api)   echo "dotnet|src/FrontStorePosApi/VibeCommerce.FrontStorePosApi|7400|https://localhost:7400/docs|POS API (FrontStorePosApi)|33" ;;
     admin)     echo "npm|src/BackOfficeWeb|5173|http://localhost:5173|Trang quản trị (BackOfficeWeb)|95" ;;

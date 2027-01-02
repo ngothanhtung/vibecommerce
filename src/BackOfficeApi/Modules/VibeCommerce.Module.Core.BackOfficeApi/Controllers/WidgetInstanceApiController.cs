@@ -19,13 +19,19 @@ public class WidgetInstanceApiController(IWidgetAdminService widgetService) : Co
 {
     private readonly IWidgetAdminService _widgetService = widgetService;
 
+    /// <summary>Lists the widgets with the zones they show in.</summary>
     [HttpGet]
+    [ProducesResponseType<IList<WidgetInstanceListItem>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> Get() => Json(await _widgetService.GetInstances());
 
+    /// <summary>Deletes a widget from every zone.</summary>
     [RequirePermission(Permissions.WidgetsManage)]
     [HttpDelete("{id}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> Delete(long id) => this.ToActionResult(await _widgetService.DeleteInstance(id), NoContent);
 
+    /// <summary>Number of widgets.</summary>
     [HttpGet("number-of-widgets")]
+    [ProducesResponseType<int>(StatusCodes.Status200OK)]
     public async Task<IActionResult> GetNumberOfWidgets() => Json(await _widgetService.CountInstances());
 }

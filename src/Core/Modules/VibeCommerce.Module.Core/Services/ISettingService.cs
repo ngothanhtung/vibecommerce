@@ -58,7 +58,6 @@ public interface ISettingService
     /// <summary>
     /// Sets a custom setting for a user
     /// </summary>
-    /// <param name="user"></param>
     /// <param name="user">User</param>
     /// <param name="name">Unique name of the setting</param>
     /// <param name="value">Value of the setting</param>

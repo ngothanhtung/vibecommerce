@@ -1,6 +1,7 @@
 using System;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using VibeCommerce.Infrastructure.Web;
 using VibeCommerce.Module.Checkouts.ViewModels;
@@ -20,22 +21,31 @@ public class CheckoutApiController(IAdminCheckoutService checkoutService) : Cont
 
     /// <summary>Starts an order on behalf of a customer (admin "create order"). Prices come from the catalog.</summary>
     [HttpPost("api/checkout/for-customer")]
+    [ProducesResponseType<CheckoutVm>(StatusCodes.Status200OK)]
     public async Task<IActionResult> CreateForCustomer([FromBody] AdminCheckoutRequest model) =>
         this.ToActionResult(await _checkoutService.CreateForCustomer(model), checkout => Ok(checkout));
 
+    /// <summary>Gets a checkout started for a customer.</summary>
     [HttpGet("api/checkout/{checkoutId}")]
+    [ProducesResponseType<CheckoutVm>(StatusCodes.Status200OK)]
     public async Task<IActionResult> GetCheckout(Guid checkoutId) =>
         this.ToActionResult(await _checkoutService.Get(checkoutId), checkout => Ok(checkout));
 
+    /// <summary>Recalculates tax and shipping for an address and shipping method.</summary>
     [HttpPost("api/checkout/{checkoutId}/update-tax-and-shipping-prices")]
+    [ProducesResponseType<CheckoutTaxAndShippingPriceVm>(StatusCodes.Status200OK)]
     public async Task<IActionResult> UpdateTaxAndShippingPrices(Guid checkoutId, [FromBody] TaxAndShippingPriceRequestVm model) =>
         this.ToActionResult(await _checkoutService.UpdateTaxAndShippingPrices(checkoutId, model), prices => Ok(prices));
 
+    /// <summary>Places the order of a checkout.</summary>
     [HttpPost("api/checkout/{checkoutId}/order")]
+    [ProducesResponseType<CreatedId>(StatusCodes.Status201Created)]
     public async Task<IActionResult> CreateOrder(Guid checkoutId, [FromBody] DeliveryInformationVm deliveryInformationVm) =>
         this.ToActionResult(await _checkoutService.PlaceOrder(checkoutId, deliveryInformationVm), id => Created($"/api/orders/{id}", new { id }));
 
+    /// <summary>Saved addresses of a customer.</summary>
     [HttpGet("api/users/{userId}/addresses")]
+    [ProducesResponseType<CustomerAddresses>(StatusCodes.Status200OK)]
     public async Task<IActionResult> UserAddress(long userId) =>
         await _checkoutService.GetCustomerAddresses(userId) is { } addresses ? Ok(addresses) : NotFound();
 }

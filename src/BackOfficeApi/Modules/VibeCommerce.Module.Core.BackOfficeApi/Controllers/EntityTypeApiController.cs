@@ -17,6 +17,8 @@ public class EntityTypeApiController(ILookupAdminService lookupService) : Contro
 {
     private readonly ILookupAdminService _lookupService = lookupService;
 
+    /// <summary>Entity types a menu item can link to.</summary>
     [HttpGet("menuable")]
+    [ProducesResponseType<IList<Option<string>>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> GetMenuable() => Ok(await _lookupService.GetMenuableEntityTypes());
 }

@@ -40,15 +40,18 @@ public class VendorApiController(IVendorPortalService portal, UserManager<User> 
     [ProducesResponseType(typeof(PortalPage<VendorOrderItem>), StatusCodes.Status200OK)]
     public async Task<IActionResult> Orders([FromQuery] VendorListQuery query) => Answer(await _portal.GetOrders(UserId, query));
 
+    /// <summary>Gets an order of the vendor.</summary>
     [HttpGet("orders/{id:long}")]
     [ProducesResponseType(typeof(VendorOrderDetail), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Order(long id) => Answer(await _portal.GetOrder(UserId, id));
 
+    /// <summary>A page of the vendor's products.</summary>
     [HttpGet("products")]
     [ProducesResponseType(typeof(PortalPage<VendorProductItem>), StatusCodes.Status200OK)]
     public async Task<IActionResult> Products([FromQuery] VendorListQuery query) => Answer(await _portal.GetProducts(UserId, query));
 
+    /// <summary>Warehouses of the vendor.</summary>
     [HttpGet("warehouses")]
     [ProducesResponseType(typeof(IList<VendorWarehouse>), StatusCodes.Status200OK)]
     public async Task<IActionResult> Warehouses() => Answer(await _portal.GetWarehouses(UserId));
@@ -58,6 +61,7 @@ public class VendorApiController(IVendorPortalService portal, UserManager<User> 
     [ProducesResponseType(typeof(PortalPage<VendorStockItem>), StatusCodes.Status200OK)]
     public async Task<IActionResult> Stock([FromQuery] VendorListQuery query) => Answer(await _portal.GetStock(UserId, query));
 
+    /// <summary>A page of the vendor's shipments.</summary>
     [HttpGet("shipments")]
     [ProducesResponseType(typeof(PortalPage<VendorShipmentItem>), StatusCodes.Status200OK)]
     public async Task<IActionResult> Shipments([FromQuery] VendorListQuery query) => Answer(await _portal.GetShipments(UserId, query));

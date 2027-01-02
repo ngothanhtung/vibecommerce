@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
@@ -6,8 +7,10 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.OpenApi;
 using Scalar.AspNetCore;
 using VibeCommerce.Hosting;
+using VibeCommerce.Hosting.OpenApi;
 using VibeCommerce.Infrastructure.Modules;
 using VibeCommerce.Infrastructure.Web.ModelBinders;
 using VibeCommerce.Module.Core.FrontStorePosApi;
@@ -51,13 +54,22 @@ services
     .AddControllers(options => options.ModelBinderProviders.Insert(0, new InvariantDecimalModelBinderProvider()))
     .AddVibeModuleParts();
 services.AddProblemDetails();
-services.AddOpenApi(options => options.AddDocumentTransformer((document, _, _) =>
+services.AddOpenApi(options => options.AddVibeDocument(new VibeApiDescription
 {
-    document.Info.Title = "VibeCommerce POS API";
-    document.Info.Version = "v1";
-    document.Info.Description = "Cash register API for the VibeCommerce POS desktop app. Pair the device with POST /pos/v1/devices/pair, "
-        + "then send \"X-Pos-Device: {deviceId}.{secret}\" and \"Authorization: Bearer {accessToken}\" on every request.";
-    return System.Threading.Tasks.Task.CompletedTask;
+    Title = "VibeCommerce POS API",
+    Description = "Cash register API for the VibeCommerce POS desktop app. Pair the device with POST /pos/v1/devices/pair, "
+        + "then send \"X-Pos-Device: {deviceId}.{secret}\" and \"Authorization: Bearer {accessToken}\" on every request.",
+    Server = "https://localhost:7400",
+    ClosedByDefault = true,
+    OpenPaths = ["/pos/v1/health", "/pos/v1/devices/pair"],
+    ClientSchemes = new Dictionary<string, OpenApiSecurityScheme>
+    {
+        ["Device"] = new() { Type = SecuritySchemeType.ApiKey, In = ParameterLocation.Header, Name = "X-Pos-Device", Description = "{deviceId}.{secret} answered by POST /pos/v1/devices/pair." }
+    },
+    AccountSchemes = new Dictionary<string, OpenApiSecurityScheme>
+    {
+        ["Bearer"] = new() { Type = SecuritySchemeType.Http, Scheme = "bearer", Description = "accessToken of POST /pos/v1/auth/login, only valid on the device it was issued on. Lasts 15 minutes; renew it with POST /pos/v1/auth/refresh." }
+    }
 }));
 
 var app = builder.Build();

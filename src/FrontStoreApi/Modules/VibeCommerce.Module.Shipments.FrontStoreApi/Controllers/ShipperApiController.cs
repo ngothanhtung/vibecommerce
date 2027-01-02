@@ -36,6 +36,11 @@ public class ShipperApiController(IShipperPortalService portal, IShipmentQuerySe
         public double Longitude { get; set; }
     }
 
+    public class LocationReportDto
+    {
+        public int Updated { get; set; }
+    }
+
     /// <summary>The shipper and their workload (to pick up, on the way, delivered today, cash to hand over).</summary>
     [HttpGet("me")]
     [ProducesResponseType(typeof(ShipperSummary), StatusCodes.Status200OK)]
@@ -74,12 +79,12 @@ public class ShipperApiController(IShipperPortalService portal, IShipmentQuerySe
 
     /// <summary>The phone's position (send it every 20–30 s while delivering); recorded on the deliveries on the road.</summary>
     [HttpPost("location")]
-    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType<LocationReportDto>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
     public async Task<IActionResult> Location(LocationRequest request)
     {
         var result = await _portal.ReportLocation(UserId, request.Latitude, request.Longitude);
-        return result.Success ? Ok(new { updated = result.Value }) : Problem(result.Error);
+        return result.Success ? Ok(new LocationReportDto { Updated = result.Value }) : Problem(result.Error);
     }
 
     private IActionResult Answer<T>(Result<T> result) => result.Success ? Ok(result.Value) : Problem(result.Error);

@@ -19,17 +19,25 @@ public class CustomerGroupApiController(ICustomerGroupAdminService customerGroup
 {
     private readonly ICustomerGroupAdminService _customerGroupService = customerGroupService;
 
+    /// <summary>A page of customer groups, filtered and sorted.</summary>
     [HttpPost("grid")]
+    [ProducesResponseType<SmartTableResult<CustomerGroupListItem>>(StatusCodes.Status200OK)]
     public IActionResult List([FromBody] SmartTableParam param) => Json(_customerGroupService.GetGrid(param));
 
+    /// <summary>Lists customer groups.</summary>
     [HttpGet]
+    [ProducesResponseType<IList<Option<long>>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> Get() => Json(await _customerGroupService.GetAll());
 
+    /// <summary>Gets a customer group.</summary>
     [HttpGet("{id}")]
+    [ProducesResponseType<CustomerGroupForm>(StatusCodes.Status200OK)]
     public async Task<IActionResult> Get(long id) => await _customerGroupService.Get(id) is { } model ? Json(model) : NotFound();
 
+    /// <summary>Creates a customer group.</summary>
     [RequirePermission(Permissions.CustomersManage)]
     [HttpPost]
+    [ProducesResponseType(StatusCodes.Status201Created)]
     public async Task<IActionResult> Post([FromBody] CustomerGroupForm model)
     {
         if (!ModelState.IsValid)
@@ -41,8 +49,10 @@ public class CustomerGroupApiController(ICustomerGroupAdminService customerGroup
         return CreatedAtAction(nameof(Get), new { id }, null);
     }
 
+    /// <summary>Updates a customer group.</summary>
     [RequirePermission(Permissions.CustomersManage)]
     [HttpPut("{id}")]
+    [ProducesResponseType(StatusCodes.Status202Accepted)]
     public async Task<IActionResult> Put(long id, [FromBody] CustomerGroupForm model)
     {
         if (!ModelState.IsValid)
@@ -53,7 +63,9 @@ public class CustomerGroupApiController(ICustomerGroupAdminService customerGroup
         return this.ToActionResult(await _customerGroupService.Update(id, model), Accepted);
     }
 
+    /// <summary>Deletes a customer group.</summary>
     [RequirePermission(Permissions.CustomersManage)]
     [HttpDelete("{id}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> Delete(long id) => this.ToActionResult(await _customerGroupService.Delete(id), NoContent);
 }

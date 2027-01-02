@@ -83,6 +83,7 @@ public class AffiliateProgramApiController(IAffiliateProgramService program, IWo
 
     private static ShortLinkDto ToDto(AffiliateShortLinkLine x) => new(x.Id, x.Code, x.Path, x.Name, x.Source, x.Clicks, x.LastClickedOn, x.CreatedOn);
 
+    /// <summary>Gets the shopper's affiliate account: status, links, tier, rates and balance.</summary>
     [HttpGet]
     [ProducesResponseType<AccountDto>(StatusCodes.Status200OK)]
     public async Task<IActionResult> Get()
@@ -148,6 +149,7 @@ public class AffiliateProgramApiController(IAffiliateProgramService program, IWo
             [.. d.Sources.Select(x => new SourceDto(x.Source, x.Clicks))]));
     }
 
+    /// <summary>A page of the affiliate's commissions; customer names are masked.</summary>
     [HttpGet("commissions")]
     [ProducesResponseType<CommissionsDto>(StatusCodes.Status200OK)]
     public async Task<IActionResult> Commissions(int page = 1, int pageSize = 20)
@@ -160,6 +162,7 @@ public class AffiliateProgramApiController(IAffiliateProgramService program, IWo
             result.Page, result.PageSize, result.Total));
     }
 
+    /// <summary>Payouts of the affiliate.</summary>
     [HttpGet("payouts")]
     [ProducesResponseType<IList<PayoutDto>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> Payouts()
@@ -180,6 +183,7 @@ public class AffiliateProgramApiController(IAffiliateProgramService program, IWo
         return result.Success ? StatusCode(StatusCodes.Status201Created, new { id = result.Value }) : Fail(result.Error == ResultErrors.NotFound ? AffiliateErrors.NotAffiliate : result.Error);
     }
 
+    /// <summary>Short links of the affiliate, with their opens.</summary>
     [HttpGet("short-links")]
     [ProducesResponseType<IList<ShortLinkDto>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> ShortLinks()
@@ -202,6 +206,7 @@ public class AffiliateProgramApiController(IAffiliateProgramService program, IWo
         return result.Success ? StatusCode(StatusCodes.Status201Created, ToDto(result.Value)) : Fail(result.Error);
     }
 
+    /// <summary>Deletes a short link.</summary>
     [HttpDelete("short-links/{id:long}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]

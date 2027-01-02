@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using System.Threading.Tasks;
 using VibeCommerce.Module.PaymentPaypalExpress.Models;
@@ -17,11 +18,15 @@ public class PaypalExpressApiController(IPaymentProviderAdminService paymentProv
 {
     private readonly IPaymentProviderAdminService _paymentProviderService = paymentProviderService;
 
+    /// <summary>Gets the PayPal settings.</summary>
     [HttpGet("config")]
+    [ProducesResponseType<PaypalExpressConfigForm>(StatusCodes.Status200OK)]
     public async Task<IActionResult> Config() =>
         await _paymentProviderService.GetSettings<PaypalExpressConfigForm>(PaymentProviderHelper.PaypalExpressProviderId) is { } settings ? Ok(settings) : NotFound();
 
+    /// <summary>Saves the PayPal settings.</summary>
     [HttpPut("config")]
+    [ProducesResponseType(StatusCodes.Status202Accepted)]
     public async Task<IActionResult> Config([FromBody] PaypalExpressConfigForm model)
     {
         if (!ModelState.IsValid)

@@ -280,6 +280,7 @@ public class CheckoutsApiController(
         return CreatedAtAction(nameof(Get), new { id = checkout.Id }, dto);
     }
 
+    /// <summary>Gets a checkout of the shopper: lines, totals, coupon, gift cards and points.</summary>
     [HttpGet("{id:guid}")]
     [ProducesResponseType(typeof(CheckoutDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -292,7 +293,7 @@ public class CheckoutsApiController(
 
     /// <summary>Shipping methods and tax for an address; also selects the shipping method on the checkout.</summary>
     [HttpPost("{id:guid}/shipping-quote")]
-    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType<ShippingQuoteDto>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
     public async Task<IActionResult> ShippingQuote(Guid id, ShippingQuoteRequest request)

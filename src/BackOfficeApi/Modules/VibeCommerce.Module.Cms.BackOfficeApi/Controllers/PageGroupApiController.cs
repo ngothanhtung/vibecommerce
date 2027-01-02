@@ -1,5 +1,6 @@
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using VibeCommerce.Infrastructure.Web;
 using VibeCommerce.Module.Cms.BackOffice.Services;
@@ -17,14 +18,20 @@ public class PageGroupApiController(IPageCategoryAdminService service) : Control
 {
     private readonly IPageCategoryAdminService _service = service;
 
+    /// <summary>Lists page groups.</summary>
     [HttpGet]
+    [ProducesResponseType<System.Collections.Generic.IList<PageGroupListItem>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> Get() => Json(await _service.GetGroups());
 
+    /// <summary>Gets a page group.</summary>
     [HttpGet("{id}")]
+    [ProducesResponseType<PageGroupForm>(StatusCodes.Status200OK)]
     public async Task<IActionResult> Get(long id) => await _service.GetGroup(id) is { } model ? Json(model) : NotFound();
 
+    /// <summary>Creates a page group.</summary>
     [RequirePermission(Permissions.PagesManage)]
     [HttpPost]
+    [ProducesResponseType<CreatedId>(StatusCodes.Status201Created)]
     public async Task<IActionResult> Post([FromBody] PageGroupForm model)
     {
         if (!ModelState.IsValid)
@@ -36,8 +43,10 @@ public class PageGroupApiController(IPageCategoryAdminService service) : Control
         return CreatedAtAction(nameof(Get), new { id }, new { id });
     }
 
+    /// <summary>Updates a page group.</summary>
     [RequirePermission(Permissions.PagesManage)]
     [HttpPut("{id}")]
+    [ProducesResponseType(StatusCodes.Status202Accepted)]
     public async Task<IActionResult> Put(long id, [FromBody] PageGroupForm model)
     {
         if (!ModelState.IsValid)
@@ -48,7 +57,9 @@ public class PageGroupApiController(IPageCategoryAdminService service) : Control
         return this.ToActionResult(await _service.UpdateGroup(id, model), Accepted);
     }
 
+    /// <summary>Deletes a page group.</summary>
     [RequirePermission(Permissions.PagesManage)]
     [HttpDelete("{id}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> Delete(long id) => this.ToActionResult(await _service.DeleteGroup(id), NoContent);
 }

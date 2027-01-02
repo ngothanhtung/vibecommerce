@@ -17,6 +17,7 @@ public class DashboardApiController(ISalesReportService salesReportService) : Co
 {
     private readonly ISalesReportService _salesReportService = salesReportService;
 
+    /// <summary>Key figures and daily revenue for the home page.</summary>
     [HttpGet("sales")]
     public Task<SalesReport> Sales() => _salesReportService.GetSales();
 }

@@ -1,4 +1,5 @@
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using VibeCommerce.Infrastructure.Security;
 using VibeCommerce.Infrastructure.Web;
@@ -17,11 +18,15 @@ public class SecurityApiController(ISecurityAdminService securityService) : Cont
 {
     private readonly ISecurityAdminService _securityService = securityService;
 
+    /// <summary>Gets the security settings of the back office.</summary>
     [HttpGet]
+    [ProducesResponseType<SecuritySettings>(StatusCodes.Status200OK)]
     public IActionResult Get() => Json(_securityService.GetSettings());
 
+    /// <summary>Saves the security settings of the back office.</summary>
     [RequirePermission(Permissions.StaffManage)]
     [HttpPut]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> Put([FromBody] SecuritySettings model) => this.ToActionResult(await _securityService.SaveSettings(model), NoContent);
 }
 
@@ -33,6 +38,8 @@ public class AuditLogApiController(ISecurityAdminService securityService) : Cont
 {
     private readonly ISecurityAdminService _securityService = securityService;
 
+    /// <summary>A page of audit log entries, filtered and sorted.</summary>
     [HttpPost("grid")]
+    [ProducesResponseType<SmartTableResult<BackOffice.ViewModels.AuditLogItem>>(StatusCodes.Status200OK)]
     public IActionResult Grid([FromBody] SmartTableParam param) => Json(_securityService.GetAuditLog(param));
 }

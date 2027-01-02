@@ -39,6 +39,7 @@ public class PosShiftApiController(IPosShiftService shiftService, IPosContext po
 
     private string RegisterText => _posContext.Device.RegisterCode;
 
+    /// <summary>Gets the open shift of the register.</summary>
     [HttpGet("current")]
     [ProducesResponseType(typeof(CurrentShiftResponse), StatusCodes.Status200OK)]
     public async Task<IActionResult> Current()
@@ -64,6 +65,7 @@ public class PosShiftApiController(IPosShiftService shiftService, IPosContext po
         return StatusCode(StatusCodes.Status201Created, result.Value);
     }
 
+    /// <summary>Records cash put into or taken out of the drawer.</summary>
     [HttpPost("current/cash-movements")]
     [ProducesResponseType(typeof(PosShiftMovement), StatusCodes.Status201Created)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status422UnprocessableEntity)]

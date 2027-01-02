@@ -20,7 +20,7 @@ public class PosCustomerApiController(IPosCustomerService customers, IAuditLogge
     private readonly IPosCustomerService _customers = customers;
     private readonly IAuditLogger _audit = audit;
 
-    /// <summary>By phone (account or address book), email (text with "@") or name; at most 20.</summary>
+    /// <summary>Finds customers by phone (account or address book), email (text with "@") or name; at most 20.</summary>
     [HttpGet]
     [ProducesResponseType(typeof(IList<PosCustomer>), StatusCodes.Status200OK)]
     public async Task<IActionResult> Search([FromQuery] string q) => Ok(await _customers.Search(q));

@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using System.Threading.Tasks;
 using VibeCommerce.Module.PaymentBraintree.Models;
@@ -18,11 +19,15 @@ public class BraintreeApiController(IPaymentProviderAdminService paymentProvider
 {
     private readonly IPaymentProviderAdminService _paymentProviderService = paymentProviderService;
 
+    /// <summary>Gets the Braintree settings.</summary>
     [HttpGet("config")]
+    [ProducesResponseType<BraintreeConfigForm>(StatusCodes.Status200OK)]
     public async Task<IActionResult> Config() =>
         await _paymentProviderService.GetSettings<BraintreeConfigForm>(PaymentProviderHelper.BraintreeProviderId) is { } settings ? Ok(settings) : NotFound();
 
+    /// <summary>Saves the Braintree settings.</summary>
     [HttpPut("config")]
+    [ProducesResponseType(StatusCodes.Status202Accepted)]
     public async Task<IActionResult> Config([FromBody] BraintreeConfigForm model)
     {
         if (!ModelState.IsValid)

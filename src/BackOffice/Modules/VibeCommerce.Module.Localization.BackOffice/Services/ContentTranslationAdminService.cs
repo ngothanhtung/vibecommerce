@@ -14,7 +14,7 @@ namespace VibeCommerce.Module.Localization.BackOffice.Services;
 
 /// <summary>
 /// Translations of content fields (t_vibecommerce_localization_localized_content_properties) for the entity types listed in
-/// <see cref="Types"/>. The storefront reads them through IContentLocalizationService; entity values are the
+/// <c>ContentTranslationAdminService.Types</c>. The storefront reads them through IContentLocalizationService; entity values are the
 /// default-language originals. Product, category, page and contact-area translations have their own endpoints.
 /// </summary>
 public interface IContentTranslationAdminService

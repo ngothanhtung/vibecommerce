@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using VibeCommerce.Infrastructure.Security;
 using VibeCommerce.Infrastructure.Web;
@@ -17,24 +18,29 @@ public class StockApiController(IInventoryAdminService inventoryService) : Contr
 {
     private readonly IInventoryAdminService _inventoryService = inventoryService;
 
+    /// <summary>A page of the stock of a warehouse: on hand, held and available.</summary>
     [HttpPost("grid")]
+    [ProducesResponseType<SmartTableResult<StockGridItem>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> List(long warehouseId, [FromBody] SmartTableParam param) =>
         this.ToActionResult(await _inventoryService.GetStockGrid(warehouseId, param), stocks => Ok(stocks));
 
     /// <summary>Quick adjustments of one warehouse (each with a reason); written to the ledger as "adjustment".</summary>
     [RequirePermission(Permissions.InventoryApprove)]
     [HttpPut]
+    [ProducesResponseType(StatusCodes.Status202Accepted)]
     public async Task<IActionResult> Put(long warehouseId, [FromBody] IList<StockVm> stockVms) =>
         this.ToActionResult(await _inventoryService.AdjustStock(warehouseId, stockVms), Accepted);
 
     /// <summary>Reorder levels (low-stock alerts) of products in one warehouse.</summary>
     [RequirePermission(Permissions.InventoryManage)]
     [HttpPut("min")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> PutMin(long warehouseId, [FromBody] IList<StockMinForm> items) =>
         this.ToActionResult(await _inventoryService.SetMinQuantities(warehouseId, items), NoContent);
 
     /// <summary>Stock of a product in every warehouse.</summary>
     [HttpGet("/api/products/{productId}/stock")]
+    [ProducesResponseType<IList<ProductStockRow>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> ProductStock(long productId) => Ok(await _inventoryService.GetProductStock(productId));
 }
 
@@ -46,15 +52,19 @@ public class StockLedgerApiController(IStockLedgerAdminService ledger) : Control
 {
     private readonly IStockLedgerAdminService _ledger = ledger;
 
+    /// <summary>A page of stock movements, filtered and sorted.</summary>
     [HttpPost("grid")]
+    [ProducesResponseType<SmartTableResult<StockLedgerItem>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> Grid([FromBody] SmartTableParam param) => Ok(await _ledger.GetGrid(param));
 
     /// <summary>Stock card of a product in a warehouse; from/to "yyyy-MM-dd" (default: this month).</summary>
     [HttpGet("card")]
+    [ProducesResponseType<StockCard>(StatusCodes.Status200OK)]
     public async Task<IActionResult> Card(long warehouseId, long productId, string from, string to) =>
         this.ToActionResult(await _ledger.GetStockCard(warehouseId, productId, from, to), card => Ok(card));
 
     /// <summary>Opening – in – out – closing per product over a period, with values and the cost of goods sold.</summary>
     [HttpGet("report")]
+    [ProducesResponseType<StockReport>(StatusCodes.Status200OK)]
     public async Task<IActionResult> Report([FromQuery] StockReportFilter filter) => Ok(await _ledger.GetReport(filter));
 }

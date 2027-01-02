@@ -21,13 +21,39 @@ public class PagesApiController(
     private readonly IPageCategoryService _pageCategoryService = pageCategoryService;
     private readonly IContentLocalizationService _contentLocalizationService = contentLocalizationService;
 
+    public class PageMetaDto
+    {
+        public string Title { get; set; }
+
+        public string Keywords { get; set; }
+
+        public string Description { get; set; }
+    }
+
+    public class PageDto
+    {
+        public long Id { get; set; }
+
+        public string Name { get; set; }
+
+        public string Slug { get; set; }
+
+        public string Body { get; set; }
+
+        public PageMetaDto Meta { get; set; }
+
+        public System.Collections.Generic.IList<PageLink> Categories { get; set; }
+
+        public System.Collections.Generic.IList<PageLink> SectionPages { get; set; }
+    }
+
     /// <summary>
     /// A published CMS page; <c>body</c> is sanitised HTML. <c>categories</c>: its page category and that category's
     /// parents, root first (breadcrumb; empty without a category); <c>sectionPages</c>: published pages of the same
     /// category, this one included.
     /// </summary>
     [HttpGet("{id:long}")]
-    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType<PageDto>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Get(long id)
     {
@@ -38,13 +64,13 @@ public class PagesApiController(
         }
 
         var categories = await _pageCategoryService.GetTrail(page.PageCategoryId);
-        return Ok(new
+        return Ok(new PageDto
         {
-            page.Id,
+            Id = page.Id,
             Name = _contentLocalizationService.GetLocalizedProperty(page, nameof(page.Name), page.Name),
-            page.Slug,
+            Slug = page.Slug,
             Body = _contentLocalizationService.GetLocalizedProperty(page, nameof(page.Body), page.Body),
-            Meta = new { Title = page.MetaTitle, Keywords = page.MetaKeywords, Description = page.MetaDescription },
+            Meta = new PageMetaDto { Title = page.MetaTitle, Keywords = page.MetaKeywords, Description = page.MetaDescription },
             Categories = categories,
             SectionPages = categories.Count > 0 ? await _pageCategoryService.GetPublishedPages(categories[^1].Id) : []
         });

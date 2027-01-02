@@ -25,6 +25,7 @@ public class CommonApiController(IMediaLibraryAdminService mediaLibrary) : Contr
     [HttpPost("upload")]
     [RequestSizeLimit(MaxUploadBytes)]
     [RequestFormLimits(MultipartBodyLengthLimit = MaxUploadBytes)]
+    [ProducesResponseType<IReadOnlyList<BackOffice.ViewModels.MediaLibraryItemVm>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> Upload([FromForm] List<IFormFile> files, [FromQuery] string source) =>
         this.ToActionResult(await _mediaLibrary.Upload(files, source), items => Ok(items));
 }

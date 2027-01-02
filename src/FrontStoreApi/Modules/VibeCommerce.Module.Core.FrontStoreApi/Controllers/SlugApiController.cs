@@ -17,14 +17,26 @@ public class SlugApiController(IRepository<Entity> entityRepository) : StoreApiC
 {
     private readonly IRepository<Entity> _entityRepository = entityRepository;
 
+    public class SlugDto
+    {
+        public string Slug { get; set; }
+
+        public string EntityType { get; set; }
+
+        public long EntityId { get; set; }
+
+        public string Name { get; set; }
+    }
+
+    /// <summary>Resolves a storefront address to the record it shows.</summary>
     [HttpGet("{slug}")]
-    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType<SlugDto>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Get(string slug)
     {
         var entity = await _entityRepository.Query()
             .Where(x => x.Slug == slug)
-            .Select(x => new { x.Slug, EntityType = x.EntityTypeId, x.EntityId, x.Name })
+            .Select(x => new SlugDto { Slug = x.Slug, EntityType = x.EntityTypeId, EntityId = x.EntityId, Name = x.Name })
             .FirstOrDefaultAsync();
         return entity == null ? NotFound() : Ok(entity);
     }

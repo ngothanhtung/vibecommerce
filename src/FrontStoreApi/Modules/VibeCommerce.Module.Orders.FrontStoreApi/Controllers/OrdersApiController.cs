@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
@@ -49,7 +50,163 @@ public class OrdersApiController(IRepository<Order> orderRepository, IWorkContex
         public int ItemCount { get; set; }
     }
 
-    /// <summary>Newest first.</summary>
+    public class OrderDetailTotalsDto
+    {
+        public decimal SubTotal { get; set; }
+
+        public decimal DiscountAmount { get; set; }
+
+        public decimal ShippingFeeAmount { get; set; }
+
+        public decimal TaxAmount { get; set; }
+
+        public decimal PaymentFeeAmount { get; set; }
+
+        /// <summary>Value of the reward points used, already taken off OrderTotal.</summary>
+        public decimal RedeemedRewardPointsAmount { get; set; }
+
+        /// <summary>Paid with gift cards (after the points), already taken off OrderTotal.</summary>
+        public decimal GiftCardAmount { get; set; }
+
+        public decimal OrderTotal { get; set; }
+
+        public string SubTotalText { get; set; }
+
+        public string DiscountAmountText { get; set; }
+
+        public string ShippingFeeAmountText { get; set; }
+
+        public string TaxAmountText { get; set; }
+
+        public string PaymentFeeAmountText { get; set; }
+
+        public string RedeemedRewardPointsAmountText { get; set; }
+
+        public string GiftCardAmountText { get; set; }
+
+        public string OrderTotalText { get; set; }
+    }
+
+    public class OrderDetailViewedCurrencyDto
+    {
+        public string Code { get; set; }
+
+        public decimal? Rate { get; set; }
+
+        public string OrderTotalText { get; set; }
+    }
+
+    public class OrderDetailRewardPointsDto
+    {
+        public int RedeemedPoints { get; set; }
+
+        /// <summary>Points earned once the order reached the store's awarded status (0 before).</summary>
+        public int EarnedPoints { get; set; }
+
+        /// <summary>Canceled or refunded: earned points taken back, spent points given back.</summary>
+        public bool EarnedReversed { get; set; }
+
+        public bool RedeemedReturned { get; set; }
+    }
+
+    public class OrderDetailGiftCardDto
+    {
+        public string Code { get; set; }
+
+        public decimal Amount { get; set; }
+
+        public string AmountText { get; set; }
+
+        public bool Returned { get; set; }
+    }
+
+    public class OrderDetailShippingAddressDto
+    {
+        public string ContactName { get; set; }
+
+        public string Phone { get; set; }
+
+        public string AddressLine1 { get; set; }
+
+        public string AddressLine2 { get; set; }
+
+        public string City { get; set; }
+
+        public string ZipCode { get; set; }
+
+        public string DistrictName { get; set; }
+
+        public string StateOrProvinceName { get; set; }
+
+        public string CountryName { get; set; }
+    }
+
+    public class OrderDetailItemOptionDto
+    {
+        public string Name { get; set; }
+
+        public string Value { get; set; }
+    }
+
+    public class OrderDetailItemDto
+    {
+        public long ProductId { get; set; }
+
+        public string ProductName { get; set; }
+
+        public string ImageUrl { get; set; }
+
+        public IEnumerable<OrderDetailItemOptionDto> Options { get; set; }
+
+        public int Quantity { get; set; }
+
+        public decimal ProductPrice { get; set; }
+
+        public string ProductPriceText { get; set; }
+
+        public decimal LineTotal { get; set; }
+
+        public string LineTotalText { get; set; }
+
+        /// <summary>Gift card lines: who the cards are for.</summary>
+        public string GiftCardRecipient { get; set; }
+    }
+
+    public class OrderDetailDto
+    {
+        public long Id { get; set; }
+
+        public DateTimeOffset CreatedOn { get; set; }
+
+        public string Status { get; set; }
+
+        public string PaymentMethod { get; set; }
+
+        public string ShippingMethod { get; set; }
+
+        public string OrderNote { get; set; }
+
+        public string CouponCode { get; set; }
+
+        /// <summary>True: GET orders/{id}/return gives the return form.</summary>
+        public bool CanRequestReturn { get; set; }
+
+        public OrderDetailTotalsDto Totals { get; set; }
+
+        /// <summary>The currency the shopper saw when ordering, if not the store's: the total at that day's rate.</summary>
+        public OrderDetailViewedCurrencyDto ViewedCurrency { get; set; }
+
+        public OrderDetailRewardPointsDto RewardPoints { get; set; }
+
+        /// <summary>Gift cards that paid part of the order; returned = given back (order canceled or refunded).</summary>
+        public IEnumerable<OrderDetailGiftCardDto> GiftCards { get; set; }
+
+        public OrderDetailShippingAddressDto ShippingAddress { get; set; }
+
+        public IEnumerable<OrderDetailItemDto> Items { get; set; }
+    }
+
+    /// <summary>Lists the orders of the shopper, newest first.</summary>
     [HttpGet]
     public async Task<PagedResult<OrderSummaryDto>> List([FromQuery] int page = 1, [FromQuery] int pageSize = 20)
     {
@@ -80,8 +237,9 @@ public class OrdersApiController(IRepository<Order> orderRepository, IWorkContex
         };
     }
 
+    /// <summary>Gets an order of the shopper: totals, lines, address, points and gift cards.</summary>
     [HttpGet("{id:long}")]
-    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType<OrderDetailDto>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Get(long id)
     {
@@ -103,29 +261,26 @@ public class OrdersApiController(IRepository<Order> orderRepository, IWorkContex
         var canRequestReturn = await _returnRequestService.CanRequestReturn(order.Id, user.Id);
         var points = await _rewardPointsService.ForOrder(order.Id);
         var giftCards = await _giftCardService.ForOrder(order.Id);
-        return Ok(new
+        return Ok(new OrderDetailDto
         {
-            order.Id,
-            order.CreatedOn,
+            Id = order.Id,
+            CreatedOn = order.CreatedOn,
             Status = order.OrderStatus.ToString(),
-            order.PaymentMethod,
-            order.ShippingMethod,
-            order.OrderNote,
-            order.CouponCode,
-            // True: GET orders/{id}/return gives the return form.
+            PaymentMethod = order.PaymentMethod,
+            ShippingMethod = order.ShippingMethod,
+            OrderNote = order.OrderNote,
+            CouponCode = order.CouponCode,
             CanRequestReturn = canRequestReturn,
-            Totals = new
+            Totals = new OrderDetailTotalsDto
             {
-                order.SubTotal,
-                order.DiscountAmount,
-                order.ShippingFeeAmount,
-                order.TaxAmount,
-                order.PaymentFeeAmount,
-                // Value of the reward points used, already taken off OrderTotal.
-                order.RedeemedRewardPointsAmount,
-                // Paid with gift cards (after the points), already taken off OrderTotal.
-                order.GiftCardAmount,
-                order.OrderTotal,
+                SubTotal = order.SubTotal,
+                DiscountAmount = order.DiscountAmount,
+                ShippingFeeAmount = order.ShippingFeeAmount,
+                TaxAmount = order.TaxAmount,
+                PaymentFeeAmount = order.PaymentFeeAmount,
+                RedeemedRewardPointsAmount = order.RedeemedRewardPointsAmount,
+                GiftCardAmount = order.GiftCardAmount,
+                OrderTotal = order.OrderTotal,
                 SubTotalText = Money(order.SubTotal),
                 DiscountAmountText = Money(order.DiscountAmount),
                 ShippingFeeAmountText = Money(order.ShippingFeeAmount),
@@ -135,48 +290,43 @@ public class OrdersApiController(IRepository<Order> orderRepository, IWorkContex
                 GiftCardAmountText = Money(order.GiftCardAmount),
                 OrderTotalText = Money(order.OrderTotal)
             },
-            // The currency the shopper saw when ordering, if not the store's: the total at that day's rate.
-            ViewedCurrency = order.ViewedCurrencyCode == null ? null : new
+            ViewedCurrency = order.ViewedCurrencyCode == null ? null : new OrderDetailViewedCurrencyDto
             {
                 Code = order.ViewedCurrencyCode,
                 Rate = order.ViewedCurrencyRate,
                 OrderTotalText = DisplayCurrency.FormatAt(order.ViewedCurrencyCode, order.ViewedCurrencyRate, order.OrderTotal)
             },
-            RewardPoints = new
+            RewardPoints = new OrderDetailRewardPointsDto
             {
                 RedeemedPoints = order.RedeemedRewardPoints,
-                // Points earned once the order reached the store's awarded status (0 before).
                 EarnedPoints = points.Earned,
-                // Canceled or refunded: earned points taken back, spent points given back.
                 EarnedReversed = points.EarnedReversed,
                 RedeemedReturned = points.RedeemedReturned
             },
-            // Gift cards that paid part of the order; returned = given back (order canceled or refunded).
-            GiftCards = giftCards.Select(x => new { x.Code, Amount = x.UsedAmount, AmountText = Money(x.UsedAmount), x.Returned }),
-            ShippingAddress = address == null ? null : new
+            GiftCards = giftCards.Select(x => new OrderDetailGiftCardDto { Code = x.Code, Amount = x.UsedAmount, AmountText = Money(x.UsedAmount), Returned = x.Returned }),
+            ShippingAddress = address == null ? null : new OrderDetailShippingAddressDto
             {
-                address.ContactName,
-                address.Phone,
-                address.AddressLine1,
-                address.AddressLine2,
-                address.City,
-                address.ZipCode,
+                ContactName = address.ContactName,
+                Phone = address.Phone,
+                AddressLine1 = address.AddressLine1,
+                AddressLine2 = address.AddressLine2,
+                City = address.City,
+                ZipCode = address.ZipCode,
                 DistrictName = address.District?.Name,
                 StateOrProvinceName = address.StateOrProvince?.Name,
                 CountryName = address.Country?.Name
             },
-            Items = order.OrderItems.Select(i => new
+            Items = order.OrderItems.Select(i => new OrderDetailItemDto
             {
-                i.ProductId,
+                ProductId = i.ProductId,
                 ProductName = _contentLocalization.GetLocalizedProperty(nameof(Product), i.ProductId, nameof(Product.Name), i.Product.Name),
                 ImageUrl = AbsoluteUrl(_mediaService.GetThumbnailUrl(i.Product.ThumbnailImage)),
-                Options = i.Product.OptionCombinations.OrderBy(o => o.SortIndex).Select(o => new { Name = o.Option.Name, o.Value }),
-                i.Quantity,
-                i.ProductPrice,
+                Options = i.Product.OptionCombinations.OrderBy(o => o.SortIndex).Select(o => new OrderDetailItemOptionDto { Name = o.Option.Name, Value = o.Value }),
+                Quantity = i.Quantity,
+                ProductPrice = i.ProductPrice,
                 ProductPriceText = Money(i.ProductPrice),
                 LineTotal = i.Quantity * i.ProductPrice,
                 LineTotalText = Money(i.Quantity * i.ProductPrice),
-                // Gift card lines: who the cards are for.
                 GiftCardRecipient = GiftCardInfo.Parse(i.GiftCardInfo) is { } info ? info.RecipientName ?? info.RecipientEmail : null
             })
         });

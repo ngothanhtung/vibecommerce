@@ -136,6 +136,19 @@ public class CartApiController(ICartService cartService, IWorkContext workContex
         public string Code { get; set; }
     }
 
+    public class CouponCheckDto
+    {
+        public string CouponCode { get; set; }
+
+        public string CouponRuleName { get; set; }
+
+        public decimal DiscountAmount { get; set; }
+
+        public string DiscountText { get; set; }
+
+        public bool AppliesToShipping { get; set; }
+    }
+
     /// <summary>The cart (empty without a shopper; never creates a guest).</summary>
     [HttpGet]
     public async Task<CartDto> Get()
@@ -224,6 +237,7 @@ public class CartApiController(ICartService cartService, IWorkContext workContex
         return Ok(Map(await _cartService.GetCartDetails(user.Id)));
     }
 
+    /// <summary>Removes a line from the cart.</summary>
     [HttpDelete("items/{id:long}")]
     [ProducesResponseType(typeof(CartDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -240,7 +254,7 @@ public class CartApiController(ICartService cartService, IWorkContext workContex
 
     /// <summary>Checks a coupon against the cart and returns the discount on the goods with it (automatic discounts included; pass the code when creating the checkout). <c>appliesToShipping</c>: the coupon discounts the shipping fee, known at checkout.</summary>
     [HttpPost("coupon")]
-    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType<CouponCheckDto>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
     public async Task<IActionResult> CheckCoupon(CouponRequest request)
     {
@@ -258,11 +272,11 @@ public class CartApiController(ICartService cartService, IWorkContext workContex
 
         // A shipping coupon gives its discount once the shipping fee is known (checkout).
         var appliesToShipping = result.CouponDiscountType == DiscountType.AssignedToShipping;
-        return Ok(new
+        return Ok(new CouponCheckDto
         {
-            result.CouponCode,
-            result.CouponRuleName,
-            result.DiscountAmount,
+            CouponCode = result.CouponCode,
+            CouponRuleName = result.CouponRuleName,
+            DiscountAmount = result.DiscountAmount,
             DiscountText = _currencyService.FormatPrice(result.DiscountAmount),
             AppliesToShipping = appliesToShipping
         });

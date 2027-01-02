@@ -17,6 +17,8 @@ public class WidgetApiController(IWidgetAdminService widgetService) : Controller
 {
     private readonly IWidgetAdminService _widgetService = widgetService;
 
+    /// <summary>Widget types and the pages to create and edit them.</summary>
     [HttpGet]
+    [ProducesResponseType<IList<WidgetTypeItem>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> Get() => Json(await _widgetService.GetWidgetTypes());
 }

@@ -1,5 +1,6 @@
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using VibeCommerce.Infrastructure.Web;
 using VibeCommerce.Infrastructure.Web.SmartTable;
@@ -20,18 +21,25 @@ public class CustomerApiController(ICustomerAdminService customerService) : Cont
 
     /// <summary>Customer picker: also open to staff creating orders.</summary>
     [HttpGet("quick-search")]
+    [ProducesResponseType<System.Collections.Generic.IList<UserQuickSearchItem>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> QuickSearch(UserSearchOption searchOption) => Ok(await _customerService.QuickSearch(searchOption));
 
+    /// <summary>A page of customers, filtered and sorted.</summary>
     [RequirePermission(Permissions.CustomersView)]
     [HttpPost("grid")]
+    [ProducesResponseType<SmartTableResult<CustomerListItem>>(StatusCodes.Status200OK)]
     public IActionResult List([FromBody] SmartTableParam param) => Json(_customerService.GetGrid(param));
 
+    /// <summary>Gets a customer.</summary>
     [RequirePermission(Permissions.CustomersView)]
     [HttpGet("{id}")]
+    [ProducesResponseType<CustomerForm>(StatusCodes.Status200OK)]
     public async Task<IActionResult> Get(long id) => await _customerService.Get(id) is { } model ? Json(model) : NotFound();
 
+    /// <summary>Creates a customer.</summary>
     [RequirePermission(Permissions.CustomersManage)]
     [HttpPost]
+    [ProducesResponseType(StatusCodes.Status201Created)]
     public async Task<IActionResult> Post([FromBody] CustomerForm model)
     {
         if (!ModelState.IsValid)
@@ -42,8 +50,10 @@ public class CustomerApiController(ICustomerAdminService customerService) : Cont
         return this.ToActionResult(await _customerService.Create(model), id => CreatedAtAction(nameof(Get), new { id }, null));
     }
 
+    /// <summary>Updates a customer.</summary>
     [RequirePermission(Permissions.CustomersManage)]
     [HttpPut("{id}")]
+    [ProducesResponseType(StatusCodes.Status202Accepted)]
     public async Task<IActionResult> Put(long id, [FromBody] CustomerForm model)
     {
         if (!ModelState.IsValid)
@@ -54,7 +64,9 @@ public class CustomerApiController(ICustomerAdminService customerService) : Cont
         return this.ToActionResult(await _customerService.Update(id, model), Accepted);
     }
 
+    /// <summary>Deletes a customer.</summary>
     [RequirePermission(Permissions.CustomersManage)]
     [HttpDelete("{id}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> Delete(long id) => this.ToActionResult(await _customerService.Delete(id), NoContent);
 }

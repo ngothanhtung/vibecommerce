@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using System.Threading.Tasks;
 using VibeCommerce.Module.PaymentMomo.Models;
@@ -17,11 +18,15 @@ public class MomoPaymentApiController(IPaymentProviderAdminService paymentProvid
 {
     private readonly IPaymentProviderAdminService _paymentProviderService = paymentProviderService;
 
+    /// <summary>Gets the MoMo settings.</summary>
     [HttpGet("config")]
+    [ProducesResponseType<MomoPaymentConfigForm>(StatusCodes.Status200OK)]
     public async Task<IActionResult> Config() =>
         await _paymentProviderService.GetSettings<MomoPaymentConfigForm>(PaymentProviderHelper.MomoPaymentProviderId) is { } settings ? Ok(settings) : NotFound();
 
+    /// <summary>Saves the MoMo settings.</summary>
     [HttpPut("config")]
+    [ProducesResponseType(StatusCodes.Status202Accepted)]
     public async Task<IActionResult> Config([FromBody] MomoPaymentConfigForm model)
     {
         if (!ModelState.IsValid)

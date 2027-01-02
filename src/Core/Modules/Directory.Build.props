@@ -4,6 +4,9 @@
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
     <ErrorOnDuplicatePublishOutputFiles>false</ErrorOnDuplicatePublishOutputFiles>
+    <!-- The comments in the code are the texts of the API reference (OpenAPI). 1591/1573: not every member needs one. -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591;CS1573</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>

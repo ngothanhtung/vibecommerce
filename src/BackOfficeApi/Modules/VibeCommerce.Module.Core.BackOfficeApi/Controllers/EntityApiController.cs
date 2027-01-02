@@ -17,6 +17,8 @@ public class EntityApiController(ILookupAdminService lookupService) : Controller
 {
     private readonly ILookupAdminService _lookupService = lookupService;
 
+    /// <summary>Records that have a storefront address, by type and name (menu item picker).</summary>
     [HttpGet]
+    [ProducesResponseType<IList<EntityLookupItem>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> Get(string entityTypeId, string name) => Ok(await _lookupService.FindEntities(entityTypeId, name));
 }

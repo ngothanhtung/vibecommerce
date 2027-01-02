@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using VibeCommerce.Infrastructure.Helpers;
 using VibeCommerce.Infrastructure.Web;
@@ -24,11 +25,22 @@ public class ProductWidgetApiController(IWidgetFormService<ProductWidgetForm> wi
 {
     private readonly IWidgetFormService<ProductWidgetForm> _widgetService = widgetService;
 
+    public class ProductWidgetOrderOption
+    {
+        public string Id { get; set; }
+
+        public string Name { get; set; }
+    }
+
+    /// <summary>Gets a product widget.</summary>
     [HttpGet("{id}")]
+    [ProducesResponseType<ProductWidgetForm>(StatusCodes.Status200OK)]
     public async Task<IActionResult> Get(long id) => await _widgetService.Get(id) is { } model ? Json(model) : NotFound();
 
+    /// <summary>Creates a product widget.</summary>
     [RequirePermission(Permissions.WidgetsManage)]
     [HttpPost]
+    [ProducesResponseType(StatusCodes.Status201Created)]
     public async Task<IActionResult> Post([FromBody] ProductWidgetForm model)
     {
         if (!ModelState.IsValid)
@@ -39,8 +51,10 @@ public class ProductWidgetApiController(IWidgetFormService<ProductWidgetForm> wi
         return this.ToActionResult(await _widgetService.Create(model), id => CreatedAtAction(nameof(Get), new { id }, null));
     }
 
+    /// <summary>Updates a product widget.</summary>
     [RequirePermission(Permissions.WidgetsManage)]
     [HttpPut("{id}")]
+    [ProducesResponseType(StatusCodes.Status202Accepted)]
     public async Task<IActionResult> Put(long id, [FromBody] ProductWidgetForm model)
     {
         if (!ModelState.IsValid)
@@ -51,7 +65,9 @@ public class ProductWidgetApiController(IWidgetFormService<ProductWidgetForm> wi
         return this.ToActionResult(await _widgetService.Update(id, model), Accepted);
     }
 
+    /// <summary>Orders a product widget can list its products in.</summary>
     [HttpGet("available-orderby")]
+    [ProducesResponseType<IEnumerable<ProductWidgetOrderOption>>(StatusCodes.Status200OK)]
     public IActionResult GetAvailableOrderBy() =>
-        Json(EnumHelper.ToDictionary(typeof(ProductWidgetOrderBy)).Select(x => new { Id = x.Key.ToString(), Name = x.Value }));
+        Json(EnumHelper.ToDictionary(typeof(ProductWidgetOrderBy)).Select(x => new ProductWidgetOrderOption { Id = x.Key.ToString(), Name = x.Value }));
 }

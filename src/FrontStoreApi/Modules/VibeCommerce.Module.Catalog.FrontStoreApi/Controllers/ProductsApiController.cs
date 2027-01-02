@@ -74,6 +74,7 @@ public class ProductsApiController(IStoreCatalogService storeCatalogService, IRe
     /// <summary>A published product with options, variations, images and related products.</summary>
     [HttpGet("{id:long}")]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProductDetailDto>(StatusCodes.Status200OK)]
     public async Task<ActionResult<ProductDetailDto>> Get(long id)
     {
         var product = _storeCatalogService.GetProductDetail(id);

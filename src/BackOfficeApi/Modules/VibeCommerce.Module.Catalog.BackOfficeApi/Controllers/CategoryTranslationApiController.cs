@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using VibeCommerce.Infrastructure.Helpers;
 using VibeCommerce.Infrastructure.Web;
@@ -24,12 +25,16 @@ public class CategoryTranslationApiController(ICategoryAdminService categoryServ
 {
     private readonly ICategoryAdminService _categoryService = categoryService;
 
+    /// <summary>Gets the texts of a category in a language.</summary>
     [HttpGet("{id}")]
+    [ProducesResponseType<CategoryTranslationForm>(StatusCodes.Status200OK)]
     public async Task<IActionResult> Get(long id, string culture) =>
         await _categoryService.GetTranslation(id, culture) is { } model ? Ok(model) : NotFound();
 
+    /// <summary>Saves the texts of a category in a language.</summary>
     [RequirePermission(Permissions.CategoriesManage)]
     [HttpPut("{id}")]
+    [ProducesResponseType(StatusCodes.Status202Accepted)]
     public async Task<IActionResult> Put(long id, string culture, [FromBody] CategoryTranslationForm model)
     {
         if (!ModelState.IsValid)

@@ -21,16 +21,22 @@ public class SpaceBarWidgetApiContorller(IWidgetFormService<SpaceBarWidgetForm> 
 {
     private readonly IWidgetFormService<SpaceBarWidgetForm> _widgetService = widgetService;
 
+    /// <summary>Gets a space bar widget.</summary>
     [HttpGet("{id}")]
+    [ProducesResponseType<SpaceBarWidgetForm>(StatusCodes.Status200OK)]
     public async Task<IActionResult> Get(long id) => await _widgetService.Get(id) is { } model ? Json(model) : NotFound();
 
+    /// <summary>Creates a space bar widget.</summary>
     [RequirePermission(Permissions.WidgetsManage)]
     [HttpPost]
+    [ProducesResponseType(StatusCodes.Status201Created)]
     public async Task<IActionResult> Post(IFormCollection formCollection) =>
         this.ToActionResult(await _widgetService.Create(ToForm(formCollection)), id => CreatedAtAction(nameof(Get), new { id }, null));
 
+    /// <summary>Updates a space bar widget.</summary>
     [RequirePermission(Permissions.WidgetsManage)]
     [HttpPut("{id}")]
+    [ProducesResponseType(StatusCodes.Status202Accepted)]
     public async Task<IActionResult> Put(long id, IFormCollection formCollection) =>
         this.ToActionResult(await _widgetService.Update(id, ToForm(formCollection)), Accepted);
 

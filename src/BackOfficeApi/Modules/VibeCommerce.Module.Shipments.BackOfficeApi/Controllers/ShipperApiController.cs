@@ -1,5 +1,6 @@
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using VibeCommerce.Infrastructure.Security;
 using VibeCommerce.Infrastructure.Web;
@@ -22,14 +23,20 @@ public class ShipperApiController(IShipperAdminService shippers) : Controller
 {
     private readonly IShipperAdminService _shippers = shippers;
 
+    /// <summary>A page of shipper accounts, filtered and sorted.</summary>
     [HttpPost("grid")]
+    [ProducesResponseType<SmartTableResult<BackOffice.ViewModels.ShipperListItem>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> List([FromBody] SmartTableParam param) => Json(await _shippers.GetGrid(param));
 
+    /// <summary>Gets a shipper account.</summary>
     [HttpGet("{id}")]
+    [ProducesResponseType<PortalAccountForm>(StatusCodes.Status200OK)]
     public async Task<IActionResult> Get(long id) => await _shippers.Get(id) is { } model ? Json(model) : NotFound();
 
+    /// <summary>Creates a shipper account.</summary>
     [RequirePermission(Permissions.ShippersManage)]
     [HttpPost]
+    [ProducesResponseType<StaffCreated>(StatusCodes.Status201Created)]
     public async Task<IActionResult> Post([FromBody] PortalAccountForm model)
     {
         if (!ModelState.IsValid)
@@ -40,8 +47,10 @@ public class ShipperApiController(IShipperAdminService shippers) : Controller
         return this.ToActionResult(await _shippers.Create(model), created => CreatedAtAction(nameof(Get), new { id = created.Id }, created));
     }
 
+    /// <summary>Updates a shipper account.</summary>
     [RequirePermission(Permissions.ShippersManage)]
     [HttpPut("{id}")]
+    [ProducesResponseType(StatusCodes.Status202Accepted)]
     public async Task<IActionResult> Put(long id, [FromBody] PortalAccountForm model)
     {
         if (!ModelState.IsValid)
@@ -52,15 +61,21 @@ public class ShipperApiController(IShipperAdminService shippers) : Controller
         return this.ToActionResult(await _shippers.Update(id, model), Accepted);
     }
 
+    /// <summary>Deletes a shipper account.</summary>
     [RequirePermission(Permissions.ShippersManage)]
     [HttpDelete("{id}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> Delete(long id) => this.ToActionResult(await _shippers.Delete(id), NoContent);
 
+    /// <summary>Ends every session of the shipper.</summary>
     [RequirePermission(Permissions.ShippersManage)]
     [HttpPost("{id}/sign-out")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> SignOutEverywhere(long id) => this.ToActionResult(await _shippers.SignOutEverywhere(id), NoContent);
 
+    /// <summary>Emails the shipper a link to set a new password.</summary>
     [RequirePermission(Permissions.ShippersManage)]
     [HttpPost("{id}/password-reset")]
+    [ProducesResponseType(StatusCodes.Status202Accepted)]
     public async Task<IActionResult> PasswordReset(long id) => this.ToActionResult(await _shippers.SendPasswordReset(id), Accepted);
 }

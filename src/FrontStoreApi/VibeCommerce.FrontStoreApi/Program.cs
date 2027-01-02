@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
@@ -7,8 +8,10 @@ using Microsoft.AspNetCore.Localization;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.OpenApi;
 using Scalar.AspNetCore;
 using VibeCommerce.Hosting;
+using VibeCommerce.Hosting.OpenApi;
 using VibeCommerce.Infrastructure.Modules;
 using VibeCommerce.Infrastructure.Web.ModelBinders;
 using VibeCommerce.Module.Core.Extensions;
@@ -78,13 +81,16 @@ services
     })
     .AddVibeModuleParts();
 services.AddProblemDetails();
-services.AddOpenApi(options => options.AddDocumentTransformer((document, _, _) =>
+services.AddOpenApi(options => options.AddVibeDocument(new VibeApiDescription
 {
-    document.Info.Title = "VibeCommerce Store API";
-    document.Info.Version = "v1";
-    document.Info.Description = "Headless storefront API. Sign in with POST /store/v1/auth/login and send \"Authorization: Bearer {accessToken}\". "
-        + "Guests send the X-Guest-Token header returned by the API. Language: Accept-Language or ?culture=. Currency of price texts: X-Currency or ?currency= (GET /store/v1/store lists them); numbers and charges stay in the store's currency.";
-    return System.Threading.Tasks.Task.CompletedTask;
+    Title = "VibeCommerce Store API",
+    Description = "Headless storefront API. Sign in with POST /store/v1/auth/login and send \"Authorization: Bearer {accessToken}\". "
+        + "Guests send the X-Guest-Token header returned by the API. Language: Accept-Language or ?culture=. Currency of price texts: X-Currency or ?currency= (GET /store/v1/store lists them); numbers and charges stay in the store's currency.",
+    Server = "https://localhost:7300",
+    AccountSchemes = new Dictionary<string, OpenApiSecurityScheme>
+    {
+        ["Bearer"] = new() { Type = SecuritySchemeType.Http, Scheme = "bearer", Description = "accessToken of POST /store/v1/auth/login (vendors and shippers: the login of their portal). Lasts one hour; renew it with POST /store/v1/auth/refresh." }
+    }
 }));
 
 var app = builder.Build();

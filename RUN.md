@@ -37,6 +37,7 @@ Lệnh này tạo hoặc cập nhật database rồi bật tất cả. Nhấn **
 | Trang quản trị | http://localhost:5173 |
 | Cửa hàng Next.js | http://localhost:3000 |
 | Cửa hàng Nuxt | http://localhost:3001 |
+| Tài liệu API quản trị | https://localhost:7200/docs |
 | Tài liệu API cửa hàng | https://localhost:7300/docs |
 | Tài liệu API máy bán hàng | https://localhost:7400/docs |
 

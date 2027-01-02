@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using VibeCommerce.Infrastructure.Helpers;
 using VibeCommerce.Infrastructure.Web;
@@ -24,11 +25,15 @@ public class ProductCloneApiController(IProductAdminService productService) : Co
 {
     private readonly IProductAdminService _productService = productService;
 
+    /// <summary>Gets the name and slug to start a copy of a product with.</summary>
     [HttpGet("{id}")]
+    [ProducesResponseType<ProductCloneFormVm>(StatusCodes.Status200OK)]
     public async Task<IActionResult> Get(long id) => await _productService.GetCloneForm(id) is { } model ? Json(model) : NotFound();
 
+    /// <summary>Copies a product under a new name and slug.</summary>
     [RequirePermission(Permissions.ProductsManage)]
     [HttpPost]
+    [ProducesResponseType<CreatedId>(StatusCodes.Status201Created)]
     public async Task<IActionResult> Post([FromBody] ProductCloneFormVm model)
     {
         if (!ModelState.IsValid)

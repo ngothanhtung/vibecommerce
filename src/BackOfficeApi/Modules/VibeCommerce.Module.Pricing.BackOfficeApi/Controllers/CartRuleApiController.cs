@@ -1,5 +1,6 @@
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using VibeCommerce.Infrastructure.Web;
 using VibeCommerce.Infrastructure.Web.SmartTable;
@@ -17,18 +18,25 @@ public class CartRuleApiController(ICartRuleAdminService cartRuleService) : Cont
 {
     private readonly ICartRuleAdminService _cartRuleService = cartRuleService;
 
+    /// <summary>A page of discounts, filtered and sorted.</summary>
     [HttpPost("grid")]
+    [ProducesResponseType<SmartTableResult<CartRuleListItem>>(StatusCodes.Status200OK)]
     public IActionResult List([FromBody] SmartTableParam param) => Json(_cartRuleService.GetGrid(param));
 
     /// <summary>Selling prices of the products a product discount lists (<c>?ids=1&amp;ids=2</c>).</summary>
     [HttpGet("product-prices")]
+    [ProducesResponseType<System.Collections.Generic.IList<CartRuleProductPrice>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> ProductPrices([FromQuery] long[] ids) => Json(await _cartRuleService.GetProductPrices(ids ?? []));
 
+    /// <summary>Gets a discount.</summary>
     [HttpGet("{id:long}")]
+    [ProducesResponseType<CartRuleForm>(StatusCodes.Status200OK)]
     public async Task<IActionResult> Get(long id) => await _cartRuleService.Get(id) is { } model ? Json(model) : NotFound();
 
+    /// <summary>Creates a discount.</summary>
     [RequirePermission(Permissions.DiscountsManage)]
     [HttpPost]
+    [ProducesResponseType<CreatedId>(StatusCodes.Status201Created)]
     public async Task<IActionResult> Post([FromBody] CartRuleForm model)
     {
         if (!ModelState.IsValid)
@@ -39,8 +47,10 @@ public class CartRuleApiController(ICartRuleAdminService cartRuleService) : Cont
         return this.ToActionResult(await _cartRuleService.Create(model), id => CreatedAtAction(nameof(Get), new { id }, new { id }));
     }
 
+    /// <summary>Updates a discount.</summary>
     [RequirePermission(Permissions.DiscountsManage)]
     [HttpPut("{id}")]
+    [ProducesResponseType(StatusCodes.Status202Accepted)]
     public async Task<IActionResult> Put(long id, [FromBody] CartRuleForm model)
     {
         if (!ModelState.IsValid)
@@ -51,7 +61,9 @@ public class CartRuleApiController(ICartRuleAdminService cartRuleService) : Cont
         return this.ToActionResult(await _cartRuleService.Update(id, model), Accepted);
     }
 
+    /// <summary>Deletes a discount.</summary>
     [RequirePermission(Permissions.DiscountsManage)]
     [HttpDelete("{id}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> Delete(long id) => this.ToActionResult(await _cartRuleService.Delete(id), NoContent);
 }

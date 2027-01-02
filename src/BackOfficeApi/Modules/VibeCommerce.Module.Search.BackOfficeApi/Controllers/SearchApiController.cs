@@ -1,5 +1,6 @@
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using VibeCommerce.Module.Search.BackOffice.Services;
 using VibeCommerce.Infrastructure.Security;
@@ -14,6 +15,8 @@ public class SearchApiController(ISearchReportService searchReportService) : Con
 {
     private readonly ISearchReportService _searchReportService = searchReportService;
 
+    /// <summary>What shoppers search for most.</summary>
     [HttpGet("most-search-keywords")]
+    [ProducesResponseType<System.Collections.Generic.IList<BackOffice.ViewModels.SearchKeywordCount>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> MostSearchKeywords() => Json(await _searchReportService.GetMostSearchedKeywords());
 }

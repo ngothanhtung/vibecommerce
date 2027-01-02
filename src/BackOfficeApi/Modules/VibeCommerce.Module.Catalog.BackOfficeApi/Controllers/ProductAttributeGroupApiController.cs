@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using VibeCommerce.Infrastructure.Helpers;
 using VibeCommerce.Infrastructure.Web;
@@ -24,14 +25,20 @@ public class ProductAttributeGroupApiController(IProductAttributeAdminService at
 {
     private readonly IProductAttributeAdminService _attributeService = attributeService;
 
+    /// <summary>Lists product attribute groups.</summary>
     [HttpGet]
+    [ProducesResponseType<IList<ProductAttributeGroupFormVm>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> Get() => Json(await _attributeService.GetGroups());
 
+    /// <summary>Gets a product attribute group.</summary>
     [HttpGet("{id}")]
+    [ProducesResponseType<ProductAttributeGroupFormVm>(StatusCodes.Status200OK)]
     public async Task<IActionResult> Get(long id) => await _attributeService.GetGroup(id) is { } model ? Json(model) : NotFound();
 
+    /// <summary>Creates a product attribute group.</summary>
     [RequirePermission(Permissions.AttributesManage)]
     [HttpPost]
+    [ProducesResponseType(StatusCodes.Status200OK)]
     public async Task<IActionResult> Post([FromBody] ProductAttributeGroupFormVm model)
     {
         if (!ModelState.IsValid)
@@ -43,8 +50,10 @@ public class ProductAttributeGroupApiController(IProductAttributeAdminService at
         return Ok();
     }
 
+    /// <summary>Updates a product attribute group.</summary>
     [RequirePermission(Permissions.AttributesManage)]
     [HttpPut("{id}")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
     public async Task<IActionResult> Put(long id, [FromBody] ProductAttributeGroupFormVm model)
     {
         if (!ModelState.IsValid)
@@ -55,7 +64,9 @@ public class ProductAttributeGroupApiController(IProductAttributeAdminService at
         return this.ToActionResult(await _attributeService.UpdateGroup(id, model), Ok);
     }
 
+    /// <summary>Deletes a product attribute group.</summary>
     [RequirePermission(Permissions.AttributesManage)]
     [HttpDelete("{id}")]
+    [ProducesResponseType<bool>(StatusCodes.Status200OK)]
     public async Task<IActionResult> Delete(long id) => this.ToActionResult(await _attributeService.DeleteGroup(id), () => Json(true));
 }

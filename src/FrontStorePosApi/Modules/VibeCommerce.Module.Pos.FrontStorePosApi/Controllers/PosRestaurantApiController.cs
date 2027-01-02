@@ -102,6 +102,7 @@ public class PosRestaurantApiController(IPosTabService tabs, IPosMenuService men
         return Ok(await _tabs.GetFloor(RegisterId));
     }
 
+    /// <summary>Opens a tab: a table, a takeaway or a delivery.</summary>
     [HttpPost("tabs")]
     [ProducesResponseType(typeof(PosTabView), StatusCodes.Status201Created)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status422UnprocessableEntity)]
@@ -117,6 +118,7 @@ public class PosRestaurantApiController(IPosTabService tabs, IPosMenuService men
         return result.Success ? StatusCode(StatusCodes.Status201Created, result.Value) : TabFailure(result.Error);
     }
 
+    /// <summary>Gets a tab with its lines and bills.</summary>
     [HttpGet("tabs/{id:long}")]
     [ProducesResponseType(typeof(PosTabView), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
@@ -131,6 +133,7 @@ public class PosRestaurantApiController(IPosTabService tabs, IPosMenuService men
         return result.Success ? Ok(result.Value) : TabFailure(result.Error);
     }
 
+    /// <summary>Changes the guests, note or contact of a tab.</summary>
     [HttpPut("tabs/{id:long}")]
     [ProducesResponseType(typeof(PosTabView), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status422UnprocessableEntity)]

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
@@ -33,6 +34,45 @@ public class NewsApiController(IRepository<NewsItem> newsItemRepository, IReposi
         public string ThumbnailUrl { get; set; }
 
         public DateTimeOffset PublishedOn { get; set; }
+    }
+
+    public class NewsItemCategoryDto
+    {
+        public long Id { get; set; }
+
+        public string Name { get; set; }
+
+        public string Slug { get; set; }
+    }
+
+    public class NewsItemMetaDto
+    {
+        public string Title { get; set; }
+
+        public string Keywords { get; set; }
+
+        public string Description { get; set; }
+    }
+
+    public class NewsItemDto
+    {
+        public long Id { get; set; }
+
+        public string Name { get; set; }
+
+        public string Slug { get; set; }
+
+        public string ShortContent { get; set; }
+
+        public string FullContent { get; set; }
+
+        public string ThumbnailUrl { get; set; }
+
+        public DateTimeOffset PublishedOn { get; set; }
+
+        public IEnumerable<NewsItemCategoryDto> Categories { get; set; }
+
+        public NewsItemMetaDto Meta { get; set; }
     }
 
     /// <summary>Published news, newest first, optionally of one category.</summary>
@@ -73,7 +113,7 @@ public class NewsApiController(IRepository<NewsItem> newsItemRepository, IReposi
 
     /// <summary>A published news item; <c>fullContent</c> is sanitised HTML.</summary>
     [HttpGet("news/{id:long}")]
-    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType<NewsItemDto>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Get(long id)
     {
@@ -86,25 +126,27 @@ public class NewsApiController(IRepository<NewsItem> newsItemRepository, IReposi
             return NotFound();
         }
 
-        return Ok(new
+        return Ok(new NewsItemDto
         {
-            item.Id,
+            Id = item.Id,
             Name = _contentLocalizationService.GetLocalizedProperty(item, nameof(item.Name), item.Name),
-            item.Slug,
+            Slug = item.Slug,
             ShortContent = _contentLocalizationService.GetLocalizedProperty(item, nameof(item.ShortContent), item.ShortContent),
             FullContent = _contentLocalizationService.GetLocalizedProperty(item, nameof(item.FullContent), item.FullContent),
             ThumbnailUrl = item.ThumbnailImage == null ? null : AbsoluteUrl(_mediaService.GetThumbnailUrl(item.ThumbnailImage)),
             PublishedOn = item.PublishedOn ?? item.CreatedOn,
-            Categories = item.Categories.Where(c => c.Category.IsPublished && !c.Category.IsDeleted).Select(c => new { c.Category.Id, c.Category.Name, c.Category.Slug }),
-            Meta = new { Title = item.MetaTitle, Keywords = item.MetaKeywords, Description = item.MetaDescription }
+            Categories = item.Categories.Where(c => c.Category.IsPublished && !c.Category.IsDeleted).Select(c => new NewsItemCategoryDto { Id = c.Category.Id, Name = c.Category.Name, Slug = c.Category.Slug }),
+            Meta = new NewsItemMetaDto { Title = item.MetaTitle, Keywords = item.MetaKeywords, Description = item.MetaDescription }
         });
     }
 
+    /// <summary>Lists the published news categories.</summary>
     [HttpGet("news-categories")]
+    [ProducesResponseType<IEnumerable<NewsItemCategoryDto>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> Categories()
     {
         var categories = await _newsCategoryRepository.Query().Where(x => x.IsPublished && !x.IsDeleted).OrderByDescending(x => x.DisplayOrder).ThenBy(x => x.Name).ToListAsync();
         var name = _contentLocalizationService.GetLocalizationFunction<NewsCategory>();
-        return Ok(categories.Select(c => new { c.Id, Name = name(c.Id, nameof(c.Name), c.Name), c.Slug }));
+        return Ok(categories.Select(c => new NewsItemCategoryDto { Id = c.Id, Name = name(c.Id, nameof(c.Name), c.Name), Slug = c.Slug }));
     }
 }

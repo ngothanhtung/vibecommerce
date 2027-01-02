@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Text;
@@ -52,18 +53,89 @@ public class AccountApiController(SignInManager<User> signInManager, UserManager
     private readonly IAuditLogger _audit = auditLogger;
     private readonly IStaffAccountEmailService _accountEmails = accountEmails;
 
+    public class TwoFactorNeeded
+    {
+        public bool RequiresTwoFactor { get; set; }
+    }
+
+    public class Session
+    {
+        public long Id { get; set; }
+
+        public string FullName { get; set; }
+
+        public string Email { get; set; }
+
+        public bool IsAdmin { get; set; }
+
+        /// <summary>Expanded permissions (".manage" includes ".view"); the app hides menus and actions the user lacks.</summary>
+        public IEnumerable<string> Permissions { get; set; }
+
+        public bool TwoFactorEnabled { get; set; }
+
+        public bool TwoFactorRequired { get; set; }
+
+        public string CurrencyCulture { get; set; }
+
+        public int CurrencyDecimalPlace { get; set; }
+
+        public string StorefrontUrl { get; set; }
+
+        /// <summary>New database: the app opens the setup wizard for administrators.</summary>
+        public bool SetupPending { get; set; }
+    }
+
+    public class AccountSecurity
+    {
+        public string Email { get; set; }
+
+        public bool TwoFactorEnabled { get; set; }
+
+        public int RecoveryCodesLeft { get; set; }
+
+        public bool TwoFactorRequired { get; set; }
+
+        public DateTimeOffset? LastSignedInOn { get; set; }
+    }
+
+    public class TwoFactorSetup
+    {
+        public string SharedKey { get; set; }
+
+        public string AuthenticatorUri { get; set; }
+
+        public string QrCode { get; set; }
+    }
+
+    public class NewRecoveryCodesResult
+    {
+        public System.Collections.Generic.IEnumerable<string> RecoveryCodes { get; set; }
+    }
+
+    public class SignedInUser
+    {
+        public long Id { get; set; }
+
+        public string FullName { get; set; }
+
+        public string Email { get; set; }
+    }
+
     /// <summary>Issues the XSRF-TOKEN cookie for the current (possibly anonymous) user.</summary>
     [HttpGet("antiforgery")]
     [AllowAnonymous]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
     public IActionResult Antiforgery()
     {
         IssueXsrfCookie();
         return NoContent();
     }
 
+    /// <summary>Password step of the sign-in. Accounts with two-step sign-in answer requiresTwoFactor and continue with login-2fa.</summary>
     [HttpPost("login")]
     [AllowAnonymous]
     [EnableRateLimiting(BackOfficeRateLimits.Auth)]
+    [ProducesResponseType<SignedInUser>(StatusCodes.Status200OK)]
     public async Task<IActionResult> Login([FromBody] LoginRequest request)
     {
         // Sign-in is a cookie-setting POST from the browser, so it needs the XSRF token too
@@ -84,7 +156,7 @@ public class AccountApiController(SignInManager<User> signInManager, UserManager
         if (result.RequiresTwoFactor)
         {
             // Identity keeps the account in a short-lived two-factor cookie until the code arrives.
-            return Ok(new { requiresTwoFactor = true });
+            return Ok(new TwoFactorNeeded { RequiresTwoFactor = true });
         }
 
         return await SignInAnswer(user, result, "Mật khẩu");
@@ -94,6 +166,7 @@ public class AccountApiController(SignInManager<User> signInManager, UserManager
     [HttpPost("login-2fa")]
     [AllowAnonymous]
     [EnableRateLimiting(BackOfficeRateLimits.Auth)]
+    [ProducesResponseType<SignedInUser>(StatusCodes.Status200OK)]
     public async Task<IActionResult> LoginTwoFactor([FromBody] TwoFactorLoginRequest request)
     {
         if (!await AntiforgeryValid())
@@ -120,8 +193,10 @@ public class AccountApiController(SignInManager<User> signInManager, UserManager
         return await SignInAnswer(user, result, request.UseRecoveryCode ? "Mật khẩu + mã khôi phục" : "Mật khẩu + xác thực hai bước");
     }
 
+    /// <summary>Signs out and issues an anonymous XSRF token.</summary>
     [HttpPost("logout")]
     [Authorize]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> Logout()
     {
         await _audit.Log("auth.logout");
@@ -135,6 +210,7 @@ public class AccountApiController(SignInManager<User> signInManager, UserManager
     [HttpPost("forgot-password")]
     [AllowAnonymous]
     [EnableRateLimiting(BackOfficeRateLimits.Auth)]
+    [ProducesResponseType(StatusCodes.Status202Accepted)]
     public async Task<IActionResult> ForgotPassword([FromBody] ForgotPasswordRequest request)
     {
         if (!await AntiforgeryValid())
@@ -155,6 +231,7 @@ public class AccountApiController(SignInManager<User> signInManager, UserManager
     [HttpPost("reset-password")]
     [AllowAnonymous]
     [EnableRateLimiting(BackOfficeRateLimits.Auth)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> ResetPassword([FromBody] ResetPasswordRequest request)
     {
         if (!await AntiforgeryValid())
@@ -187,23 +264,22 @@ public class AccountApiController(SignInManager<User> signInManager, UserManager
     /// <summary>The signed-in back office user and the display settings the app needs.</summary>
     [HttpGet("/api/admin-shell/me")]
     [Authorize]
+    [ProducesResponseType<Session>(StatusCodes.Status200OK)]
     public async Task<IActionResult> Me()
     {
         var user = await _workContext.GetCurrentUser();
-        return Ok(new
+        return Ok(new Session
         {
-            user.Id,
-            user.FullName,
-            user.Email,
+            Id = user.Id,
+            FullName = user.FullName,
+            Email = user.Email,
             IsAdmin = _backOffice.IsAdministrator,
-            // Expanded permissions (".manage" includes ".view"); the app hides menus and actions the user lacks.
             Permissions = (await _backOffice.GetPermissions()).Order(),
-            user.TwoFactorEnabled,
+            TwoFactorEnabled = user.TwoFactorEnabled,
             TwoFactorRequired = SecuritySettings.Read(_configuration).RequireStaffTwoFactor,
             CurrencyCulture = _configuration["Global.CurrencyCulture"] ?? "en-US",
             CurrencyDecimalPlace = int.TryParse(_configuration["Global.CurrencyDecimalPlace"], out var places) ? places : 2,
             StorefrontUrl = _configuration["FrontStore:BaseUrl"] ?? "/",
-            // New database: the app opens the setup wizard for administrators.
             SetupPending = _backOffice.IsAdministrator && FirstRunSetup.IsPending(_configuration)
         });
     }
@@ -211,22 +287,25 @@ public class AccountApiController(SignInManager<User> signInManager, UserManager
     /// <summary>Account security page: two-step sign-in state.</summary>
     [HttpGet("security")]
     [Authorize]
+    [ProducesResponseType<AccountSecurity>(StatusCodes.Status200OK)]
     public async Task<IActionResult> Security()
     {
         var user = await _userManager.GetUserAsync(User);
-        return Ok(new
+        return Ok(new AccountSecurity
         {
-            user.Email,
-            user.TwoFactorEnabled,
+            Email = user.Email,
+            TwoFactorEnabled = user.TwoFactorEnabled,
             RecoveryCodesLeft = user.TwoFactorEnabled ? await _userManager.CountRecoveryCodesAsync(user) : 0,
             TwoFactorRequired = SecuritySettings.Read(_configuration).RequireStaffTwoFactor,
-            user.LastSignedInOn
+            LastSignedInOn = user.LastSignedInOn
         });
     }
 
+    /// <summary>Changes the password of the signed-in account and signs out its other sessions.</summary>
     [HttpPost("password")]
     [Authorize]
     [EnableRateLimiting(BackOfficeRateLimits.Auth)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> ChangePassword([FromBody] ChangePasswordRequest request)
     {
         var user = await _userManager.GetUserAsync(User);
@@ -245,6 +324,7 @@ public class AccountApiController(SignInManager<User> signInManager, UserManager
     /// <summary>Starts two-step sign-in: the authenticator key, its otpauth URI and a QR code (PNG data URL) to scan.</summary>
     [HttpPost("two-factor/setup")]
     [Authorize]
+    [ProducesResponseType<TwoFactorSetup>(StatusCodes.Status200OK)]
     public async Task<IActionResult> SetupTwoFactor()
     {
         var user = await _userManager.GetUserAsync(User);
@@ -264,13 +344,14 @@ public class AccountApiController(SignInManager<User> signInManager, UserManager
 
         var issuer = _configuration["BackOffice:TwoFactorIssuer"] is { Length: > 0 } configured ? configured : "VibeCommerce";
         var uri = $"otpauth://totp/{Uri.EscapeDataString(issuer)}:{Uri.EscapeDataString(user.Email)}?secret={key}&issuer={Uri.EscapeDataString(issuer)}&digits=6";
-        return Ok(new { SharedKey = FormatKey(key), AuthenticatorUri = uri, QrCode = QrPng(uri) });
+        return Ok(new TwoFactorSetup { SharedKey = FormatKey(key), AuthenticatorUri = uri, QrCode = QrPng(uri) });
     }
 
     /// <summary>Checks a code from the app, turns two-step sign-in on and returns the recovery codes (shown once).</summary>
     [HttpPost("two-factor/enable")]
     [Authorize]
     [EnableRateLimiting(BackOfficeRateLimits.Auth)]
+    [ProducesResponseType<NewRecoveryCodesResult>(StatusCodes.Status200OK)]
     public async Task<IActionResult> EnableTwoFactor([FromBody] TwoFactorCodeRequest request)
     {
         var user = await _userManager.GetUserAsync(User);
@@ -284,13 +365,14 @@ public class AccountApiController(SignInManager<User> signInManager, UserManager
         var recoveryCodes = await _userManager.GenerateNewTwoFactorRecoveryCodesAsync(user, 10);
         await _signInManager.RefreshSignInAsync(user);
         await _audit.Log("auth.two-factor-enabled", user: user);
-        return Ok(new { recoveryCodes });
+        return Ok(new NewRecoveryCodesResult { RecoveryCodes = recoveryCodes });
     }
 
     /// <summary>Turns two-step sign-in off (password required; refused while the store requires it).</summary>
     [HttpPost("two-factor/disable")]
     [Authorize]
     [EnableRateLimiting(BackOfficeRateLimits.Auth)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> DisableTwoFactor([FromBody] PasswordConfirmRequest request)
     {
         if (SecuritySettings.Read(_configuration).RequireStaffTwoFactor)
@@ -316,6 +398,7 @@ public class AccountApiController(SignInManager<User> signInManager, UserManager
     [HttpPost("two-factor/recovery-codes")]
     [Authorize]
     [EnableRateLimiting(BackOfficeRateLimits.Auth)]
+    [ProducesResponseType<NewRecoveryCodesResult>(StatusCodes.Status200OK)]
     public async Task<IActionResult> NewRecoveryCodes([FromBody] PasswordConfirmRequest request)
     {
         var user = await _userManager.GetUserAsync(User);
@@ -331,7 +414,7 @@ public class AccountApiController(SignInManager<User> signInManager, UserManager
 
         var recoveryCodes = await _userManager.GenerateNewTwoFactorRecoveryCodesAsync(user, 10);
         await _audit.Log("auth.recovery-codes-renewed", user: user);
-        return Ok(new { recoveryCodes });
+        return Ok(new NewRecoveryCodesResult { RecoveryCodes = recoveryCodes });
     }
 
     private async Task<IActionResult> SignInAnswer(User user, Microsoft.AspNetCore.Identity.SignInResult result, string method)
@@ -358,7 +441,7 @@ public class AccountApiController(SignInManager<User> signInManager, UserManager
         // Antiforgery tokens are bound to the user, so issue a new one for the signed-in user.
         HttpContext.User = await _signInManager.CreateUserPrincipalAsync(user);
         IssueXsrfCookie();
-        return Ok(new { user.Id, user.FullName, user.Email });
+        return Ok(new SignedInUser { Id = user.Id, FullName = user.FullName, Email = user.Email });
     }
 
     private async Task<bool> AntiforgeryValid()

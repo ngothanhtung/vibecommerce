@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using VibeCommerce.Infrastructure.Helpers;
 using VibeCommerce.Infrastructure.Web;
@@ -24,14 +25,20 @@ public class ProductOptionApiController(IProductAttributeAdminService attributeS
 {
     private readonly IProductAttributeAdminService _attributeService = attributeService;
 
+    /// <summary>Lists product options (size, colour…).</summary>
     [HttpGet]
+    [ProducesResponseType<IList<Core.BackOffice.ViewModels.Option<long>>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> Get() => Json(await _attributeService.GetOptions());
 
+    /// <summary>Gets a product option.</summary>
     [HttpGet("{id}")]
+    [ProducesResponseType<ProductOptionFormVm>(StatusCodes.Status200OK)]
     public async Task<IActionResult> Get(long id) => await _attributeService.GetOption(id) is { } model ? Json(model) : NotFound();
 
+    /// <summary>Creates a product option.</summary>
     [RequirePermission(Permissions.AttributesManage)]
     [HttpPost]
+    [ProducesResponseType(StatusCodes.Status200OK)]
     public async Task<IActionResult> Post([FromBody] ProductOptionFormVm model)
     {
         if (!ModelState.IsValid)
@@ -43,8 +50,10 @@ public class ProductOptionApiController(IProductAttributeAdminService attributeS
         return Ok();
     }
 
+    /// <summary>Updates a product option.</summary>
     [RequirePermission(Permissions.AttributesManage)]
     [HttpPut("{id}")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
     public async Task<IActionResult> Put(long id, [FromBody] ProductOptionFormVm model)
     {
         if (!ModelState.IsValid)
@@ -55,7 +64,9 @@ public class ProductOptionApiController(IProductAttributeAdminService attributeS
         return this.ToActionResult(await _attributeService.UpdateOption(id, model), Ok);
     }
 
+    /// <summary>Deletes a product option.</summary>
     [RequirePermission(Permissions.AttributesManage)]
     [HttpDelete("{id}")]
+    [ProducesResponseType<bool>(StatusCodes.Status200OK)]
     public async Task<IActionResult> Delete(long id) => this.ToActionResult(await _attributeService.DeleteOption(id), () => Json(true));
 }

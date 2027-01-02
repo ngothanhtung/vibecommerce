@@ -41,8 +41,10 @@ public class CategoriesApiController(IRepository<Category> categoryRepository, I
         })];
     }
 
+    /// <summary>Gets a published category with its parents and subcategories.</summary>
     [HttpGet("{id:long}")]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<CategoryDetailDto>(StatusCodes.Status200OK)]
     public async Task<ActionResult<CategoryDetailDto>> Get(long id)
     {
         var c = await _categoryRepository.Query().Include(x => x.ThumbnailImage).FirstOrDefaultAsync(x => x.Id == id && x.IsPublished && !x.IsDeleted);

@@ -9,6 +9,7 @@ namespace VibeCommerce.Module.Core.FrontStorePosApi.Controllers;
 [Route(Prefix + "/health")]
 public class HealthApiController : PosApiControllerBase
 {
+    /// <summary>Tells that the server answers; needs no device and no sign-in.</summary>
     [HttpGet]
     public ActionResult<HealthResult> Get() => new HealthResult("ok", DateTimeOffset.UtcNow);
 }

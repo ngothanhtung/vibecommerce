@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Threading.Tasks;
@@ -43,7 +44,30 @@ public class WishListApiController(
         public long ProductId { get; set; }
     }
 
+    public class WishListItemDto
+    {
+        public long ProductId { get; set; }
+
+        public string Name { get; set; }
+
+        public string Slug { get; set; }
+
+        public string ThumbnailUrl { get; set; }
+
+        public decimal Price { get; set; }
+
+        public decimal? OldPrice { get; set; }
+
+        public string PriceText { get; set; }
+
+        public bool IsAllowToOrder { get; set; }
+
+        public DateTimeOffset AddedOn { get; set; }
+    }
+
+    /// <summary>Lists the products on the wish list, newest first.</summary>
     [HttpGet]
+    [ProducesResponseType<IEnumerable<WishListItemDto>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> Get()
     {
         var user = await _workContext.GetCurrentUser();
@@ -55,16 +79,16 @@ public class WishListApiController(
         return Ok(items.Select(x =>
         {
             var price = _productPricingService.CalculateProductPrice(x.Product);
-            return new
+            return new WishListItemDto
             {
-                x.ProductId,
+                ProductId = x.ProductId,
                 Name = _contentLocalizationService.GetLocalizedProperty(x.Product, nameof(Product.Name), x.Product.Name),
-                x.Product.Slug,
+                Slug = x.Product.Slug,
                 ThumbnailUrl = AbsoluteUrl(_mediaService.GetThumbnailUrl(x.Product.ThumbnailImage)),
                 Price = price.Price,
-                price.OldPrice,
+                OldPrice = price.OldPrice,
                 PriceText = price.PriceString,
-                x.Product.IsAllowToOrder,
+                IsAllowToOrder = x.Product.IsAllowToOrder,
                 AddedOn = x.CreatedOn
             };
         }));
@@ -99,6 +123,7 @@ public class WishListApiController(
         return NoContent();
     }
 
+    /// <summary>Removes a product from the wish list.</summary>
     [HttpDelete("items/{productId:long}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]

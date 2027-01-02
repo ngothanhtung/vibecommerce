@@ -1,5 +1,6 @@
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using VibeCommerce.Infrastructure.Web;
 using VibeCommerce.Module.Orders.BackOffice.Services;
@@ -19,19 +20,26 @@ public class AffiliateTierApiController(IAffiliateRatesAdminService service) : C
 
     /// <summary>Tiers by minimum sales, with their affiliate count.</summary>
     [HttpGet]
+    [ProducesResponseType<System.Collections.Generic.IList<AffiliateTierItem>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> Get() => Json(await _service.GetTiers());
 
+    /// <summary>Creates an affiliate tier.</summary>
     [RequirePermission(Permissions.AffiliatesManage)]
     [HttpPost]
+    [ProducesResponseType<CreatedId>(StatusCodes.Status201Created)]
     public async Task<IActionResult> Post([FromBody] AffiliateTierForm model) =>
         this.ToActionResult(await _service.CreateTier(model), id => StatusCode(201, new { id }));
 
+    /// <summary>Updates an affiliate tier.</summary>
     [RequirePermission(Permissions.AffiliatesManage)]
     [HttpPut("{id:long}")]
+    [ProducesResponseType(StatusCodes.Status202Accepted)]
     public async Task<IActionResult> Put(long id, [FromBody] AffiliateTierForm model) => this.ToActionResult(await _service.UpdateTier(id, model), Accepted);
 
+    /// <summary>Deletes an affiliate tier.</summary>
     [RequirePermission(Permissions.AffiliatesManage)]
     [HttpDelete("{id:long}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> Delete(long id) => this.ToActionResult(await _service.DeleteTier(id), NoContent);
 }
 
@@ -45,18 +53,24 @@ public class AffiliateCommissionRuleApiController(IAffiliateRatesAdminService se
 
     /// <summary>Rules with their target's name (targetType: 1 category, 2 brand, 3 product).</summary>
     [HttpGet]
+    [ProducesResponseType<System.Collections.Generic.IList<AffiliateRuleItem>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> Get() => Json(await _service.GetRules());
 
     /// <summary>Adds or updates the rule of each target { targetType, targetIds, rate }.</summary>
     [RequirePermission(Permissions.AffiliatesManage)]
     [HttpPost]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> Post([FromBody] AffiliateRulesForm model) => this.ToActionResult(await _service.SaveRules(model), NoContent);
 
+    /// <summary>Changes the rate of a commission rule.</summary>
     [RequirePermission(Permissions.AffiliatesManage)]
     [HttpPut("{id:long}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> Put(long id, [FromBody] AffiliateRuleRateForm model) => this.ToActionResult(await _service.UpdateRule(id, model?.Rate ?? 0), NoContent);
 
+    /// <summary>Deletes a commission rule.</summary>
     [RequirePermission(Permissions.AffiliatesManage)]
     [HttpDelete("{id:long}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> Delete(long id) => this.ToActionResult(await _service.DeleteRule(id), NoContent);
 }

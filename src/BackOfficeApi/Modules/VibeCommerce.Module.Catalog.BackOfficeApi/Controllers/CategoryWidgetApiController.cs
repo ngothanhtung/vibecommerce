@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using VibeCommerce.Infrastructure.Helpers;
 using VibeCommerce.Infrastructure.Web;
@@ -24,11 +25,15 @@ public class CategoryWidgetApiController(IWidgetFormService<CategoryWidgetForm> 
 {
     private readonly IWidgetFormService<CategoryWidgetForm> _widgetService = widgetService;
 
+    /// <summary>Gets a category widget.</summary>
     [HttpGet("{id}")]
+    [ProducesResponseType<CategoryWidgetForm>(StatusCodes.Status200OK)]
     public async Task<IActionResult> Get(long id) => await _widgetService.Get(id) is { } model ? Json(model) : NotFound();
 
+    /// <summary>Creates a category widget.</summary>
     [RequirePermission(Permissions.WidgetsManage)]
     [HttpPost]
+    [ProducesResponseType(StatusCodes.Status200OK)]
     public async Task<IActionResult> Post([FromBody] CategoryWidgetForm model)
     {
         if (!ModelState.IsValid)
@@ -39,8 +44,10 @@ public class CategoryWidgetApiController(IWidgetFormService<CategoryWidgetForm> 
         return this.ToActionResult(await _widgetService.Create(model), _ => Ok());
     }
 
+    /// <summary>Updates a category widget.</summary>
     [RequirePermission(Permissions.WidgetsManage)]
     [HttpPut("{id}")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
     public async Task<IActionResult> Put(long id, [FromBody] CategoryWidgetForm model)
     {
         if (!ModelState.IsValid)

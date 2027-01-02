@@ -17,6 +17,8 @@ public class DistrictApiController(ILocationAdminService locationService) : Cont
 {
     private readonly ILocationAdminService _locationService = locationService;
 
+    /// <summary>Districts (wards in Vietnam) of a state or province.</summary>
     [HttpGet("/api/states-provinces/{stateOrProvinceId}/districts")]
+    [ProducesResponseType<IList<Option<long>>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> GetDistricts(long stateOrProvinceId) => Json(await _locationService.GetDistricts(stateOrProvinceId));
 }

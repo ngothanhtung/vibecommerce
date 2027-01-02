@@ -20,10 +20,13 @@ public class AppSettingApiController(IAppSettingAdminService appSettingService) 
 {
     private readonly IAppSettingAdminService _appSettingService = appSettingService;
 
+    /// <summary>Settings shown on the common settings page.</summary>
     [HttpGet]
     public Task<IList<AppSettingVm>> Get() => _appSettingService.GetVisible();
 
+    /// <summary>Saves settings of the common settings page.</summary>
     [HttpPut]
+    [ProducesResponseType(StatusCodes.Status202Accepted)]
     public async Task<IActionResult> Put([FromBody] IList<AppSettingVm> model)
     {
         await _appSettingService.Save(model);

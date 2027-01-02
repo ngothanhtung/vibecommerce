@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using VibeCommerce.Infrastructure.Web.SmartTable;
 using VibeCommerce.Module.Pricing.BackOffice.Services;
@@ -14,6 +15,8 @@ public class CartRuleUsageApiController(ICartRuleAdminService cartRuleService) :
 {
     private readonly ICartRuleAdminService _cartRuleService = cartRuleService;
 
+    /// <summary>A page of discount usages, filtered and sorted.</summary>
     [HttpPost("grid")]
+    [ProducesResponseType<SmartTableResult<BackOffice.ViewModels.CartRuleUsageListItem>>(StatusCodes.Status200OK)]
     public IActionResult List([FromBody] SmartTableParam param) => Json(_cartRuleService.GetUsageGrid(param));
 }

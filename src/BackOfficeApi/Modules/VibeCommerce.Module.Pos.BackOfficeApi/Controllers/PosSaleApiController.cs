@@ -1,4 +1,5 @@
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using VibeCommerce.Infrastructure.Security;
 using VibeCommerce.Infrastructure.Web;
@@ -18,5 +19,6 @@ public class PosSaleApiController(IPosSaleAdminService sales) : Controller
 
     /// <summary>The register, shift, cashier and cash of an order sold at the counter (404 for online orders).</summary>
     [HttpGet("orders/{orderId:long}")]
+    [ProducesResponseType<PosOrderSale>(StatusCodes.Status200OK)]
     public async Task<IActionResult> GetByOrder(long orderId) => this.ToActionResult(await _sales.GetByOrder(orderId), Ok);
 }

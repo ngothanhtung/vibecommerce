@@ -135,7 +135,7 @@ public class PaymentsApiController(
     /// </summary>
     [Authorize]
     [HttpPost("checkouts/{checkoutId:guid}/payments/{method}/prepare")]
-    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType<IDictionary<string, object>>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
     public async Task<IActionResult> Prepare(Guid checkoutId, string method, PrepareRequest request)
@@ -239,6 +239,7 @@ public class PaymentsApiController(
     [ApiExplorerSettings(IgnoreApi = true)]
     [HttpPost("payments/{method}/notify")]
     [Consumes("application/json", "application/x-www-form-urlencoded")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> Notify(string method)
     {
         var gateway = _gateways.Find(method);

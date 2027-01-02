@@ -21,11 +21,13 @@ public class WidgetZoneApiController(IWidgetAdminService widgetService) : Contro
 
     /// <summary>Every widget zone: key, name, page, widget count, themes that render it.</summary>
     [HttpGet]
+    [ProducesResponseType<IList<WidgetZoneItem>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> Get() => Json(await _widgetService.GetZones());
 
     /// <summary>Sets the admin's own name / description of a zone (empty = default).</summary>
     [RequirePermission(Permissions.WidgetsManage)]
     [HttpPut("{id}")]
+    [ProducesResponseType(StatusCodes.Status202Accepted)]
     public async Task<IActionResult> Put(long id, [FromBody] WidgetZoneForm form)
     {
         if (!ModelState.IsValid)

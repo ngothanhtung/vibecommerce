@@ -1,6 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Authentication.BearerToken;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
@@ -52,6 +53,7 @@ public class AccountApiController(UserManager<User> userManager, SignInManager<U
         public string NewPassword { get; set; }
     }
 
+    /// <summary>Gets the profile of the signed-in shopper.</summary>
     [HttpGet]
     [ProducesResponseType(typeof(ProfileDto), StatusCodes.Status200OK)]
     public async Task<IActionResult> Get()
@@ -93,7 +95,7 @@ public class AccountApiController(UserManager<User> userManager, SignInManager<U
     /// </summary>
     [HttpPost("password")]
     [EnableRateLimiting(RateLimits.Auth)]
-    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType<AccessTokenResponse>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
     public async Task<IActionResult> ChangePassword(ChangePasswordRequest request)

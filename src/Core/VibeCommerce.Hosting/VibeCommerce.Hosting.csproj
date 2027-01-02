@@ -15,6 +15,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="11.0.1" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\VibeCommerce.Infrastructure\VibeCommerce.Infrastructure.csproj" />
     <ProjectReference Include="..\Modules\VibeCommerce.Module.Core\VibeCommerce.Module.Core.csproj" />
     <ProjectReference Include="..\Modules\VibeCommerce.Module.Localization\VibeCommerce.Module.Localization.csproj" />

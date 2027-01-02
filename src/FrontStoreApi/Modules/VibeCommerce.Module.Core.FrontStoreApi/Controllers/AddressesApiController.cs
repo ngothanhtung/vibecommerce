@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
@@ -25,35 +26,71 @@ public class AddressesApiController(IRepository<UserAddress> userAddressReposito
     private readonly IWorkContext _workContext = workContext;
     private readonly ICustomerAccountService _customerAccountService = customerAccountService;
 
+    public class SavedAddressDto
+    {
+        public long Id { get; set; }
+
+        public string Type { get; set; }
+
+        public bool IsDefaultShipping { get; set; }
+
+        public string ContactName { get; set; }
+
+        public string Phone { get; set; }
+
+        public string AddressLine1 { get; set; }
+
+        public string AddressLine2 { get; set; }
+
+        public string City { get; set; }
+
+        public string ZipCode { get; set; }
+
+        public long? DistrictId { get; set; }
+
+        public string DistrictName { get; set; }
+
+        public long StateOrProvinceId { get; set; }
+
+        public string StateOrProvinceName { get; set; }
+
+        public string CountryId { get; set; }
+
+        public string CountryName { get; set; }
+    }
+
+    /// <summary>Lists the saved addresses, the last used first.</summary>
     [HttpGet]
+    [ProducesResponseType<List<SavedAddressDto>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> List()
     {
         var user = await _workContext.GetCurrentUser();
         var addresses = await _userAddressRepository.Query()
             .Where(x => x.UserId == user.Id)
             .OrderByDescending(x => x.LastUsedOn).ThenByDescending(x => x.Id)
-            .Select(x => new
+            .Select(x => new SavedAddressDto
             {
-                x.Id,
+                Id = x.Id,
                 Type = x.AddressType.ToString(),
                 IsDefaultShipping = user.DefaultShippingAddressId == x.Id,
-                x.Address.ContactName,
-                x.Address.Phone,
-                x.Address.AddressLine1,
-                x.Address.AddressLine2,
-                x.Address.City,
-                x.Address.ZipCode,
-                x.Address.DistrictId,
+                ContactName = x.Address.ContactName,
+                Phone = x.Address.Phone,
+                AddressLine1 = x.Address.AddressLine1,
+                AddressLine2 = x.Address.AddressLine2,
+                City = x.Address.City,
+                ZipCode = x.Address.ZipCode,
+                DistrictId = x.Address.DistrictId,
                 DistrictName = x.Address.District == null ? null : x.Address.District.Name,
-                x.Address.StateOrProvinceId,
+                StateOrProvinceId = x.Address.StateOrProvinceId,
                 StateOrProvinceName = x.Address.StateOrProvince.Name,
-                x.Address.CountryId,
+                CountryId = x.Address.CountryId,
                 CountryName = x.Address.Country.Name
             })
             .ToListAsync();
         return Ok(addresses);
     }
 
+    /// <summary>Saves a new address.</summary>
     [HttpPost]
     [ProducesResponseType(StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
@@ -64,6 +101,7 @@ public class AddressesApiController(IRepository<UserAddress> userAddressReposito
         return saved.Success ? Created($"/{Prefix}/me/addresses", new { saved.Value.Id }) : Failure(saved.Error, LocationErrors.Message(saved.Error));
     }
 
+    /// <summary>Updates a saved address.</summary>
     [HttpPut("{id:long}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -86,6 +124,7 @@ public class AddressesApiController(IRepository<UserAddress> userAddressReposito
         return result.Success ? NoContent() : NotFound();
     }
 
+    /// <summary>Deletes a saved address.</summary>
     [HttpDelete("{id:long}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]

@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using System.Threading.Tasks;
 using VibeCommerce.Module.PaymentCoD.Models;
@@ -16,11 +17,15 @@ public class CoDApiController(IPaymentProviderAdminService paymentProviderServic
 {
     private readonly IPaymentProviderAdminService _paymentProviderService = paymentProviderService;
 
+    /// <summary>Gets the cash on delivery settings.</summary>
     [HttpGet("config")]
+    [ProducesResponseType<CoDSetting>(StatusCodes.Status200OK)]
     public async Task<IActionResult> Config() =>
         await _paymentProviderService.GetSettings<CoDSetting>(PaymentProviderHelper.CODProviderId) is { } settings ? Ok(settings) : NotFound();
 
+    /// <summary>Saves the cash on delivery settings.</summary>
     [HttpPut("config")]
+    [ProducesResponseType(StatusCodes.Status202Accepted)]
     public async Task<IActionResult> Config([FromBody] CoDSetting model)
     {
         if (!ModelState.IsValid)

@@ -1,4 +1,5 @@
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using VibeCommerce.Infrastructure.Security;
 using VibeCommerce.Infrastructure.Web;
@@ -16,11 +17,14 @@ public class PosSettingsApiController(IPosSettingsAdminService settings) : Contr
 {
     private readonly IPosSettingsAdminService _settings = settings;
 
+    /// <summary>Gets the cash register settings.</summary>
     [HttpGet]
+    [ProducesResponseType<PosSettingsPage>(StatusCodes.Status200OK)]
     public IActionResult Get() => Ok(_settings.Get());
 
     /// <summary>Saves the settings and returns them as stored (account holder in upper case without diacritics).</summary>
     [HttpPut]
     [RequirePermission(PosPermissions.Manage)]
+    [ProducesResponseType<PosSettings>(StatusCodes.Status200OK)]
     public async Task<IActionResult> Save([FromBody] PosSettings model) => this.ToActionResult(await _settings.Save(model), Ok);
 }

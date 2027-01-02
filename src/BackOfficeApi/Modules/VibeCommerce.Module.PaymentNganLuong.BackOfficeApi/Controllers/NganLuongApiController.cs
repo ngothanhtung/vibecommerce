@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using System.Threading.Tasks;
 using VibeCommerce.Module.PaymentNganLuong.Models;
@@ -17,11 +18,15 @@ public class NganLuongApiController(IPaymentProviderAdminService paymentProvider
 {
     private readonly IPaymentProviderAdminService _paymentProviderService = paymentProviderService;
 
+    /// <summary>Gets the Ngân Lượng settings.</summary>
     [HttpGet("config")]
+    [ProducesResponseType<NganLuongConfigForm>(StatusCodes.Status200OK)]
     public async Task<IActionResult> Config() =>
         await _paymentProviderService.GetSettings<NganLuongConfigForm>(PaymentProviderHelper.NganLuongPaymentProviderId) is { } settings ? Ok(settings) : NotFound();
 
+    /// <summary>Saves the Ngân Lượng settings.</summary>
     [HttpPut("config")]
+    [ProducesResponseType(StatusCodes.Status202Accepted)]
     public async Task<IActionResult> Config([FromBody] NganLuongConfigForm model)
     {
         if (!ModelState.IsValid)

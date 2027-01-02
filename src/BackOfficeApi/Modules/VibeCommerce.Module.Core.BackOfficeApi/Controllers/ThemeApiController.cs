@@ -1,5 +1,6 @@
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using VibeCommerce.Module.Core.Services;
 using VibeCommerce.Module.Core.ViewModels;
@@ -19,10 +20,14 @@ public class ThemeApiController(IThemeService themeService) : Controller
 {
     private readonly IThemeService _themeService = themeService;
 
+    /// <summary>Installed storefront themes and the one in use.</summary>
     [HttpGet]
+    [ProducesResponseType<System.Collections.Generic.IList<ThemeListItem>>(StatusCodes.Status200OK)]
     public IActionResult Get() => Json(_themeService.GetInstalledThemes());
 
+    /// <summary>Switches the storefront to an installed theme.</summary>
     [HttpPost("use-theme")]
+    [ProducesResponseType(StatusCodes.Status202Accepted)]
     public async Task<IActionResult> Post([FromBody] ThemeListItem model)
     {
         if (ModelState.IsValid && !_themeService.IsInstalled(model.Name))

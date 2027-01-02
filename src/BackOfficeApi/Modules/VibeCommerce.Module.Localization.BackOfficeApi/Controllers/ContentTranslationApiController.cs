@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using VibeCommerce.Infrastructure.Web;
 using VibeCommerce.Module.Localization.BackOffice.Services;
@@ -18,13 +19,16 @@ public class ContentTranslationApiController(IContentTranslationAdminService tra
 {
     private readonly IContentTranslationAdminService _translationService = translationService;
 
+    /// <summary>Gets the translatable texts of a record in a language, beside the originals.</summary>
     [HttpGet("{type}/{id:long}")]
+    [ProducesResponseType<BackOffice.ViewModels.ContentTranslationVm>(StatusCodes.Status200OK)]
     public async Task<IActionResult> Get(string type, long id, string culture) =>
         await _translationService.Get(type, id, culture) is { } model ? Ok(model) : NotFound();
 
     /// <summary>Saves the translations in <paramref name="values"/> (field -> text); an empty value removes the translation.</summary>
     [RequirePermission(Permissions.LocalizationManage)]
     [HttpPut("{type}/{id:long}")]
+    [ProducesResponseType(StatusCodes.Status202Accepted)]
     public async Task<IActionResult> Put(string type, long id, string culture, [FromBody] Dictionary<string, string> values) =>
         this.ToActionResult(await _translationService.Save(type, id, culture, values), Accepted);
 }

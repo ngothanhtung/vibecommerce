@@ -16,6 +16,7 @@ public class MostViewedEntityController(IActivityReportService activityReportSer
 {
     private readonly IActivityReportService _activityReportService = activityReportService;
 
+    /// <summary>Most viewed records of an entity type.</summary>
     [HttpGet("most-viewed-entities/{entityTypeId}")]
     public Task<IList<MostViewEntityDto>> GetMostViewedEntities(string entityTypeId) =>
         _activityReportService.GetMostViewedEntities(entityTypeId);

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Net;
 using System.Threading.RateLimiting;
 using System.Threading.Tasks;
@@ -8,7 +9,10 @@ using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.OpenApi;
+using Scalar.AspNetCore;
 using VibeCommerce.Hosting;
+using VibeCommerce.Hosting.OpenApi;
 using VibeCommerce.Infrastructure.Json;
 using VibeCommerce.Infrastructure.Modules;
 using VibeCommerce.Infrastructure.Web;
@@ -43,6 +47,7 @@ services
     .AddControllers(options =>
     {
         options.ModelBinderProviders.Insert(0, new InvariantDecimalModelBinderProvider());
+        options.Conventions.Add(new DescribeAllControllers());
         options.Filters.Add<CookieOnlyAutoValidateAntiforgeryTokenAuthorizationFilter>();
         // Staff without two-step sign-in while the store requires it reach only their account pages; changes are audited.
         options.Filters.Add<TwoFactorRequiredFilter>();
@@ -59,7 +64,20 @@ services.AddRateLimiter(options =>
         RateLimitPartition.GetFixedWindowLimiter(context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
             _ => new FixedWindowRateLimiterOptions { PermitLimit = 10, Window = TimeSpan.FromMinutes(1) }));
 });
-services.AddOpenApi();
+services.AddOpenApi(options => options.AddVibeDocument(new VibeApiDescription
+{
+    Title = "VibeCommerce BackOffice API",
+    Description = "Admin API used by the back office app; only staff accounts sign in. Cookie session: GET /api/account/antiforgery issues the XSRF-TOKEN cookie, "
+        + "POST /api/account/login signs in, and every request that changes something sends the XSRF-TOKEN value in the X-XSRF-Token header. "
+        + "A record that does not exist answers 404, a refused change 400 with { error }. Lists are read with POST .../grid: page, sort and filters in the body. Files are sent as multipart/form-data.",
+    Server = "https://localhost:7200",
+    ClosedByDefault = true,
+    ProblemDetails = false,
+    AccountSchemes = new Dictionary<string, OpenApiSecurityScheme>
+    {
+        ["Session"] = new() { Type = SecuritySchemeType.ApiKey, In = ParameterLocation.Cookie, Name = ".Vibe.BackOffice", Description = "Cookie set by POST /api/account/login." }
+    }
+}));
 services.AddProblemDetails();
 
 var app = builder.Build();
@@ -82,6 +100,7 @@ if (app.Environment.IsDevelopment())
 {
     // The API description stays readable without signing in during development (the fallback policy closes everything else).
     app.MapOpenApi().AllowAnonymous();
+    app.MapScalarApiReference("/docs", options => options.WithTitle("VibeCommerce BackOffice API")).AllowAnonymous();
 }
 
 app.UseVibeModules();

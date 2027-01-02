@@ -12,6 +12,7 @@ public class SitemapApiController(IEnumerable<ISitemapSource> sources) : StoreAp
 {
     private readonly IEnumerable<ISitemapSource> _sources = sources;
 
+    /// <summary>Every public address of the store, for a sitemap.</summary>
     [HttpGet]
     public async Task<IList<SitemapEntry>> Get()
     {

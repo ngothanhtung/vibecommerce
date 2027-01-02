@@ -19,17 +19,25 @@ public class CountryApiController(ILocationAdminService locationService) : Contr
 {
     private readonly ILocationAdminService _locationService = locationService;
 
+    /// <summary>Lists countries, optionally only those shipped to.</summary>
     [HttpGet]
+    [ProducesResponseType<IList<Option<string>>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> Get([FromQuery] bool? shippingEnabled) => Json(await _locationService.GetCountries(shippingEnabled));
 
+    /// <summary>A page of countries, filtered and sorted.</summary>
     [HttpPost("grid")]
+    [ProducesResponseType<SmartTableResult<CountryListItem>>(StatusCodes.Status200OK)]
     public IActionResult List([FromBody] SmartTableParam param) => Json(_locationService.GetCountryGrid(param));
 
+    /// <summary>Gets a country.</summary>
     [HttpGet("{id}")]
+    [ProducesResponseType<CountryForm>(StatusCodes.Status200OK)]
     public async Task<IActionResult> Get(string id) => await _locationService.GetCountry(id) is { } model ? Json(model) : NotFound();
 
+    /// <summary>Updates a country.</summary>
     [RequirePermission(Permissions.StoreSettingsManage)]
     [HttpPut("{id}")]
+    [ProducesResponseType(StatusCodes.Status202Accepted)]
     public async Task<IActionResult> Put(string id, [FromBody] CountryForm model)
     {
         if (!ModelState.IsValid)
@@ -40,8 +48,10 @@ public class CountryApiController(ILocationAdminService locationService) : Contr
         return this.ToActionResult(await _locationService.UpdateCountry(id, model), Accepted);
     }
 
+    /// <summary>Creates a country.</summary>
     [RequirePermission(Permissions.StoreSettingsManage)]
     [HttpPost]
+    [ProducesResponseType(StatusCodes.Status201Created)]
     public async Task<IActionResult> Post([FromBody] CountryForm model)
     {
         if (!ModelState.IsValid)
@@ -53,7 +63,9 @@ public class CountryApiController(ILocationAdminService locationService) : Contr
         return CreatedAtAction(nameof(Get), new { id }, null);
     }
 
+    /// <summary>Deletes a country.</summary>
     [RequirePermission(Permissions.StoreSettingsManage)]
     [HttpDelete("{id}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> Delete(string id) => this.ToActionResult(await _locationService.DeleteCountry(id), NoContent);
 }

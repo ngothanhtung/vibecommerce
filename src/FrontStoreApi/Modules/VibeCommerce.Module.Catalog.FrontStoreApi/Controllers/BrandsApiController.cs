@@ -18,6 +18,7 @@ public class BrandsApiController(IRepository<Brand> brandRepository, IContentLoc
     private readonly IRepository<Brand> _brandRepository = brandRepository;
     private readonly IContentLocalizationService _contentLocalizationService = contentLocalizationService;
 
+    /// <summary>Lists published brands.</summary>
     [HttpGet]
     public async Task<IList<BrandDto>> List()
     {
@@ -25,8 +26,10 @@ public class BrandsApiController(IRepository<Brand> brandRepository, IContentLoc
         return [.. brands.Select(Map)];
     }
 
+    /// <summary>Gets a published brand.</summary>
     [HttpGet("{id:long}")]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<BrandDto>(StatusCodes.Status200OK)]
     public async Task<ActionResult<BrandDto>> Get(long id)
     {
         var brand = await _brandRepository.Query().FirstOrDefaultAsync(x => x.Id == id && x.IsPublished && !x.IsDeleted);
