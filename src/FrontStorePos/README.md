@@ -1,6 +1,6 @@
 # VibeCommerce POS (máy bán hàng)
 
-Ứng dụng desktop cho quầy thu ngân: Tauri 2 (Rust) + React 19 + Vite + TypeScript, shadcn/ui (`base-nova`), Tailwind 4, TanStack Query, zustand, Dexie (IndexedDB). Ứng dụng chỉ nói chuyện với host `FrontStorePosApi` (`/pos/v1`); hướng dẫn cài đặt và vận hành nằm ở mục "Máy bán hàng (POS)" của `RUN.md`.
+Ứng dụng desktop cho quầy thu ngân: Tauri 2 (Rust) + React 19 + Vite + TypeScript, shadcn/ui (`base-nova`), Tailwind 4, TanStack Query, zustand, Dexie (IndexedDB). Ứng dụng chỉ nói chuyện với host `FrontStorePosApi` (`/pos/v1`); xem [cách dùng](https://ngothanhtung.github.io/vibecommerce/docs/guide/?lang=vi#pos), [chạy trên máy dev](https://ngothanhtung.github.io/vibecommerce/docs/guide/?lang=vi#pos-dev) và [phát hành](https://ngothanhtung.github.io/vibecommerce/docs/guide/?lang=vi#pos-release).
 
 ## Chạy khi phát triển
 

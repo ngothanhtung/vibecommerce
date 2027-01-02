@@ -84,4 +84,4 @@ shared/   kiểu dữ liệu và hàm dùng chung cho cả hai
 
 ## Triển khai
 
-Xem mục 8.2 của [DEPLOMENT.md](../../../DEPLOMENT.md). Build trên cùng loại hệ điều hành với server, vì `.output` chứa thư viện xử lý ảnh (`sharp`) của máy build.
+Xem [Cửa hàng Nuxt trên server](https://ngothanhtung.github.io/vibecommerce/docs/guide/?lang=vi#server-nuxt). Build trên cùng loại hệ điều hành với server, vì `.output` chứa thư viện xử lý ảnh (`sharp`) của máy build.

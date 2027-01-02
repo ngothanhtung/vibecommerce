@@ -49,15 +49,15 @@ Next time, `./scripts/dev.sh` is enough. The default password only works on a de
 
 ## Guides
 
-The system overview, the detailed guide and the API reference are in English; the other guides are in Vietnamese.
+Every guide is in English and Vietnamese; the API reference is in English. Without internet, open `docs/guide/index.html` from this folder.
 
 | Guide | What it covers |
 |---|---|
-| [RUN.md](RUN.md) | Running the project on your computer, common errors |
-| [DEPLOMENT.md](DEPLOMENT.md) | Going live on a Linux server (VPS); server files are in [`deploy/`](deploy) |
+| [Install and run](https://ngothanhtung.github.io/vibecommerce/docs/guide/?lang=en#install) | Running the project on your computer, common errors |
+| [Go live on a server](https://ngothanhtung.github.io/vibecommerce/docs/guide/?lang=en#server) | Going live on a Linux server (VPS); server files are in [`deploy/`](deploy) |
 | [System overview](https://ngothanhtung.github.io/vibecommerce/?lang=en) | Architecture, business flows, tech stack and how to extend it (English and Vietnamese) |
 | [API reference](https://ngothanhtung.github.io/vibecommerce/docs/api/?lang=en) | OpenAPI reference of the Store, BackOffice and POS APIs |
-| [Detailed guide](https://ngothanhtung.github.io/vibecommerce/docs/huong-dan/?lang=en) | Installing on your computer and on a server, using the store, cash register, seller and shipper portals, delivery carriers, themes |
+| [Detailed guide](https://ngothanhtung.github.io/vibecommerce/docs/guide/?lang=en) | Using the store, cash register, seller and shipper portals, delivery carriers, themes |
 
 ## Working with an AI assistant
 
@@ -124,11 +124,11 @@ Những lần sau chỉ cần `./scripts/dev.sh`. Mật khẩu mặc định ch�
 
 | Tài liệu | Nội dung |
 |---|---|
-| [RUN.md](RUN.md) | Chạy dự án trên máy, lỗi thường gặp |
-| [DEPLOMENT.md](DEPLOMENT.md) | Đưa lên máy chủ Linux (VPS); file cấu hình máy chủ nằm trong [`deploy/`](deploy) |
+| [Cài và chạy](https://ngothanhtung.github.io/vibecommerce/docs/guide/?lang=vi#install) | Chạy dự án trên máy, lỗi thường gặp |
+| [Đưa lên server](https://ngothanhtung.github.io/vibecommerce/docs/guide/?lang=vi#server) | Đưa lên máy chủ Linux (VPS); file cấu hình máy chủ nằm trong [`deploy/`](deploy) |
 | [Mô tả hệ thống](https://ngothanhtung.github.io/vibecommerce/?lang=vi) | Kiến trúc, luồng nghiệp vụ, công nghệ và cách mở rộng (tiếng Việt và tiếng Anh) |
 | [Tài liệu API](https://ngothanhtung.github.io/vibecommerce/docs/api/?lang=vi) | Tài liệu kiểu OpenAPI của API cửa hàng, quản trị và bán tại quầy |
-| [Hướng dẫn chi tiết](https://ngothanhtung.github.io/vibecommerce/docs/huong-dan/?lang=vi) | Cài trên máy, đưa lên server, cách dùng cửa hàng, máy bán hàng, cổng người bán và người giao hàng, hãng vận chuyển, giao diện |
+| [Hướng dẫn chi tiết](https://ngothanhtung.github.io/vibecommerce/docs/guide/?lang=vi) | Cách dùng cửa hàng, máy bán hàng, cổng người bán và người giao hàng, hãng vận chuyển, giao diện |
 
 ### Làm việc cùng trợ lý AI
 
