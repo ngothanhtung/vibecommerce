@@ -19,7 +19,7 @@ Themes/
     sample-data/                  generator of the matching sample data set
 ```
 
-Bundled themes: `GreenStore` (default seed), `FashionStore`, `BeautyStore` and `Vibe` (the look of the Next.js storefront in
+Bundled themes: `GreenStore` (default seed), `FashionStore`, `BeautyStore`, `HomeStore` and `Vibe` (the look of the Next.js storefront in
 `src/HeadlessWebClients/FrontStoreWebNextjs`, page for page; it has no sample data set of its own).
 
 - Views keep the path `/Themes/<Name>/...` inside the project, so `ThemeableViewLocationExpander` finds them

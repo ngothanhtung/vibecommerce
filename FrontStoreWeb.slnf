@@ -90,6 +90,7 @@
       "src\\FrontStoreWeb\\Themes\\VibeCommerce.Theme.BeautyStore\\VibeCommerce.Theme.BeautyStore.csproj",
       "src\\FrontStoreWeb\\Themes\\VibeCommerce.Theme.FashionStore\\VibeCommerce.Theme.FashionStore.csproj",
       "src\\FrontStoreWeb\\Themes\\VibeCommerce.Theme.GreenStore\\VibeCommerce.Theme.GreenStore.csproj",
+      "src\\FrontStoreWeb\\Themes\\VibeCommerce.Theme.HomeStore\\VibeCommerce.Theme.HomeStore.csproj",
       "src\\FrontStoreWeb\\Themes\\VibeCommerce.Theme.Vibe\\VibeCommerce.Theme.Vibe.csproj",
       "src\\FrontStoreWeb\\VibeCommerce.FrontStoreWeb\\VibeCommerce.FrontStoreWeb.csproj",
       "test\\VibeCommerce.Infrastructure.Tests\\VibeCommerce.Infrastructure.Tests.csproj",

@@ -4,20 +4,20 @@
 @foreach (var item in Model)
 {
     <li class="fs-nav-item">
-        <a href="@Url.Content("~/" + item.Slug)" class="tw:flex tw:items-center tw:gap-1 tw:border-0 tw:border-b-2 tw:border-solid tw:border-transparent tw:px-2 tw:py-3 tw:font-medium tw:text-ink tw:no-underline tw:hover:border-ink tw:hover:text-ink">
+        <a href="@Url.Content("~/" + item.Slug)" class="tw:flex tw:items-center tw:gap-1 tw:py-2 tw:text-xl tw:font-medium tw:text-ink tw:no-underline tw:hover:text-ink tw:hover:underline tw:hover:decoration-2 tw:xl:px-3 tw:xl:text-base">
             @item.Name
             @if (item.ChildItems.Any())
             {
-                <i data-lucide="chevron-down" class="tw:text-ink-soft" aria-hidden="true"></i>
+                <i data-lucide="chevron-down" class="tw:hidden tw:xl:block" aria-hidden="true"></i>
             }
         </a>
         @if (item.ChildItems.Any())
         {
-            <ul class="fs-submenu tw:m-0 tw:list-none tw:py-1 tw:pl-4 tw:lg:absolute tw:lg:left-0 tw:lg:top-full tw:lg:z-40 tw:lg:min-w-56 tw:lg:rounded-md tw:lg:border tw:lg:border-line tw:lg:bg-white tw:lg:p-2 tw:lg:shadow-lg">
+            <ul class="fs-submenu tw:m-0 tw:list-none tw:p-0 tw:pb-3 tw:xl:absolute tw:xl:left-0 tw:xl:top-full tw:xl:z-40 tw:xl:min-w-60 tw:xl:bg-sky tw:xl:py-3">
                 @foreach (var childItem in item.ChildItems)
                 {
                     <li>
-                        <a href="@Url.Content("~/" + childItem.Slug)" class="tw:block tw:rounded tw:px-3 tw:py-2 tw:text-ink tw:no-underline tw:hover:bg-mist tw:hover:text-ink">@childItem.Name</a>
+                        <a href="@Url.Content("~/" + childItem.Slug)" class="tw:block tw:py-1.5 tw:text-ink tw:no-underline tw:hover:text-ink tw:hover:underline tw:hover:decoration-2 tw:xl:px-4">@childItem.Name</a>
                     </li>
                 }
             </ul>

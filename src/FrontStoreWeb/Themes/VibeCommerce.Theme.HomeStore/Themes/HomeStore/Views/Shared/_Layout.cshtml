@@ -1,0 +1,132 @@
+@using System.Globalization
+
+<!doctype html>
+<html lang="@CultureInfo.CurrentUICulture.Name.ToLowerInvariant()">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#5e7a61">
+    <title>@ViewData["Title"] - Home Store</title>
+    <link rel="icon" type="image/svg+xml" href="~/_content/VibeCommerce.Theme.HomeStore/favicon.svg" asp-append-version="true" />
+    @RenderSection("additionalMeta", false)
+    <partial name="_LanguageAlternates" />
+    @* Language prefix of this page ("/en" or ""), for scripts that build URLs by hand. *@
+    <script>window.vibeBasePath = @Json.Serialize(Context.Request.PathBase.Value ?? "");</script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=League+Spartan:wght@500;600&display=swap">
+
+    <link vibe-append-version="true" rel="stylesheet" href="~/_content/VibeCommerce.Theme.HomeStore/site.css" />
+
+    @* Alpine.js (deferred: page scripts register their components on "alpine:init" before it starts). *@
+    <script defer vibe-append-version="true" src="~/_content/VibeCommerce.Module.Core.FrontStoreWeb/vendor/alpine.min.js"></script>
+
+    @RenderSection("head", required: false)
+</head>
+<body>
+    <a href="#main" class="tw:sr-only tw:focus:not-sr-only tw:focus:absolute tw:focus:left-4 tw:focus:top-4 tw:focus:z-50 tw:focus:bg-ink tw:focus:px-4 tw:focus:py-2 tw:focus:text-white">@Localizer["Skip to content"]</a>
+
+    <div class="tw:bg-linen tw:text-sm tw:text-ink">
+        <div class="hs-container tw:flex tw:min-h-10 tw:items-center tw:justify-between tw:gap-4 tw:py-1.5">
+            <p class="tw:m-0">@Localizer["Width, depth and height are on every product page."]</p>
+            <div class="tw:hidden tw:items-center tw:gap-5 tw:md:flex">
+                <partial name="_SelectLanguagePartial" />
+                <partial name="_SelectCurrencyPartial" />
+                <partial name="_LoginPartial" />
+            </div>
+        </div>
+    </div>
+
+    <header class="tw:sticky tw:top-0 tw:z-30 tw:bg-paper">
+        @* The logo shrinks on narrow phones so it and the three 44px buttons fit (320px and up). *@
+        <div class="hs-container tw:flex tw:flex-wrap tw:items-center tw:gap-x-2 tw:py-3 tw:lg:flex-nowrap tw:lg:gap-x-4 tw:xl:gap-x-6">
+            <a href="~/" class="tw:flex tw:shrink-0 tw:items-center tw:gap-1.5 tw:text-ink tw:no-underline tw:hover:text-ink tw:hover:no-underline tw:min-[23rem]:gap-2.5" aria-label="@Localizer["Home Store home page"]">
+                <img src="~/_content/VibeCommerce.Theme.HomeStore/favicon.svg" alt="" width="40" height="40" class="tw:size-7 tw:min-[23rem]:size-9" />
+                <span class="hs-display tw:text-lg tw:leading-none tw:min-[23rem]:text-xl tw:sm:text-2xl">Home Store</span>
+            </a>
+
+            <nav id="hs-nav" class="hs-nav tw:order-last tw:hidden tw:basis-full tw:lg:order-none tw:lg:block tw:lg:basis-auto" aria-label="@Localizer["Product categories"]">
+                <ul class="tw:m-0 tw:flex tw:list-none tw:flex-col tw:p-0 tw:pt-2 tw:lg:flex-row tw:lg:flex-wrap tw:lg:pt-0">
+                    @await Component.InvokeAsync("CategoryMenu")
+                </ul>
+                <div class="tw:flex tw:flex-wrap tw:items-center tw:gap-4 tw:border-t tw:border-line tw:py-3 tw:md:hidden">
+                    <partial name="_LoginPartial" />
+                    <partial name="_SelectLanguagePartial" />
+                    <partial name="_SelectCurrencyPartial" />
+                </div>
+            </nav>
+
+            @* The search box gives way before the menu wraps (category names differ in length per language): it shrinks, and is an icon on small laptops. *@
+            <div class="tw:hidden tw:w-52 tw:md:ml-auto tw:md:block tw:lg:hidden tw:min-[73.75rem]:block tw:min-[73.75rem]:w-auto tw:min-[73.75rem]:min-w-32 tw:min-[73.75rem]:max-w-64 tw:min-[73.75rem]:flex-1">
+                @await Component.InvokeAsync("SearchForm")
+            </div>
+
+            <div class="tw:ml-auto tw:flex tw:items-center tw:gap-0.5 tw:md:ml-0 tw:lg:ml-auto tw:min-[73.75rem]:ml-0">
+                <a href="~/search" class="tw:grid tw:size-11 tw:place-items-center tw:rounded-cut tw:text-ink tw:hover:bg-linen tw:md:hidden tw:lg:grid tw:min-[73.75rem]:hidden" aria-label="@Localizer["Search"]">
+                    <i data-lucide="search" aria-hidden="true"></i>
+                </a>
+                <a asp-area="Core" asp-controller="Manage" asp-action="Index" class="tw:hidden tw:size-11 tw:place-items-center tw:rounded-cut tw:text-ink tw:hover:bg-linen tw:md:grid" aria-label="@Localizer["Account"]">
+                    <i data-lucide="user-round" aria-hidden="true"></i>
+                </a>
+                @await Component.InvokeAsync("CartBadge")
+                <button type="button" class="tw:grid tw:size-11 tw:place-items-center tw:rounded-cut tw:border-0 tw:bg-transparent tw:text-ink tw:hover:bg-linen tw:lg:hidden"
+                        data-hs-menu-toggle aria-controls="hs-nav" aria-expanded="false" aria-label="@Localizer["Categories"]">
+                    <i data-lucide="menu" aria-hidden="true"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <partial name="_CookieConsentPartial" />
+
+    <main id="main" class="tw:flex-1">
+        @RenderSection("featured", false)
+
+        <div class="hs-container tw:py-8 tw:lg:py-12">
+            @RenderBody()
+        </div>
+
+        @await Component.InvokeAsync("WidgetZone", new { key = VibeCommerce.Module.Core.Models.WidgetZoneKeys.FooterTop, containerClass = "hs-container tw:pb-8" })
+    </main>
+
+    <footer class="tw:mt-16 tw:bg-webster-deep tw:text-linen">
+        <div class="hs-container tw:grid tw:gap-10 tw:py-14 tw:md:grid-cols-2 tw:lg:grid-cols-4">
+            <div class="tw:lg:col-span-2">
+                <a href="~/" class="hs-display tw:text-3xl tw:leading-none tw:text-white tw:no-underline tw:hover:text-white tw:hover:no-underline">Home Store</a>
+                <p class="tw:mt-4 tw:mb-0 tw:max-w-md">
+                    @Localizer["Sofas, tables, shelves and lamps in wood, linen and leather, with their real sizes, so you know they fit before you order."]
+                </p>
+            </div>
+            <div>
+                <h2 class="tw:mt-0 tw:mb-4 tw:font-sans tw:text-base tw:font-semibold tw:tracking-normal tw:text-white">@Localizer["Shop"]</h2>
+                <vc:menu menu-id="2"></vc:menu>
+            </div>
+            <div>
+                <h2 class="tw:mt-0 tw:mb-4 tw:font-sans tw:text-base tw:font-semibold tw:tracking-normal tw:text-white">@Localizer["Help"]</h2>
+                <vc:menu menu-id="1"></vc:menu>
+            </div>
+        </div>
+        <div class="hs-container tw:flex tw:flex-col tw:gap-2 tw:pb-8 tw:text-sm tw:sm:flex-row tw:sm:justify-between">
+            <p class="tw:m-0">&copy; @DateTime.Now.Year Home Store</p>
+            <p class="tw:m-0">@Localizer["Powered by VibeCommerce"]</p>
+        </div>
+    </footer>
+
+    @* Shared dialog for "added to cart", wishlist and comparison results (opened with vibeUi.showModal). *@
+    <dialog id="shopModal" class="ui-modal" aria-label="@Localizer["Notification"]">
+        <div class="ui-modal-content"></div>
+    </dialog>
+
+    <script vibe-append-version="true" src="~/_content/VibeCommerce.Module.Core.FrontStoreWeb/ui.js"></script>
+    <script vibe-append-version="true" src="~/_content/VibeCommerce.Theme.HomeStore/vendor/lucide.min.js"></script>
+    <script vibe-append-version="true" src="~/_content/VibeCommerce.Theme.HomeStore/homestore.js"></script>
+    <script vibe-append-version="true" src="~/_content/VibeCommerce.Module.ShoppingCart.FrontStoreWeb/add-to-cart.js"></script>
+    <script vibe-append-version="true" src="~/_content/VibeCommerce.Module.ProductComparison.FrontStoreWeb/product-comparison.js"></script>
+    <script vibe-append-version="true" src="~/_content/VibeCommerce.Module.WishList.FrontStoreWeb/wishlist.js"></script>
+    @await Component.InvokeAsync("ChatWidget")
+    @RenderSection("scripts", required: false)
+
+    <partial name="_AnalyticsScript" />
+</body>
+</html>

@@ -22,45 +22,46 @@
 @source "../../../Modules";
 @source "../../../VibeCommerce.FrontStoreWeb/Views";
 
+/*
+  Luminous Blue (WGSN x Coloro, 2027). Cloud is the ground and Midnight the text, the top bar and the footer; Luminous
+  Blue carries the hero, the buttons and links; Sky Glow is the soft second colour (menus, size chart, hover). Sun is
+  the one warm note: reductions and the cart count, always under midnight text. Small blue text is blue-deep.
+*/
 @theme {
-  --color-porcelain: #f6f7fb;
-  --color-ink: #14172b;
-  --color-ink-soft: #50556e;
-  --color-indigo: #283c8f;
-  --color-indigo-deep: #1b2865;
-  --color-mist: #e5e9f6;
-  --color-line: #d2d8ea;
-  --color-tape: #f1c232;
-  --color-tape-edge: #c99a12;
-  --color-rose: #c42a5a;
+  --color-ink: #1b2a4a;
+  --color-ink-soft: #55617c;
+  --color-cloud: #f4f6fb;
+  --color-sky: #a9c4f5;
+  --color-line: #bccae6;
+  --color-mist: #e2e9f7;
+  --color-blue: #3b6fd9;
+  --color-blue-deep: #2853b0;
+  --color-sun: #f2b84b;
 
-  --font-sans: "Be Vietnam Pro", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Big Shoulders Display", "Be Vietnam Pro", ui-sans-serif, sans-serif;
+  --font-sans: "Mona Sans", "Be Vietnam Pro", ui-sans-serif, system-ui, sans-serif;
 
-  /* Modular scale, ratio 1.25 from a 16px base */
   --text-xs: 0.8rem;
   --text-sm: 0.875rem;
   --text-base: 1rem;
-  --text-lg: 1.25rem;
-  --text-xl: 1.5625rem;
-  --text-2xl: 1.953rem;
-  --text-3xl: 2.441rem;
-  --text-4xl: 3.052rem;
+  --text-lg: 1.1875rem;
+  --text-xl: 1.5rem;
+  --text-2xl: 1.875rem;
+  --text-3xl: 2.375rem;
+  --text-4xl: 3rem;
 
-  /* Cloth is cut, not rounded: small radii everywhere, pills only for chips. */
-  --radius-cut: 0.25rem;
-  --radius-panel: 0.5rem;
+  /* Cloth is cut straight, buttons are round. */
+  --radius-button: 999px;
 
   /* Semantic tokens used by the shared module UI (../../theme-kit/ui.css) and module views. */
-  --color-action: #14172b;
-  --color-action-hover: #283c8f;
-  --color-accent: #283c8f;
-  --color-tint: #e5e9f6;
-  --color-page: #f6f7fb;
-  --color-danger: #c42a5a;
-  --radius-control: 0.25rem;
-  --radius-field: 0.25rem;
-  --radius-box: 0.5rem;
+  --color-action: #3b6fd9;
+  --color-action-hover: #2853b0;
+  --color-accent: #2853b0;
+  --color-tint: #e2e9f7;
+  --color-page: #eaf0fb;
+  --color-danger: #b3261a;
+  --radius-control: 999px;
+  --radius-field: 0px;
+  --radius-box: 0px;
 }
 
 /* ---------- Base (applies to theme and module pages alike) ---------- */
@@ -72,25 +73,29 @@
   body {
     font-family: var(--tw-font-sans);
     font-size: 1rem;
-    line-height: 1.6;
+    line-height: 1.55;
     color: var(--tw-color-ink);
-    background-color: var(--tw-color-porcelain);
+    background-color: var(--tw-color-cloud);
     display: flex;
     flex-direction: column;
+    height: auto; /* not the 100% of the module styles: the sticky header would leave with the first screen */
     min-height: 100vh;
   }
 
   h1, h2, h3, h4, h5, h6 {
-    font-family: var(--tw-font-display);
     color: var(--tw-color-ink);
-    font-weight: 800;
-    line-height: 1.05;
-    letter-spacing: 0;
+    text-wrap: balance;
   }
 
-  /* Small headings (module pages: cart lines, dialogs) read better in the text face. */
+  /* Headlines use the wide cut of the text face. 1.1 is the least line height that keeps stacked Vietnamese accents apart. */
+  h1, h2, h3 {
+    font-weight: 500;
+    font-stretch: 125%;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+  }
+
   h4, h5, h6 {
-    font-family: var(--tw-font-sans);
     font-weight: 600;
     line-height: 1.3;
   }
@@ -100,105 +105,54 @@
   h3 { font-size: var(--tw-text-2xl); }
   h4 { font-size: var(--tw-text-xl); }
 
+  p { text-wrap: pretty; }
+
   a {
-    color: var(--tw-color-indigo);
+    color: var(--tw-color-ink);
     text-underline-offset: 0.2em;
   }
 
   a:hover {
-    color: var(--tw-color-indigo-deep);
+    color: var(--tw-color-blue-deep);
   }
 
   :focus-visible {
-    outline: 3px solid var(--tw-color-indigo);
+    outline: 3px solid var(--tw-color-ink);
     outline-offset: 2px;
   }
 
+  footer :focus-visible { outline-color: #fff; }
+
   ::selection {
-    background: var(--tw-color-tape);
+    background: var(--tw-color-sun);
     color: var(--tw-color-ink);
   }
 
   [data-lucide] {
     width: 1.25em;
     height: 1.25em;
-    stroke-width: 1.6;
+    stroke-width: 1.5;
     flex-shrink: 0;
   }
 }
 
 /* ---------- Components ---------- */
 @layer components {
-  .fs-display {
-    font-family: var(--tw-font-display);
-    font-weight: 800;
-    letter-spacing: 0;
+  .fs-wide {
+    font-weight: 500;
+    font-stretch: 125%;
+    letter-spacing: -0.03em;
   }
 
-  /* The one bold idea: a yellow tailor's tape, ticked every centimetre and numbered every ten. */
-  .fs-tape {
-    --tick: rgb(20 23 43 / 0.75);
-    position: relative;
-    height: 2.25rem;
-    background-color: var(--tw-color-tape);
-    background-image:
-      repeating-linear-gradient(90deg, var(--tick) 0 1px, transparent 1px 100%),
-      repeating-linear-gradient(90deg, var(--tick) 0 1px, transparent 1px 100%),
-      repeating-linear-gradient(90deg, var(--tick) 0 1px, transparent 1px 100%);
-    background-size: 0.5rem 0.55rem, 2.5rem 0.9rem, 5rem 1.35rem;
-    background-repeat: repeat-x;
-    background-position: 0 0;
-    box-shadow: inset 0 -1px 0 var(--tw-color-tape-edge), 0 8px 18px -10px rgb(20 23 43 / 0.45);
-    overflow: hidden;
+  .fs-container {
+    width: 100%;
+    max-width: 96rem;
+    margin-inline: auto;
+    padding-inline: 1rem;
   }
 
-  .fs-tape-numbers {
-    position: absolute;
-    inset: auto 0 0.15rem 0;
-    display: flex;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    font-family: var(--tw-font-display);
-    font-size: 0.75rem;
-    font-weight: 700;
-    line-height: 1;
-    color: var(--tw-color-ink);
-  }
-
-  .fs-tape-numbers li {
-    flex: 0 0 5rem;
-    padding-left: 0.2rem;
-  }
-
-  /* Label (sale badge on product images): a plain solid tag. */
-  .fs-label {
-    display: inline-flex;
-    align-items: baseline;
-    padding: 0.2em 0.5em 0.15em;
-    border-radius: var(--tw-radius-cut);
-    background: var(--tw-color-indigo);
-    color: #fff;
-    font-family: var(--tw-font-display);
-    font-weight: 700;
-    letter-spacing: 0.02em;
-    line-height: 1.1;
-    white-space: nowrap;
-  }
-
-  .fs-label-sale {
-    background: var(--tw-color-rose);
-  }
-
-  /* Price: just the number, in the display face (no box). */
-  .fs-price {
-    font-family: var(--tw-font-display);
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-    letter-spacing: 0.01em;
-    line-height: 1.05;
-    color: var(--tw-color-ink);
-    white-space: nowrap;
+  @media (min-width: 768px) {
+    .fs-container { padding-inline: 2rem; }
   }
 
   .fs-btn {
@@ -206,11 +160,11 @@
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    min-height: 2.75rem;
-    padding: 0.6rem 1.35rem;
-    border-radius: var(--tw-radius-cut);
-    border: 2px solid var(--tw-color-ink);
-    background: var(--tw-color-ink);
+    min-height: 3rem;
+    padding: 0.6rem 1.6rem;
+    border: 1.5px solid var(--tw-color-blue);
+    border-radius: var(--tw-radius-button);
+    background: var(--tw-color-blue);
     color: #fff;
     font-weight: 600;
     line-height: 1.2;
@@ -219,74 +173,253 @@
   }
 
   .fs-btn:hover {
-    background: var(--tw-color-indigo);
-    border-color: var(--tw-color-indigo);
+    background: var(--tw-color-blue-deep);
+    border-color: var(--tw-color-blue-deep);
     color: #fff;
     text-decoration: none;
   }
 
   .fs-btn-ghost {
     background: transparent;
-    color: var(--tw-color-ink);
-  }
-
-  .fs-btn-ghost:hover {
-    background: var(--tw-color-mist);
     border-color: var(--tw-color-ink);
     color: var(--tw-color-ink);
   }
 
-  .fs-container {
+  .fs-btn-ghost:hover {
+    background: var(--tw-color-sky);
+    border-color: var(--tw-color-ink);
+    color: var(--tw-color-ink);
+  }
+
+  .fs-link {
+    color: var(--tw-color-ink);
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-decoration-color: var(--tw-color-blue);
+    text-underline-offset: 0.3em;
+  }
+
+  .fs-link:hover {
+    color: var(--tw-color-ink);
+    text-decoration-thickness: 3px;
+  }
+
+  /* ---------- Hero: one photograph, one headline ---------- */
+  .fs-hero {
+    display: grid;
+    background: var(--tw-color-blue);
+    color: #fff;
+  }
+
+  .fs-hero-text { padding-block: 2.5rem; }
+
+  .fs-hero-title {
+    margin: 0;
+    color: #fff;
+    font-size: clamp(2.75rem, 13vw, 5rem);
+    line-height: 1.08;
+    letter-spacing: -0.045em;
+  }
+
+  .fs-hero-photo {
+    display: block;
     width: 100%;
-    max-width: 80rem;
-    margin-inline: auto;
-    padding-inline: 1.25rem;
+    height: auto;
+    aspect-ratio: 1;
+    object-fit: cover;
+    object-position: 51% 50%;
   }
 
-  @media (min-width: 768px) {
-    .fs-container { padding-inline: 2rem; }
+  .fs-hero .fs-btn {
+    border-color: var(--tw-color-sun);
+    background: var(--tw-color-sun);
+    color: var(--tw-color-ink);
   }
 
-  /* Header category menu: children open on hover or keyboard focus. */
-  .fs-nav-item { position: relative; }
+  .fs-hero .fs-btn:hover {
+    border-color: #fff;
+    background: #fff;
+  }
 
-  .fs-nav-item > .fs-submenu {
-    display: none;
+  .fs-hero :focus-visible { outline-color: #fff; }
+
+  /* Wide screens: the words stand in the empty sky on the left of the photograph. */
+  @media (min-width: 1024px) {
+    .fs-hero > * { grid-area: 1 / 1; }
+
+    .fs-hero-photo {
+      height: clamp(32rem, calc(100svh - 8rem), 54rem);
+      aspect-ratio: auto;
+      object-position: 50% 20%;
+    }
+
+    .fs-hero-text {
+      z-index: 1;
+      align-self: start;
+      padding-block: clamp(3rem, 11vh, 7rem) 0;
+    }
+
+    .fs-hero-title {
+      max-width: 36vw;
+      font-size: clamp(3.5rem, 6.2vw, 7.5rem);
+    }
+
+    .fs-hero-lead { max-width: 24rem; }
+  }
+
+  /* ---------- Product tiles ---------- */
+  .fs-tile-photo {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    background: var(--tw-color-mist);
+  }
+
+  .fs-tile-photo img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+  }
+
+  .fs-sale {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    padding: 0.35rem 0.7rem;
+    background: var(--tw-color-sun);
+    color: var(--tw-color-ink);
+    font-size: var(--tw-text-sm);
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  .fs-price {
+    font-weight: 600;
+    line-height: 1.3;
+    white-space: nowrap;
+  }
+
+  .fs-products {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2rem 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
   }
 
   @media (min-width: 1024px) {
-    .fs-nav-item:hover > .fs-submenu,
-    .fs-nav-item:focus-within > .fs-submenu {
-      display: block;
+    .fs-products {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 3rem 1.25rem;
+    }
+
+    .fs-products-filtered { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+
+  /* Home sections: the heading takes the first cell, the first product four, so 4, 8 or 12 products fill their rows. */
+  .fs-section { margin-bottom: 5rem; }
+
+  /* The heading is a piece of plain colour the size of a product: blue, sun, sky, and again. */
+  .fs-section-title {
+    margin: 0;
+    padding: 1.25rem 1.25rem 3.5rem;
+    background: var(--tw-color-blue);
+    color: #fff;
+    overflow-wrap: break-word;
+  }
+
+  .fs-section-title[data-colour="1"],
+  .fs-section-title[data-colour="2"] { color: var(--tw-color-ink); }
+
+  .fs-section-title[data-colour="1"] { background: var(--tw-color-sun); }
+  .fs-section-title[data-colour="2"] { background: var(--tw-color-sky); }
+
+  .fs-section > .fs-products { margin-top: 1.25rem; }
+
+  @media (min-width: 1024px) {
+    .fs-section {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 3rem 1.25rem;
+      grid-auto-flow: dense;
+      margin-bottom: 8rem;
+    }
+
+    .fs-section-title {
+      align-self: start;
+      aspect-ratio: 4 / 5;
+      font-size: clamp(2.25rem, 3.4vw, 3.5rem);
+    }
+
+    .fs-section > .fs-products { display: contents; }
+
+    .fs-section-lead > .fs-products > :first-child {
+      grid-area: 1 / 2 / span 2 / span 2;
+    }
+
+    .fs-section-lead-right > .fs-products > :first-child {
+      grid-area: 1 / 3 / span 2 / span 2;
+    }
+
+    .fs-section-lead > .fs-products > :first-child .fs-tile-photo { flex: 1 1 auto; }
+
+    .fs-section-lead > .fs-products > :first-child .fs-tile-photo img {
+      position: absolute;
+      inset: 0;
+      height: 100%;
+      aspect-ratio: auto;
     }
   }
 
-  .fs-nav[data-open="true"] .fs-submenu {
-    display: block;
+  /* ---------- Header menu: children open on hover or keyboard focus ---------- */
+  .fs-nav-item { position: relative; }
+
+  .fs-nav-item > .fs-submenu { display: none; }
+
+  @media (min-width: 1280px) {
+    .fs-nav-item:hover > .fs-submenu,
+    .fs-nav-item:focus-within > .fs-submenu { display: block; }
   }
 
-  /* Size chart table (hero card and product page). */
+  .fs-nav[data-open="true"] .fs-submenu { display: block; }
+
+  /* The drawer belongs to the sticky header: a long menu scrolls inside it. */
+  @media (max-width: 1279px) {
+    .fs-nav {
+      max-height: calc(100dvh - 5rem);
+      overflow-y: auto;
+    }
+  }
+
+  /* ---------- Size chart (home and product page) ---------- */
   .fs-size-table {
     width: 100%;
     border-collapse: collapse;
-    font-variant-numeric: tabular-nums;
   }
 
   .fs-size-table th,
   .fs-size-table td {
-    padding: 0.5rem 0.4rem;
-    border-bottom: 1px solid var(--tw-color-line);
-    text-align: center;
+    padding: 0.75rem 0.4rem;
+    border-bottom: 1px solid currentColor;
+    text-align: right;
+    white-space: nowrap;
   }
+
+  .fs-size-table th:first-child { text-align: left; }
 
   .fs-size-table thead th {
     font-size: var(--tw-text-sm);
-    font-weight: 600;
-    color: var(--tw-color-ink-soft);
+    font-weight: 500;
   }
 
-  .fs-size-table td {
-    white-space: nowrap;
+  .fs-size-table tbody th {
+    font-size: var(--tw-text-xl);
+    font-weight: 500;
+    font-stretch: 125%;
+    line-height: 1.2;
   }
 
   @media (max-width: 480px) {
@@ -295,12 +428,9 @@
     .fs-size-table td { padding-inline: 0.2rem; }
   }
 
-  .fs-size-table tbody th {
-    font-family: var(--tw-font-display);
-    font-size: var(--tw-text-lg);
-    font-weight: 800;
-    text-align: left;
-  }
+  /* The shared yellow star disappears on a pale ground. */
+  .ui-stars .is-on,
+  .ui-stars button.is-on { color: var(--tw-color-blue); }
 
   /* Undo Core/site.css rules written for the generic header. */
   .cart-badge {
@@ -310,19 +440,25 @@
     padding: 0;
   }
 
-  /* Product detail hooks kept from the Catalog module markup */
+  /* ---------- Product detail: hooks kept from the Catalog module markup ---------- */
   .product-quantity {
     display: inline-flex;
     align-items: center;
-    border: 2px solid var(--tw-color-line);
-    border-radius: var(--tw-radius-cut);
+    border: 1.5px solid var(--tw-color-ink);
+    border-radius: var(--tw-radius-button);
     background: #fff;
     overflow: hidden;
   }
 
-  .product-quantity .quantity-button {
-    width: 2.75rem;
-    height: 2.75rem;
+  .product-detail .product-quantity {
+    float: none;
+    margin-right: 0;
+  }
+
+  .product-detail .quantity-button {
+    width: 2.9rem;
+    height: 2.9rem;
+    padding: 0;
     border: 0;
     background: transparent;
     color: var(--tw-color-ink);
@@ -331,42 +467,41 @@
     cursor: pointer;
   }
 
-  .product-quantity .quantity-button:hover {
-    background: var(--tw-color-mist);
+  .product-detail .quantity-button:hover { background: var(--tw-color-sky); }
+
+  .product-detail .quantity-button:focus-visible {
+    outline: 3px solid var(--tw-color-ink);
+    outline-offset: -4px;
+    border-radius: var(--tw-radius-button);
   }
 
-  .product-quantity .quantity-field {
-    width: 3rem;
+  .product-detail .quantity-field {
+    width: 2.25rem;
+    height: 2.9rem;
+    margin: 0;
     border: 0;
-    text-align: center;
-    font-weight: 600;
     background: transparent;
     color: var(--tw-color-ink);
+    font-size: var(--tw-text-base);
+    font-weight: 600;
+    text-align: center;
   }
 
-  /* Category price filter (noUiSlider) */
-  .noUi-target {
-    border-color: var(--tw-color-line);
-    box-shadow: none;
-    background: var(--tw-color-mist);
+  .product-detail .btn-add-cart {
+    border: 1.5px solid var(--tw-color-blue);
+    border-radius: var(--tw-radius-button);
+    background: var(--tw-color-blue);
+    font-size: var(--tw-text-base);
+    padding: 0.6rem 2rem;
   }
 
-  .noUi-connect {
-    background: var(--tw-color-indigo);
+  .product-detail .btn-add-cart:hover:not(:disabled) {
+    background: var(--tw-color-blue-deep);
+    border-color: var(--tw-color-blue-deep);
   }
 
-  .noUi-handle {
-    border-color: var(--tw-color-line);
-    box-shadow: none;
-    border-radius: var(--tw-radius-cut);
-  }
+  .product-detail .btn-add-cart:disabled { opacity: 0.45; }
 
-  .noUi-handle:focus-visible {
-    outline: 3px solid var(--tw-color-indigo);
-    outline-offset: 2px;
-  }
-
-  /* Neutralise the generic product-detail.css look */
   .product-price {
     margin: 0;
     padding: 0;
@@ -380,52 +515,7 @@
     font-size: var(--tw-text-base);
   }
 
-  .product-price .product-price-saving {
-    color: #fff;
-  }
-
-  .product-detail .product-quantity {
-    float: none;
-    margin-right: 0;
-  }
-
-  .product-detail .quantity-button {
-    background: transparent;
-    color: var(--tw-color-ink);
-    width: 2.75rem;
-    height: 2.75rem;
-  }
-
-  .product-detail .quantity-field {
-    height: 2.75rem;
-    margin: 0;
-    border: 0;
-    font-size: var(--tw-text-base);
-  }
-
-  .product-detail .btn-add-cart {
-    border-radius: var(--tw-radius-cut);
-    border: 2px solid var(--tw-color-ink);
-    background: var(--tw-color-ink);
-    font-size: var(--tw-text-base);
-    padding: 0.6rem 1.75rem;
-  }
-
-  .product-detail .btn-add-cart:hover:not(:disabled) {
-    background: var(--tw-color-indigo);
-    border-color: var(--tw-color-indigo);
-  }
-
-  .product-attrs label {
-    float: none;
-    width: auto;
-    height: auto;
-    font-size: var(--tw-text-sm);
-  }
-
-  .product-attrs label:hover {
-    border-color: var(--tw-color-ink);
-  }
+  .product-price .product-price-saving { color: var(--tw-color-ink); }
 
   .product-attr-options input[type="radio"] {
     position: absolute;
@@ -433,49 +523,85 @@
     pointer-events: none;
   }
 
-  /* Size chips: square, like the size tab sewn into a collar. */
+  /* Sizes and colours are buttons too, so they are round. */
   .product-attr-options label {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-width: 3rem;
-    min-height: 3rem;
-    padding: 0.35rem 0.75rem;
-    border: 2px solid var(--tw-color-line);
-    border-radius: var(--tw-radius-cut);
+    float: none;
+    width: auto;
+    min-width: 3.25rem;
+    height: 3.25rem;
+    padding: 0 1rem;
+    border: 1.5px solid var(--tw-color-line);
+    border-radius: var(--tw-radius-button);
     background: #fff;
     color: var(--tw-color-ink);
-    font-family: var(--tw-font-display);
-    font-size: var(--tw-text-lg);
-    font-weight: 700;
+    font-size: var(--tw-text-base);
+    font-weight: 600;
     cursor: pointer;
   }
 
+  .product-attr-options label:hover {
+    border: 1.5px solid var(--tw-color-ink);
+  }
+
   .product-attr-options label.color {
-    width: 3rem;
-    min-width: 3rem;
+    width: 3.25rem;
+    min-width: 3.25rem;
     padding: 0;
+    box-shadow: inset 0 0 0 4px #fff;
   }
 
   .product-attr-options input[type="radio"]:checked + label {
     color: #fff;
-    background: var(--tw-color-ink);
-    border-color: var(--tw-color-ink);
+    background: var(--tw-color-blue);
+    border-color: var(--tw-color-blue);
   }
 
   .product-attr-options input[type="radio"]:focus-visible + label {
-    outline: 3px solid var(--tw-color-indigo);
+    outline: 3px solid var(--tw-color-ink);
+    outline-offset: 2px;
+  }
+
+  /* Category price filter (noUiSlider) */
+  .noUi-target {
+    border-color: var(--tw-color-line);
+    box-shadow: none;
+    background: var(--tw-color-mist);
+  }
+
+  .noUi-connect { background: var(--tw-color-blue); }
+
+  .noUi-target.noUi-horizontal { height: 0.5rem; }
+
+  .noUi-horizontal .noUi-handle {
+    top: -0.55rem;
+    right: -0.75rem;
+    width: 1.5rem;
+    height: 1.5rem;
+    border: 1.5px solid var(--tw-color-ink);
+    border-radius: var(--tw-radius-button);
+    box-shadow: none;
+  }
+
+  .noUi-handle::before,
+  .noUi-handle::after { display: none; }
+
+  .noUi-handle:focus-visible {
+    outline: 3px solid var(--tw-color-ink);
     outline-offset: 2px;
   }
 
   .fs-prose img {
     max-width: 100%;
     height: auto;
-    border-radius: var(--tw-radius-cut);
   }
 
-  .fs-prose p {
-    max-width: 70ch;
+  .fs-prose p { max-width: 70ch; }
+
+  .fs-prose a {
+    text-decoration: underline;
   }
 
   .fs-prose table {

@@ -5,7 +5,7 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#1b2865">
+    <meta name="theme-color" content="#1b2a4a">
     <title>@ViewData["Title"] - Fashion Store</title>
     <link rel="icon" type="image/svg+xml" href="~/_content/VibeCommerce.Theme.FashionStore/favicon.svg" asp-append-version="true" />
     @RenderSection("additionalMeta", false)
@@ -15,7 +15,7 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Big+Shoulders+Display:wght@600..900&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@100..125,400..700&family=Be+Vietnam+Pro:wght@400;600&display=swap">
 
     <link vibe-append-version="true" rel="stylesheet" href="~/_content/VibeCommerce.Theme.FashionStore/site.css" />
 
@@ -25,14 +25,11 @@
     @RenderSection("head", required: false)
 </head>
 <body>
-    <a href="#main" class="tw:sr-only tw:focus:not-sr-only tw:focus:absolute tw:focus:left-4 tw:focus:top-4 tw:focus:z-50 tw:focus:bg-ink tw:focus:px-4 tw:focus:py-2 tw:focus:text-white">@Localizer["Skip to content"]</a>
+    <a href="#main" class="tw:sr-only tw:focus:not-sr-only tw:focus:absolute tw:focus:left-4 tw:focus:top-4 tw:focus:z-50 tw:focus:bg-blue tw:focus:px-4 tw:focus:py-2 tw:focus:text-white">@Localizer["Skip to content"]</a>
 
-    <div class="tw:bg-indigo-deep tw:text-mist tw:text-sm">
+    <div class="fs-topbar tw:bg-ink tw:text-sm tw:text-white">
         <div class="fs-container tw:flex tw:min-h-10 tw:items-center tw:justify-between tw:gap-4">
-            <p class="tw:m-0 tw:flex tw:items-center tw:gap-2">
-                <i data-lucide="ruler" aria-hidden="true"></i>
-                <span>@Localizer["Doesn't fit? Free size exchange within 7 days."]</span>
-            </p>
+            <p class="tw:m-0">@Localizer["Doesn't fit? Free size exchange within 7 days."]</p>
             <div class="fs-account tw:hidden tw:items-center tw:gap-5 tw:md:flex">
                 <partial name="_SelectLanguagePartial" />
                 <partial name="_SelectCurrencyPartial" />
@@ -41,44 +38,43 @@
         </div>
     </div>
 
-    <header class="tw:sticky tw:top-0 tw:z-30 tw:border-b tw:border-line tw:bg-porcelain/95 tw:backdrop-blur">
-        @* The logo shrinks on narrow phones so it and the three 44px buttons fit (320px and up). *@
-        <div class="fs-container tw:flex tw:items-center tw:gap-2 tw:py-3 tw:sm:gap-4 tw:lg:gap-8">
-            <a href="~/" class="tw:flex tw:shrink-0 tw:items-center tw:gap-1 tw:text-ink tw:no-underline tw:hover:text-ink tw:hover:no-underline" aria-label="@Localizer["Fashion Store home page"]">
-                <img src="~/_content/VibeCommerce.Theme.FashionStore/favicon.svg" alt="" width="40" height="40" class="tw:mr-1 tw:hidden tw:size-9 tw:sm:block" />
-                <span class="fs-display tw:text-xl tw:leading-none tw:min-[22.5rem]:text-2xl tw:sm:text-3xl">Fashion</span>
-                <span class="fs-display tw:text-xl tw:leading-none tw:text-indigo tw:min-[22.5rem]:text-2xl tw:sm:text-3xl">Store</span>
+    <header class="tw:sticky tw:top-0 tw:z-30 tw:bg-cloud">
+        @* One row from 1280px; below that the menu is a drawer under the row (fashionstore.js). *@
+        <div class="fs-container tw:flex tw:flex-wrap tw:items-center tw:gap-x-2 tw:py-3 tw:xl:flex-nowrap tw:xl:gap-x-8 tw:xl:py-4">
+            <a href="~/" class="tw:flex tw:shrink-0 tw:items-center tw:gap-2.5 tw:text-ink tw:no-underline tw:hover:text-ink tw:hover:no-underline" aria-label="@Localizer["Fashion Store home page"]">
+                <img src="~/_content/VibeCommerce.Theme.FashionStore/favicon.svg" alt="" width="36" height="36" class="tw:hidden tw:size-9 tw:sm:block" />
+                <span class="fs-wide tw:text-lg tw:leading-none tw:font-semibold tw:min-[22.5rem]:text-xl">Fashion Store</span>
             </a>
 
-            <div class="tw:hidden tw:flex-1 tw:md:block">
+            <nav id="fs-nav" class="fs-nav tw:order-last tw:hidden tw:basis-full tw:xl:order-none tw:xl:block tw:xl:min-w-0 tw:xl:flex-1 tw:xl:basis-auto" aria-label="@Localizer["Product categories"]">
+                <ul class="tw:m-0 tw:flex tw:list-none tw:flex-col tw:p-0 tw:pt-3 tw:xl:flex-row tw:xl:flex-wrap tw:xl:items-center tw:xl:gap-x-1 tw:xl:pt-0">
+                    @await Component.InvokeAsync("CategoryMenu")
+                </ul>
+                <div class="fs-account tw:mt-3 tw:flex tw:flex-wrap tw:items-center tw:gap-4 tw:border-0 tw:border-t tw:border-solid tw:border-line tw:py-4 tw:md:hidden">
+                    <partial name="_LoginPartial" />
+                    <partial name="_SelectLanguagePartial" />
+                    <partial name="_SelectCurrencyPartial" />
+                </div>
+            </nav>
+
+            <div class="tw:ml-auto tw:hidden tw:w-72 tw:shrink tw:md:block tw:xl:w-60">
                 @await Component.InvokeAsync("SearchForm")
             </div>
 
-            <div class="tw:ml-auto tw:flex tw:items-center tw:gap-0.5 tw:sm:gap-1">
-                <a href="~/search" class="tw:grid tw:size-11 tw:place-items-center tw:text-ink tw:hover:bg-mist tw:md:hidden" aria-label="@Localizer["Search"]">
+            <div class="tw:ml-auto tw:flex tw:items-center tw:gap-0.5 tw:md:ml-0">
+                <a href="~/search" class="tw:grid tw:size-11 tw:place-items-center tw:text-ink tw:hover:bg-sky tw:md:hidden" aria-label="@Localizer["Search"]">
                     <i data-lucide="search" aria-hidden="true"></i>
                 </a>
-                <a asp-area="Core" asp-controller="Manage" asp-action="Index" class="tw:hidden tw:md:grid tw:size-11 tw:place-items-center tw:text-ink tw:hover:bg-mist" aria-label="@Localizer["Account"]">
+                <a asp-area="Core" asp-controller="Manage" asp-action="Index" class="tw:hidden tw:size-11 tw:place-items-center tw:rounded-button tw:text-ink tw:hover:bg-sky tw:md:grid" aria-label="@Localizer["Account"]">
                     <i data-lucide="user-round" aria-hidden="true"></i>
                 </a>
                 @await Component.InvokeAsync("CartBadge")
-                <button type="button" class="tw:grid tw:size-11 tw:place-items-center tw:border-0 tw:bg-transparent tw:text-ink tw:hover:bg-mist tw:lg:hidden"
+                <button type="button" class="tw:grid tw:size-11 tw:place-items-center tw:rounded-button tw:border-0 tw:bg-transparent tw:text-ink tw:hover:bg-sky tw:xl:hidden"
                         data-fs-menu-toggle aria-controls="fs-nav" aria-expanded="false" aria-label="@Localizer["Categories"]">
                     <i data-lucide="menu" aria-hidden="true"></i>
                 </button>
             </div>
         </div>
-
-        <nav id="fs-nav" class="fs-nav tw:hidden tw:border-t tw:border-line tw:lg:block" aria-label="@Localizer["Product categories"]">
-            <div class="fs-container">
-                <ul class="tw:m-0 tw:flex tw:list-none tw:flex-col tw:gap-x-2 tw:p-0 tw:py-1 tw:lg:flex-row tw:lg:flex-wrap tw:lg:items-center">
-                    @await Component.InvokeAsync("CategoryMenu")
-                </ul>
-                <div class="fs-account tw:flex tw:flex-wrap tw:items-center tw:gap-4 tw:border-t tw:border-line tw:py-3 tw:md:hidden">
-                    <partial name="_LoginPartial" />
-                </div>
-            </div>
-        </nav>
     </header>
 
     <partial name="_CookieConsentPartial" />
@@ -91,34 +87,30 @@
         </div>
 
         @await Component.InvokeAsync("WidgetZone", new { key = VibeCommerce.Module.Core.Models.WidgetZoneKeys.FooterTop, containerClass = "fs-container tw:pb-8" })
+
+        @RenderSection("closing", required: false)
     </main>
 
-    <footer class="tw:mt-12 tw:bg-ink tw:text-mist">
-        <div class="fs-container tw:grid tw:gap-10 tw:py-14 tw:md:grid-cols-2 tw:lg:grid-cols-4">
-            <div class="tw:lg:col-span-2">
-                <a href="~/" class="tw:inline-flex tw:items-center tw:gap-1 tw:text-white tw:no-underline tw:hover:text-white tw:hover:no-underline">
-                    <img src="~/_content/VibeCommerce.Theme.FashionStore/favicon.svg" alt="" width="40" height="40" class="tw:mr-1 tw:size-9" />
-                    <span class="fs-display tw:text-3xl tw:leading-none">Fashion</span>
-                    <span class="fs-display tw:text-3xl tw:leading-none tw:text-tape">Store</span>
-                </a>
-                <p class="tw:mt-4 tw:max-w-md tw:text-mist/80">
+    <footer class="tw:mt-16 tw:bg-ink tw:text-white">
+        <div class="fs-container tw:grid tw:gap-12 tw:py-16 tw:md:grid-cols-2 tw:lg:grid-cols-4 tw:lg:py-24">
+            <div class="tw:md:col-span-2">
+                <p class="fs-wide tw:m-0 tw:text-4xl tw:leading-none">Fashion Store</p>
+                <p class="tw:mt-6 tw:mb-0 tw:max-w-md">
                     @Localizer["Clothes made in Vietnam from Bảo Lộc silk, linen and denim. Every style has a detailed size chart, so you pick the right size the first time."]
                 </p>
             </div>
-            <div class="fs-footer-menu">
-                <h2 class="tw:mb-4 tw:font-sans tw:text-base tw:font-semibold tw:text-white">@Localizer["Shop"]</h2>
+            <div>
+                <h2 class="tw:mb-5 tw:text-xl tw:text-white">@Localizer["Shop"]</h2>
                 <vc:menu menu-id="2"></vc:menu>
             </div>
-            <div class="fs-footer-menu">
-                <h2 class="tw:mb-4 tw:font-sans tw:text-base tw:font-semibold tw:text-white">@Localizer["Help"]</h2>
+            <div>
+                <h2 class="tw:mb-5 tw:text-xl tw:text-white">@Localizer["Help"]</h2>
                 <vc:menu menu-id="1"></vc:menu>
             </div>
         </div>
-        <div class="tw:border-t tw:border-white/10">
-            <div class="fs-container tw:flex tw:flex-col tw:gap-2 tw:py-5 tw:text-sm tw:text-mist/70 tw:sm:flex-row tw:sm:justify-between">
-                <p class="tw:m-0">&copy; @DateTime.Now.Year Fashion Store</p>
-                <p class="tw:m-0">@Localizer["Powered by VibeCommerce"]</p>
-            </div>
+        <div class="fs-container tw:flex tw:flex-col tw:gap-2 tw:pb-8 tw:text-sm tw:sm:flex-row tw:sm:justify-between">
+            <p class="tw:m-0">&copy; @DateTime.Now.Year Fashion Store</p>
+            <p class="tw:m-0">@Localizer["Powered by VibeCommerce"]</p>
         </div>
     </footer>
 

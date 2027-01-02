@@ -1,0 +1,80 @@
+@model VibeCommerce.Module.Core.FrontStoreWeb.ViewModels.HomeViewModel
+
+@{
+    // A published HeroWidget in a home zone replaces the built-in hero; it shows where the admin placed it
+    // (zone + display order), like every widget.
+    var hasHeroWidget = Model.WidgetInstances.Any(x => x.WidgetId == "HeroWidget");
+    ViewData["Title"] = Localizer["Furniture for a calm home"].Value;
+}
+
+@section featured {
+    @if (!hasHeroWidget)
+    {
+        var paints = new (string Key, string Color, string Name)[]
+        {
+            ("celery", "#cbc48c", Localizer["Celery"].Value),
+            ("webster", "#5e7a61", Localizer["Webster green"].Value),
+            ("powder", "#a9c1d9", Localizer["Powder blue"].Value),
+            ("terracotta", "#b66a50", Localizer["Terracotta"].Value),
+        };
+        @* One room, four paints: homestore.js fetches the other three pictures when a chip is used for the first time. *@
+        <section class="hs-hero" data-hs-hero data-wall="celery" aria-labelledby="hs-hero-title">
+            <div class="hs-container">
+                <div class="hs-hero-text">
+                    <h1 id="hs-hero-title" class="tw:m-0 tw:max-w-[11ch] tw:text-[clamp(2.9rem,6vw,5.5rem)] tw:leading-none">@Localizer["Start with the wall"]</h1>
+                    <p class="tw:mt-5 tw:mb-0 tw:max-w-[34ch] tw:text-balance tw:text-lg tw:font-medium">@Localizer["Pick a paint and see how the sofa sits against it."]</p>
+                    <div class="hs-chips tw:mt-8" role="group" aria-label="@Localizer["Wall color"]">
+                        @for (var i = 0; i < paints.Length; i++)
+                        {
+                            <button type="button" class="hs-chip" style="--chip:@paints[i].Color" data-hs-paint="@paints[i].Key" aria-pressed="@(i == 0 ? "true" : "false")"><span>@paints[i].Name</span></button>
+                        }
+                    </div>
+                    <a href="~/search?query=" class="hs-btn hs-btn-ink tw:mt-8">@Localizer["All products"]</a>
+                </div>
+            </div>
+            <div class="hs-room">
+                <img src="~/_content/VibeCommerce.Theme.HomeStore/hero-celery.webp" alt="" width="2000" height="1100" fetchpriority="high" class="is-on" data-hs-wall="celery" />
+                @foreach (var paint in paints.Skip(1))
+                {
+                    <img data-src="@Url.Content($"~/_content/VibeCommerce.Theme.HomeStore/hero-{paint.Key}.webp")" alt="" width="2000" height="1100" data-hs-wall="@paint.Key" />
+                }
+            </div>
+        </section>
+    }
+
+    <partial name="_WidgetInstances" model="Model.WidgetInstances.Where(x => x.WidgetZoneKey == WidgetZoneKeys.HomeFeatured)" />
+}
+
+<partial name="_WidgetInstances" model="Model.WidgetInstances.Where(x => x.WidgetZoneKey == WidgetZoneKeys.HomeMain)" />
+
+<section class="tw:grid tw:items-center tw:gap-10 tw:rounded-panel tw:bg-powder tw:px-6 tw:py-10 tw:sm:px-10 tw:lg:grid-cols-2 tw:lg:gap-16 tw:lg:px-16 tw:lg:py-16" aria-labelledby="hs-measure-title">
+    <svg class="hs-drawing" viewBox="0 0 560 330" role="img" aria-label="@Localizer["A sofa with lines for its width, depth and height"]">
+        <path d="M150 232v-88a14 14 0 0 1 14-14h232a14 14 0 0 1 14 14v88M130 262v-76a13 13 0 0 1 26 0v30h248v-30a13 13 0 0 1 26 0v76zM156 216h248M280 216v28M130 244h300M144 262v16M416 262v16" />
+        <path d="M430 186l44-40M410 144l36-33M396 130l44-40M164 130l44-40h232a12 12 0 0 1 12 12v24M474 146v68l-44 48M474 146a13 13 0 0 0-25-13" />
+        <g class="hs-dim">
+            <path d="M130 302h300M130 294v16M430 294v16M90 130v148M82 130h16M82 278h16M444 276l44-46M438 270l12 12M482 224l12 12" />
+        </g>
+        <text x="280" y="325" text-anchor="middle">@Localizer["Width"]</text>
+        <text x="74" y="209" text-anchor="end">@Localizer["Height"]</text>
+        <text x="482" y="272">@Localizer["Depth"]</text>
+    </svg>
+    <div>
+        <h2 id="hs-measure-title" class="tw:mt-0 tw:mb-6 tw:text-[clamp(2rem,4vw,3rem)]">@Localizer["Measure before you buy"]</h2>
+        <dl class="tw:m-0 tw:space-y-5">
+            <div>
+                <dt class="tw:font-semibold">@Localizer["The wall"]</dt>
+                <dd class="tw:m-0">@Localizer["Leave 10 cm free on each side of the piece, for the skirting board and the sockets."]</dd>
+            </div>
+            <div>
+                <dt class="tw:font-semibold">@Localizer["The way in"]</dt>
+                <dd class="tw:m-0">@Localizer["The front door, the lift and the stairs must be wider than the piece is deep or high."]</dd>
+            </div>
+            <div>
+                <dt class="tw:font-semibold">@Localizer["The walkway"]</dt>
+                <dd class="tw:m-0">@Localizer["Keep 75 cm where people walk past, and 45 cm between the sofa and the coffee table."]</dd>
+            </div>
+        </dl>
+    </div>
+</section>
+
+<partial name="_WidgetInstances" model="Model.WidgetInstances.Where(x => x.WidgetZoneKey == WidgetZoneKeys.HomeAfterMain)" />

@@ -1,5 +1,5 @@
-/* Fashion Store theme behaviour: the mobile category menu and the cart badge nudge. Icons, dialogs and the rest come
-   from Core.FrontStoreWeb ui.js. */
+/* Fashion Store theme behaviour: the mobile category menu and the cart badge nudge. Icons,
+   dialogs and the rest come from Core.FrontStoreWeb ui.js. */
 (() => {
     'use strict';
 

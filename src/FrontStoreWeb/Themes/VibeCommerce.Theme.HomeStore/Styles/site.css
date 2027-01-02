@@ -1,0 +1,593 @@
+/*
+  Home Store theme for VibeCommerce.
+  Build: `npm run build` in src/FrontStoreWeb/Themes/VibeCommerce.Theme.HomeStore (outputs wwwroot/site.css,
+  served at /_content/VibeCommerce.Theme.HomeStore/site.css); dotnet build runs it when the npm workspace is installed.
+
+  Module pages (cart, checkout, account, reviews…) use Tailwind utilities and the shared ui-*
+  components from ../../theme-kit/ui.css, coloured by the semantic tokens below. Layers:
+  vendor (third-party CSS) < theme < base (shared reboot + theme base) < components < utilities.
+*/
+@layer vendor, theme, base, components, utilities;
+
+@import "animate.css/animate.css" layer(vendor);
+/* Module styles every theme compiles in (storefront base, product page, gallery, price slider). */
+@import "../../theme-kit/storefront.css" layer(vendor);
+@import "../../theme-kit/reboot.css" layer(base);
+@import "../../theme-kit/ui.css" layer(components);
+@import "tailwindcss/theme.css" layer(theme) prefix(tw);
+@import "tailwindcss/utilities.css" layer(utilities) prefix(tw);
+
+@source "../Themes/HomeStore";
+/* Module views and scripts, and the host partials, also use tw: utilities. */
+@source "../../../Modules";
+@source "../../../VibeCommerce.FrontStoreWeb/Views";
+
+@theme {
+  /* Interiors: walls in soft greens and powder blue, with wood, linen and terracotta. */
+  --color-celery: #cbc48c;
+  --color-webster: #5e7a61;
+  --color-webster-deep: #3d5643;
+  --color-powder: #a9c1d9;
+  --color-clay: #b66a50;
+  --color-terra: #a4553b;
+  --color-linen: #efebe0;
+  --color-paper: #fdfcf9;
+  --color-ink: #1c2820;
+  --color-ink-soft: #566259;
+  --color-line: #d8d6c8;
+
+  --font-sans: "Hanken Grotesk", "Hiragino Sans", "Noto Sans CJK JP", "Apple SD Gothic Neo", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "League Spartan", "Hiragino Sans", "Noto Sans CJK JP", "Apple SD Gothic Neo", ui-sans-serif, system-ui, sans-serif;
+
+  --text-xs: 0.8125rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.375rem;
+  --text-2xl: 1.75rem;
+  --text-3xl: 2.125rem;
+  --text-4xl: 2.75rem;
+
+  /* Photos are cut almost straight, like a paint card; only the block of rooms is really round. */
+  --radius-cut: 0.375rem;
+  --radius-panel: 1.75rem;
+
+  /* Semantic tokens used by the shared module UI (../../theme-kit/ui.css) and module views. */
+  --color-action: #4b6650;
+  --color-action-hover: #3d5643;
+  --color-accent: #4b6650;
+  --color-tint: #efebe0;
+  --color-page: #fdfcf9;
+  --color-danger: #a3321f;
+  --radius-control: 0.375rem;
+  --radius-field: 0.375rem;
+  --radius-box: 0.5rem;
+}
+
+/* ---------- Base (applies to theme and module pages alike) ---------- */
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    font-family: var(--tw-font-sans);
+    font-size: 1rem;
+    line-height: 1.6;
+    color: var(--tw-color-ink);
+    background-color: var(--tw-color-paper);
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--tw-font-display);
+    color: var(--tw-color-ink);
+    font-weight: 500;
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  /* Small headings (module pages: cart lines, dialogs) read better in the text face. */
+  h4, h5, h6 {
+    font-family: var(--tw-font-sans);
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  h1 { font-size: var(--tw-text-4xl); }
+  h2 { font-size: var(--tw-text-3xl); }
+  h3 { font-size: var(--tw-text-2xl); }
+  h4 { font-size: var(--tw-text-xl); }
+
+  a {
+    color: var(--tw-color-action);
+    text-underline-offset: 0.2em;
+  }
+
+  a:hover {
+    color: var(--tw-color-action-hover);
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--tw-color-action);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: var(--tw-color-celery);
+    color: var(--tw-color-ink);
+  }
+
+  [data-lucide] {
+    width: 1.25em;
+    height: 1.25em;
+    stroke-width: 1.6;
+    flex-shrink: 0;
+  }
+}
+
+/* ---------- Components ---------- */
+@layer components {
+  .hs-display {
+    font-family: var(--tw-font-display);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  /* The one bold idea: a wall the shopper paints. The room is the same picture four times, one per paint; the headline is
+     written on the wall. On narrow screens the words stand on a plain wall above the room. */
+  .hs-hero {
+    --hs-wall: #cbc48c;
+    --hs-on-wall: var(--tw-color-ink);
+    background: var(--hs-wall);
+    color: var(--hs-on-wall);
+    transition: background-color 0.5s ease;
+  }
+
+  .hs-hero[data-wall="webster"] { --hs-wall: #5e7a61; --hs-on-wall: #fff; }
+  .hs-hero[data-wall="powder"] { --hs-wall: #a9c1d9; }
+  .hs-hero[data-wall="terracotta"] { --hs-wall: #a85d44; --hs-on-wall: #fff; }
+
+  .hs-hero h1 { color: inherit; }
+
+  .hs-hero-text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding-block: 2.5rem 2rem;
+  }
+
+  .hs-room {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+  }
+
+  .hs-room img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 92% 100%;
+    opacity: 0;
+    transition: opacity 0.5s ease;
+  }
+
+  .hs-room img.is-on { opacity: 1; }
+
+  @media (min-width: 1024px) {
+    .hs-hero { display: grid; }
+
+    .hs-hero > * { grid-area: 1 / 1; }
+
+    .hs-hero > .hs-container { z-index: 1; align-self: start; }
+
+    .hs-room {
+      aspect-ratio: auto;
+      height: clamp(34rem, 80vh, 48rem);
+    }
+
+    .hs-room img { object-position: 100% 100%; }
+
+    /* The lit side of the wall is light in every paint: dark words on all four. */
+    .hs-hero-text {
+      position: relative;
+      color: var(--tw-color-ink);
+      padding-block: clamp(3.5rem, 11vh, 7rem) 2.5rem;
+    }
+  }
+
+  /* Paint chips, as in a paint shop: the colour, its name below. */
+  .hs-chips {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.5rem;
+    width: 100%;
+    max-width: 29rem;
+  }
+
+  .hs-chip {
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    border-radius: var(--tw-radius-cut);
+    background: #fff;
+    color: var(--tw-color-ink);
+    font: 500 0.8125rem/1.25 var(--tw-font-sans);
+    text-align: left;
+    cursor: pointer;
+    box-shadow: 0 1px 2px rgb(28 40 32 / 0.2);
+    transition: transform 0.2s ease;
+  }
+
+  .hs-chip::before {
+    content: "";
+    height: 2.75rem;
+    background: var(--chip);
+  }
+
+  .hs-chip span { padding: 0.45rem 0.5rem 0.55rem; word-break: auto-phrase; }
+
+  .hs-chip[aria-pressed="true"] {
+    outline: 3px solid var(--tw-color-ink);
+    outline-offset: 0;
+    transform: translateY(-0.375rem);
+  }
+
+  .hs-chip:focus-visible {
+    outline: 3px solid #fff;
+    box-shadow: 0 0 0 6px var(--tw-color-ink);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hs-hero, .hs-room img, .hs-chip { transition: none; }
+  }
+
+  /* Rooms: panes side by side in one round block, each picture standing on a strip of its paint. */
+  .hs-rooms {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    list-style: none;
+    border-radius: var(--tw-radius-panel);
+  }
+
+  .hs-rooms > li {
+    display: flex;
+    flex-direction: column;
+    background: var(--hs-paint);
+    color: var(--hs-on-paint, var(--tw-color-ink));
+  }
+
+  .hs-rooms > li:nth-child(4n + 1) { --hs-paint: #cbc48c; }
+  .hs-rooms > li:nth-child(4n + 2) { --hs-paint: #5e7a61; --hs-on-paint: #fff; }
+  .hs-rooms > li:nth-child(4n + 3) { --hs-paint: #a9c1d9; }
+  .hs-rooms > li:nth-child(4n) { --hs-paint: #a85d44; --hs-on-paint: #fff; }
+
+  .hs-rooms img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 9 / 11;
+    object-fit: cover;
+  }
+
+  .hs-rooms h2, .hs-rooms a { color: inherit; }
+
+  /* Measuring guide: a drawing with dimension lines. */
+  .hs-drawing {
+    width: 100%;
+    height: auto;
+    fill: none;
+    stroke: var(--tw-color-ink);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .hs-drawing text {
+    fill: var(--tw-color-ink);
+    stroke: none;
+    font: 500 17px var(--tw-font-sans);
+  }
+
+  .hs-drawing .hs-dim { stroke: var(--tw-color-terra); stroke-width: 1.75; }
+
+  /* Label (sale badge on product images): a plain solid tag. */
+  .hs-label {
+    display: inline-flex;
+    align-items: baseline;
+    padding: 0.35em 0.8em;
+    border-radius: var(--tw-radius-cut);
+    background: var(--tw-color-action);
+    color: #fff;
+    font-weight: 700;
+    line-height: 1.1;
+    white-space: nowrap;
+  }
+
+  .hs-label-sale {
+    background: var(--tw-color-terra);
+  }
+
+  /* Price: just the number, in the text face (no box). */
+  .hs-price {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.1;
+    color: var(--tw-color-action);
+    white-space: nowrap;
+  }
+
+  .hs-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0.6rem 1.35rem;
+    border-radius: var(--tw-radius-cut);
+    border: 2px solid var(--tw-color-action);
+    background: var(--tw-color-action);
+    color: #fff;
+    font-weight: 700;
+    line-height: 1.2;
+    text-decoration: none;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .hs-btn:hover {
+    background: var(--tw-color-action-hover);
+    border-color: var(--tw-color-action-hover);
+    color: #fff;
+    text-decoration: none;
+  }
+
+  .hs-btn-ghost {
+    background: #fff;
+    color: var(--tw-color-action);
+  }
+
+  .hs-btn-ghost:hover {
+    background: var(--tw-color-linen);
+    border-color: var(--tw-color-action-hover);
+    color: var(--tw-color-action-hover);
+  }
+
+  .hs-btn-ink {
+    border-color: var(--tw-color-ink);
+    background: var(--tw-color-ink);
+  }
+
+  .hs-btn-ink:hover {
+    border-color: #000;
+    background: #000;
+  }
+
+  .hs-container {
+    width: 100%;
+    max-width: 84rem;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+  }
+
+  @media (min-width: 768px) {
+    .hs-container { padding-inline: 2rem; }
+  }
+
+  /* Header category menu: children open on hover or keyboard focus. */
+  .hs-nav-item { position: relative; }
+
+  .hs-nav-item > .hs-submenu {
+    display: none;
+  }
+
+  @media (min-width: 1024px) {
+    .hs-nav-item:hover > .hs-submenu,
+    .hs-nav-item:focus-within > .hs-submenu {
+      display: block;
+    }
+  }
+
+  .hs-nav[data-open="true"] .hs-submenu {
+    display: block;
+  }
+
+  /* Undo Core/site.css rules written for the generic header. */
+  .cart-badge {
+    top: auto;
+    right: auto;
+    margin-left: 0;
+    padding: 0;
+  }
+
+  /* Product detail hooks kept from the Catalog module markup */
+  .product-quantity {
+    display: inline-flex;
+    align-items: center;
+    border: 2px solid var(--tw-color-line);
+    border-radius: var(--tw-radius-cut);
+    background: #fff;
+    overflow: hidden;
+  }
+
+  .product-quantity .quantity-button {
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 0;
+    background: transparent;
+    color: var(--tw-color-ink);
+    font-size: 1.25rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .product-quantity .quantity-button:hover {
+    background: var(--tw-color-linen);
+  }
+
+  .product-quantity .quantity-field {
+    width: 3rem;
+    border: 0;
+    text-align: center;
+    font-weight: 600;
+    background: transparent;
+    color: var(--tw-color-ink);
+  }
+
+  /* Category price filter (noUiSlider) */
+  .noUi-target {
+    border-color: var(--tw-color-line);
+    box-shadow: none;
+    background: var(--tw-color-linen);
+  }
+
+  .noUi-connect {
+    background: var(--tw-color-action);
+  }
+
+  .noUi-handle {
+    border-color: var(--tw-color-line);
+    box-shadow: none;
+    border-radius: var(--tw-radius-cut);
+  }
+
+  .noUi-handle:focus-visible {
+    outline: 3px solid var(--tw-color-action);
+    outline-offset: 2px;
+  }
+
+  /* Neutralise the generic product-detail.css look */
+  .product-price {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    overflow: visible;
+  }
+
+  .product-price .product-price-regular {
+    padding-top: 0;
+    font-size: var(--tw-text-base);
+  }
+
+  .product-price .product-price-saving {
+    color: #fff;
+  }
+
+  .product-detail .product-quantity {
+    float: none;
+    margin-right: 0;
+  }
+
+  .product-detail .quantity-button {
+    background: transparent;
+    color: var(--tw-color-ink);
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+
+  .product-detail .quantity-field {
+    height: 2.75rem;
+    margin: 0;
+    border: 0;
+    font-size: var(--tw-text-base);
+  }
+
+  .product-detail .btn-add-cart {
+    border-radius: var(--tw-radius-cut);
+    border: 2px solid var(--tw-color-action);
+    background: var(--tw-color-action);
+    font-size: var(--tw-text-base);
+    padding: 0.6rem 1.75rem;
+  }
+
+  .product-detail .btn-add-cart:hover:not(:disabled) {
+    background: var(--tw-color-action-hover);
+    border-color: var(--tw-color-action-hover);
+  }
+
+  .product-attrs label {
+    float: none;
+    width: auto;
+    height: auto;
+    font-size: var(--tw-text-sm);
+  }
+
+  .product-attrs label:hover {
+    border-color: var(--tw-color-ink);
+  }
+
+  .product-attr-options input[type="radio"] {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* Volume chips and shade chips (a dot of the colour and its name). */
+  .product-attr-options label {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-width: 3rem;
+    min-height: 2.75rem;
+    padding: 0.35rem 1.1rem;
+    border: 2px solid var(--tw-color-line);
+    border-radius: 999px;
+    background: #fff;
+    color: var(--tw-color-ink);
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .hs-shade-dot {
+    width: 1.5rem;
+    height: 1.5rem;
+    margin-left: -0.5rem;
+    border-radius: 999px;
+    box-shadow: inset 0 0 0 1px rgb(28 40 32 / 0.25);
+  }
+
+  .product-attr-options input[type="radio"]:checked + label {
+    background: var(--tw-color-linen);
+    border-color: var(--tw-color-action);
+  }
+
+  .product-attr-options input[type="radio"]:focus-visible + label {
+    outline: 3px solid var(--tw-color-action);
+    outline-offset: 2px;
+  }
+
+  .hs-prose img {
+    max-width: 100%;
+    height: auto;
+    border-radius: var(--tw-radius-panel);
+  }
+
+  .hs-prose p {
+    max-width: 70ch;
+  }
+
+  .hs-prose table {
+    border-collapse: collapse;
+    min-width: min(100%, 28rem);
+  }
+
+  .hs-prose td {
+    padding: 0.55rem 1.5rem 0.55rem 0;
+    border-bottom: 1px solid var(--tw-color-line);
+    vertical-align: top;
+  }
+
+  .hs-prose td:first-child {
+    color: var(--tw-color-ink-soft);
+    white-space: nowrap;
+  }
+}

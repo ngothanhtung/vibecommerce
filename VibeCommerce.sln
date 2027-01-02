@@ -385,6 +385,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VibeCommerce.Module.Chat.Fr
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VibeCommerce.Module.Chat.FrontStoreWeb", "src\FrontStoreWeb\Modules\VibeCommerce.Module.Chat.FrontStoreWeb\VibeCommerce.Module.Chat.FrontStoreWeb.csproj", "{FD1820E4-5851-430A-8D6F-B655AD31D78B}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VibeCommerce.Theme.HomeStore", "src\FrontStoreWeb\Themes\VibeCommerce.Theme.HomeStore\VibeCommerce.Theme.HomeStore.csproj", "{B495777C-B89E-4018-89E3-31F96BF197F1}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -2483,6 +2485,18 @@ Global
 		{FD1820E4-5851-430A-8D6F-B655AD31D78B}.Release|x64.Build.0 = Release|Any CPU
 		{FD1820E4-5851-430A-8D6F-B655AD31D78B}.Release|x86.ActiveCfg = Release|Any CPU
 		{FD1820E4-5851-430A-8D6F-B655AD31D78B}.Release|x86.Build.0 = Release|Any CPU
+		{B495777C-B89E-4018-89E3-31F96BF197F1}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B495777C-B89E-4018-89E3-31F96BF197F1}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B495777C-B89E-4018-89E3-31F96BF197F1}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{B495777C-B89E-4018-89E3-31F96BF197F1}.Debug|x64.Build.0 = Debug|Any CPU
+		{B495777C-B89E-4018-89E3-31F96BF197F1}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{B495777C-B89E-4018-89E3-31F96BF197F1}.Debug|x86.Build.0 = Debug|Any CPU
+		{B495777C-B89E-4018-89E3-31F96BF197F1}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B495777C-B89E-4018-89E3-31F96BF197F1}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B495777C-B89E-4018-89E3-31F96BF197F1}.Release|x64.ActiveCfg = Release|Any CPU
+		{B495777C-B89E-4018-89E3-31F96BF197F1}.Release|x64.Build.0 = Release|Any CPU
+		{B495777C-B89E-4018-89E3-31F96BF197F1}.Release|x86.ActiveCfg = Release|Any CPU
+		{B495777C-B89E-4018-89E3-31F96BF197F1}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -2670,5 +2684,6 @@ Global
 		{B3397C31-ADAC-4D55-8063-EFED0E80AAAA} = {4DE65079-820A-FEFD-A5AB-8AB21AC9608F}
 		{223EB6E6-00A4-462E-86FE-708B933A7DE3} = {FB30898F-4CF6-8326-9461-14661FDBA758}
 		{FD1820E4-5851-430A-8D6F-B655AD31D78B} = {565C8274-4BF5-6F44-8336-6ADBDC3E1F34}
+		{B495777C-B89E-4018-89E3-31F96BF197F1} = {66AAC5C4-D52C-793F-D74E-4CCCD3F123C8}
 	EndGlobalSection
 EndGlobal

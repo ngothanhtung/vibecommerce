@@ -29,11 +29,11 @@
             return new Microsoft.AspNetCore.Html.HtmlString($"<span class=\"fs-price tw:text-2xl\">{System.Net.WebUtility.HtmlEncode(Localizer["Contact us for a price"].Value)}</span>");
         }
 
-        var html = $"<span class=\"fs-price tw:text-4xl\">{System.Net.WebUtility.HtmlEncode(price.PriceString)}</span>";
+        var html = $"<span class=\"fs-price tw:text-3xl\">{System.Net.WebUtility.HtmlEncode(price.PriceString)}</span>";
         if (price.PercentOfSaving > 0)
         {
             html += $"<span class=\"tw:ml-4 tw:inline-flex tw:items-baseline tw:gap-2\"><s class=\"product-price-regular tw:text-ink-soft\">{System.Net.WebUtility.HtmlEncode(price.OldPriceString)}</s>"
-                  + $"<span class=\"product-price-saving tw:rounded-full tw:bg-rose tw:px-2.5 tw:py-0.5 tw:text-sm tw:font-semibold tw:text-white\">{System.Net.WebUtility.HtmlEncode(Localizer["Save {0}%", price.PercentOfSaving].Value)}</span></span>";
+                  + $"<span class=\"product-price-saving tw:bg-sun tw:px-2.5 tw:py-0.5 tw:text-sm tw:font-semibold tw:text-ink\">{System.Net.WebUtility.HtmlEncode(Localizer.GetString("Save {0}%", price.PercentOfSaving).Value)}</span></span>";
         }
 
         return new Microsoft.AspNetCore.Html.HtmlString(html);
@@ -43,7 +43,7 @@
 <nav aria-label="@Localizer["Breadcrumb"]">
     <ol class="tw:m-0 tw:flex tw:flex-wrap tw:items-center tw:gap-2 tw:p-0 tw:text-sm tw:list-none">
         <li class="tw:flex tw:items-center tw:gap-2">
-            <a href="~/" class="tw:text-ink-soft tw:hover:text-indigo">@Localizer["Home"]</a>
+            <a href="~/" class="tw:text-ink-soft tw:hover:text-ink">@Localizer["Home"]</a>
             <i data-lucide="chevron-right" class="tw:text-line" aria-hidden="true"></i>
         </li>
         @if (Model.Categories.Any())
@@ -54,9 +54,9 @@
     </ol>
 </nav>
 
-<div class="product-detail tw:mt-6 tw:grid tw:gap-10 tw:lg:grid-cols-2 tw:lg:gap-16">
+<div class="product-detail tw:mt-6 tw:grid tw:gap-10 tw:lg:grid-cols-[7fr_5fr] tw:lg:gap-16">
     <div>
-        <div id="main-product-images" class="product-images tw:overflow-hidden tw:rounded tw:bg-mist">
+        <div id="main-product-images" class="product-images tw:overflow-hidden tw:bg-mist">
             <div data-ui-gallery>
                 @foreach (var image in Model.Images)
                 {
@@ -66,7 +66,7 @@
         </div>
         @foreach (var variant in Model.Variations.Where(v => v.Images.Any()))
         {
-            <div class="product-images tw:overflow-hidden tw:rounded tw:bg-mist" data-images-variation-name="@variant.NormalizedName" hidden>
+            <div class="product-images tw:overflow-hidden tw:bg-mist" data-images-variation-name="@variant.NormalizedName" hidden>
                 <div data-ui-gallery>
                     @foreach (var image in variant.Images)
                     {
@@ -77,8 +77,8 @@
         }
     </div>
 
-    <div>
-        <h1 class="tw:m-0 tw:text-[clamp(2.4rem,5vw,3.5rem)] tw:leading-none">@Model.Name</h1>
+    <div class="tw:lg:sticky tw:lg:top-28 tw:lg:self-start">
+        <h1 class="tw:m-0 tw:text-[clamp(2.25rem,4vw,3.75rem)]">@Model.Name</h1>
 
         <ul class="product-ratings tw:m-0 tw:mt-3 tw:flex tw:list-none tw:flex-wrap tw:items-center tw:gap-2 tw:p-0 tw:text-sm tw:text-ink-soft">
             <li><input type="hidden" value="@Model.RatingAverage" readonly="readonly" class="ui-rating" step="1" /></li>
@@ -138,20 +138,21 @@
                     <div class="product-price">@PriceBlock(variant.IsCallForPricing, variant.CalculatedProductPrice)</div>
                     @if (outOfStock)
                     {
-                        <p class="out-of-stock tw:mt-4 tw:mb-0 tw:font-semibold tw:text-rose">@Localizer["Out of stock"]</p>
+                        <p class="out-of-stock tw:mt-4 tw:mb-0 tw:font-semibold tw:text-danger">@Localizer["Out of stock"]</p>
                     }
                     <partial name="_FashionStoreAddToCart" model="(variant.Id, variant.IsAllowToOrder && !outOfStock)" />
                 </div>
             }
-            <details class="tw:mt-6 tw:rounded-md tw:border tw:border-line tw:bg-white tw:p-4">
+            <details class="tw:group tw:mt-8 tw:bg-sky tw:px-5 tw:py-4">
                 <summary class="tw:flex tw:cursor-pointer tw:items-center tw:gap-2 tw:font-semibold">
-                    <i data-lucide="ruler" class="tw:text-indigo" aria-hidden="true"></i>
+                    <i data-lucide="ruler" aria-hidden="true"></i>
                     @Localizer["See the size chart"]
+                    <i data-lucide="chevron-down" class="tw:ml-auto tw:group-open:rotate-180" aria-hidden="true"></i>
                 </summary>
-                <p class="tw:mt-3 tw:mb-3 tw:text-sm tw:text-ink-soft">@Localizer["Measurements in cm. If you are between two sizes, choose the larger one."]</p>
+                <p class="tw:my-3 tw:text-sm">@Localizer["Measurements in cm. If you are between two sizes, choose the larger one."]</p>
                 <partial name="_FashionSizeChart" />
             </details>
-            <p class="product-variation-notavailable ui-collapse tw:mt-8 tw:font-semibold tw:text-rose">@Localizer["This option is not available."]</p>
+            <p class="product-variation-notavailable ui-collapse tw:mt-8 tw:font-semibold tw:text-danger">@Localizer["This option is not available."]</p>
         }
         else
         {
@@ -160,7 +161,7 @@
                 <div class="product-price">@PriceBlock(Model.IsCallForPricing, Model.CalculatedProductPrice)</div>
                 @if (outOfStock)
                 {
-                    <p class="out-of-stock tw:mt-4 tw:mb-0 tw:font-semibold tw:text-rose">@Localizer["Out of stock"]</p>
+                    <p class="out-of-stock tw:mt-4 tw:mb-0 tw:font-semibold tw:text-danger">@Localizer["Out of stock"]</p>
                 }
                 <partial name="_FashionStoreAddToCart" model="(Model.Id, Model.IsAllowToOrder && !outOfStock)" />
             </div>
@@ -168,54 +169,56 @@
 
         @await Component.InvokeAsync("ChatAsk", new { type = "product", id = Model.Id, title = Model.Name, imageUrl = Model.Images.FirstOrDefault()?.ThumbnailUrl, cssClass = "tw:mt-6" })
 
-        <ul class="tw:mt-8 tw:list-none tw:space-y-2 tw:border-t tw:border-line tw:p-0 tw:pt-6 tw:text-sm tw:text-ink-soft">
-            <li class="tw:flex tw:items-center tw:gap-2"><i data-lucide="repeat" class="tw:text-indigo" aria-hidden="true"></i>@Localizer["Free size exchange within 7 days, tags attached"]</li>
-            <li class="tw:flex tw:items-center tw:gap-2"><i data-lucide="package-open" class="tw:text-indigo" aria-hidden="true"></i>@Localizer["Open and check your order before paying"]</li>
-            <li class="tw:flex tw:items-center tw:gap-2"><i data-lucide="truck" class="tw:text-indigo" aria-hidden="true"></i>@Localizer["Nationwide delivery in 2 to 4 days"]</li>
+        <ul class="tw:mt-8 tw:list-none tw:space-y-2 tw:p-0 tw:text-sm">
+            <li class="tw:flex tw:items-center tw:gap-2"><i data-lucide="repeat" aria-hidden="true"></i>@Localizer["Free size exchange within 7 days, tags attached"]</li>
+            <li class="tw:flex tw:items-center tw:gap-2"><i data-lucide="package-open" aria-hidden="true"></i>@Localizer["Open and check your order before paying"]</li>
+            <li class="tw:flex tw:items-center tw:gap-2"><i data-lucide="truck" aria-hidden="true"></i>@Localizer["Nationwide delivery in 2 to 4 days"]</li>
         </ul>
     </div>
 </div>
 
-@if (!string.IsNullOrWhiteSpace(Model.Description))
-{
-    <section class="tw:mt-16 tw:max-w-3xl" aria-labelledby="fs-desc-title">
-        <h2 id="fs-desc-title" class="tw:mb-4 tw:text-3xl">@Localizer["About this product"]</h2>
-        <div class="fs-prose">@Html.Raw(Model.Description)</div>
-    </section>
-}
+<div class="tw:mt-16 tw:grid tw:gap-x-16 tw:gap-y-12 tw:lg:mt-24 tw:lg:grid-cols-[7fr_5fr]">
+    @if (!string.IsNullOrWhiteSpace(Model.Description))
+    {
+        <section aria-labelledby="fs-desc-title">
+            <h2 id="fs-desc-title" class="tw:mb-4 tw:text-3xl">@Localizer["About this product"]</h2>
+            <div class="fs-prose">@Html.Raw(Model.Description)</div>
+        </section>
+    }
 
-@if (!string.IsNullOrWhiteSpace(Model.Specification) || Model.Attributes.Any())
-{
-    <section class="tw:mt-12 tw:max-w-3xl" aria-labelledby="fs-spec-title">
-        <h2 id="fs-spec-title" class="tw:mb-4 tw:text-3xl">@Localizer["Details"]</h2>
-        @if (!string.IsNullOrWhiteSpace(Model.Specification))
-        {
-            <div class="fs-prose">@Html.Raw(Model.Specification)</div>
-        }
-        @if (Model.Attributes.Any())
-        {
-            <table class="ui-table tw:mt-4 tw:overflow-hidden tw:rounded-md">
-                <tbody>
-                    @foreach (var attr in Model.Attributes)
-                    {
-                        <tr>
-                            <th scope="row" class="tw:w-1/3 tw:font-medium tw:text-ink-soft">@attr.Name</th>
-                            <td>@attr.Value</td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
-        }
-    </section>
-}
+    @if (!string.IsNullOrWhiteSpace(Model.Specification) || Model.Attributes.Any())
+    {
+        <section aria-labelledby="fs-spec-title">
+            <h2 id="fs-spec-title" class="tw:mb-4 tw:text-3xl">@Localizer["Details"]</h2>
+            @if (!string.IsNullOrWhiteSpace(Model.Specification))
+            {
+                <div class="fs-prose">@Html.Raw(Model.Specification)</div>
+            }
+            @if (Model.Attributes.Any())
+            {
+                <table class="ui-table tw:mt-4 tw:overflow-hidden">
+                    <tbody>
+                        @foreach (var attr in Model.Attributes)
+                        {
+                            <tr>
+                                <th scope="row" class="tw:w-1/3 tw:font-medium tw:text-ink-soft">@attr.Name</th>
+                                <td>@attr.Value</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </section>
+    }
+</div>
 
 @await Component.InvokeAsync("WidgetZone", new { key = VibeCommerce.Module.Core.Models.WidgetZoneKeys.ProductAfterDetails, containerClass = "tw:mt-16" })
 
 @if (Model.RelatedProducts.Any())
 {
-    <section class="tw:mt-16" aria-labelledby="fs-related-title">
+    <section class="tw:mt-24" aria-labelledby="fs-related-title">
         <h2 id="fs-related-title" class="tw:mb-6 tw:text-3xl">@Localizer["Pairs well with"]</h2>
-        <ul class="product-list tw:m-0 tw:grid tw:list-none tw:grid-cols-2 tw:gap-x-5 tw:gap-y-10 tw:p-0 tw:md:grid-cols-4">
+        <ul class="product-list fs-products">
             @foreach (var product in Model.RelatedProducts)
             {
                 <li><partial name="_ProductThumbnail" model="product" /></li>
@@ -226,9 +229,9 @@
 
 @if (Model.CrossSellProducts.Any())
 {
-    <section class="tw:mt-16" aria-labelledby="fs-cross-title">
+    <section class="tw:mt-24" aria-labelledby="fs-cross-title">
         <h2 id="fs-cross-title" class="tw:mb-6 tw:text-3xl">@Localizer["You may also like"]</h2>
-        <ul class="product-list tw:m-0 tw:grid tw:list-none tw:grid-cols-2 tw:gap-x-5 tw:gap-y-10 tw:p-0 tw:md:grid-cols-4">
+        <ul class="product-list fs-products">
             @foreach (var product in Model.CrossSellProducts)
             {
                 <li><partial name="_ProductThumbnail" model="product" /></li>
@@ -239,15 +242,17 @@
 
 @await Component.InvokeAsync("ProductRecentlyViewed", new { productId = Model.Id })
 
-<section class="tw:mt-16 tw:max-w-3xl">
-    <h2 class="tw:mb-4 tw:text-3xl">@Localizer["Customer reviews"]</h2>
-    @await Component.InvokeAsync("Review", new { entityId = Model.Id, entityTypeId = "Product" })
-</section>
+<div class="tw:mt-24 tw:grid tw:gap-x-16 tw:gap-y-16 tw:lg:grid-cols-2">
+    <section class="tw:min-w-0">
+        <h2 class="tw:mb-4 tw:text-3xl">@Localizer["Customer reviews"]</h2>
+        @await Component.InvokeAsync("Review", new { entityId = Model.Id, entityTypeId = "Product" })
+    </section>
 
-<section class="tw:mt-12 tw:max-w-3xl">
-    <h2 class="tw:mb-4 tw:text-3xl">@Localizer["Questions and answers"]</h2>
-    @await Component.InvokeAsync("Comment", new { entityId = Model.Id, entityTypeId = "Product" })
-</section>
+    <section class="tw:min-w-0">
+        <h2 class="tw:mb-4 tw:text-3xl">@Localizer["Questions and answers"]</h2>
+        @await Component.InvokeAsync("Comment", new { entityId = Model.Id, entityTypeId = "Product" })
+    </section>
+</div>
 
 @section scripts {
     <partial name="_ValidationScriptsPartial" />

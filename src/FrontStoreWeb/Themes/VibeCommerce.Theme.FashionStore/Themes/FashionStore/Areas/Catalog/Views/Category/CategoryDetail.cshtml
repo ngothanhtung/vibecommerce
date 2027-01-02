@@ -20,7 +20,7 @@
 <nav aria-label="@Localizer["Breadcrumb"]">
     <ol class="tw:m-0 tw:flex tw:flex-wrap tw:items-center tw:gap-2 tw:p-0 tw:text-sm tw:list-none">
         <li class="tw:flex tw:items-center tw:gap-2">
-            <a href="~/" class="tw:text-ink-soft tw:hover:text-indigo">@Localizer["Home"]</a>
+            <a href="~/" class="tw:text-ink-soft tw:hover:text-ink">@Localizer["Home"]</a>
             <i data-lucide="chevron-right" class="tw:text-line" aria-hidden="true"></i>
         </li>
         @if (Model.ParentCategorId.HasValue)
@@ -31,9 +31,9 @@
     </ol>
 </nav>
 
-<div class="tw:mt-6 tw:flex tw:flex-wrap tw:items-end tw:justify-between tw:gap-4 tw:border-b tw:border-line tw:pb-6">
+<div class="tw:mt-6 tw:flex tw:flex-wrap tw:items-end tw:justify-between tw:gap-x-8 tw:gap-y-4">
     <div>
-        <h1 class="tw:m-0 tw:text-[clamp(2.6rem,6vw,4rem)]">@Model.CategoryName</h1>
+        <h1 class="tw:m-0 tw:text-[clamp(2.75rem,7vw,6.5rem)] tw:tracking-[-0.04em]">@Model.CategoryName</h1>
         <p class="tw:m-0 tw:mt-1 tw:text-ink-soft">@Localizer["{0} products", Model.TotalProduct]</p>
     </div>
     <div class="sort-by tw:flex tw:items-center tw:gap-3">
@@ -44,19 +44,19 @@
 
 @await Component.InvokeAsync("WidgetZone", new { key = VibeCommerce.Module.Core.Models.WidgetZoneKeys.CategoryTop, containerClass = "tw:mt-8" })
 
-<div class="tw:mt-8 tw:grid tw:gap-10 tw:lg:grid-cols-[16rem_1fr]">
+<div class="tw:mt-10 tw:grid tw:gap-10 tw:lg:grid-cols-[15rem_1fr] tw:lg:gap-12">
     <aside aria-label="@Localizer["Filters"]">
-        <form id="productFilter" name="productFilter" method="GET" action="~/@Model.CategorySlug" class="tw:space-y-4">
+        <form id="productFilter" name="productFilter" method="GET" action="~/@Model.CategorySlug" class="tw:m-0">
             @if (childCategories.Any())
             {
-                <details open class="tw:rounded-md tw:border tw:border-line tw:bg-white tw:p-4">
-                    <summary class="tw:cursor-pointer tw:font-semibold">@Localizer["Product line"]</summary>
+                <details open class="tw:group tw:border-0 tw:border-t-[1.5px] tw:border-solid tw:border-ink tw:py-4">
+                    <summary class="tw:flex tw:cursor-pointer tw:items-center tw:justify-between tw:font-semibold">@Localizer["Product line"]<i data-lucide="chevron-down" class="tw:group-open:rotate-180" aria-hidden="true"></i></summary>
                     <ul id="collapse-category" class="tw:mt-3 tw:list-none tw:space-y-2 tw:p-0">
                         @foreach (var category in childCategories)
                         {
                             <li>
                                 <label class="tw:m-0 tw:flex tw:cursor-pointer tw:items-center tw:gap-2">
-                                    <input type="checkbox" value="@category.Slug" name="category" class="tw:size-4 tw:accent-indigo" checked="@Model.CurrentSearchOption.GetCategories().Contains(category.Slug)">
+                                    <input type="checkbox" value="@category.Slug" name="category" class="tw:size-4 tw:accent-ink" checked="@Model.CurrentSearchOption.GetCategories().Contains(category.Slug)">
                                     <span>@category.Name</span>
                                     <span class="tw:ml-auto tw:text-sm tw:text-ink-soft">@category.Count</span>
                                 </label>
@@ -68,7 +68,7 @@
                                         {
                                             <li>
                                                 <label class="tw:m-0 tw:flex tw:cursor-pointer tw:items-center tw:gap-2">
-                                                    <input type="checkbox" value="@child.Slug" name="category" class="tw:size-4 tw:accent-indigo" checked="@Model.CurrentSearchOption.GetCategories().Contains(child.Slug)">
+                                                    <input type="checkbox" value="@child.Slug" name="category" class="tw:size-4 tw:accent-ink" checked="@Model.CurrentSearchOption.GetCategories().Contains(child.Slug)">
                                                     <span>@child.Name</span>
                                                     <span class="tw:ml-auto tw:text-sm tw:text-ink-soft">@child.Count</span>
                                                 </label>
@@ -84,14 +84,14 @@
 
             @if (Model.FilterOption.Brands.Any())
             {
-                <details open class="tw:rounded-md tw:border tw:border-line tw:bg-white tw:p-4">
-                    <summary class="tw:cursor-pointer tw:font-semibold">@Localizer["Brands"]</summary>
+                <details open class="tw:group tw:border-0 tw:border-t-[1.5px] tw:border-solid tw:border-ink tw:py-4">
+                    <summary class="tw:flex tw:cursor-pointer tw:items-center tw:justify-between tw:font-semibold">@Localizer["Brands"]<i data-lucide="chevron-down" class="tw:group-open:rotate-180" aria-hidden="true"></i></summary>
                     <ul id="collapse-brand" class="tw:mt-3 tw:list-none tw:space-y-2 tw:p-0">
                         @foreach (var brand in Model.FilterOption.Brands)
                         {
                             <li>
                                 <label class="tw:m-0 tw:flex tw:cursor-pointer tw:items-center tw:gap-2">
-                                    <input type="checkbox" value="@brand.Slug" name="brand" class="tw:size-4 tw:accent-indigo" checked="@Model.CurrentSearchOption.GetBrands().Contains(brand.Slug)">
+                                    <input type="checkbox" value="@brand.Slug" name="brand" class="tw:size-4 tw:accent-ink" checked="@Model.CurrentSearchOption.GetBrands().Contains(brand.Slug)">
                                     <span>@brand.Name</span>
                                     <span class="tw:ml-auto tw:text-sm tw:text-ink-soft">@brand.Count</span>
                                 </label>
@@ -103,8 +103,8 @@
 
             @if (hasPriceRange)
             {
-                <details open class="tw:rounded-md tw:border tw:border-line tw:bg-white tw:p-4">
-                    <summary class="tw:cursor-pointer tw:font-semibold">@Localizer["Price range"]</summary>
+                <details open class="tw:group tw:border-0 tw:border-t-[1.5px] tw:border-solid tw:border-ink tw:py-4">
+                    <summary class="tw:flex tw:cursor-pointer tw:items-center tw:justify-between tw:font-semibold">@Localizer["Price range"]<i data-lucide="chevron-down" class="tw:group-open:rotate-180" aria-hidden="true"></i></summary>
                     <div class="tw:mt-5 tw:px-2">
                         <div id="priceSlider"></div>
                         <p class="tw:mt-4 tw:mb-0 tw:flex tw:justify-between tw:text-sm tw:text-ink-soft">
@@ -120,7 +120,7 @@
     <div>
         @if (Model.Products.Any())
         {
-            <ul class="product-list tw:m-0 tw:grid tw:list-none tw:grid-cols-2 tw:gap-x-5 tw:gap-y-10 tw:p-0 tw:xl:grid-cols-3">
+            <ul class="product-list fs-products fs-products-filtered">
                 @foreach (var product in Model.Products)
                 {
                     <li><partial name="_ProductThumbnail" model="product" /></li>
@@ -129,9 +129,9 @@
         }
         else
         {
-            <div class="tw:rounded-md tw:border tw:border-dashed tw:border-line tw:p-10 tw:text-center">
-                <p class="tw:m-0 tw:text-lg tw:font-semibold">@Localizer["No products match these filters."]</p>
-                <p class="tw:mt-1 tw:mb-5 tw:text-ink-soft">@Localizer["Remove some filters to see more styles in this category."]</p>
+            <div class="tw:bg-sky tw:px-8 tw:py-14">
+                <p class="fs-wide tw:m-0 tw:text-2xl tw:leading-tight">@Localizer["No products match these filters."]</p>
+                <p class="tw:mt-2 tw:mb-6">@Localizer["Remove some filters to see more styles in this category."]</p>
                 <a href="~/@Model.CategorySlug" class="fs-btn fs-btn-ghost">@Localizer["Clear filters"]</a>
             </div>
         }

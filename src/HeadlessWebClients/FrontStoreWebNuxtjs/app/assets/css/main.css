@@ -31,16 +31,16 @@ html[data-theme="GreenStore"] {
 }
 
 html[data-theme="FashionStore"] {
-  --color-ink: #14172b;
-  --color-muted: #50556e;
-  --color-line: #d2d8ea;
-  --color-paper: #f6f7fb;
-  --color-brand: #283c8f;
-  --color-brand-hover: #1b2865;
-  --color-brand-soft: #e5e9f6;
-  --color-accent: #c42a5a;
-  --color-stone-50: #f6f7fb;
-  --color-stone-100: #e9ecf7;
+  --color-ink: #1b2a4a;
+  --color-muted: #55617c;
+  --color-line: #bccae6;
+  --color-paper: #f4f6fb;
+  --color-brand: #2853b0;
+  --color-brand-hover: #1b2a4a;
+  --color-brand-soft: #dbe6fb;
+  --color-accent: #2853b0;
+  --color-stone-50: #eaf0fb;
+  --color-stone-100: #e2e9f7;
 }
 
 html[data-theme="BeautyStore"] {
@@ -54,6 +54,19 @@ html[data-theme="BeautyStore"] {
   --color-accent: #c9285f;
   --color-stone-50: #fff8fa;
   --color-stone-100: #fdeaf0;
+}
+
+html[data-theme="HomeStore"] {
+  --color-ink: #1c2820;
+  --color-muted: #566259;
+  --color-line: #d8d6c8;
+  --color-paper: #fdfcf9;
+  --color-brand: #4b6650;
+  --color-brand-hover: #3d5643;
+  --color-brand-soft: #efebe0;
+  --color-accent: #a4553b;
+  --color-stone-50: #f7f5ee;
+  --color-stone-100: #efebe0;
 }
 
 @utility btn {

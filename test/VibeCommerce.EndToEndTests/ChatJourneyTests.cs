@@ -106,7 +106,7 @@ public class ChatJourneyTests(StoreEnvironment store) : BrowserTests(store)
 
     public static TheoryData<string, string, string> Themes => new()
     {
-        { "GreenStore", "vi", "vi-VN" }, { "FashionStore", "ja", "ja-JP" }, { "BeautyStore", "ko", "ko-KR" }, { "Vibe", "", "" }
+        { "GreenStore", "vi", "vi-VN" }, { "FashionStore", "ja", "ja-JP" }, { "BeautyStore", "ko", "ko-KR" }, { "HomeStore", "vi", "vi-VN" }, { "Vibe", "", "" }
     };
 
     /// <summary>T16: every theme, each in another language, on a desktop and on a phone.</summary>

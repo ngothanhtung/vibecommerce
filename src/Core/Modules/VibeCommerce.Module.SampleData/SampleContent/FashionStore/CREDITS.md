@@ -1,6 +1,6 @@
 # Fashion Store sample images
 
-All photos are from [Unsplash](https://unsplash.com) and used under the [Unsplash License](https://unsplash.com/license) (free for commercial use, no attribution required). Credits are listed as a courtesy to the photographers.
+All photos are from [Unsplash](https://unsplash.com) and used under the [Unsplash License](https://unsplash.com/license) (free for commercial use, no attribution required). Credits are listed as a courtesy to the photographers. The theme's own `hero.jpg` is a copy of `fashionstore-banner-editorial.jpg`.
 
 | File | Photographer | Source |
 |---|---|---|

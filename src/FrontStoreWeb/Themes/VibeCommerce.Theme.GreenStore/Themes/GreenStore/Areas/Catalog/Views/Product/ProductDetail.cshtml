@@ -33,7 +33,7 @@
         if (price.PercentOfSaving > 0)
         {
             html += $"<span class=\"tw:ml-4 tw:inline-flex tw:items-baseline tw:gap-2\"><s class=\"product-price-regular tw:text-ink-soft\">{System.Net.WebUtility.HtmlEncode(price.OldPriceString)}</s>"
-                  + $"<span class=\"product-price-saving tw:rounded-full tw:bg-chili tw:px-2.5 tw:py-0.5 tw:text-sm tw:font-semibold tw:text-white\">{System.Net.WebUtility.HtmlEncode(Localizer["Save {0}%", price.PercentOfSaving].Value)}</span></span>";
+                  + $"<span class=\"product-price-saving tw:rounded-full tw:bg-chili tw:px-2.5 tw:py-0.5 tw:text-sm tw:font-semibold tw:text-white\">{System.Net.WebUtility.HtmlEncode(Localizer.GetString("Save {0}%", price.PercentOfSaving).Value)}</span></span>";
         }
 
         return new Microsoft.AspNetCore.Html.HtmlString(html);

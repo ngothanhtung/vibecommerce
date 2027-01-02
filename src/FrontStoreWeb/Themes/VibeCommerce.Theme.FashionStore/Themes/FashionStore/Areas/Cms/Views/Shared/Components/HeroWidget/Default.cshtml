@@ -1,36 +1,33 @@
 @model VibeCommerce.Module.Cms.FrontStoreWeb.ViewModels.HeroWidgetViewComponentVm
 
-@* Hero from the back office ("Khối trang chủ" > Hero), in place of the built-in one with the size chart. *@
-<section class="tw:overflow-hidden tw:border-b tw:border-line tw:bg-mist/70" aria-labelledby="fs-hero-@Model.Id">
-    <div class="fs-container tw:grid tw:items-center tw:gap-12 tw:py-14 tw:lg:grid-cols-[1.2fr_1fr] tw:lg:py-20">
+@* Hero from the back office, in place of the built-in one. *@
+<section class="tw:pt-6 tw:lg:pt-8" aria-labelledby="fs-hero-@Model.Id">
+    <div class="fs-container tw:grid tw:gap-x-12 tw:gap-y-5 tw:pb-8 tw:lg:grid-cols-[1fr_25rem] tw:lg:items-end tw:lg:pb-10">
         <div>
             @if (!string.IsNullOrWhiteSpace(Model.Kicker))
             {
-                <p class="animate__animated animate__fadeInUp tw:m-0 tw:mb-4 tw:text-sm tw:font-semibold tw:uppercase tw:tracking-[0.2em] tw:text-indigo">@Model.Kicker</p>
+                <p class="tw:m-0 tw:mb-3 tw:font-semibold">@Model.Kicker</p>
             }
-            <h1 id="fs-hero-@Model.Id"
-                class="animate__animated animate__fadeInUp tw:m-0 tw:max-w-[12ch] tw:text-[clamp(3.2rem,8vw,6.5rem)] tw:font-black tw:leading-[1.08]">
-                @Model.Title
-            </h1>
-            @if (!string.IsNullOrWhiteSpace(Model.Description))
-            {
-                <p class="animate__animated animate__fadeInUp tw:mt-6 tw:max-w-[46ch] tw:whitespace-pre-line tw:text-lg tw:text-ink-soft" style="animation-delay:.12s">@Model.Description</p>
-            }
-            @if (Model.Buttons.Any())
-            {
-                <div class="animate__animated animate__fadeInUp tw:mt-8 tw:flex tw:flex-wrap tw:gap-3" style="animation-delay:.24s">
+            <h1 id="fs-hero-@Model.Id" class="tw:m-0 tw:text-blue tw:text-[clamp(2.5rem,6.4vw,7rem)] tw:leading-[1.08] tw:tracking-[-0.045em]">@Model.Title</h1>
+        </div>
+        @if (!string.IsNullOrWhiteSpace(Model.Description) || Model.Buttons.Any())
+        {
+            <div>
+                @if (!string.IsNullOrWhiteSpace(Model.Description))
+                {
+                    <p class="tw:m-0 tw:mb-5 tw:whitespace-pre-line">@Model.Description</p>
+                }
+                <div class="tw:flex tw:flex-wrap tw:items-center tw:gap-x-6 tw:gap-y-3">
                     @for (var i = 0; i < Model.Buttons.Count; i++)
                     {
-                        <a href="@Model.Buttons[i].Url" class="fs-btn@(i == 0 ? "" : " fs-btn-ghost")">@Model.Buttons[i].Text</a>
+                        <a href="@Model.Buttons[i].Url" class="@(i == 0 ? "fs-btn" : "fs-link")">@Model.Buttons[i].Text</a>
                     }
                 </div>
-            }
-        </div>
-        @if (Model.ImageUrl != null)
-        {
-            <div class="animate__animated animate__fadeInDown tw:relative tw:mx-auto tw:aspect-[4/5] tw:w-full tw:max-w-md tw:overflow-hidden tw:rounded-lg tw:bg-white tw:shadow-[0_24px_48px_-24px_rgb(20_23_43/0.45)]" style="animation-delay:.35s">
-                <img src="@Model.ImageUrl" alt="" class="tw:absolute tw:inset-0 tw:size-full tw:object-cover" />
             </div>
         }
     </div>
+    @if (Model.ImageUrl != null)
+    {
+        <img src="@Model.ImageUrl" alt="" fetchpriority="high" class="tw:block tw:aspect-[4/5] tw:w-full tw:object-cover tw:object-[50%_25%] tw:sm:aspect-[2/1]" />
+    }
 </section>

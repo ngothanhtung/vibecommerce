@@ -22,6 +22,7 @@ Notes
 import json
 import shutil
 import sys
+from datetime import datetime, timedelta
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -190,11 +191,15 @@ REVIEWS = [
     (13, 4, "Jeans vừa vặn", "Chọn size M theo bảng là vừa, vải dày dặn.", "Quốc Bảo"),
 ]
 
+# The theme's built-in hero shows banner-editorial (its wwwroot/hero.jpg), so the carousel does not.
 CAROUSEL = [  # image key, caption, sub caption, link text, target
-    ("banner-editorial", "Màu đỏ cho mùa lễ hội", "Bộ sưu tập Thu Đông", "Xem đồ nữ", "/thoi-trang-nu"),
     ("banner-boutique", "Sơ mi và áo thun mới về", "Cotton hữu cơ, linen, piqué", "Xem đồ nam", "/thoi-trang-nam"),
     ("banner-summer", "Phụ kiện cho mọi ngày", "Túi da, khăn lụa, nón cói", "Xem phụ kiện", "/tui-phu-kien"),
 ]
+
+# Newest first, mixed so that neighbours in "new arrivals" differ in colour and kind. Products not listed are older, sets
+# the oldest.
+ARRIVALS = [6, 3, 16, 1, 12, 23, 21, 8, 13, 18, 4, 15, 7, 17, 2, 14, 5, 19, 9, 24, 10, 22, 11, 20]
 
 PRODUCT_WIDGETS = [  # id, name, category id, number, order by
     (2, "Hàng mới về", None, 8, "Newest"),
@@ -343,7 +348,9 @@ class Raw(str):
 
 
 class Ts:
-    """A DateTimeOffset value."""
+    """A DateTimeOffset value: TS, or some minutes before it."""
+    def __init__(self, minutes_before=0):
+        self.minutes_before = minutes_before
 
 
 
@@ -372,7 +379,7 @@ def render(value, d, name):
     if isinstance(value, Money):
         return f"{value.v:.2f}"
     if isinstance(value, Ts):
-        return "'" + TS.replace("T", " ") + "'"
+        return "'" + (datetime.fromisoformat(TS) - timedelta(minutes=value.minutes_before)).isoformat(" ") + "'"
     if isinstance(value, int):
         return str(value)
     text = str(value).replace("'", "''")
@@ -446,8 +453,8 @@ def build_rows():
 
     def product_row(pid, name, slug, short, desc, spec, price, old, has_options, visible, featured, stock, sku,
                     normalized, order, thumb, count, rating, brand, published_on):
-        return [pid, Bool(True), name, slug, None, None, None, Bool(True), published_on, Bool(False), ADMIN_ID, Ts(),
-                Ts(), ADMIN_ID, short, desc, spec, Money(price), Money(old) if old else None, None, None, None,
+        return [pid, Bool(True), name, slug, None, None, None, Bool(True), published_on, Bool(False), ADMIN_ID,
+                Ts(ARRIVALS.index(pid) if pid in ARRIVALS else len(ARRIVALS)), Ts(), ADMIN_ID, short, desc, spec, Money(price), Money(old) if old else None, None, None, None,
                 Bool(has_options), Bool(visible), Bool(featured), Bool(False), Bool(True), stock, sku, None,
                 normalized, order, None, thumb, count, rating, brand, TAX_CLASS_ID]
 
@@ -647,7 +654,8 @@ def main():
     lines = ["# Fashion Store sample images", "",
              "All photos are from [Unsplash](https://unsplash.com) and used under the "
              "[Unsplash License](https://unsplash.com/license) (free for commercial use, no attribution required). "
-             "Credits are listed as a courtesy to the photographers.", "",
+             "Credits are listed as a courtesy to the photographers. The theme's own `hero.jpg` is a copy of "
+             "`fashionstore-banner-editorial.jpg`.", "",
              "| File | Photographer | Source |", "|---|---|---|"]
     for file, c in sorted(CREDITS.items()):
         lines.append(f"| {file} | {c['photographer']} | {c['url']} |")
